@@ -1,16 +1,19 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { CalendarClock, Copy, CopyPlus, Eye, Play, Plus, Trash2 } from "lucide-react"
+import { CalendarClock, ClipboardList, Copy, CopyPlus, Eye, MoreHorizontal, Play, Plus, Radar, Trash2 } from "lucide-react"
 import { Screen } from "@/components/Screen"
 import { StatusBadge } from "@/components/StatusBadge"
 import { ConfirmModal } from "@/components/ConfirmModal"
 import { DemoToggle } from "@/components/DemoToggle"
 import { Onboarding } from "@/components/Onboarding"
+import { ActionSheet } from "@/components/ui/action-sheet"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardText, CardTitle } from "@/components/ui/card"
+import { StatStrip } from "@/components/ui/card"
+import { EmptyState } from "@/components/ui/feedback"
 import { Progress } from "@/components/ui/progress"
-import { Tabs } from "@/components/ui/tabs"
+import { ChipTabs } from "@/components/ui/tabs"
+import { toast } from "@/components/ui/toast"
 import { fmtDateTime } from "@/lib/exam"
 import { openInEditor } from "@/lib/actions"
 import { groupName } from "@/lib/names"
@@ -33,178 +36,248 @@ export function TeacherHome() {
   const groups = useMyGroups()
   const removeTest = useTests((s) => s.removeTest)
   const startNow = useTests((s) => s.startNow)
-
-  const [copied, setCopied] = useState<string | null>(null)
   const testLink = useTestLink()
+
   const [filter, setFilter] = useState<Filter>("all")
   const [del, setDel] = useState<Test | null>(null)
+  const [menu, setMenu] = useState<Test | null>(null)
+  const [starting, setStarting] = useState<string | null>(null)
 
   if (groups.length === 0 && tests.length === 0)
     return (
-      <Screen title="Xush kelibsiz!" subtitle="Boshlash uchun guruhingizni ulang">
+      <Screen title="Xush kelibsiz" subtitle="Birinchi testdan oldin bitta ish qoldi: guruhingizni ulang.">
         <Onboarding />
         <DemoToggle />
       </Screen>
     )
 
-  const active = tests.filter((t) => t.status === "active").length
+  const count = (s: TestStatus) => tests.filter((t) => t.status === s).length
   const finished = tests.filter((t) => t.status === "finished")
   const avg = Math.round(finished.reduce((s, t) => s + (t.avg ?? 0), 0) / (finished.length || 1))
   const students = groups.reduce((s, g) => s + g.students, 0)
 
   const copy = (id: string) => {
     navigator.clipboard?.writeText(testLink(id))
-    setCopied(id)
-    setTimeout(() => setCopied(null), 1500)
+    toast.success("Havola nusxalandi", "Guruhga yoki o'quvchiga yuboring")
   }
 
-  const stats = [
-    { label: "Faol testlar", value: active },
-    { label: "Yakunlangan", value: finished.length },
-    { label: "O'rtacha natija", value: `${avg}%` },
-    { label: "O'quvchilar", value: students },
-  ]
+  const start = async (t: Test) => {
+    setStarting(t.id)
+    try {
+      await startNow(t.id)
+      toast.success("Test boshlandi", "Guruhlarga post yuborildi")
+    } catch (e: any) {
+      toast.error("Testni boshlab bo'lmadi", e?.message)
+    } finally {
+      setStarting(null)
+    }
+  }
 
   const shown = tests.filter((t) => filter === "all" || t.status === filter)
 
   return (
     <Screen
       title="Testlarim"
-      subtitle="Faol, rejalashtirilgan, yakunlangan va qoralama testlar"
       actions={
-        <Button onClick={() => navigate("/teacher/new")}>
-          <Plus size={18} /> Test yaratish
+        <Button size="sm" className="h-10 rounded-full pl-3 pr-4" onClick={() => navigate("/teacher/new")}>
+          <Plus size={18} strokeWidth={2.5} /> Yangi test
         </Button>
       }
     >
-      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {stats.map((s) => (
-          <Card key={s.label}>
-            <CardText>{s.label}</CardText>
-            <p className="mt-1 text-3xl font-bold">{s.value}</p>
-          </Card>
-        ))}
-      </section>
+      <StatStrip
+        items={[
+          { label: "Faol", value: count("active"), tone: count("active") ? "green" : undefined },
+          { label: "O'rtacha natija", value: `${avg}%` },
+          { label: "O'quvchilar", value: students },
+        ]}
+      />
 
       {tests.length === 0 ? (
-        <Card className="space-y-3 py-10 text-center">
-          <CardTitle>Hali test yo'q</CardTitle>
-          <CardText>Rasm, PDF yoki matndan birinchi testingizni 1 daqiqada yarating.</CardText>
-          <div>
-            <Button onClick={() => navigate("/teacher/new")}>
-              <Plus size={18} /> Birinchi testni yaratish
+        <EmptyState
+          icon={<ClipboardList size={26} />}
+          title="Hali test yo'q"
+          text="Rasm, PDF yoki tayyor matndan birinchi testingizni bir daqiqada yarating."
+          action={
+            <Button size="lg" onClick={() => navigate("/teacher/new")}>
+              <Plus size={18} /> Test yaratish
             </Button>
-          </div>
-        </Card>
+          }
+        />
       ) : (
-        <>
-          <Tabs
+        <div className="space-y-3">
+          <ChipTabs
             value={filter}
             onChange={setFilter}
             items={[
-              { value: "all", label: "Hammasi" },
-              { value: "active", label: "Faol" },
-              { value: "scheduled", label: "Rejada" },
-              { value: "finished", label: "Yakunlangan" },
-              { value: "draft", label: "Qoralama" },
-            ]}
+              { value: "all", label: "Hammasi", count: tests.length },
+              { value: "active", label: "Faol", count: count("active") },
+              { value: "scheduled", label: "Rejada", count: count("scheduled") },
+              { value: "finished", label: "Yakunlangan", count: count("finished") },
+              { value: "draft", label: "Qoralama", count: count("draft") },
+            ].filter((x) => x.value === "all" || x.count > 0) as { value: Filter; label: string; count: number }[]}
           />
-          {shown.length === 0 && <CardText className="py-6 text-center">Bu bo'limda test yo'q.</CardText>}
-          <section className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-            {shown.map((t) => {
-              const names = t.groupIds.map(groupName).join(", ")
-              const pct = t.total ? Math.round((t.submitted / t.total) * 100) : 0
-              return (
-                <Card key={t.id} className="flex flex-col gap-2">
-                  <div className="flex items-start justify-between gap-2">
-                    <CardTitle>{t.title}</CardTitle>
-                    <StatusBadge status={t.status} />
-                  </div>
-                  <CardText>
-                    {t.subject} · {t.questions} ta savol · {t.durationMin} daqiqa
-                  </CardText>
-                  {names && <CardText>{names}</CardText>}
-                  {t.mode === "sheet" && (
-                    <div>
-                      <Badge tone="primary">Javoblar varag'i</Badge>
-                    </div>
-                  )}
-                  {t.status === "scheduled" && t.scheduledAt && (
-                    <div className="mt-1 flex items-center gap-2 rounded-xl bg-primary/10 px-3 py-2 text-sm font-semibold text-primary">
-                      <CalendarClock size={16} /> Boshlanadi: {fmtDateTime(t.scheduledAt)}
-                    </div>
-                  )}
-                  {(t.status === "active" || t.status === "finished") && (
-                    <div className="mt-1">
-                      <div className="mb-1 flex justify-between text-xs text-hint">
-                        <span>
-                          Topshirdi: {t.submitted}/{t.total}
-                        </span>
-                        {t.status === "active" ? (
-                          <span>{t.closesAt} da yopiladi</span>
-                        ) : (
-                          <span>O'rtacha {t.avg ?? "—"}%</span>
-                        )}
-                      </div>
-                      <Progress value={pct} tone={t.status === "active" ? "primary" : "success"} />
-                    </div>
-                  )}
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {t.status === "active" && (
-                      <>
-                        <Button size="sm" onClick={() => navigate(`/teacher/radar/${t.id}`)}>
-                          Jonli radar
-                        </Button>
-                        <Button size="sm" variant="secondary" onClick={() => navigate(`/test/${t.id}`)}>
-                          <Eye size={15} /> O'quvchi ko'rinishi
-                        </Button>
-                        <Button size="sm" variant="outline" onClick={() => copy(t.id)}>
-                          <Copy size={15} /> {copied === t.id ? "Nusxalandi" : "Havola"}
-                        </Button>
-                      </>
-                    )}
-                    {t.status === "scheduled" && (
-                      <Button size="sm" onClick={() => startNow(t.id)}>
-                        <Play size={15} /> Hozir boshlash
-                      </Button>
-                    )}
-                    {t.status === "finished" && (
-                      <Button size="sm" variant="secondary" onClick={() => navigate(`/teacher/results/${t.id}`)}>
-                        Tahlil
-                      </Button>
-                    )}
-                    {t.status === "draft" && (
-                      <Button size="sm" variant="secondary" onClick={() => navigate(openInEditor(t.id, false))}>
-                        Davom ettirish
-                      </Button>
-                    )}
-                    {t.status !== "draft" && (
-                      <Button size="sm" variant="outline" onClick={() => navigate(openInEditor(t.id, true))}>
-                        <CopyPlus size={15} /> Qayta ishlatish
-                      </Button>
-                    )}
-                    <Button size="sm" variant="ghost" className="ml-auto text-danger" onClick={() => setDel(t)}>
-                      <Trash2 size={16} />
-                    </Button>
-                  </div>
-                </Card>
-              )
-            })}
-          </section>
-        </>
+
+          {shown.length === 0 && <p className="py-8 text-center text-sm text-hint">Bu bo'limda test yo'q.</p>}
+
+          {shown.map((t) => (
+            <TestCard
+              key={t.id}
+              t={t}
+              starting={starting === t.id}
+              onOpen={() =>
+                t.status === "active"
+                  ? navigate(`/teacher/radar/${t.id}`)
+                  : t.status === "finished"
+                    ? navigate(`/teacher/results/${t.id}`)
+                    : t.status === "draft"
+                      ? navigate(openInEditor(t.id, false))
+                      : undefined
+              }
+              onStart={() => start(t)}
+              onMenu={() => setMenu(t)}
+            />
+          ))}
+        </div>
       )}
 
       <DemoToggle />
 
+      <ActionSheet
+        open={!!menu}
+        onClose={() => setMenu(null)}
+        title={menu?.title}
+        actions={
+          menu
+            ? [
+                {
+                  label: "O'quvchi ko'rinishi",
+                  icon: <Eye size={18} />,
+                  hidden: menu.status !== "active",
+                  onSelect: () => navigate(`/test/${menu.id}`),
+                },
+                {
+                  label: "Havolani nusxalash",
+                  icon: <Copy size={18} />,
+                  hidden: menu.status !== "active" && menu.status !== "scheduled",
+                  onSelect: () => copy(menu.id),
+                },
+                {
+                  label: "Nusxa olib, qayta ishlatish",
+                  icon: <CopyPlus size={18} />,
+                  hidden: menu.status === "draft",
+                  onSelect: () => navigate(openInEditor(menu.id, true)),
+                },
+                { label: "O'chirish", icon: <Trash2 size={18} />, danger: true, onSelect: () => setDel(menu) },
+              ]
+            : []
+        }
+      />
+
       <ConfirmModal
         open={!!del}
         onClose={() => setDel(null)}
-        onConfirm={() => del && removeTest(del.id)}
+        onConfirm={async () => {
+          if (!del) return
+          await removeTest(del.id)
+          toast.success("Test o'chirildi")
+        }}
         title={`"${del?.title ?? ""}" o'chirilsinmi?`}
         text={del ? DEL_TEXT[del.status] : ""}
         confirmLabel="O'chirish"
         danger
       />
     </Screen>
+  )
+}
+
+function TestCard({
+  t,
+  starting,
+  onOpen,
+  onStart,
+  onMenu,
+}: {
+  t: Test
+  starting: boolean
+  onOpen: () => void
+  onStart: () => void
+  onMenu: () => void
+}) {
+  const names = t.groupIds.map(groupName).join(", ")
+  const pct = t.total ? Math.round((t.submitted / t.total) * 100) : 0
+  const cta =
+    t.status === "active"
+      ? { label: "Jonli kuzatish", icon: <Radar size={16} />, variant: "primary" as const }
+      : t.status === "finished"
+        ? { label: "Tahlilni ochish", variant: "secondary" as const }
+        : t.status === "draft"
+          ? { label: "Davom ettirish", variant: "secondary" as const }
+          : null
+
+  return (
+    <article className="rounded-card bg-card p-4 shadow-card">
+      <div className="flex items-start gap-3">
+        <div className="min-w-0 flex-1">
+          <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
+            <StatusBadge status={t.status} />
+            {t.mode === "sheet" && <Badge>Javoblar varag'i</Badge>}
+          </div>
+          <h3 className="text-[17px] font-semibold leading-snug tracking-[-0.01em]">{t.title}</h3>
+          <p className="mt-0.5 text-[13px] text-hint">
+            {t.subject} · {t.questions} savol · {t.durationMin} daq
+          </p>
+          {names && <p className="mt-0.5 truncate text-[13px] text-hint">{names}</p>}
+        </div>
+        <button
+          type="button"
+          aria-label="Boshqa amallar"
+          onClick={onMenu}
+          className="-mr-1.5 -mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-full text-hint transition hover:bg-raised active:bg-raised"
+        >
+          <MoreHorizontal size={20} />
+        </button>
+      </div>
+
+      {t.status === "scheduled" && t.scheduledAt && (
+        <div className="mt-3 flex items-center gap-2 text-sm font-medium text-pen">
+          <CalendarClock size={16} /> {fmtDateTime(t.scheduledAt)} da boshlanadi
+        </div>
+      )}
+
+      {(t.status === "active" || t.status === "finished") && (
+        <div className="mt-3.5">
+          <div className="mb-1.5 flex justify-between text-[13px]">
+            <span className="tabular font-medium">
+              {t.submitted}
+              <span className="text-hint">/{t.total} topshirdi</span>
+            </span>
+            {t.status === "active" ? (
+              <span className="text-hint">{t.closesAt} da yopiladi</span>
+            ) : (
+              <span className="tabular text-hint">
+                o'rtacha <span className="font-semibold text-ink">{t.avg ?? "—"}%</span>
+              </span>
+            )}
+          </div>
+          <Progress value={pct} tone={t.status === "active" ? "primary" : "success"} />
+        </div>
+      )}
+
+      {(cta || t.status === "scheduled") && (
+        <div className="mt-4">
+          {t.status === "scheduled" ? (
+            <Button className="w-full" variant="secondary" loading={starting} onClick={onStart}>
+              <Play size={16} /> Hozir boshlash
+            </Button>
+          ) : (
+            cta && (
+              <Button className="w-full" variant={cta.variant} onClick={onOpen}>
+                {cta.icon} {cta.label}
+              </Button>
+            )
+          )}
+        </div>
+      )}
+    </article>
   )
 }

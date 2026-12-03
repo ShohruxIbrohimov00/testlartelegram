@@ -3,6 +3,8 @@ import ReactDOM from "react-dom/client"
 import { BrowserRouter } from "react-router-dom"
 import App from "./App"
 import { initApp } from "@/lib/init"
+import { Toaster } from "@/components/ui/toast"
+import { Spinner } from "@/components/ui/spinner"
 import "./index.css"
 
 function Root() {
@@ -17,13 +19,18 @@ function Root() {
 
   if (error) {
     return (
-      <div className="grid min-h-dvh place-items-center bg-bg p-8">
-        <div className="max-w-md space-y-3 text-center">
-          <h1 className="text-xl font-bold text-danger">Ilovani yuklab bo'lmadi</h1>
-          <p className="text-hint">{error}</p>
-          <p className="text-sm text-hint">
-            Backend server ishga tushganini tekshiring (port 8080).
-          </p>
+      <div className="grid min-h-dvh place-items-center bg-paper p-8">
+        <div className="max-w-sm text-center">
+          <h1 className="text-[22px] font-bold tracking-[-0.02em]">Ilovani yuklab bo'lmadi</h1>
+          <p className="mt-2 text-hint">{error}</p>
+          <p className="mt-1 text-sm text-hint">Internetni yoki server ishlayotganini tekshiring.</p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="mt-6 h-12 w-full rounded-2xl bg-pen font-semibold text-primary-fg"
+          >
+            Qayta urinish
+          </button>
         </div>
       </div>
     )
@@ -31,11 +38,8 @@ function Root() {
 
   if (!ready) {
     return (
-      <div className="grid min-h-dvh place-items-center bg-bg">
-        <div className="flex flex-col items-center gap-3">
-          <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-          <p className="text-hint">Yuklanmoqda…</p>
-        </div>
+      <div className="grid min-h-dvh place-items-center bg-paper text-pen">
+        <Spinner size={28} />
       </div>
     )
   }
@@ -43,6 +47,7 @@ function Root() {
   return (
     <BrowserRouter>
       <App />
+      <Toaster />
     </BrowserRouter>
   )
 }

@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react"
 import { Navigate, Route, Routes } from "react-router-dom"
 import { AppShell } from "@/components/AppShell"
 import { useSession } from "@/store/session"
+import { Spinner } from "@/components/ui/spinner"
 
 // Sahifalar alohida yuklanadi: o'quvchi o'qituvchi sahifalari kodini yuklamaydi
 const TeacherHome = lazy(() => import("@/pages/teacher/Home").then((m) => ({ default: m.TeacherHome })))
@@ -27,7 +28,7 @@ function RootRedirect() {
 
 export default function App() {
   return (
-    <Suspense fallback={<div className="grid min-h-dvh place-items-center text-hint">Yuklanmoqda…</div>}>
+    <Suspense fallback={<div className="grid min-h-dvh place-items-center text-pen"><Spinner size={26} /></div>}>
     <Routes>
       {/* Test ishlash: to'liq ekran, yon panelsiz */}
       <Route path="/test/:id" element={<TestPage />} />

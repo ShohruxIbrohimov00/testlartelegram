@@ -1,17 +1,20 @@
 import { useEffect, useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
-import { Download, ScanSearch } from "lucide-react"
+import { AlertTriangle, Download, FileQuestion, Inbox } from "lucide-react"
 import { Screen } from "@/components/Screen"
 import { Rich } from "@/components/Rich"
+import { Avatar } from "@/components/Avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardText, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
+import { Row, Section, StatStrip } from "@/components/ui/card"
+import { EmptyState, PageSkeleton } from "@/components/ui/feedback"
+import { SearchInput } from "@/components/ui/input"
+import { Select } from "@/components/ui/select"
+import { toast } from "@/components/ui/toast"
 import * as api from "@/lib/api"
 import type { TestResultsResponse } from "@/lib/api"
 import { fmtClock } from "@/lib/exam"
 import { groupName } from "@/lib/names"
-import type { ResultRow } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 export function TeacherResults() {
@@ -22,6 +25,7 @@ export function TeacherResults() {
   const [error, setError] = useState<string | null>(null)
   const [q, setQ] = useState("")
   const [gid, setGid] = useState("all")
+  const [csv, setCsv] = useState(false)
 
   useEffect(() => {
     api
@@ -32,20 +36,20 @@ export function TeacherResults() {
 
   if (error)
     return (
-      <Screen title="Natijalar">
-        <Card className="py-10 text-center">
-          <CardTitle>{error}</CardTitle>
-          <div className="mt-4">
-            <Button onClick={() => navigate("/teacher")}>Testlarga qaytish</Button>
-          </div>
-        </Card>
+      <Screen back="/teacher">
+        <EmptyState
+          icon={<FileQuestion size={26} />}
+          title="Natijalarni ochib bo'lmadi"
+          text={error}
+          action={<Button onClick={() => navigate("/teacher")}>Testlarga qaytish</Button>}
+        />
       </Screen>
     )
 
   if (!data)
     return (
-      <Screen title="Natijalar">
-        <div className="grid place-items-center py-20 text-hint">Yuklanmoqda…</div>
+      <Screen back="/teacher" title="Natijalar">
+        <PageSkeleton />
       </Screen>
     )
 
@@ -53,189 +57,203 @@ export function TeacherResults() {
 
   if (rows.length === 0)
     return (
-      <Screen title={test.title} subtitle="Natijalar va tahlil">
-        <Card className="space-y-2 py-10 text-center">
-          <CardTitle>Hali hech kim topshirmagan</CardTitle>
-          <CardText>Natijalar paydo bo'lganda tahlil shu yerda chiqadi.</CardText>
-        </Card>
+      <Screen back="/teacher" title={test.title}>
+        <EmptyState
+          icon={<Inbox size={26} />}
+          title="Hali hech kim topshirmagan"
+          text="Birinchi o'quvchi topshirishi bilan tahlil shu yerda paydo bo'ladi."
+        />
       </Screen>
     )
 
   const n = rows.length
-
   const hard = wrongPct
     .map((p, i) => ({ p, i }))
     .filter((x) => x.p >= 60)
     .sort((a, b) => b.p - a.p)
-  const top3 = hard.length ? hard : wrongPct.map((p, i) => ({ p, i })).sort((a, b) => b.p - a.p).slice(0, 3)
+  const focus = hard.length
+    ? hard
+    : wrongPct
+        .map((p, i) => ({ p, i }))
+        .filter((x) => x.p > 0)
+        .sort((a, b) => b.p - a.p)
+        .slice(0, 3)
+  const hardAvg = hard.length ? Math.round(hard.reduce((s, x) => s + x.p, 0) / hard.length) : 0
+  const qList = (xs: { i: number }[]) => xs.map((x) => x.i + 1).join(", ")
 
   const bins = [
-    { label: "90-100%", test: (p: number) => p >= 90 },
-    { label: "80-89%", test: (p: number) => p >= 80 && p < 90 },
-    { label: "70-79%", test: (p: number) => p >= 70 && p < 80 },
-    { label: "60-69%", test: (p: number) => p >= 60 && p < 70 },
-    { label: "50-59%", test: (p: number) => p >= 50 && p < 60 },
-    { label: "0-49%", test: (p: number) => p < 50 },
+    { label: "90–100", test: (p: number) => p >= 90 },
+    { label: "80–89", test: (p: number) => p >= 80 && p < 90 },
+    { label: "70–79", test: (p: number) => p >= 70 && p < 80 },
+    { label: "60–69", test: (p: number) => p >= 60 && p < 70 },
+    { label: "50–59", test: (p: number) => p >= 50 && p < 60 },
+    { label: "0–49", test: (p: number) => p < 50 },
   ].map((b) => ({ label: b.label, count: rows.filter((r) => b.test(r.pct)).length }))
   const maxBin = Math.max(1, ...bins.map((b) => b.count))
 
   const filtered = rows.filter(
     (r) =>
-      (gid === "all" || r.student.groupId === gid) &&
-      r.student.name.toLowerCase().includes(q.trim().toLowerCase()),
+      (gid === "all" || r.student.groupId === gid) && r.student.name.toLowerCase().includes(q.trim().toLowerCase()),
   )
 
-  const stats = [
-    { label: "Topshirdi", value: `${n}/${test.total}` },
-    { label: "O'rtacha", value: `${avg}%` },
-    { label: "Eng yuqori", value: `${best}%` },
-    { label: "O'rtacha vaqt", value: fmtClock(avgSec) },
-  ]
-
-  const downloadCsv = () => {
-    api.downloadResultsCsv(id).catch((e) => alert(e?.message || "CSV yuklab bo'lmadi"))
+  const downloadCsv = async () => {
+    setCsv(true)
+    try {
+      await api.downloadResultsCsv(id)
+      toast.success("Jadval yuklab olindi")
+    } catch (e: any) {
+      toast.error("Jadvalni yuklab bo'lmadi", e?.message)
+    } finally {
+      setCsv(false)
+    }
   }
 
   return (
     <Screen
+      back="/teacher"
       title={test.title}
-      subtitle="Natijalar va tahlil"
+      subtitle={test.status === "active" ? "Test hali davom etmoqda: bu oraliq natija." : `${test.subject} · ${test.questions} savol`}
       actions={
-        <div className="flex items-center gap-2">
-          {test.status === "active" && <Badge tone="warning">Oraliq natija</Badge>}
-          <Button variant="outline" onClick={downloadCsv}>
-            <Download size={18} /> CSV
-          </Button>
-        </div>
+        <Button size="icon" variant="secondary" aria-label="CSV jadvalni yuklab olish" loading={csv} onClick={downloadCsv}>
+          <Download size={18} />
+        </Button>
       }
     >
-      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {stats.map((s) => (
-          <Card key={s.label}>
-            <CardText>{s.label}</CardText>
-            <p className="mt-1 text-3xl font-bold">{s.value}</p>
-          </Card>
-        ))}
-      </section>
+      <StatStrip
+        items={[
+          { label: "Topshirdi", value: `${n}/${test.total}` },
+          { label: "O'rtacha", value: `${avg}%` },
+          { label: "Eng yuqori", value: `${best}%`, tone: "green" },
+          { label: "Vaqt", value: fmtClock(avgSec) },
+        ]}
+      />
 
-      <Card className="space-y-4 border-2 border-primary/30">
-        <div className="flex items-center gap-2">
-          <ScanSearch className="text-primary" />
-          <CardTitle>Rentgen tahlili</CardTitle>
+      {/* Rentgen: qaysi savollarni darsda qayta tushuntirish kerak */}
+      <section className="overflow-hidden rounded-card bg-card shadow-card">
+        <div className="p-5 pb-4">
+          <h2 className="text-[13px] font-semibold text-hint">Rentgen tahlili</h2>
+          <p className="mt-2 text-[19px] font-semibold leading-snug tracking-[-0.015em] text-balance">
+            {hard.length > 0 ? (
+              <>
+                O'quvchilarning <span className="marker">{hardAvg}%</span> i{" "}
+                <span className="marker">{qList(hard)}-savol</span>da xato qildi. Darsda shularni yechib bering.
+              </>
+            ) : focus.length > 0 ? (
+              <>
+                Eng ko'p xato <span className="marker">{qList(focus)}-savol</span>larda. Ko'pchilik qolganini yaxshi bajardi.
+              </>
+            ) : (
+              <>Hech kim xato qilmadi: barcha savollarga to'g'ri javob berildi.</>
+            )}
+          </p>
         </div>
-        <p className="text-base">
-          Ustoz, o'quvchilaringizning{" "}
-          {hard.length > 0 ? (
-            <>
-              <b>{Math.round(hard.reduce((s, x) => s + x.p, 0) / hard.length)}%</b> i{" "}
-              <b>{hard.map((x) => `${x.i + 1}-`).join(", ")}savol</b>da xato qildi.
-            </>
-          ) : (
-            <>
-              eng ko'p xato qilgani <b>{top3.map((x) => `${x.i + 1}-`).join(", ")}savol</b>lar.
-            </>
-          )}{" "}
-          Darsda faqat shularni doskada yechib bering.
-        </p>
 
-        <div className="flex h-36 items-end gap-1">
-          {wrongPct.map((p, i) => (
-            <div key={i} className="flex flex-1 flex-col items-center gap-1">
-              <span className="hidden text-[10px] text-hint md:block">{p}</span>
-              <div
-                className={cn("w-full rounded-t-md", p >= 60 ? "bg-danger" : p >= 35 ? "bg-warning" : "bg-primary/60")}
-                style={{ height: `${Math.max(4, p) * 1.1}px` }}
-              />
-              <span className="text-[10px] text-hint">{i + 1}</span>
-            </div>
-          ))}
+        <div className="no-scrollbar overflow-x-auto px-5">
+          <div className="flex h-32 min-w-full items-end gap-1" style={{ width: Math.max(100, wrongPct.length * 22) }}>
+            {wrongPct.map((p, i) => (
+              <div key={i} className="flex h-full min-w-[16px] flex-1 flex-col items-center justify-end gap-1">
+                <div
+                  className={cn(
+                    "w-full rounded-t-[5px]",
+                    p >= 60 ? "bg-danger" : p >= 35 ? "bg-warning/70" : "bg-line",
+                  )}
+                  style={{ height: `${Math.max(4, p)}%` }}
+                  title={`${i + 1}-savol: ${p}% xato`}
+                />
+                <span className={cn("tabular text-[10px]", p >= 60 ? "font-bold text-danger" : "text-hint")}>{i + 1}</span>
+              </div>
+            ))}
+          </div>
         </div>
-        <p className="text-xs text-hint">Ustunlar: har bir savolda xato qilganlar foizi. Qizil: 60% dan yuqori.</p>
+        <p className="px-5 pb-4 pt-2 text-xs text-hint">Har bir ustun: shu savolda xato qilganlar ulushi. Qizil — 60% dan ko'p.</p>
 
-        {bank.length > 0 && (
-          <div className="grid gap-2 md:grid-cols-2">
-            {top3.map((x) => (
-              <div key={x.i} className="rounded-xl bg-surface p-3">
-                <p className="mb-1 text-xs font-semibold text-danger">
-                  {x.i + 1}-savol · {x.p}% xato
+        {bank.length > 0 && focus.length > 0 && (
+          <div className="space-y-2 border-t border-line p-4">
+            {focus.map((x) => (
+              <div key={x.i} className="rounded-2xl bg-raised p-3.5">
+                <p className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-danger">
+                  <AlertTriangle size={13} /> {x.i + 1}-savol · {x.p}% xato
                 </p>
-                <Rich className="text-sm">{bank[x.i]?.text ?? ""}</Rich>
+                <Rich className="text-[15px]">{bank[x.i]?.text ?? ""}</Rich>
               </div>
             ))}
           </div>
         )}
-      </Card>
+      </section>
 
-      <Card className="space-y-3">
-        <CardTitle className="text-base">Ballar taqsimoti</CardTitle>
-        {bins.map((b) => (
-          <div key={b.label} className="flex items-center gap-3">
-            <span className="w-20 text-sm text-hint">{b.label}</span>
-            <div className="h-5 flex-1 overflow-hidden rounded-full bg-hint/15">
-              <div className="h-full rounded-full bg-primary" style={{ width: `${(b.count / maxBin) * 100}%` }} />
+      <Section title="Ballar taqsimoti">
+        <div className="space-y-2.5 p-4">
+          {bins.map((b) => (
+            <div key={b.label} className="flex items-center gap-3">
+              <span className="tabular w-14 text-[13px] text-hint">{b.label}</span>
+              <div className="h-6 flex-1 overflow-hidden rounded-lg bg-raised">
+                <div
+                  className="h-full rounded-lg bg-pen/80"
+                  style={{ width: `${(b.count / maxBin) * 100}%` }}
+                />
+              </div>
+              <span className="tabular w-6 text-right text-sm font-semibold">{b.count}</span>
             </div>
-            <span className="w-8 text-right text-sm font-semibold">{b.count}</span>
-          </div>
-        ))}
-      </Card>
+          ))}
+        </div>
+      </Section>
 
-      <Card className="space-y-3 p-0">
-        <div className="flex flex-col gap-2 p-4 md:flex-row md:items-center md:justify-between">
-          <CardTitle className="text-base">O'quvchilar ({filtered.length})</CardTitle>
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <Input className="h-10 sm:w-56" placeholder="Ism bo'yicha qidirish" value={q} onChange={(e) => setQ(e.target.value)} />
-            <select
+      <section className="space-y-3">
+        <h2 className="px-1 text-[13px] font-semibold text-hint">O'quvchilar · {filtered.length}</h2>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <SearchInput className="flex-1" value={q} onChange={setQ} placeholder="Ism bo'yicha qidirish" />
+          {test.groupIds.length > 1 && (
+            <Select
+              className="h-11 sm:w-52"
+              title="Guruh bo'yicha"
               value={gid}
-              onChange={(e) => setGid(e.target.value)}
-              className="h-10 rounded-xl border border-border bg-bg px-3 text-sm"
-            >
-              <option value="all">Barcha guruhlar</option>
-              {test.groupIds.map((g) => (
-                <option key={g} value={g}>
-                  {groupName(g)}
-                </option>
-              ))}
-            </select>
-          </div>
+              onChange={setGid}
+              options={[{ value: "all", label: "Barcha guruhlar" }, ...test.groupIds.map((g) => ({ value: g, label: groupName(g) }))]}
+            />
+          )}
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-left text-sm">
-            <thead className="border-y border-border text-hint">
-              <tr>
-                <th className="px-4 py-2">#</th>
-                <th className="px-4 py-2">Ism</th>
-                <th className="px-4 py-2">Guruh</th>
-                <th className="px-4 py-2">Natija</th>
-                <th className="px-4 py-2">Vaqt</th>
-                <th className="px-4 py-2">Chiqib ketgan</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {filtered.map((r: ResultRow, idx: number) => (
-                <tr key={r.student.id}>
-                  <td className="px-4 py-2.5 text-hint">{idx + 1}</td>
-                  <td className="px-4 py-2.5 font-medium">
-                    <button
-                      className="text-left text-primary hover:underline"
-                      onClick={() => navigate(`/teacher/students/${r.student.id}`)}
-                    >
-                      {r.student.name}
-                    </button>
-                  </td>
-                  <td className="px-4 py-2.5 text-hint">{groupName(r.student.groupId)}</td>
-                  <td className="px-4 py-2.5">
-                    <Badge tone={r.pct >= 80 ? "success" : r.pct >= 60 ? "primary" : r.pct >= 40 ? "warning" : "danger"}>
-                      {r.correct}/{r.total} · {r.pct}%
+        <Section>
+          {filtered.map((r, idx) => (
+            <Row
+              key={r.student.id}
+              onClick={() => navigate(`/teacher/students/${r.student.id}`)}
+              leading={
+                <div className="flex items-center gap-2">
+                  <span className="tabular w-5 text-right text-[13px] text-hint">{idx + 1}</span>
+                  <Avatar name={r.student.name} size={36} />
+                </div>
+              }
+              title={r.student.name}
+              subtitle={
+                <span className="flex items-center gap-1.5">
+                  {fmtClock(r.seconds)} · {groupName(r.student.groupId)}
+                  {r.left > 0 && (
+                    <Badge tone="warning" className="py-0.5">
+                      {r.left}× chiqdi
                     </Badge>
-                  </td>
-                  <td className="px-4 py-2.5 tabular-nums">{fmtClock(r.seconds)}</td>
-                  <td className="px-4 py-2.5">{r.left > 0 ? <Badge tone="warning">{r.left} marta</Badge> : "—"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Card>
+                  )}
+                </span>
+              }
+              trailing={
+                <div>
+                  <p
+                    className={cn(
+                      "tabular font-bold",
+                      r.pct >= 80 ? "text-success" : r.pct >= 60 ? "text-ink" : r.pct >= 40 ? "text-warning" : "text-danger",
+                    )}
+                  >
+                    {r.pct}%
+                  </p>
+                  <p className="tabular text-xs text-hint">
+                    {r.correct}/{r.total}
+                  </p>
+                </div>
+              }
+            />
+          ))}
+          {filtered.length === 0 && <p className="p-6 text-center text-sm text-hint">Hech kim topilmadi.</p>}
+        </Section>
+      </section>
     </Screen>
   )
 }

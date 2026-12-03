@@ -1,16 +1,19 @@
 import { useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
-import { CalendarClock, Check, Rocket, Save, Users } from "lucide-react"
+import { CalendarClock, Rocket, Save } from "lucide-react"
 import { Screen } from "@/components/Screen"
-import { Badge } from "@/components/ui/badge"
+import { Avatar } from "@/components/Avatar"
 import { Button } from "@/components/ui/button"
-import { Card, CardText, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Switch } from "@/components/ui/switch"
-import { Tabs } from "@/components/ui/tabs"
+import { Section } from "@/components/ui/card"
+import { EmptyState } from "@/components/ui/feedback"
+import { Field, Input } from "@/components/ui/input"
+import { Checkbox, Switch } from "@/components/ui/switch"
+import { ChoiceChips, Tabs } from "@/components/ui/tabs"
+import { toast } from "@/components/ui/toast"
 import { fmtDateTime, hhmm, toLocalInput } from "@/lib/exam"
 import type { Test } from "@/lib/types"
 import { cn } from "@/lib/utils"
+import { haptic } from "@/lib/telegram"
 import { useDraft } from "@/store/draft"
 import { useMyGroups } from "@/store/teacherData"
 import { useTests } from "@/store/tests"
@@ -22,31 +25,34 @@ export function Launch() {
   const draft = useDraft()
   const groups = useMyGroups()
   const addTest = useTests((s) => s.addTest)
+  const bot = useTests((s) => s.botUsername)
 
   const isSheet = draft.mode === "sheet"
   const qCount = isSheet ? draft.sheetKeys.length : draft.questions.length
 
   const [selected, setSelected] = useState<string[]>([])
   const [duration, setDuration] = useState(30)
+  const [custom, setCustom] = useState(false)
   const [antiCheat, setAntiCheat] = useState(!isSheet)
   const [when, setWhen] = useState<"now" | "later">("now")
   const [local, setLocal] = useState(() => toLocalInput(Date.now() + 60 * 60000))
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState<"start" | "draft" | null>(null)
 
   if (qCount === 0)
     return (
-      <Screen title="Testni boshlash">
-        <Card className="space-y-3 py-10 text-center">
-          <CardTitle>Avval test yarating</CardTitle>
-          <CardText>Hali savollar yo'q.</CardText>
-          <div>
-            <Button onClick={() => navigate("/teacher/new")}>Test yaratish</Button>
-          </div>
-        </Card>
+      <Screen back="/teacher">
+        <EmptyState
+          title="Avval test yarating"
+          text="Hali savollar yo'q."
+          action={<Button onClick={() => navigate("/teacher/new")}>Test yaratish</Button>}
+        />
       </Screen>
     )
 
-  const toggle = (id: string) => setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))
+  const toggle = (id: string) => {
+    haptic.select()
+    setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))
+  }
   const chosen = groups.filter((g) => selected.includes(g.id))
   const totalStudents = chosen.reduce((s, g) => s + g.students, 0)
   const safeDuration = Math.max(5, Math.min(180, Number.isFinite(duration) ? duration : 30))
@@ -80,19 +86,20 @@ export function Launch() {
   }
 
   const saveDraft = async () => {
-    setLoading(true)
+    setLoading("draft")
     try {
       const { bank, sheet } = payload()
       await addTest({ ...base(), id: "" } as Test, bank, sheet, draft.draftId ?? undefined)
+      toast.success("Qoralamaga saqlandi")
       finishUp("/teacher")
     } catch (e: any) {
-      alert(e?.message || "Saqlashda xatolik")
-      setLoading(false)
+      toast.error("Saqlab bo'lmadi", e?.message)
+      setLoading(null)
     }
   }
 
   const start = async () => {
-    setLoading(true)
+    setLoading("start")
     try {
       const { bank, sheet } = payload()
       const t: Test = {
@@ -104,171 +111,178 @@ export function Launch() {
         closesAt: closes,
       } as Test
       const created = await addTest(t, bank, sheet, draft.draftId ?? undefined)
+      if (when === "now") toast.success("Test boshlandi", `${chosen.length} ta guruhga post yuborildi`)
+      else toast.success("Test rejalashtirildi", fmtDateTime(scheduledMs))
       finishUp(when === "now" ? `/teacher/radar/${created.id}` : "/teacher")
     } catch (e: any) {
-      alert(e?.message || "Boshlashda xatolik")
-      setLoading(false)
+      toast.error("Testni boshlab bo'lmadi", e?.message)
+      setLoading(null)
     }
   }
 
   const canStart = selected.length > 0 && (when === "now" || laterOk) && !loading
 
   return (
-    <Screen title="Testni boshlash" subtitle={`${draft.title || "Nomsiz test"} · ${qCount} ta savol`}>
-      <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
-        <div className="space-y-4">
-          <Card className="space-y-3">
-            <div>
-              <CardTitle className="text-base">Qaysi guruhlar uchun?</CardTitle>
-              <CardText>
-                Bir nechtasini tanlang. Test shu guruhlardan kamida bittasida a'zo har bir o'quvchiga ochiladi.
-              </CardText>
-            </div>
-            {groups.length === 0 ? (
-              <div className="rounded-xl bg-surface p-4 text-center">
-                <CardText>Hali guruh ulanmagan. Avval botni guruhingizga qo'shing.</CardText>
-                <Link to="/teacher/groups" className="mt-2 inline-block font-semibold text-primary">
-                  Guruhlar sahifasi
-                </Link>
-              </div>
+    <Screen
+      back="/teacher/edit"
+      title="Boshlash"
+      subtitle={`${draft.title || "Nomsiz test"} · ${qCount} ta savol`}
+      bottom={
+        <div className="flex gap-2">
+          <Button
+            size="lg"
+            variant="quiet"
+            className="w-auto shrink-0 px-4"
+            aria-label="Qoralamaga saqlash"
+            loading={loading === "draft"}
+            disabled={!!loading}
+            onClick={saveDraft}
+          >
+            <Save size={18} />
+          </Button>
+          <Button size="lg" className="flex-1" disabled={!canStart} loading={loading === "start"} onClick={start}>
+            {when === "now" ? (
+              <>
+                <Rocket size={19} /> Testni boshlash
+              </>
             ) : (
-              <div className="grid gap-2 sm:grid-cols-2">
-                {groups.map((g) => {
-                  const on = selected.includes(g.id)
-                  return (
-                    <button
-                      key={g.id}
-                      onClick={() => toggle(g.id)}
-                      className={cn(
-                        "flex items-center gap-3 rounded-2xl border-2 p-3 text-left transition",
-                        on ? "border-primary bg-primary/10" : "border-border",
-                      )}
-                    >
-                      <span
-                        className={cn(
-                          "grid h-6 w-6 shrink-0 place-items-center rounded-md border",
-                          on ? "border-primary bg-primary text-primary-fg" : "border-border",
-                        )}
-                      >
-                        {on && <Check size={16} />}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate font-semibold">{g.name}</span>
-                        <span className="text-xs text-hint">{g.subject}</span>
-                      </span>
-                      <Badge tone="primary">
-                        <Users size={12} className="mr-1" />
-                        {g.students}
-                      </Badge>
-                    </button>
-                  )
-                })}
-              </div>
+              <>
+                <CalendarClock size={19} /> Rejalashtirish
+              </>
             )}
-            <CardText>
-              Jami: {chosen.length} ta guruh, {totalStudents} ta o'quvchi. Ikki guruhda bo'lgan o'quvchi bir marta
-              hisoblanadi.
-            </CardText>
-          </Card>
+          </Button>
+        </div>
+      }
+    >
+      <Section
+        title="Qaysi guruhlarga?"
+        footer={
+          selected.length
+            ? `${chosen.length} ta guruh, ${totalStudents} ta o'quvchi. Ikki guruhda bo'lgan o'quvchi bir marta hisoblanadi.`
+            : "Kamida bitta guruhni tanlang."
+        }
+      >
+        {groups.length === 0 ? (
+          <div className="p-5 text-center">
+            <p className="text-sm text-hint">Hali guruh ulanmagan. Avval botni guruhingizga qo'shing.</p>
+            <Link to="/teacher/groups" className="mt-2 inline-block text-sm font-semibold text-pen">
+              Guruh ulash
+            </Link>
+          </div>
+        ) : (
+          groups.map((g) => {
+            const on = selected.includes(g.id)
+            return (
+              <button
+                key={g.id}
+                type="button"
+                role="checkbox"
+                aria-checked={on}
+                onClick={() => toggle(g.id)}
+                className={cn(
+                  "relative flex w-full items-center gap-3 px-4 py-3 text-left transition-colors active:bg-raised",
+                  "[&:not(:last-child)]:after:absolute [&:not(:last-child)]:after:bottom-0 [&:not(:last-child)]:after:left-[52px] [&:not(:last-child)]:after:right-0 [&:not(:last-child)]:after:h-px [&:not(:last-child)]:after:bg-line",
+                )}
+              >
+                <Checkbox checked={on} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-medium">{g.name}</span>
+                  <span className="block text-[13px] text-hint">{g.subject}</span>
+                </span>
+                <span className="tabular text-sm text-hint">{g.students} ta</span>
+              </button>
+            )
+          })
+        )}
+      </Section>
 
-          <Card className="space-y-3">
-            <CardTitle className="text-base">Qachon boshlanadi?</CardTitle>
-            <Tabs
-              value={when}
-              onChange={setWhen}
-              items={[
-                { value: "now", label: "Hozir" },
-                { value: "later", label: "Keyinroq", icon: <CalendarClock size={16} /> },
-              ]}
-            />
-            {when === "later" && (
-              <div className="space-y-2">
-                <Input type="datetime-local" value={local} onChange={(e) => setLocal(e.target.value)} />
-                {!laterOk && <p className="text-sm text-danger">Boshlanish vaqti kelajakda bo'lishi kerak.</p>}
-                <CardText>Vaqti kelganda bot guruhlarga postni o'zi tashlaydi.</CardText>
-              </div>
-            )}
-          </Card>
+      <Section title="Qachon?">
+        <div className="space-y-3 p-3">
+          <Tabs
+            value={when}
+            onChange={setWhen}
+            items={[
+              { value: "now", label: "Hozir" },
+              { value: "later", label: "Keyinroq" },
+            ]}
+          />
+          {when === "later" && (
+            <Field
+              error={!laterOk ? "Boshlanish vaqti kelajakda bo'lishi kerak." : undefined}
+              hint="Vaqti kelganda bot guruhlarga postni o'zi yuboradi."
+            >
+              <Input type="datetime-local" value={local} onChange={(e) => setLocal(e.target.value)} aria-invalid={!laterOk} />
+            </Field>
+          )}
+        </div>
+      </Section>
 
-          <Card className="space-y-3">
-            <CardTitle className="text-base">Qancha vaqt beriladi?</CardTitle>
-            <div className="flex flex-wrap gap-2">
-              {DURATIONS.map((d) => (
-                <button
-                  key={d}
-                  onClick={() => setDuration(d)}
-                  className={cn(
-                    "rounded-full px-4 py-2 text-sm font-semibold",
-                    safeDuration === d ? "bg-primary text-primary-fg" : "bg-hint/15 text-hint",
-                  )}
-                >
-                  {d} daq
-                </button>
-              ))}
-            </div>
-            <div className="flex items-center gap-3">
+      <Section title="Qancha vaqt?" footer={`Test ${closes} da hamma uchun bir vaqtda yopiladi.`}>
+        <div className="space-y-3 p-3">
+          <ChoiceChips
+            options={[...DURATIONS, -1]}
+            value={custom ? -1 : safeDuration}
+            onChange={(d) => {
+              if (d === -1) setCustom(true)
+              else {
+                setCustom(false)
+                setDuration(d)
+              }
+            }}
+            render={(d) => (d === -1 ? "Boshqa" : `${d} daq`)}
+          />
+          {custom && (
+            <Field hint="5 dan 180 daqiqagacha">
               <Input
                 type="number"
-                className="w-32"
+                inputMode="numeric"
                 min={5}
                 max={180}
+                autoFocus
                 value={duration}
                 onChange={(e) => setDuration(Number(e.target.value))}
               />
-              <span className="text-sm text-hint">daqiqa (5-180)</span>
-            </div>
-          </Card>
-
-          <Card className="divide-y divide-border p-0">
-            <div className="flex items-center justify-between gap-4 p-4">
-              <div>
-                <p className="font-semibold">Anti-cheat</p>
-                <p className="text-sm text-hint">
-                  {isSheet
-                    ? "Javoblar varag'i rejimida savollar rasmda, shuning uchun aralashtirib bo'lmaydi."
-                    : "Savol va variantlar tartibi har bir o'quvchida har xil. Telegramdan chiqish sanaladi."}
-                </p>
-              </div>
-              <Switch checked={antiCheat && !isSheet} disabled={isSheet} onChange={setAntiCheat} />
-            </div>
-          </Card>
+            </Field>
+          )}
         </div>
+      </Section>
 
-        <div className="space-y-4">
-          <Card className="space-y-3 lg:sticky lg:top-6">
-            <CardTitle className="text-base">Guruhga tushadigan post</CardTitle>
-            <div className="rounded-2xl bg-surface p-4 text-sm leading-relaxed">
-              <p className="font-bold">
-                🔥 DIQQAT! &quot;{draft.title || "Nomsiz test"}&quot; bo'yicha TEST BOSHLANDI!
-              </p>
-              <p className="mt-2">👥 Guruh: {chosen.length ? chosen.map((g) => g.name).join(", ") : "—"}</p>
+      <Section
+        footer={
+          isSheet
+            ? "Javoblar varag'i rejimida savollar rasmda, shuning uchun aralashtirib bo'lmaydi."
+            : "Har bir o'quvchida savol va variantlar tartibi har xil bo'ladi. Telegramdan chiqib ketish sanaladi."
+        }
+      >
+        <div className="flex items-center justify-between gap-4 px-4 py-3">
+          <span className="font-medium">Anti-cheat</span>
+          <Switch checked={antiCheat && !isSheet} disabled={isSheet} onChange={setAntiCheat} label="Anti-cheat" />
+        </div>
+      </Section>
+
+      {/* Guruhga tushadigan post — Telegram xabari ko'rinishida */}
+      <section className="space-y-2">
+        <h2 className="px-1 text-[13px] font-semibold text-hint">Guruhda shunday ko'rinadi</h2>
+        <div className="rounded-card bg-[#a9c3d8] p-3 dark:bg-[#0f1a24]" style={{ backgroundImage: "radial-gradient(rgba(255,255,255,.12) 1px, transparent 1px)", backgroundSize: "14px 14px" }}>
+          <div className="flex items-end gap-2">
+            <Avatar name={bot || "Bot"} size={32} />
+            <div className="max-w-[86%] rounded-[18px] rounded-bl-md bg-card px-3.5 pb-2 pt-2.5 text-[15px] leading-snug shadow-sm">
+              <p className="text-[13px] font-semibold text-pen">{bot || "TestMarkaz bot"}</p>
+              <p className="mt-0.5 font-semibold">🔥 "{draft.title || "Nomsiz test"}" bo'yicha test boshlandi!</p>
+              <p className="mt-1.5">👥 {chosen.length ? chosen.map((g) => g.name).join(", ") : "Guruh tanlanmagan"}</p>
               {when === "later" && laterOk && <p>🗓 Boshlanish: {fmtDateTime(scheduledMs)}</p>}
               <p>
-                ⏳ Vaqt: {safeDuration} daqiqa ({closes} da avtomat yopiladi)
+                ⏳ {safeDuration} daqiqa, {closes} da yopiladi
               </p>
-              <p>📝 Savollar soni: {qCount} ta</p>
-              <div className="mt-3 rounded-xl bg-primary py-2 text-center font-semibold text-primary-fg">
-                🏁 TESTGA KIRISH
-              </div>
+              <p>📝 {qCount} ta savol</p>
+              <p className="mt-1 text-right text-[11px] text-hint">{hhmm(new Date(startMs || Date.now()))}</p>
             </div>
-            <CardText>Post tanlangan guruhlarning har biriga alohida tashlanadi.</CardText>
-            <Button size="lg" disabled={!canStart} onClick={start}>
-              {when === "now" ? (
-                <>
-                  <Rocket size={20} /> {loading ? "Yaratilmoqda…" : "Testni boshlash"}
-                </>
-              ) : (
-                <>
-                  <CalendarClock size={20} /> {loading ? "Yaratilmoqda…" : "Rejalashtirish"}
-                </>
-              )}
-            </Button>
-            <Button variant="outline" disabled={loading} onClick={saveDraft}>
-              <Save size={18} /> Qoralamaga saqlash
-            </Button>
-          </Card>
+          </div>
+          <div className="ml-10 mt-1 max-w-[86%] rounded-xl bg-card/70 py-2 text-center text-sm font-semibold text-pen backdrop-blur">
+            Testga kirish
+          </div>
         </div>
-      </div>
+      </section>
     </Screen>
   )
 }

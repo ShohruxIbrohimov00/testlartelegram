@@ -1,34 +1,82 @@
-import type { ReactNode } from "react"
-import { motion } from "motion/react"
+import { useEffect, type ReactNode } from "react"
+import { useNavigate } from "react-router-dom"
+import { ChevronLeft } from "lucide-react"
+import { cn } from "@/lib/utils"
+import { haptic, tgBackButton } from "@/lib/telegram"
+
+/** Telegram ichida tizimning "Orqaga" tugmasini, brauzerda o'zimiznikini ishlatamiz */
+export function useBack(to?: string | true) {
+  const navigate = useNavigate()
+  const bb = tgBackButton()
+  useEffect(() => {
+    if (!to || !bb) return
+    const go = () => (to === true ? navigate(-1) : navigate(to))
+    bb.onClick(go)
+    bb.show()
+    return () => {
+      bb.offClick(go)
+      bb.hide()
+    }
+  }, [to, bb, navigate])
+  return { native: !!bb, go: () => (to === true ? navigate(-1) : to && navigate(to)) }
+}
 
 export function Screen({
   title,
   subtitle,
+  back,
   actions,
+  bottom,
   children,
+  className,
 }: {
-  title?: string
-  subtitle?: string
+  title?: ReactNode
+  subtitle?: ReactNode
+  /** Orqaga qaytish manzili; true — tarix bo'yicha */
+  back?: string | true
   actions?: ReactNode
+  /** Pastda yopishib turadigan asosiy harakat(lar) */
+  bottom?: ReactNode
   children: ReactNode
+  className?: string
 }) {
+  const { native, go } = useBack(back)
+
   return (
-    <motion.div
-      className="mx-auto flex w-full max-w-6xl flex-col gap-5 p-4 md:p-6 lg:p-8"
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.2 }}
-    >
-      {(title || actions) && (
-        <header className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            {title && <h1 className="text-2xl font-bold md:text-3xl">{title}</h1>}
-            {subtitle && <p className="mt-1 text-sm text-hint">{subtitle}</p>}
+    <div className={cn("mx-auto flex w-full max-w-[640px] flex-col", bottom && "pb-28")}>
+      {(title || actions || (back && !native)) && (
+        <header className="px-4 pb-4 pt-4">
+          {back && !native && (
+            <button
+              type="button"
+              onClick={() => {
+                haptic.tap()
+                go()
+              }}
+              className="-ml-2 mb-1 flex h-9 items-center gap-0.5 rounded-full pl-1 pr-3 text-[15px] font-medium text-pen transition hover:bg-pen-soft"
+            >
+              <ChevronLeft size={22} />
+              Orqaga
+            </button>
+          )}
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              {title && (
+                <h1 className="text-[28px] font-bold leading-[1.1] tracking-[-0.03em] text-balance">{title}</h1>
+              )}
+              {subtitle && <p className="mt-1.5 text-[15px] leading-snug text-hint">{subtitle}</p>}
+            </div>
+            {actions && <div className="flex shrink-0 items-center gap-2 pt-0.5">{actions}</div>}
           </div>
-          {actions}
         </header>
       )}
-      {children}
-    </motion.div>
+      <div className={cn("flex flex-col gap-5 px-4 pb-6", className)}>{children}</div>
+
+      {bottom && (
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/90 backdrop-blur-xl">
+          <div className="safe-bottom mx-auto flex max-w-[640px] flex-col gap-2 px-4 pt-3">{bottom}</div>
+        </div>
+      )}
+    </div>
   )
 }

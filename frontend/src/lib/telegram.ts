@@ -16,6 +16,13 @@ interface TgWebApp {
   setHeaderColor?: (c: string) => void
   setBackgroundColor?: (c: string) => void
   disableVerticalSwipes?: () => void
+  onEvent?: (e: string, cb: () => void) => void
+  BackButton?: {
+    show: () => void
+    hide: () => void
+    onClick: (cb: () => void) => void
+    offClick: (cb: () => void) => void
+  }
   HapticFeedback?: {
     impactOccurred: (s: "light" | "medium" | "heavy") => void
     notificationOccurred: (t: "error" | "success" | "warning") => void
@@ -69,6 +76,8 @@ export async function initTelegram(): Promise<Session> {
   const wa = window.Telegram?.WebApp
 
   if (wa && wa.initData) {
+    applyTheme(wa.colorScheme)
+    wa.onEvent?.("themeChanged", () => applyTheme(window.Telegram?.WebApp?.colorScheme ?? "light"))
     wa.ready()
     wa.expand()
     wa.disableVerticalSwipes?.()
@@ -81,6 +90,11 @@ export async function initTelegram(): Promise<Session> {
       mockRole: null,
     }
   }
+
+  // Brauzerda: tizim temasiga ergashamiz
+  const mq = window.matchMedia?.("(prefers-color-scheme: dark)")
+  applyTheme(mq?.matches ? "dark" : "light")
+  mq?.addEventListener?.("change", (e) => applyTheme(e.matches ? "dark" : "light"))
 
   // Brauzerda ishlab chiqish rejimi: ?role=teacher|student&test=12
   const q = new URLSearchParams(window.location.search)
@@ -98,4 +112,23 @@ export const haptic = {
   select: () => window.Telegram?.WebApp?.HapticFeedback?.selectionChanged(),
   success: () => window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred("success"),
   error: () => window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred("error"),
+  warning: () => window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred("warning"),
 }
+
+/** Ilova temasini qo'llaydi va Telegram sarlavha/fon rangini moslaydi */
+export function applyTheme(scheme: "light" | "dark") {
+  const root = document.documentElement
+  root.dataset.theme = scheme
+  const css = getComputedStyle(root)
+  const paper = css.getPropertyValue("--c-paper").trim()
+  const wa = window.Telegram?.WebApp
+  try {
+    wa?.setHeaderColor?.(paper)
+    wa?.setBackgroundColor?.(paper)
+  } catch {
+    /* eski Telegram versiyalari */
+  }
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", paper)
+}
+
+export const tgBackButton = () => window.Telegram?.WebApp?.initData ? window.Telegram.WebApp.BackButton : undefined

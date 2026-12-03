@@ -5,10 +5,14 @@ const map: Record<TestStatus, { label: string; tone: "success" | "neutral" | "wa
   active: { label: "Faol", tone: "success" },
   finished: { label: "Yakunlangan", tone: "neutral" },
   draft: { label: "Qoralama", tone: "warning" },
-  scheduled: { label: "Rejalashtirilgan", tone: "primary" },
+  scheduled: { label: "Rejada", tone: "primary" },
 }
 
 export function StatusBadge({ status }: { status: TestStatus }) {
   const s = map[status]
-  return <Badge tone={s.tone}>{s.label}</Badge>
+  return (
+    <Badge tone={s.tone} dot={status === "active"}>
+      {s.label}
+    </Badge>
+  )
 }

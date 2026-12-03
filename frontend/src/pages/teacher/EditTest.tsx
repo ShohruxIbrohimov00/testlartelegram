@@ -3,13 +3,14 @@ import { ArrowRight, Minus, Plus, Trash2 } from "lucide-react"
 import { Screen } from "@/components/Screen"
 import { Rich } from "@/components/Rich"
 import { Badge } from "@/components/ui/badge"
+import { Bubble } from "@/components/ui/bubble"
 import { Button } from "@/components/ui/button"
-import { Card, CardText, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
+import { Field, Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { LETTERS } from "@/lib/exam"
 import type { Question } from "@/lib/types"
 import { cn } from "@/lib/utils"
+import { haptic } from "@/lib/telegram"
 import { useDraft } from "@/store/draft"
 
 const pad4 = (o: string[]) => Array.from({ length: 4 }, (_, k) => o[k] ?? "")
@@ -63,124 +64,147 @@ export function EditTest() {
 
   return (
     <Screen
-      title="Tekshirish va tahrirlash"
-      subtitle={isSheet ? "Varaq va kalitlarni tekshiring" : "Savollarni ko'zdan kechiring, kerakli joyni tuzating"}
-      actions={
-        <Button disabled={invalid > 0} onClick={next}>
-          Davom etish <ArrowRight size={18} />
-        </Button>
+      back="/teacher/new"
+      title="Tekshirish"
+      subtitle={isSheet ? "Varaq va kalitlarni ko'zdan kechiring." : "Savollarni ko'zdan kechiring, kerak joyini tuzating."}
+      bottom={
+        <>
+          {invalid > 0 && (
+            <p className="text-center text-[13px] font-medium text-warning">
+              {invalid} ta {isSheet ? "kalit" : "savol"} to'ldirilmagan
+            </p>
+          )}
+          <Button size="lg" disabled={invalid > 0} onClick={next}>
+            Davom etish <ArrowRight size={18} />
+          </Button>
+        </>
       }
     >
-      <Card className="grid gap-3 md:grid-cols-2">
-        <div className="space-y-2">
-          <label className="text-sm font-semibold">Test nomi</label>
+      <div className="space-y-3 rounded-card bg-card p-4 shadow-card">
+        <Field label="Test nomi">
           <Input value={draft.title} onChange={(e) => draft.set({ title: e.target.value })} />
-        </div>
-        <div className="flex items-end gap-2">
+        </Field>
+        <div className="flex flex-wrap gap-1.5">
           <Badge tone="primary">{draft.subject}</Badge>
           <Badge>{isSheet ? `${draft.sheetCount} ta kalit` : `${draft.questions.length} ta savol`}</Badge>
-          {invalid > 0 && <Badge tone="warning">{invalid} ta to'ldirilmagan</Badge>}
         </div>
-      </Card>
+      </div>
 
       {isSheet ? (
-        <div className="grid gap-4 lg:grid-cols-2">
-          <Card className="space-y-3 lg:sticky lg:top-6 lg:self-start">
-            <CardTitle className="text-base">Test varag'i</CardTitle>
+        <>
+          <div className="overflow-hidden rounded-card bg-card p-2 shadow-card">
             {draft.sheetImage ? (
-              <img src={draft.sheetImage} alt="" className="max-h-[70dvh] w-full rounded-xl object-contain" />
+              <img src={draft.sheetImage} alt="Test varag'i" className="max-h-[55dvh] w-full rounded-2xl object-contain" />
             ) : (
-              <CardText>Rasm yo'q (PDF yuklangan).</CardText>
+              <p className="p-6 text-center text-sm text-hint">Rasm yo'q (PDF yuklangan).</p>
             )}
-          </Card>
-          <Card className="space-y-3 p-0">
-            <div className="flex items-center justify-between px-4 pt-4">
-              <CardTitle className="text-base">Kalitlar</CardTitle>
-              <div className="flex items-center gap-2">
-                <Button size="icon" variant="outline" onClick={() => setCount(draft.sheetCount - 1)}>
-                  <Minus size={16} />
+          </div>
+
+          <section className="space-y-2">
+            <div className="flex items-center justify-between px-1">
+              <h2 className="text-[13px] font-semibold text-hint">Kalitlar</h2>
+              <div className="flex items-center gap-1 rounded-full bg-card p-1 shadow-card">
+                <Button size="icon-sm" variant="quiet" aria-label="Kamaytirish" onClick={() => setCount(draft.sheetCount - 1)}>
+                  <Minus size={15} />
                 </Button>
-                <span className="w-8 text-center font-bold">{draft.sheetCount}</span>
-                <Button size="icon" variant="outline" onClick={() => setCount(draft.sheetCount + 1)}>
-                  <Plus size={16} />
+                <span className="tabular w-8 text-center text-sm font-bold">{draft.sheetCount}</span>
+                <Button size="icon-sm" variant="quiet" aria-label="Ko'paytirish" onClick={() => setCount(draft.sheetCount + 1)}>
+                  <Plus size={15} />
                 </Button>
               </div>
             </div>
-            <div className="divide-y divide-border">
+            <div className="overflow-hidden rounded-card bg-card shadow-card">
               {draft.sheetKeys.map((k, i) => (
-                <div key={i} className="flex items-center justify-between px-4 py-2">
-                  <span className={cn("w-10 text-lg font-bold", k < 0 && "text-danger")}>{i + 1}</span>
+                <div key={i} className="flex items-center justify-between border-b border-line px-4 py-2 last:border-0">
+                  <span className={cn("tabular w-8 text-[17px] font-bold", k < 0 && "text-danger")}>{i + 1}</span>
                   <div className="flex gap-2">
                     {LETTERS.map((L, idx) => (
                       <button
                         key={L}
-                        onClick={() => draft.set({ sheetKeys: draft.sheetKeys.map((x, n) => (n === i ? idx : x)) })}
-                        className={cn(
-                          "h-10 w-10 rounded-full border text-sm font-semibold",
-                          k === idx ? "border-success bg-success text-white" : "border-border",
-                        )}
+                        type="button"
+                        aria-label={`${i + 1}-savol: ${L}`}
+                        aria-pressed={k === idx}
+                        onClick={() => {
+                          haptic.select()
+                          draft.set({ sheetKeys: draft.sheetKeys.map((x, n) => (n === i ? idx : x)) })
+                        }}
+                        className="rounded-full active:scale-90"
                       >
-                        {L}
+                        <Bubble letter={L} state={k === idx ? "correct" : "idle"} size={40} />
                       </button>
                     ))}
                   </div>
                 </div>
               ))}
             </div>
-          </Card>
-        </div>
+          </section>
+        </>
       ) : (
         <>
-          <section className="grid gap-3 xl:grid-cols-2">
-            {draft.questions.map((q, i) => {
-              const opts = pad4(q.options)
-              const ok = qValid(q)
-              return (
-                <Card key={q.id} className={cn("space-y-3", !ok && "ring-2 ring-warning/60")}>
-                  <div className="flex items-center justify-between">
-                    <Badge tone={ok ? "success" : "warning"}>Savol {i + 1}</Badge>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      onClick={() => draft.set({ questions: draft.questions.filter((_, k) => k !== i) })}
-                    >
-                      <Trash2 size={18} className="text-danger" />
-                    </Button>
+          {draft.questions.map((q, i) => {
+            const opts = pad4(q.options)
+            const ok = qValid(q)
+            return (
+              <article
+                key={q.id}
+                className={cn("space-y-3 rounded-card bg-card p-4 shadow-card", !ok && "ring-2 ring-warning/50")}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-[13px] font-semibold text-hint">
+                    {i + 1}-savol
+                    {!ok && <span className="ml-2 text-warning">to'ldirilmagan</span>}
+                  </span>
+                  <Button
+                    size="icon-sm"
+                    variant="danger-soft"
+                    aria-label={`${i + 1}-savolni o'chirish`}
+                    onClick={() => draft.set({ questions: draft.questions.filter((_, k) => k !== i) })}
+                  >
+                    <Trash2 size={15} />
+                  </Button>
+                </div>
+                <Textarea
+                  className="min-h-20"
+                  placeholder="Savol matni. Formula: $x^2 + 1$"
+                  value={q.text}
+                  onChange={(e) => upd(i, { text: e.target.value })}
+                />
+                {q.text.includes("$") && (
+                  <div className="rounded-2xl border border-line px-4 py-3">
+                    <Rich>{q.text}</Rich>
                   </div>
-                  <Textarea
-                    className="min-h-20"
-                    placeholder="Savol matni. Formula: $x^2 + 1$"
-                    value={q.text}
-                    onChange={(e) => upd(i, { text: e.target.value })}
-                  />
-                  {q.text.includes("$") && (
-                    <div className="rounded-xl bg-surface p-3">
-                      <Rich>{q.text}</Rich>
+                )}
+                <div className="space-y-2">
+                  {opts.map((o, j) => (
+                    <div key={j} className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          haptic.select()
+                          upd(i, { correct: j })
+                        }}
+                        aria-label={`${LETTERS[j]} — to'g'ri javob`}
+                        aria-pressed={q.correct === j}
+                        className="rounded-full active:scale-90"
+                      >
+                        <Bubble letter={LETTERS[j]} state={q.correct === j ? "correct" : "idle"} size={40} />
+                      </button>
+                      <Input
+                        className="h-11"
+                        value={o}
+                        placeholder={`${LETTERS[j]} variant`}
+                        onChange={(e) => setOpt(i, j, e.target.value)}
+                      />
                     </div>
-                  )}
-                  <div className="space-y-2">
-                    {opts.map((o, j) => (
-                      <div key={j} className="flex items-center gap-2">
-                        <button
-                          onClick={() => upd(i, { correct: j })}
-                          title="To'g'ri javob"
-                          className={cn(
-                            "grid h-10 w-10 shrink-0 place-items-center rounded-full border text-sm font-bold",
-                            q.correct === j ? "border-success bg-success text-white" : "border-border",
-                          )}
-                        >
-                          {LETTERS[j]}
-                        </button>
-                        <Input value={o} placeholder={`${LETTERS[j]} variant`} onChange={(e) => setOpt(i, j, e.target.value)} />
-                      </div>
-                    ))}
-                  </div>
-                  {q.correct < 0 && <p className="text-sm text-warning">To'g'ri javobni harfni bosib belgilang</p>}
-                </Card>
-              )
-            })}
-          </section>
-          <Button variant="secondary" onClick={addQuestion}>
+                  ))}
+                </div>
+                {q.correct < 0 && (
+                  <p className="text-[13px] text-warning">To'g'ri javobni belgilash uchun harfni bosing.</p>
+                )}
+              </article>
+            )
+          })}
+          <Button size="lg" variant="secondary" onClick={addQuestion}>
             <Plus size={18} /> Savol qo'shish
           </Button>
         </>

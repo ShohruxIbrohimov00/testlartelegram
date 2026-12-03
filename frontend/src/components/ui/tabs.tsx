@@ -1,12 +1,16 @@
-import type { ReactNode } from "react"
+import { useId, type ReactNode } from "react"
+import { motion } from "motion/react"
 import { cn } from "@/lib/utils"
+import { haptic } from "@/lib/telegram"
 
 export interface TabItem<T extends string> {
   value: T
   label: string
   icon?: ReactNode
+  count?: number
 }
 
+/** Segment: 2-4 ta teng variant (iOS uslubida, siljiydigan oq tagi bilan) */
 export function Tabs<T extends string>({
   items,
   value,
@@ -18,21 +22,123 @@ export function Tabs<T extends string>({
   onChange: (v: T) => void
   className?: string
 }) {
+  const id = useId()
   return (
-    <div className={cn("flex gap-1 overflow-x-auto rounded-xl bg-hint/15 p-1", className)}>
-      {items.map((it) => (
-        <button
-          key={it.value}
-          onClick={() => onChange(it.value)}
-          className={cn(
-            "flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition",
-            value === it.value ? "bg-bg shadow-sm" : "text-hint",
-          )}
-        >
-          {it.icon}
-          {it.label}
-        </button>
-      ))}
+    <div role="tablist" className={cn("flex rounded-2xl bg-line p-1", className)}>
+      {items.map((it) => {
+        const on = value === it.value
+        return (
+          <button
+            key={it.value}
+            type="button"
+            role="tab"
+            aria-selected={on}
+            onClick={() => {
+              if (!on) haptic.select()
+              onChange(it.value)
+            }}
+            className={cn(
+              "relative flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-sm font-semibold transition-colors",
+              on ? "text-ink" : "text-hint",
+            )}
+          >
+            {on && (
+              <motion.span
+                layoutId={`seg-${id}`}
+                className="absolute inset-0 rounded-xl bg-card shadow-[0_1px_3px_rgba(0,0,0,0.12)]"
+                transition={{ type: "spring", stiffness: 500, damping: 38 }}
+              />
+            )}
+            <span className="relative flex min-w-0 items-center gap-1.5 truncate">
+              {it.icon}
+              <span className="truncate">{it.label}</span>
+            </span>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+/** Gorizontal suriladigan filtr tugmalari (ko'p variant bo'lsa) */
+export function ChipTabs<T extends string>({
+  items,
+  value,
+  onChange,
+  className,
+}: {
+  items: TabItem<T>[]
+  value: T
+  onChange: (v: T) => void
+  className?: string
+}) {
+  return (
+    <div role="tablist" className={cn("no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4", className)}>
+      {items.map((it) => {
+        const on = value === it.value
+        return (
+          <button
+            key={it.value}
+            type="button"
+            role="tab"
+            aria-selected={on}
+            onClick={() => {
+              if (!on) haptic.select()
+              onChange(it.value)
+            }}
+            className={cn(
+              "flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition-colors",
+              on ? "bg-ink text-paper" : "bg-card text-hint shadow-card hover:text-ink",
+            )}
+          >
+            {it.icon}
+            {it.label}
+            {it.count !== undefined && (
+              <span className={cn("tabular text-xs", on ? "opacity-60" : "text-hint/70")}>{it.count}</span>
+            )}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+/** Bitta tanlov: tugmachalar (fan, davomiylik va h.k.) */
+export function ChoiceChips<T extends string | number>({
+  options,
+  value,
+  onChange,
+  render,
+  className,
+}: {
+  options: T[]
+  value: T
+  onChange: (v: T) => void
+  render?: (v: T) => ReactNode
+  className?: string
+}) {
+  return (
+    <div className={cn("flex flex-wrap gap-2", className)}>
+      {options.map((o) => {
+        const on = o === value
+        return (
+          <button
+            key={String(o)}
+            type="button"
+            aria-pressed={on}
+            onClick={() => {
+              haptic.select()
+              onChange(o)
+            }}
+            className={cn(
+              "h-10 rounded-full border px-4 text-sm font-semibold transition active:scale-95",
+              on ? "border-pen bg-pen text-primary-fg" : "border-line bg-card text-ink hover:border-hint/40",
+            )}
+          >
+            {render ? render(o) : String(o)}
+          </button>
+        )
+      })}
     </div>
   )
 }

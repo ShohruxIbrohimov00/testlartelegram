@@ -1,14 +1,15 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import { Link, useNavigate } from "react-router-dom"
-import { ClipboardPaste, FileImage, FileText, ScanLine, Sparkles, UploadCloud } from "lucide-react"
+import { ClipboardPaste, FileImage, FileText, ScanLine, Sparkles, UploadCloud, X } from "lucide-react"
 import { Screen } from "@/components/Screen"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardText, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
+import { Callout } from "@/components/ui/feedback"
+import { Field, Input } from "@/components/ui/input"
 import { Progress } from "@/components/ui/progress"
-import { Tabs } from "@/components/ui/tabs"
+import { ChoiceChips, Tabs } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
+import { toast } from "@/components/ui/toast"
 import * as api from "@/lib/api"
 import { LETTERS } from "@/lib/exam"
 import { makeSheetImage } from "@/lib/sheet"
@@ -26,49 +27,102 @@ export function NewTest() {
   const subjects = useTests((s) => s.subjects)
 
   return (
-    <Screen title="Test yaratish" subtitle="Uch xil yo'ldan birini tanlang">
-      <Card className="grid gap-4 md:grid-cols-2">
-        <div className="space-y-2">
-          <label className="text-sm font-semibold">Test nomi</label>
+    <Screen back="/teacher" title="Yangi test">
+      <div className="space-y-4 rounded-card bg-card p-4 shadow-card">
+        <Field label="Test nomi">
           <Input
             placeholder="Masalan: Kvadrat tenglamalar"
             value={draft.title}
             onChange={(e) => draft.set({ title: e.target.value })}
           />
-        </div>
-        <div className="space-y-2">
-          <label className="text-sm font-semibold">Fan</label>
-          <div className="flex flex-wrap gap-2">
-            {subjects.map((s) => (
-              <button
-                key={s}
-                onClick={() => draft.set({ subject: s })}
-                className={cn(
-                  "rounded-full px-3 py-1.5 text-sm font-semibold transition",
-                  draft.subject === s ? "bg-primary text-primary-fg" : "bg-hint/15 text-hint",
-                )}
-              >
-                {s}
-              </button>
-            ))}
-          </div>
-        </div>
-      </Card>
+        </Field>
+        <Field label="Fan">
+          <ChoiceChips options={subjects} value={draft.subject} onChange={(s) => draft.set({ subject: s })} />
+        </Field>
+      </div>
 
-      <Tabs
-        value={tab}
-        onChange={setTab}
-        items={[
-          { value: "ai", label: "AI skaner", icon: <Sparkles size={16} /> },
-          { value: "sheet", label: "Javoblar varag'i", icon: <FileImage size={16} /> },
-          { value: "paste", label: "Matn (copy-paste)", icon: <ClipboardPaste size={16} /> },
-        ]}
-      />
-
-      {tab === "ai" && <AiPanel />}
-      {tab === "sheet" && <SheetPanel />}
-      {tab === "paste" && <PastePanel />}
+      <div className="space-y-3">
+        <h2 className="px-1 text-[13px] font-semibold text-hint">Savollar qayerdan olinadi?</h2>
+        <Tabs
+          value={tab}
+          onChange={setTab}
+          items={[
+            { value: "ai", label: "Fayldan", icon: <Sparkles size={15} /> },
+            { value: "sheet", label: "Varaq", icon: <FileImage size={15} /> },
+            { value: "paste", label: "Matndan", icon: <ClipboardPaste size={15} /> },
+          ]}
+        />
+        {tab === "ai" && <AiPanel />}
+        {tab === "sheet" && <SheetPanel />}
+        {tab === "paste" && <PastePanel />}
+      </div>
     </Screen>
+  )
+}
+
+function Panel({ title, text, children }: { title: string; text: ReactNode; children: ReactNode }) {
+  return (
+    <div className="space-y-4 rounded-card bg-card p-4 shadow-card">
+      <div>
+        <h3 className="text-[17px] font-semibold tracking-[-0.01em]">{title}</h3>
+        <p className="mt-1 text-sm leading-relaxed text-hint">{text}</p>
+      </div>
+      {children}
+    </div>
+  )
+}
+
+function DropZone({
+  label,
+  sub,
+  accept,
+  multiple,
+  disabled,
+  preview,
+  onFiles,
+}: {
+  label: string
+  sub?: string
+  accept: string
+  multiple?: boolean
+  disabled?: boolean
+  preview?: ReactNode
+  onFiles: (f: File[]) => void
+}) {
+  const [over, setOver] = useState(false)
+  return (
+    <label
+      onDragOver={(e) => {
+        e.preventDefault()
+        setOver(true)
+      }}
+      onDragLeave={() => setOver(false)}
+      onDrop={(e) => {
+        e.preventDefault()
+        setOver(false)
+        onFiles(Array.from(e.dataTransfer.files))
+      }}
+      className={cn(
+        "flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed px-4 py-7 text-center transition-colors",
+        over ? "border-pen bg-pen-soft" : "border-hint/25 bg-raised hover:border-pen/50",
+        disabled && "pointer-events-none opacity-50",
+      )}
+    >
+      {preview ?? (
+        <span className="grid h-12 w-12 place-items-center rounded-full bg-card text-pen shadow-card">
+          <UploadCloud size={24} />
+        </span>
+      )}
+      <span className="font-semibold">{label}</span>
+      {sub && <span className="text-[13px] text-hint">{sub}</span>}
+      <input
+        type="file"
+        multiple={multiple}
+        accept={accept}
+        className="sr-only"
+        onChange={(e) => onFiles(Array.from(e.target.files ?? []))}
+      />
+    </label>
   )
 }
 
@@ -85,14 +139,14 @@ function AiPanel() {
   const applyScan = useBilling((s) => s.applyScan)
   const canScan = useBilling((s) => s.canScan)
 
-  const plan = planOf(plans, planId)
+  const plan = plans.length ? planOf(plans, planId) : { scans: 0 }
   const left = Math.max(0, plan.scans - used)
   const noQuota = left === 0
 
-  const inputRef = useRef<HTMLInputElement>(null)
+  const filesRef = useRef<File[]>([])
   const [files, setFiles] = useState<File[]>([])
+  filesRef.current = files
   const [progress, setProgress] = useState<number | null>(null)
-  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     if (progress === null) return
@@ -104,13 +158,14 @@ function AiPanel() {
           applyScan(res.aiUsed)
           draft.set({
             mode: "questions",
-            title: draft.title || files[0]?.name.replace(/\.[^.]+$/, "") || "Skanerlangan test",
+            title: draft.title || filesRef.current[0]?.name.replace(/\.[^.]+$/, "") || "Skanerlangan test",
             questions: res.questions,
           })
+          toast.success(`${res.questions.length} ta savol topildi`, "Tekshirib, kerak joyini tuzating")
           navigate("/teacher/edit")
         })
         .catch((e) => {
-          setError(e?.message || "AI skanerda xatolik")
+          toast.error("Skanerlab bo'lmadi", e?.message)
           setProgress(null)
         })
       return
@@ -124,85 +179,84 @@ function AiPanel() {
 
   const startScan = (sample = false) => {
     if (!sample && !canScan()) {
-      setError("AI skaner limiti tugagan. Tarifni oshiring.")
+      toast.error("AI skaner limiti tugagan", "Tarifni oshiring yoki keyingi oyni kuting")
       return
     }
-    setError(null)
     setProgress(0)
   }
 
   return (
-    <Card className="space-y-4">
-      <div>
-        <CardTitle>Rasm, PDF yoki Word faylidan</CardTitle>
-        <CardText className="mt-1">
-          Sun'iy intellekt 10-30 ta savol va variantlarni o'qiydi, kalit rasmda bo'lsa to'g'ri javoblarni ham belgilaydi.
-          Keyin o'zingiz tekshirib, tahrirlaysiz.
-        </CardText>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2">
+    <Panel
+      title="Rasm, PDF yoki Word faylidan"
+      text="Sun'iy intellekt savol va variantlarni o'qiydi. Kalit faylda bo'lsa, to'g'ri javoblarni ham belgilaydi. Keyin o'zingiz tekshirasiz."
+    >
+      <div className="flex items-center justify-between gap-2">
         <Badge tone={noQuota ? "danger" : left <= 5 ? "warning" : "primary"}>
-          <Sparkles size={12} className="mr-1" /> {left} / {plan.scans} skaner qoldi
+          <Sparkles size={12} /> {left} / {plan.scans} skaner qoldi
         </Badge>
         {noQuota && (
-          <Link to="/teacher/billing" className="text-sm font-semibold text-primary">
+          <Link to="/teacher/billing" className="text-sm font-semibold text-pen">
             Tarifni oshirish
           </Link>
         )}
       </div>
 
-      {error && <p className="text-sm text-danger">{error}</p>}
-
-      <label
-        className={cn(
-          "flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-border p-8 text-center transition hover:border-primary",
-          (scanning || noQuota) && "pointer-events-none opacity-60",
-        )}
-      >
-        <UploadCloud className="text-primary" size={36} />
-        <span className="font-semibold">Fayllarni tanlang</span>
-        <span className="text-sm text-hint">PNG, JPG, PDF, DOCX</span>
-        <input
-          ref={inputRef}
-          type="file"
-          multiple
+      {scanning ? (
+        <div className="space-y-3 rounded-2xl bg-raised px-4 py-6">
+          <div className="flex items-center gap-3">
+            <span className="grid h-10 w-10 place-items-center rounded-full bg-pen text-primary-fg">
+              <ScanLine size={20} className="animate-pulse" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold">
+                {STEPS[Math.min(STEPS.length - 1, Math.floor(((progress ?? 0) / 100) * STEPS.length))]}…
+              </p>
+              <p className="tabular text-[13px] text-hint">{Math.min(100, progress ?? 0)}%</p>
+            </div>
+          </div>
+          <Progress value={progress ?? 0} />
+        </div>
+      ) : (
+        <DropZone
+          label="Fayllarni tanlang"
+          sub="PNG, JPG, PDF yoki DOCX"
           accept="image/*,.pdf,.doc,.docx"
-          className="hidden"
-          onChange={(e) => setFiles(Array.from(e.target.files ?? []))}
+          multiple
+          disabled={noQuota}
+          onFiles={setFiles}
         />
-      </label>
+      )}
 
-      {files.length > 0 && (
+      {files.length > 0 && !scanning && (
         <ul className="space-y-1.5">
           {files.map((f) => (
-            <li key={f.name} className="flex items-center gap-2 rounded-xl bg-surface px-3 py-2 text-sm">
-              <FileText size={16} className="text-primary" />
-              <span className="flex-1 truncate">{f.name}</span>
-              <span className="text-hint">{Math.max(1, Math.round(f.size / 1024))} KB</span>
+            <li key={f.name} className="flex items-center gap-3 rounded-2xl bg-raised py-2 pl-3 pr-1.5 text-sm">
+              <FileText size={18} className="shrink-0 text-pen" />
+              <span className="min-w-0 flex-1 truncate font-medium">{f.name}</span>
+              <span className="tabular text-[13px] text-hint">{Math.max(1, Math.round(f.size / 1024))} KB</span>
+              <button
+                type="button"
+                aria-label="Olib tashlash"
+                onClick={() => setFiles(files.filter((x) => x !== f))}
+                className="grid h-8 w-8 place-items-center rounded-full text-hint hover:bg-card"
+              >
+                <X size={15} />
+              </button>
             </li>
           ))}
         </ul>
       )}
 
-      {scanning && (
-        <div className="space-y-2">
-          <Progress value={progress ?? 0} />
-          <p className="text-sm text-hint">
-            {STEPS[Math.min(STEPS.length - 1, Math.floor(((progress ?? 0) / 100) * STEPS.length))]}...
-          </p>
-        </div>
-      )}
-
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <Button disabled={scanning || files.length === 0 || noQuota} onClick={() => startScan(false)}>
+      <div className="space-y-2">
+        <Button size="lg" disabled={scanning || files.length === 0 || noQuota} onClick={() => startScan(false)}>
           <ScanLine size={18} /> Skanerlash
         </Button>
-        <Button variant="outline" disabled={scanning} onClick={() => startScan(true)}>
-          Fayl yo'q, namuna bilan sinash (limit sarflanmaydi)
+        <Button size="lg" variant="ghost" disabled={scanning} onClick={() => startScan(true)}>
+          Namuna fayl bilan sinash
         </Button>
+        <p className="text-center text-[13px] text-hint">Namuna bilan sinash limitni sarflamaydi.</p>
       </div>
-    </Card>
+    </Panel>
   )
 }
 
@@ -251,88 +305,80 @@ function SheetPanel() {
   }
 
   return (
-    <Card className="space-y-4">
-      <div>
-        <CardTitle>Faqat javoblar varag'i</CardTitle>
-        <CardText className="mt-1">
-          Test kitobchasi rasmi yoki PDF'ini yuklang va kalitlarni yozing. O'quvchi tepada varaqni, pastda faqat A B C D
-          tugmalarini ko'radi. Chizmali savollar uchun eng qulayi.
-        </CardText>
-      </div>
+    <Panel
+      title="Faqat javoblar varag'i"
+      text="Test kitobchasi rasmini yuklang va kalitlarni yozing. O'quvchi tepada varaqni, pastda A B C D doirachalarini ko'radi. Chizmali savollar uchun eng qulay yo'l."
+    >
+      <DropZone
+        label={fileName || "Rasm yoki PDF tanlang"}
+        sub={fileName ? "Boshqasini tanlash uchun bosing" : undefined}
+        accept="image/*,.pdf"
+        preview={image ? <img src={image} alt="" className="max-h-44 rounded-xl object-contain" /> : undefined}
+        onFiles={(f) => onFile(f[0])}
+      />
+      {!hasFile && (
+        <button
+          type="button"
+          onClick={() => {
+            setImage(makeSheetImage())
+            setFileName("namuna-varaq.svg")
+          }}
+          className="-mt-1 text-sm font-semibold text-pen"
+        >
+          Namuna varaq bilan sinash
+        </button>
+      )}
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <div className="space-y-3">
-          <label className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-border p-6 text-center hover:border-primary">
-            {image ? (
-              <img src={image} alt="" className="max-h-48 rounded-lg object-contain" />
-            ) : (
-              <UploadCloud className="text-primary" size={34} />
-            )}
-            <span className="font-semibold">{fileName || "Rasm yoki PDF tanlang"}</span>
-            <input
-              type="file"
-              accept="image/*,.pdf"
-              className="hidden"
-              onChange={(e) => onFile(e.target.files?.[0])}
-            />
-          </label>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              setImage(makeSheetImage())
-              setFileName("namuna-varaq.svg")
-            }}
-          >
-            Namuna varaq bilan sinash
-          </Button>
-        </div>
+      <Field label="Savollar soni" hint="1 dan 200 gacha">
+        <Input
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={200}
+          value={count}
+          onChange={(e) => setCount(Number(e.target.value))}
+        />
+      </Field>
 
-        <div className="space-y-3">
-          <div className="space-y-2">
-            <label className="text-sm font-semibold">Savollar soni</label>
-            <Input type="number" min={1} max={200} value={count} onChange={(e) => setCount(Number(e.target.value))} />
-          </div>
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <label className="text-sm font-semibold">Kalitlar</label>
-              <button className="text-sm font-semibold text-primary" onClick={fillSample}>
-                Namuna
-              </button>
-            </div>
-            <Textarea placeholder="1-A, 2-C, 3-B, 4-D..." value={text} onChange={(e) => setText(e.target.value)} />
-          </div>
-        </div>
-      </div>
+      <Field
+        label="Kalitlar"
+        action={
+          <button type="button" className="text-[13px] font-semibold text-pen" onClick={fillSample}>
+            Namuna kalit
+          </button>
+        }
+        error={missing.length > 0 && text.trim() ? `Kalit yetishmayapti: ${missing.slice(0, 12).join(", ")}${missing.length > 12 ? "…" : ""}` : undefined}
+        hint="Masalan: 1-A, 2-C, 3-B yoki 1A 2C 3B"
+      >
+        <Textarea placeholder="1-A, 2-C, 3-B, 4-D…" value={text} onChange={(e) => setText(e.target.value)} />
+      </Field>
 
-      <div className="flex flex-wrap gap-1.5">
+      {/* Kalitlar xaritasi — varaqdagi doirachalar kabi */}
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(52px,1fr))] gap-1.5">
         {keys.map((k, i) => (
           <span
             key={i}
             className={cn(
-              "rounded-lg px-2 py-1 text-xs font-semibold",
-              k === -1 ? "bg-danger/15 text-danger" : "bg-success/15 text-success",
+              "tabular flex items-center justify-center gap-1 rounded-xl py-1.5 text-xs font-semibold",
+              k === -1 ? "bg-danger/10 text-danger" : "bg-success/12 text-success",
             )}
           >
-            {i + 1}-{k === -1 ? "?" : LETTERS[k]}
+            {i + 1}
+            <span className="opacity-60">·</span>
+            {k === -1 ? "?" : LETTERS[k]}
           </span>
         ))}
       </div>
-      {missing.length > 0 && text.trim() && (
-        <p className="text-sm text-danger">Kalit yetishmayapti: {missing.join(", ")}</p>
-      )}
       {extra.length > 0 && (
-        <p className="text-sm text-warning">
-          Savollar sonidan katta raqamlar e'tiborga olinmadi: {extra.join(", ")}
-        </p>
+        <p className="text-[13px] text-warning">Savollar sonidan katta raqamlar hisobga olinmadi: {extra.join(", ")}</p>
       )}
 
-      <Badge tone="warning">Bu rejimda savol va variantlarni aralashtirib bo'lmaydi, anti-cheat o'chiq bo'ladi.</Badge>
+      <Callout tone="warning">Bu rejimda savollarni aralashtirib bo'lmaydi, shuning uchun anti-cheat o'chiq bo'ladi.</Callout>
 
-      <Button disabled={!valid} onClick={save}>
-        Saqlash va davom etish
+      <Button size="lg" disabled={!valid} onClick={save}>
+        Davom etish
       </Button>
-    </Card>
+    </Panel>
   )
 }
 
@@ -359,38 +405,40 @@ function PastePanel() {
   const noKey = parsed.filter((q) => q.correct < 0).length
 
   return (
-    <Card className="space-y-4">
-      <div>
-        <CardTitle>Tayyor matnni tashlang</CardTitle>
-        <CardText className="mt-1">
-          Kompyuter yoki Telegramdagi matnni qo'ying. To'g'ri javobni variant oxiriga * qo'ying yoki savol ostiga
-          &quot;Javob: B&quot; yozing. Formulalar uchun $...$ ishlatiladi.
-        </CardText>
-      </div>
+    <Panel
+      title="Tayyor matndan"
+      text={
+        <>
+          Telegram yoki Word'dagi matnni qo'ying. To'g'ri javob oxiriga <b className="text-ink">*</b> qo'ying yoki savol
+          ostiga <b className="text-ink">Javob: B</b> deb yozing. Formulalar uchun <b className="text-ink">$...$</b>.
+        </>
+      }
+    >
       <Textarea
-        className="min-h-64 font-mono text-sm"
+        className="min-h-64 font-mono text-[14px]"
         placeholder={EXAMPLE}
         value={text}
         onChange={(e) => setText(e.target.value)}
       />
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone={parsed.length ? "success" : "neutral"}>{parsed.length} ta savol topildi</Badge>
-        {noKey > 0 && <Badge tone="warning">{noKey} tasida to'g'ri javob belgilanmagan</Badge>}
+        {noKey > 0 && <Badge tone="warning">{noKey} tasida javob belgilanmagan</Badge>}
+        {!text && (
+          <button type="button" className="ml-auto text-sm font-semibold text-pen" onClick={() => setText(EXAMPLE)}>
+            Namunani qo'yish
+          </button>
+        )}
       </div>
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <Button
-          disabled={parsed.length === 0}
-          onClick={() => {
-            draft.set({ mode: "questions", questions: parsed, title: draft.title || "Matnli test" })
-            navigate("/teacher/edit")
-          }}
-        >
-          Savollarga aylantirish
-        </Button>
-        <Button variant="outline" onClick={() => setText(EXAMPLE)}>
-          Namunani qo'yish
-        </Button>
-      </div>
-    </Card>
+      <Button
+        size="lg"
+        disabled={parsed.length === 0}
+        onClick={() => {
+          draft.set({ mode: "questions", questions: parsed, title: draft.title || "Matnli test" })
+          navigate("/teacher/edit")
+        }}
+      >
+        Savollarga aylantirish
+      </Button>
+    </Panel>
   )
 }

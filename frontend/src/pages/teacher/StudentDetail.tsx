@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from "react"
-import { useNavigate, useParams } from "react-router-dom"
-import { ArrowLeft } from "lucide-react"
+import { useParams } from "react-router-dom"
+import { AlertTriangle } from "lucide-react"
 import { Avatar } from "@/components/Avatar"
 import { Rich } from "@/components/Rich"
 import { Screen } from "@/components/Screen"
+import { TrendBars } from "@/components/TrendBars"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Card, CardText, CardTitle } from "@/components/ui/card"
-import { Progress } from "@/components/ui/progress"
+import { Section, StatStrip } from "@/components/ui/card"
+import { EmptyState, PageSkeleton } from "@/components/ui/feedback"
+import { Progress, toneOf } from "@/components/ui/progress"
 import * as api from "@/lib/api"
 import { fmtClock } from "@/lib/exam"
 import { groupName } from "@/lib/names"
@@ -22,11 +23,11 @@ interface HistoryEntry {
 
 export function StudentDetail() {
   const { id = "" } = useParams()
-  const navigate = useNavigate()
 
   const [detail, setDetail] = useState<api.StudentDetail | null>(null)
   const [rating, setRating] = useState<api.RatingResponse | null>(null)
   const [banks, setBanks] = useState<Record<string, any[]>>({})
+  const [showAll, setShowAll] = useState(false)
 
   useEffect(() => {
     api
@@ -41,21 +42,14 @@ export function StudentDetail() {
 
   const history: HistoryEntry[] = useMemo(() => {
     if (!detail) return []
-    return (detail.history as any[]).map((h) => ({
-      test: h.test,
-      row: h.row,
-      rank: h.rank,
-      of: h.of,
-    }))
+    return (detail.history as any[]).map((h) => ({ test: h.test, row: h.row, rank: h.rank, of: h.of }))
   }, [detail])
 
   // Xato qilgan savollarni topish uchun bank'larni yuklash
   useEffect(() => {
     const questionTests = history.filter((h) => h.test.mode === "questions")
     Promise.all(
-      questionTests.map((h) =>
-        api.getTestResults(h.test.id).then((res) => ({ id: h.test.id, bank: res.bank })),
-      ),
+      questionTests.map((h) => api.getTestResults(h.test.id).then((res) => ({ id: h.test.id, bank: res.bank }))),
     )
       .then((results) => {
         const map: Record<string, any[]> = {}
@@ -80,8 +74,8 @@ export function StudentDetail() {
 
   if (!detail)
     return (
-      <Screen title="O'quvchi">
-        <div className="grid place-items-center py-20 text-hint">Yuklanmoqda…</div>
+      <Screen back>
+        <PageSkeleton />
       </Screen>
     )
 
@@ -92,109 +86,90 @@ export function StudentDetail() {
   const chrono = [...history].reverse()
 
   return (
-    <Screen
-      title={student.name}
-      subtitle="O'quvchi profili"
-      actions={
-        <Button variant="outline" onClick={() => navigate(-1)}>
-          <ArrowLeft size={18} /> Orqaga
-        </Button>
-      }
-    >
-      <Card className="flex flex-wrap items-center gap-4">
-        <Avatar name={student.name} size={56} />
-        <div className="min-w-0 flex-1">
-          <p className="text-lg font-bold">{student.name}</p>
-          <div className="mt-1 flex flex-wrap gap-1.5">
-            {detail.groups.map((g) => (
-              <Badge key={g} tone="primary">
-                {groupName(g)}
-              </Badge>
-            ))}
-          </div>
+    <Screen back>
+      <div className="flex flex-col items-center pt-2 text-center">
+        <Avatar name={student.name} size={76} />
+        <h1 className="mt-3 text-[24px] font-bold leading-tight tracking-[-0.025em]">{student.name}</h1>
+        <div className="mt-2 flex flex-wrap justify-center gap-1.5">
+          {detail.groups.map((g) => (
+            <Badge key={g} tone="primary">
+              {groupName(g)}
+            </Badge>
+          ))}
         </div>
-      </Card>
+      </div>
 
-      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Card>
-          <CardText>Ishlagan testlar</CardText>
-          <p className="mt-1 text-3xl font-bold">{history.length}</p>
-        </Card>
-        <Card>
-          <CardText>O'rtacha natija</CardText>
-          <p className="mt-1 text-3xl font-bold">{avg}%</p>
-        </Card>
-        <Card>
-          <CardText>Markazda o'rni</CardText>
-          <p className="mt-1 text-3xl font-bold">{rank ? `${rank.rank}` : "—"}</p>
-        </Card>
-        <Card>
-          <CardText>Chiqib ketgan</CardText>
-          <p className={`mt-1 text-3xl font-bold ${lefts > 0 ? "text-warning" : ""}`}>{lefts}</p>
-        </Card>
-      </section>
+      <StatStrip
+        items={[
+          { label: "Testlar", value: history.length },
+          { label: "O'rtacha", value: `${avg}%` },
+          { label: "Guruhda o'rni", value: rank ? rank.rank : "—" },
+          { label: "Chiqqan", value: lefts, tone: lefts > 0 ? "amber" : undefined },
+        ]}
+      />
 
       {history.length === 0 ? (
-        <Card className="py-10 text-center">
-          <CardTitle>Hali test ishlamagan</CardTitle>
-          <CardText className="mt-1">Bu o'quvchi ishlagan testlar shu yerda ko'rinadi.</CardText>
-        </Card>
+        <EmptyState title="Hali test ishlamagan" text="Bu o'quvchi ishlagan testlar shu yerda ko'rinadi." />
       ) : (
         <>
-          <Card className="space-y-3">
-            <CardTitle className="text-base">Rivojlanish</CardTitle>
-            <div className="flex h-32 items-end gap-2">
-              {chrono.map((h) => (
-                <div key={h.test.id} className="flex flex-1 flex-col items-center gap-1">
-                  <span className="text-xs font-semibold">{h.row.pct}%</span>
-                  <div className="w-full rounded-t-lg bg-primary" style={{ height: `${Math.max(8, h.row.pct) * 0.9}px` }} />
-                </div>
-              ))}
-            </div>
-          </Card>
+          {chrono.length > 1 && (
+            <Section title="Rivojlanish">
+              <div className="p-4">
+                <TrendBars values={chrono.map((h) => h.row.pct)} labels={chrono.map((h) => h.test.title)} />
+              </div>
+            </Section>
+          )}
 
-          <section className="grid gap-3 md:grid-cols-2">
+          <Section title="Testlar">
             {history.map((h) => (
-              <Card key={h.test.id} className="space-y-2">
-                <div className="flex items-start justify-between gap-2">
-                  <CardTitle className="text-base">{h.test.title}</CardTitle>
-                  <Badge tone={h.row.pct >= 80 ? "success" : h.row.pct >= 60 ? "primary" : h.row.pct >= 40 ? "warning" : "danger"}>
-                    {h.row.pct}%
-                  </Badge>
+              <div
+                key={h.test.id}
+                className="relative space-y-2 px-4 py-3.5 [&:not(:last-child)]:after:absolute [&:not(:last-child)]:after:bottom-0 [&:not(:last-child)]:after:left-4 [&:not(:last-child)]:after:right-0 [&:not(:last-child)]:after:h-px [&:not(:last-child)]:after:bg-line"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate font-medium">{h.test.title}</p>
+                    <p className="tabular text-[13px] text-hint">
+                      {h.row.correct}/{h.row.total} to'g'ri · {fmtClock(h.row.seconds)} · {h.rank}-o'rin / {h.of}
+                    </p>
+                  </div>
+                  <span className="tabular text-lg font-bold">{h.row.pct}%</span>
                 </div>
-                <CardText>{h.test.subject}</CardText>
-                <Progress value={h.row.pct} tone={h.row.pct >= 80 ? "success" : "primary"} />
-                <div className="flex flex-wrap justify-between gap-2 text-sm text-hint">
-                  <span>
-                    {h.row.correct}/{h.row.total} to'g'ri · {fmtClock(h.row.seconds)}
-                  </span>
-                  <span>
-                    {h.rank}-o'rin / {h.of}
-                  </span>
-                </div>
-                {h.row.left > 0 && <Badge tone="warning">Telegramdan {h.row.left} marta chiqqan</Badge>}
-              </Card>
+                <Progress value={h.row.pct} tone={toneOf(h.row.pct)} />
+                {h.row.left > 0 && (
+                  <p className="flex items-center gap-1 text-xs font-semibold text-warning">
+                    <AlertTriangle size={12} /> Testdan {h.row.left} marta chiqqan
+                  </p>
+                )}
+              </div>
             ))}
-          </section>
+          </Section>
 
-          <Card className="space-y-3">
-            <CardTitle className="text-base">Xato qilgan savollari ({weak.length})</CardTitle>
+          <Section title={`Xato qilgan savollari · ${weak.length}`}>
             {weak.length === 0 ? (
-              <CardText>Savol rejimidagi testlarda xato topilmadi.</CardText>
+              <p className="p-4 text-sm text-hint">Savol rejimidagi testlarda xato topilmadi.</p>
             ) : (
-              <div className="grid gap-2 md:grid-cols-2">
-                {weak.slice(0, 8).map((w) => (
-                  <div key={w.key} className="rounded-xl bg-surface p-3">
+              <div className="space-y-2 p-3">
+                {(showAll ? weak : weak.slice(0, 6)).map((w) => (
+                  <div key={w.key} className="rounded-2xl bg-raised p-3.5">
                     <p className="mb-1 text-xs font-semibold text-danger">
                       {w.testTitle} · {w.n}-savol
                     </p>
-                    <Rich className="text-sm">{w.text}</Rich>
+                    <Rich className="text-[15px]">{w.text}</Rich>
                   </div>
                 ))}
+                {weak.length > 6 && !showAll && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAll(true)}
+                    className="w-full rounded-2xl py-3 text-sm font-semibold text-pen active:bg-raised"
+                  >
+                    Yana {weak.length - 6} tasini ko'rsatish
+                  </button>
+                )}
               </div>
             )}
-            {weak.length > 8 && <CardText>Yana {weak.length - 8} ta xato ko'rsatilmadi.</CardText>}
-          </Card>
+          </Section>
         </>
       )}
     </Screen>

@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react"
-import { Medal } from "lucide-react"
+import { Trophy, Users } from "lucide-react"
 import { Screen } from "@/components/Screen"
 import { RatingList } from "@/components/RatingList"
-import { Card, CardText, CardTitle } from "@/components/ui/card"
+import { EmptyState, ListSkeleton } from "@/components/ui/feedback"
+import { Select } from "@/components/ui/select"
 import { Tabs } from "@/components/ui/tabs"
 import * as api from "@/lib/api"
 import type { Period } from "@/lib/types"
@@ -26,16 +27,18 @@ export function StudentRating() {
   useEffect(() => {
     if (!groupId) return
     setData(null)
+    setError(null)
     api.getRating(period, groupId).then(setData).catch((e) => setError(e?.message || "Xatolik"))
   }, [period, groupId])
 
   if (!groupId)
     return (
       <Screen title="Reyting">
-        <Card className="py-10 text-center">
-          <CardTitle>Hali guruhingiz yo'q</CardTitle>
-          <CardText className="mt-2">Guruhingizdagi test tugmasini bosganingizdan keyin reyting shu yerda ko'rinadi.</CardText>
-        </Card>
+        <EmptyState
+          icon={<Users size={24} />}
+          title="Hali guruhingiz yo'q"
+          text="Guruhingizdagi test tugmasini bosganingizdan keyin reyting shu yerda ko'rinadi."
+        />
       </Screen>
     )
 
@@ -44,48 +47,62 @@ export function StudentRating() {
   const groupName = myGroups.find((g) => g.id === groupId)?.name ?? ""
 
   return (
-    <Screen title="Reyting" subtitle="Yakunlangan testlardagi foizlaringiz yig'iladi">
+    <Screen title="Reyting" subtitle="Yakunlangan testlardagi natijalaringiz yig'iladi.">
       {myGroups.length > 1 && (
-        <select
+        <Select
+          title="Guruhni tanlang"
           value={groupId}
-          onChange={(e) => setGid(e.target.value)}
-          className="h-11 w-full rounded-xl border border-border bg-bg px-3 md:w-72"
-        >
-          {myGroups.map((g) => (
-            <option key={g.id} value={g.id}>{g.name}</option>
-          ))}
-        </select>
+          onChange={setGid}
+          options={myGroups.map((g) => ({ value: g.id, label: g.name, hint: g.subject }))}
+        />
       )}
-      <Tabs className="md:w-64" value={period} onChange={setPeriod} items={[{ value: "month", label: "Shu oy" }, { value: "all", label: "Umumiy" }]} />
+      <Tabs
+        value={period}
+        onChange={setPeriod}
+        items={[
+          { value: "month", label: "Shu oy" },
+          { value: "all", label: "Umumiy" },
+        ]}
+      />
 
       {error ? (
-        <Card className="py-10 text-center text-danger">{error}</Card>
+        <EmptyState title="Reytingni yuklab bo'lmadi" text={error} />
       ) : !data ? (
-        <div className="grid place-items-center py-20 text-hint">Yuklanmoqda…</div>
+        <ListSkeleton rows={6} />
       ) : (
         <>
-          <Card className="flex items-center gap-4 bg-primary/10">
-            <Medal className="shrink-0 text-primary" size={34} />
-            <div>
+          {/* Mening o'rnim */}
+          <section className="flex items-center gap-4 rounded-card bg-pen p-5 text-primary-fg shadow-card">
+            <div className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white/15">
+              {meRow ? (
+                <span className="tabular text-2xl font-bold">{meRow.rank}</span>
+              ) : (
+                <Trophy size={24} />
+              )}
+            </div>
+            <div className="min-w-0">
               {meRow ? (
                 <>
-                  <p className="text-lg font-bold">{groupName}: {meRow.rank}-o'rin</p>
-                  <p className="text-sm text-hint">{rows.length} ta qatnashchi · {meRow.points} ball · o'rtacha {meRow.avg}%</p>
+                  <p className="text-[19px] font-bold leading-tight">
+                    {meRow.rank}-o'rin, {rows.length} kishidan
+                  </p>
+                  <p className="mt-0.5 text-sm opacity-80">
+                    {meRow.points} ball · o'rtacha {meRow.avg}% · {groupName}
+                  </p>
                 </>
               ) : (
                 <>
-                  <p className="text-lg font-bold">{groupName}</p>
-                  <p className="text-sm text-hint">
+                  <p className="text-[17px] font-bold leading-tight">{groupName}</p>
+                  <p className="mt-0.5 text-sm opacity-80">
                     {period === "month" ? "Bu oy" : "Hali"} yakunlangan testlarda natijangiz yo'q.
                   </p>
                 </>
               )}
             </div>
-          </Card>
+          </section>
+
           {rows.length === 0 ? (
-            <Card className="py-10 text-center">
-              <CardText>Reyting test yakunlangandan keyin paydo bo'ladi.</CardText>
-            </Card>
+            <EmptyState title="Reyting hali bo'sh" text="Birinchi test yakunlangandan keyin ro'yxat paydo bo'ladi." />
           ) : (
             <RatingList rows={rows.slice(0, 10)} meId={meId} extra={meRow} />
           )}

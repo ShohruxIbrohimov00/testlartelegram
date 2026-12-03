@@ -1,22 +1,27 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom"
+import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import {
-  AlertTriangle, ArrowLeft, ArrowRight, CheckCircle2, Clock, Hourglass,
-  Lock, Maximize2, Minus, Plus, Trophy,
+  AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, Clock, Hourglass,
+  Lock, Maximize2, Minus, Plus, SearchX,
 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
+import { Bubble } from "@/components/ui/bubble"
 import { Button } from "@/components/ui/button"
-import { Card, CardText, CardTitle } from "@/components/ui/card"
-import { Modal } from "@/components/ui/modal"
-import { Progress } from "@/components/ui/progress"
+import { Sheet } from "@/components/ui/modal"
+import { Spinner } from "@/components/ui/spinner"
+import { toast } from "@/components/ui/toast"
 import { Rich } from "@/components/Rich"
 import { ScoreRing } from "@/components/ScoreRing"
 import { StateScreen } from "@/components/StateScreen"
+import { RankMark } from "@/components/RatingList"
+import { useBack } from "@/components/Screen"
 import * as api from "@/lib/api"
 import type { ExamResponse as ApiExamResponse } from "@/lib/api"
 import { buildExam, fmtClock, hashStr, LETTERS, type ExamItem } from "@/lib/exam"
 import type { Question, ResultRow, SafeQuestion, SafeSheetInfo, SheetInfo, Test } from "@/lib/types"
 import { cn } from "@/lib/utils"
+import { haptic } from "@/lib/telegram"
 
 /* ======================= Kirish ======================= */
 export function TestPage() {
@@ -37,48 +42,45 @@ export function TestPage() {
   }, [id, forced])
 
   const back = (
-    <Button variant="outline" onClick={() => navigate("/student")}>
+    <Button size="lg" variant="quiet" onClick={() => navigate("/student")}>
       Testlarga qaytish
     </Button>
   )
 
-  if (error)
-    return (
-      <StateScreen
-        icon={<Lock size={30} />}
-        title="Xatolik"
-        text={error}
-        action={back}
-      />
-    )
+  if (error) return <StateScreen tone="red" icon={<SearchX size={34} />} title="Testni ochib bo'lmadi" text={error} action={back} />
 
   if (!resp)
-    return <div className="grid min-h-dvh place-items-center text-hint">Yuklanmoqda…</div>
+    return (
+      <div className="grid min-h-dvh place-items-center bg-paper text-pen">
+        <Spinner size={28} />
+      </div>
+    )
 
   const { state } = resp
 
   if (state === "notfound")
     return (
       <StateScreen
-        icon={<Lock size={30} />}
+        icon={<SearchX size={34} />}
         title="Test topilmadi"
-        text="Havola noto'g'ri yoki test o'chirilgan."
+        text="Havola noto'g'ri yoki test o'chirilgan. Guruhdagi oxirgi xabarni tekshiring."
         action={back}
       />
     )
   if (state === "notmember")
     return (
       <StateScreen
-        icon={<Lock size={30} />}
-        title="Bu test faqat guruh a'zolari uchun"
-        text="Siz tanlangan guruhlarning birortasida a'zo emassiz."
+        icon={<Lock size={34} />}
+        title="Bu test boshqa guruh uchun"
+        text="Test faqat tanlangan guruhlar a'zolariga ochiq. Siz ularning birortasida a'zo emassiz."
         action={back}
       />
     )
   if (state === "closed")
     return (
       <StateScreen
-        icon={<Clock size={30} />}
+        tone="amber"
+        icon={<Clock size={34} />}
         title="Test yopilgan"
         text="Bu testning vaqti tugagan, endi javob topshirib bo'lmaydi."
         action={back}
@@ -90,7 +92,7 @@ export function TestPage() {
   if (state === "notstarted")
     return (
       <StateScreen
-        icon={<Hourglass size={30} />}
+        icon={<Hourglass size={34} />}
         title="Test hali boshlanmagan"
         text="O'qituvchi testni boshlaganda guruhga xabar keladi."
         action={back}
@@ -103,12 +105,10 @@ export function TestPage() {
 /* ======================= Imtihon ======================= */
 function Exam({ resp }: { resp: ApiExamResponse }) {
   const test = resp.test
-
   const navigate = useNavigate()
   const [submitted, setSubmitted] = useState<{ result: api.SubmitResponse; answers: Record<string, number> } | null>(null)
 
-  if (submitted)
-    return <ResultView test={test} result={submitted.result} answers={submitted.answers} resp={resp} />
+  if (submitted) return <ResultView test={test} result={submitted.result} answers={submitted.answers} resp={resp} />
 
   const sess = resp.session
   if (sess?.finished) {
@@ -122,20 +122,20 @@ function Exam({ resp }: { resp: ApiExamResponse }) {
     }
     return (
       <StateScreen
-        icon={<CheckCircle2 size={30} />}
+        tone="green"
+        icon={<CheckCircle2 size={34} />}
         title="Siz allaqachon topshirgansiz"
-        text="Bu testni faqat bir marta ishlash mumkin. Xatolar test yopilgandan keyin ochiladi."
-        action={<Button onClick={() => navigate("/student/results")}>Natijalarim</Button>}
+        text="Bu testni bir marta ishlash mumkin. Xatolar tahlili test yopilgandan keyin ochiladi."
+        action={
+          <Button size="lg" onClick={() => navigate("/student/results")}>
+            Natijalarim
+          </Button>
+        }
       />
     )
   }
 
-  return (
-    <Runner
-      resp={resp}
-      onSubmitted={(result, answers) => setSubmitted({ result, answers })}
-    />
-  )
+  return <Runner resp={resp} onSubmitted={(result, answers) => setSubmitted({ result, answers })} />
 }
 
 /* ======================= Ishlash ======================= */
@@ -147,6 +147,7 @@ function Runner({
   onSubmitted: (r: api.SubmitResponse, answers: Record<string, number>) => void
 }) {
   const test = resp.test
+  const reduce = useReducedMotion()
 
   const safeBank: SafeQuestion[] = useMemo(() => resp.safeBank ?? [], [resp.safeBank])
   const sheetInfo: SafeSheetInfo | null = resp.safeSheet ?? null
@@ -173,6 +174,7 @@ function Runner({
   const doneRef = useRef(false)
 
   const [cur, setCur] = useState(0)
+  const [dir, setDir] = useState(1)
   const [confirm, setConfirm] = useState(false)
   const [zoom, setZoom] = useState(false)
   const [zoomLevel, setZoomLevel] = useState(1)
@@ -201,9 +203,7 @@ function Runner({
   // Telegramdan chiqishni sanash
   useEffect(() => {
     const h = () => {
-      if (document.hidden && !doneRef.current) {
-        setLeft((l: number) => l + 1)
-      }
+      if (document.hidden && !doneRef.current) setLeft((l: number) => l + 1)
     }
     document.addEventListener("visibilitychange", h)
     return () => document.removeEventListener("visibilitychange", h)
@@ -221,17 +221,18 @@ function Runner({
     try {
       // Vaqtni server o'zi hisoblaydi — faqat javoblarni yuboramiz
       const res = await api.submitExam(test.id, { answers: answersRef.current, left: leftRef.current })
+      haptic.success()
       onSubmitted(res, answersRef.current)
     } catch (e: any) {
       if (e instanceof api.ApiError && e.status === 409) {
         // Allaqachon topshirilgan yoki test yopilgan — holatni serverdan qayta olamiz
-        alert(e.message)
-        window.location.reload()
+        toast.warning(e.message)
+        setTimeout(() => window.location.reload(), 1200)
         return
       }
       doneRef.current = false
       setSubmitting(false)
-      alert(e?.message || "Topshirishda xatolik")
+      toast.error("Javoblar yuborilmadi", e?.message || "Internetni tekshirib, qayta urinib ko'ring")
     }
   }, [test.id, onSubmitted])
 
@@ -241,6 +242,7 @@ function Runner({
 
   const choose = useCallback(
     (key: string, idx: number) => {
+      haptic.select()
       setAnswers((prev) => {
         const next = { ...prev }
         if (next[key] === idx) delete next[key]
@@ -252,6 +254,14 @@ function Runner({
     [saveProgress],
   )
 
+  const go = useCallback(
+    (i: number) => {
+      setDir(i > cur ? 1 : -1)
+      setCur(Math.max(0, Math.min(items.length - 1, i)))
+    },
+    [cur, items.length],
+  )
+
   // Klaviatura
   useEffect(() => {
     if (test.mode !== "questions") return
@@ -259,8 +269,8 @@ function Runner({
       if (confirm) return
       const tag = (e.target as HTMLElement | null)?.tagName
       if (tag === "INPUT" || tag === "TEXTAREA") return
-      if (e.key === "ArrowRight") setCur((c) => Math.min(items.length - 1, c + 1))
-      else if (e.key === "ArrowLeft") setCur((c) => Math.max(0, c - 1))
+      if (e.key === "ArrowRight") go(cur + 1)
+      else if (e.key === "ArrowLeft") go(cur - 1)
       else {
         const k = e.key.toLowerCase()
         const pos = "abcd".indexOf(k) >= 0 ? "abcd".indexOf(k) : "1234".indexOf(k)
@@ -270,134 +280,172 @@ function Runner({
     }
     window.addEventListener("keydown", h)
     return () => window.removeEventListener("keydown", h)
-  }, [test.mode, items, cur, confirm, choose])
+  }, [test.mode, items, cur, confirm, choose, go])
 
   const answered = Object.keys(answers).length
   const unanswered = Math.max(0, total - answered)
   const low = remaining < 60
+  const warnTime = remaining < 300
 
   const header = (
-    <header className="sticky top-0 z-30 border-b border-border bg-bg">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
-        <div className="min-w-0">
-          <p className="truncate font-bold">{test.title}</p>
-          <p className="text-xs text-hint">
-            {answered}/{total} belgilandi
+    <header className="sticky top-0 z-30 bg-paper/85 backdrop-blur-xl">
+      <div className="mx-auto flex max-w-[640px] items-center gap-3 px-4 py-2.5">
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[15px] font-semibold leading-tight">{test.title}</p>
+          <p className="tabular text-[13px] text-hint">
+            {answered} / {total} belgilandi
           </p>
         </div>
         <div
+          role="timer"
+          aria-label={`Qolgan vaqt ${fmtClock(remaining)}`}
           className={cn(
-            "flex items-center gap-2 rounded-xl px-3 py-2 text-lg font-bold tabular-nums",
-            low ? "animate-pulse bg-danger/15 text-danger" : "bg-primary/10 text-primary",
+            "tabular flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[17px] font-bold transition-colors",
+            low ? "animate-pulse bg-danger text-white" : warnTime ? "bg-warning/15 text-warning" : "bg-card text-ink shadow-card",
           )}
         >
-          <Clock size={18} />
+          <Clock size={16} strokeWidth={2.5} />
           {fmtClock(remaining)}
         </div>
       </div>
-      <Progress value={total ? (answered / total) * 100 : 0} className="h-1 rounded-none" />
+      <div className="h-[3px] bg-line">
+        <motion.div
+          className="h-full bg-pen"
+          initial={false}
+          animate={{ width: `${total ? (answered / total) * 100 : 0}%` }}
+          transition={{ type: "spring", stiffness: 140, damping: 24 }}
+        />
+      </div>
     </header>
   )
 
   const warn = test.antiCheat && left > 0 && (
-    <div className="flex items-center gap-2 rounded-xl bg-warning/15 px-4 py-2 text-sm font-medium text-warning">
-      <AlertTriangle size={18} /> Siz testdan {left} marta chiqdingiz. O'qituvchi buni ko'radi.
+    <div className="flex items-center gap-2.5 rounded-2xl bg-warning/12 px-4 py-2.5 text-[13px] font-medium leading-snug text-warning">
+      <AlertTriangle size={17} className="shrink-0" />
+      Testdan {left} marta chiqdingiz. O'qituvchi buni ko'radi.
     </div>
   )
 
-  const confirmModal = (
-    <Modal open={confirm} onClose={() => setConfirm(false)} title="Testni topshirasizmi?">
-      <p className="text-hint">
-        {unanswered > 0
-          ? `${unanswered} ta savolga javob belgilanmagan. Topshirgandan keyin o'zgartirib bo'lmaydi.`
-          : "Hamma savolga javob berdingiz. Topshirgandan keyin o'zgartirib bo'lmaydi."}
-      </p>
-      <div className="mt-5 flex flex-col gap-2">
-        <Button size="lg" disabled={submitting} onClick={finish}>
-          {submitting ? "Yuborilmoqda…" : "Topshirish"}
-        </Button>
-        <Button variant="outline" onClick={() => setConfirm(false)}>
-          Davom etish
-        </Button>
-      </div>
-    </Modal>
+  const confirmSheet = (
+    <Sheet
+      open={confirm}
+      onClose={() => !submitting && setConfirm(false)}
+      title="Testni topshirasizmi?"
+      description={
+        unanswered > 0
+          ? `${unanswered} ta savolga javob belgilanmagan. Topshirgandan keyin javoblarni o'zgartirib bo'lmaydi.`
+          : "Hamma savolga javob berdingiz. Topshirgandan keyin javoblarni o'zgartirib bo'lmaydi."
+      }
+      footer={
+        <>
+          <Button size="lg" loading={submitting} onClick={finish}>
+            Topshirish
+          </Button>
+          <Button size="lg" variant="quiet" disabled={submitting} onClick={() => setConfirm(false)}>
+            Testga qaytish
+          </Button>
+        </>
+      }
+    >
+      {unanswered > 0 && test.mode === "questions" && (
+        <div className="flex flex-wrap gap-1.5 pb-2">
+          {items.map((it, i) =>
+            answers[it.q.id] === undefined ? (
+              <button
+                key={it.q.id}
+                type="button"
+                onClick={() => {
+                  setConfirm(false)
+                  go(i)
+                }}
+                className="tabular h-9 min-w-9 rounded-full border-2 border-dashed border-hint/40 px-2 text-sm font-semibold text-hint"
+              >
+                {i + 1}
+              </button>
+            ) : null,
+          )}
+        </div>
+      )}
+    </Sheet>
   )
 
   /* ---------- Varaq rejimi ---------- */
   if (test.mode === "sheet") {
     return (
-      <div className="min-h-dvh bg-surface">
+      <div className="min-h-dvh bg-paper pb-28">
         {header}
-        <div className="mx-auto grid max-w-6xl gap-4 p-4 lg:grid-cols-2">
-          <div className="space-y-3 lg:sticky lg:top-24 lg:self-start">
-            {warn}
-            <Card className="p-3">
-              {sheetImageUrl ? (
-                <>
-                  <img
-                    src={sheetImageUrl}
-                    alt="Test varag'i"
-                    className="max-h-72 w-full cursor-zoom-in rounded-xl object-contain lg:max-h-[72dvh]"
-                    onClick={() => setZoom(true)}
-                  />
-                  <Button variant="secondary" size="sm" className="mt-3 w-full" onClick={() => setZoom(true)}>
-                    <Maximize2 size={16} /> Kattalashtirish
-                  </Button>
-                </>
-              ) : (
-                <div className="grid h-48 place-items-center text-hint">Test varag'i yuklanmagan</div>
-              )}
-            </Card>
+        <div className="mx-auto max-w-[640px] space-y-3 px-4 pt-3">
+          {warn}
+          <div className="overflow-hidden rounded-card bg-card p-2 shadow-card">
+            {sheetImageUrl ? (
+              <button type="button" className="relative block w-full" onClick={() => setZoom(true)} aria-label="Varaqni kattalashtirish">
+                <img src={sheetImageUrl} alt="Test varag'i" className="max-h-[42dvh] w-full rounded-2xl object-contain" />
+                <span className="absolute bottom-2 right-2 flex items-center gap-1.5 rounded-full bg-ink/75 px-3 py-1.5 text-xs font-semibold text-paper backdrop-blur">
+                  <Maximize2 size={13} /> Kattalashtirish
+                </span>
+              </button>
+            ) : (
+              <div className="grid h-48 place-items-center text-sm text-hint">Test varag'i yuklanmagan</div>
+            )}
           </div>
-          <div className="space-y-3">
-            <Card className="divide-y divide-border p-0">
-              {Array.from({ length: total }, (_, i) => {
-                const key = String(i)
-                return (
-                  <div key={key} className="flex items-center justify-between gap-3 px-4 py-2.5">
-                    <span className={cn("w-10 text-lg font-bold", answers[key] === undefined && "text-hint")}>
-                      {i + 1}
-                    </span>
-                    <div className="flex gap-2">
-                      {LETTERS.map((L, idx) => (
-                        <button
-                          key={L}
-                          onClick={() => choose(key, idx)}
-                          className={cn(
-                            "h-11 w-11 rounded-full border text-base font-semibold transition active:scale-95",
-                            answers[key] === idx
-                              ? "border-primary bg-primary text-primary-fg"
-                              : "border-border bg-bg",
-                          )}
-                        >
-                          {L}
-                        </button>
-                      ))}
-                    </div>
+
+          {/* Javoblar varag'i */}
+          <div className="overflow-hidden rounded-card bg-card shadow-card">
+            {Array.from({ length: total }, (_, i) => {
+              const key = String(i)
+              const val = answers[key]
+              return (
+                <div
+                  key={key}
+                  className={cn(
+                    "flex items-center justify-between gap-3 border-b border-line px-4 py-2 last:border-0",
+                    i % 5 === 4 && "border-b-2 border-hint/15",
+                  )}
+                >
+                  <span className={cn("tabular w-8 text-[17px] font-bold", val === undefined && "text-hint/60")}>{i + 1}</span>
+                  <div className="flex gap-2.5">
+                    {LETTERS.map((L, idx) => (
+                      <button
+                        key={L}
+                        type="button"
+                        aria-label={`${i + 1}-savol: ${L}`}
+                        aria-pressed={val === idx}
+                        onClick={() => choose(key, idx)}
+                        className="rounded-full transition-transform active:scale-90"
+                      >
+                        <Bubble letter={L} state={val === idx ? "filled" : "idle"} size={42} />
+                      </button>
+                    ))}
                   </div>
-                )
-              })}
-            </Card>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/90 backdrop-blur-xl">
+          <div className="safe-bottom mx-auto max-w-[640px] px-4 pt-3">
             <Button size="lg" onClick={() => setConfirm(true)}>
-              Yakunlash
+              Yakunlash va topshirish
             </Button>
           </div>
         </div>
-        <Modal open={zoom} onClose={() => setZoom(false)} wide title="Test varag'i">
-          <div className="mb-3 flex items-center gap-2">
-            <Button size="icon" variant="outline" onClick={() => setZoomLevel((z) => Math.max(1, z - 0.5))}>
+
+        <Sheet open={zoom} onClose={() => setZoom(false)} wide title="Test varag'i">
+          <div className="mb-3 flex items-center justify-center gap-2">
+            <Button size="icon" variant="quiet" aria-label="Kichraytirish" onClick={() => setZoomLevel((z) => Math.max(1, z - 0.5))}>
               <Minus size={18} />
             </Button>
-            <span className="w-14 text-center font-semibold">{Math.round(zoomLevel * 100)}%</span>
-            <Button size="icon" variant="outline" onClick={() => setZoomLevel((z) => Math.min(4, z + 0.5))}>
+            <span className="tabular w-14 text-center font-semibold">{Math.round(zoomLevel * 100)}%</span>
+            <Button size="icon" variant="quiet" aria-label="Kattalashtirish" onClick={() => setZoomLevel((z) => Math.min(4, z + 0.5))}>
               <Plus size={18} />
             </Button>
           </div>
-          <div className="max-h-[68dvh] overflow-auto rounded-xl border border-border">
+          <div className="mb-4 max-h-[66dvh] overflow-auto rounded-2xl border border-line">
             <img src={sheetImageUrl} alt="" style={{ width: `${zoomLevel * 100}%`, maxWidth: "none" }} />
           </div>
-        </Modal>
-        {confirmModal}
+        </Sheet>
+        {confirmSheet}
       </div>
     )
   }
@@ -407,108 +455,111 @@ function Runner({
   const isLast = cur === items.length - 1
 
   return (
-    <div className="min-h-dvh bg-surface">
+    <div className="min-h-dvh bg-paper pb-32">
       {header}
-      <div className="mx-auto grid max-w-6xl gap-4 p-4 lg:grid-cols-[1fr_300px]">
-        <div className="space-y-3">
-          {warn}
-          <div className="flex gap-2 overflow-x-auto pb-1 lg:hidden">
-            {items.map((it, i) => (
+      <div className="mx-auto max-w-[640px] space-y-4 px-4 pt-3">
+        {warn}
+
+        {/* Savollar xaritasi — varaqdagi raqamlar */}
+        <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 py-1">
+          {items.map((it, i) => {
+            const done = answers[it.q.id] !== undefined
+            return (
               <button
                 key={it.q.id}
-                onClick={() => setCur(i)}
+                type="button"
+                aria-label={`${i + 1}-savol${done ? ", belgilangan" : ""}`}
+                aria-current={i === cur}
+                onClick={() => {
+                  haptic.select()
+                  go(i)
+                }}
                 className={cn(
-                  "h-10 w-10 shrink-0 rounded-xl text-sm font-semibold",
+                  "tabular grid h-9 min-w-9 shrink-0 place-items-center rounded-full px-1 text-sm font-semibold transition",
                   i === cur
-                    ? "bg-primary text-primary-fg"
-                    : answers[it.q.id] !== undefined
-                      ? "bg-primary/20 text-primary"
-                      : "bg-bg",
+                    ? "bg-ink text-paper"
+                    : done
+                      ? "bg-pen-soft text-pen"
+                      : "bg-card text-hint shadow-card",
                 )}
               >
                 {i + 1}
               </button>
-            ))}
-          </div>
+            )
+          })}
+        </div>
+
+        <AnimatePresence mode="wait" initial={false} custom={dir}>
           {item && (
-            <Card className="space-y-5 p-5 md:p-7">
-              <div className="flex items-center justify-between">
-                <Badge tone="primary">
-                  Savol {cur + 1} / {items.length}
-                </Badge>
+            <motion.section
+              key={item.q.id}
+              custom={dir}
+              initial={reduce ? { opacity: 0 } : { opacity: 0, x: dir * 28 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={reduce ? { opacity: 0 } : { opacity: 0, x: dir * -28 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              className="space-y-5"
+            >
+              <div className="px-1">
+                <p className="tabular text-[13px] font-semibold text-hint">
+                  {cur + 1}-savol, {items.length} tadan
+                </p>
+                <Rich className="mt-2 text-[21px] font-semibold leading-snug tracking-[-0.015em]">{item.q.text}</Rich>
               </div>
-              <Rich className="text-xl font-semibold md:text-2xl">{item.q.text}</Rich>
-              <div className="grid gap-3">
+
+              <div role="radiogroup" className="space-y-2.5">
                 {item.order.map((orig, pos) => {
                   const selected = answers[item.q.id] === orig
                   return (
                     <button
                       key={orig}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
                       onClick={() => choose(item.q.id, orig)}
                       className={cn(
-                        "flex items-center gap-3 rounded-2xl border-2 p-4 text-left transition active:scale-[0.99]",
-                        selected ? "border-primary bg-primary/10" : "border-border bg-bg hover:border-primary/40",
+                        "flex w-full items-center gap-3.5 rounded-[22px] border-2 bg-card p-3.5 pr-4 text-left shadow-card transition-[border-color,transform] active:scale-[0.985]",
+                        selected ? "border-pen" : "border-transparent hover:border-hint/20",
                       )}
                     >
-                      <span
-                        className={cn(
-                          "grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-bold",
-                          selected ? "bg-primary text-primary-fg" : "bg-hint/15",
-                        )}
-                      >
-                        {LETTERS[pos]}
-                      </span>
-                      <Rich className="text-lg">{item.q.options[orig]}</Rich>
+                      <Bubble letter={LETTERS[pos]} state={selected ? "filled" : "idle"} size={40} />
+                      <Rich className="min-w-0 flex-1 text-[17px] leading-snug">{item.q.options[orig]}</Rich>
                     </button>
                   )
                 })}
               </div>
-            </Card>
+            </motion.section>
           )}
-          <div className="flex gap-3">
-            <Button variant="outline" className="flex-1" disabled={cur === 0} onClick={() => setCur(cur - 1)}>
-              <ArrowLeft size={18} /> Oldingi
-            </Button>
-            {isLast ? (
-              <Button className="flex-1" onClick={() => setConfirm(true)}>
-                Yakunlash
-              </Button>
-            ) : (
-              <Button className="flex-1" onClick={() => setCur(cur + 1)}>
-                Keyingi <ArrowRight size={18} />
-              </Button>
-            )}
-          </div>
-        </div>
-        <aside className="hidden lg:block">
-          <Card className="sticky top-24 space-y-4">
-            <CardTitle className="text-base">Savollar xaritasi</CardTitle>
-            <div className="grid grid-cols-5 gap-2">
-              {items.map((it, i) => (
-                <button
-                  key={it.q.id}
-                  onClick={() => setCur(i)}
-                  className={cn(
-                    "h-10 rounded-xl text-sm font-semibold transition",
-                    i === cur
-                      ? "bg-primary text-primary-fg"
-                      : answers[it.q.id] !== undefined
-                        ? "bg-primary/20 text-primary"
-                        : "bg-surface",
-                  )}
-                >
-                  {i + 1}
-                </button>
-              ))}
-            </div>
-            <p className="text-xs text-hint">Klaviatura: ← → savollar, A-D yoki 1-4 javob</p>
-            <Button className="w-full" variant="secondary" onClick={() => setConfirm(true)}>
+        </AnimatePresence>
+
+        <p className="hidden text-center text-[13px] text-hint sm:block">
+          Klaviatura: ← → savollar, A–D yoki 1–4 javob
+        </p>
+      </div>
+
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/90 backdrop-blur-xl">
+        <div className="safe-bottom mx-auto flex max-w-[640px] gap-2 px-4 pt-3">
+          <Button size="lg" variant="quiet" className="w-[52px] shrink-0 px-0" aria-label="Oldingi savol" disabled={cur === 0} onClick={() => go(cur - 1)}>
+            <ChevronLeft size={22} />
+          </Button>
+          {isLast ? (
+            <Button size="lg" className="flex-1" onClick={() => setConfirm(true)}>
               Yakunlash
             </Button>
-          </Card>
-        </aside>
+          ) : (
+            <>
+              <Button size="lg" variant="quiet" className="flex-1" onClick={() => setConfirm(true)}>
+                Yakunlash
+              </Button>
+              <Button size="lg" className="flex-1" onClick={() => go(cur + 1)}>
+                Keyingi <ChevronRight size={20} />
+              </Button>
+            </>
+          )}
+        </div>
       </div>
-      {confirmModal}
+
+      {confirmSheet}
     </div>
   )
 }
@@ -526,111 +577,142 @@ function ResultView({
   resp: ApiExamResponse
 }) {
   const navigate = useNavigate()
+  useBack("/student")
   // To'g'ri javoblar faqat test yopilganda serverdan keladi
   const bank: Question[] | undefined = resp.bank
   const sheet: SheetInfo | undefined = resp.sheet
   const closed = !!(bank || sheet)
 
   const pct = result.total ? Math.round((result.correct / result.total) * 100) : 0
+  const verdict =
+    pct >= 90 ? "A'lo natija" : pct >= 75 ? "Yaxshi natija" : pct >= 50 ? "Yomon emas" : "Mashq qilish kerak"
 
   return (
-    <div className="min-h-dvh bg-surface">
-      <div className="mx-auto max-w-3xl space-y-4 p-4 md:p-6">
-        <Card className="flex flex-col items-center gap-5 p-6 text-center">
-          <p className="text-sm text-hint">{test.title}</p>
-          <ScoreRing value={pct} />
-          <p className="text-xl font-bold">
-            {result.correct} / {result.total} to'g'ri
+    <div className="min-h-dvh bg-paper pb-32">
+      <div className="mx-auto max-w-[640px] space-y-5 px-4 pt-6">
+        <section className="flex flex-col items-center text-center">
+          <p className="text-[13px] font-semibold text-hint">{test.title}</p>
+          <div className="mt-4">
+            <ScoreRing value={pct} />
+          </div>
+          <h1 className="mt-4 text-[26px] font-bold leading-tight tracking-[-0.03em]">{verdict}</h1>
+          <p className="tabular mt-1 text-[15px] text-hint">
+            {result.correct} ta to'g'ri, {result.total} tadan · {fmtClock(result.seconds)}
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-2">
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
             {result.of > 0 && (
-              <Badge tone="primary">
-                <Trophy size={12} className="mr-1" /> {result.rank}-o'rin / {result.of}
+              <Badge tone="solid">
+                {result.rank}-o'rin, {result.of} kishidan
               </Badge>
             )}
-            <Badge>Vaqt: {fmtClock(result.seconds)}</Badge>
-            {result.left > 0 && <Badge tone="warning">Telegramdan {result.left} marta chiqdingiz</Badge>}
+            {result.left > 0 && <Badge tone="warning">Testdan {result.left} marta chiqdingiz</Badge>}
           </div>
-        </Card>
+        </section>
 
         {result.top3.length > 0 && (
-          <Card className="space-y-3">
-            <CardTitle className="text-base">Hozirgi TOP-3</CardTitle>
-            {result.top3.map((r: ResultRow, i: number) => (
-              <div key={r.student.id} className="flex items-center gap-3">
-                <span className="w-7 text-center text-lg">{["🥇", "🥈", "🥉"][i]}</span>
-                <span className="flex-1 truncate font-medium">{r.student.name}</span>
-                <span className="font-bold">{r.pct}%</span>
-                <span className="w-14 text-right text-xs text-hint">{fmtClock(r.seconds)}</span>
-              </div>
-            ))}
-          </Card>
+          <section className="space-y-2">
+            <h2 className="px-1 text-[13px] font-semibold text-hint">Hozircha eng yaxshi uchtalik</h2>
+            <div className="overflow-hidden rounded-card bg-card shadow-card">
+              {result.top3.map((r: ResultRow, i: number) => (
+                <div key={r.student.id} className="flex items-center gap-3 border-b border-line px-4 py-3 last:border-0">
+                  <RankMark n={i + 1} />
+                  <span className="min-w-0 flex-1 truncate font-medium">{r.student.name}</span>
+                  <span className="tabular font-bold">{r.pct}%</span>
+                  <span className="tabular w-12 text-right text-xs text-hint">{fmtClock(r.seconds)}</span>
+                </div>
+              ))}
+            </div>
+          </section>
         )}
 
         {!closed ? (
-          <Card className="space-y-3 text-center">
-            <Lock className="mx-auto text-hint" />
-            <CardTitle className="text-base">Xatolar test yopilgandan keyin ochiladi</CardTitle>
-            <CardText>
-              {test.closesAt ? `Test ${test.closesAt} da yopiladi.` : "Test yopilganda xabar beramiz."}
-            </CardText>
-          </Card>
+          <div className="flex items-start gap-3 rounded-card bg-card p-4 shadow-card">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-raised text-hint">
+              <Lock size={18} />
+            </span>
+            <div>
+              <p className="font-semibold">Xatolar test yopilgandan keyin ochiladi</p>
+              <p className="mt-0.5 text-sm text-hint">
+                {test.closesAt ? `Test ${test.closesAt} da yopiladi. Keyin shu sahifani qayta oching.` : "Test yopilganda guruhga xabar keladi."}
+              </p>
+            </div>
+          </div>
         ) : bank ? (
-          <div className="space-y-3">
-            <h2 className="px-1 text-lg font-bold">Xatolar tahlili</h2>
+          <section className="space-y-3">
+            <h2 className="px-1 text-[13px] font-semibold text-hint">Javoblar tahlili</h2>
             {bank.map((q, i) => {
               const mine = answers[q.id]
+              const ok = mine === q.correct
               return (
-                <Card key={q.id} className="space-y-3">
-                  <p className="text-xs text-hint">Savol {i + 1}</p>
-                  <Rich className="font-semibold">{q.text}</Rich>
-                  <div className="grid gap-2">
-                    {q.options.map((opt, oi) => (
-                      <div
-                        key={oi}
-                        className={cn(
-                          "flex items-center gap-2 rounded-xl border px-3 py-2",
-                          oi === q.correct
-                            ? "border-success bg-success/10"
-                            : oi === mine
-                              ? "border-danger bg-danger/10"
-                              : "border-border",
-                        )}
-                      >
-                        <span className="w-5 font-bold">{LETTERS[oi]}</span>
-                        <Rich className="flex-1">{opt}</Rich>
-                        {oi === mine && <span className="text-xs text-hint">sizning javobingiz</span>}
-                      </div>
-                    ))}
-                    {mine === undefined && <p className="text-sm text-warning">Javob belgilanmagan</p>}
+                <article key={q.id} className="space-y-3 rounded-card bg-card p-4 shadow-card">
+                  <div className="flex items-center justify-between">
+                    <span className="tabular text-[13px] font-semibold text-hint">{i + 1}-savol</span>
+                    {mine === undefined ? (
+                      <Badge>Belgilanmagan</Badge>
+                    ) : ok ? (
+                      <Badge tone="success">To'g'ri</Badge>
+                    ) : (
+                      <Badge tone="danger">Xato</Badge>
+                    )}
                   </div>
-                </Card>
+                  <Rich className="text-[17px] font-semibold leading-snug">{q.text}</Rich>
+                  <div className="space-y-1.5">
+                    {q.options.map((opt, oi) => {
+                      const state = oi === q.correct ? "correct" : oi === mine ? "wrong" : "idle"
+                      return (
+                        <div
+                          key={oi}
+                          className={cn(
+                            "flex items-center gap-3 rounded-2xl px-2.5 py-2",
+                            state === "correct" && "bg-success/8",
+                            state === "wrong" && "bg-danger/6",
+                          )}
+                        >
+                          <Bubble letter={LETTERS[oi]} state={state} size={32} />
+                          <Rich className={cn("min-w-0 flex-1", state === "idle" && "text-hint")}>{opt}</Rich>
+                          {oi === mine && <span className="shrink-0 text-xs font-medium text-hint">siz</span>}
+                        </div>
+                      )
+                    })}
+                  </div>
+                </article>
               )
             })}
-          </div>
+          </section>
         ) : sheet ? (
-          <Card className="divide-y divide-border p-0">
-            {sheet.keys.map((k, i) => {
-              const mine = answers[String(i)]
-              return (
-                <div key={i} className="flex items-center justify-between px-4 py-2.5">
-                  <span className="font-bold">{i + 1}</span>
-                  <span className={cn(mine === k ? "text-success" : "text-danger")}>
-                    Siz: {mine === undefined ? "—" : LETTERS[mine]}
-                  </span>
-                  <span className="text-success">To'g'ri: {LETTERS[k]}</span>
-                </div>
-              )
-            })}
-          </Card>
+          <section className="space-y-2">
+            <h2 className="px-1 text-[13px] font-semibold text-hint">Javoblar tahlili</h2>
+            <div className="overflow-hidden rounded-card bg-card shadow-card">
+              {sheet.keys.map((k, i) => {
+                const mine = answers[String(i)]
+                return (
+                  <div key={i} className="flex items-center justify-between gap-3 border-b border-line px-4 py-2 last:border-0">
+                    <span className="tabular w-8 text-[17px] font-bold">{i + 1}</span>
+                    <div className="flex gap-2">
+                      {LETTERS.map((L, idx) => (
+                        <Bubble
+                          key={L}
+                          letter={L}
+                          size={36}
+                          state={idx === k ? "correct" : idx === mine ? "wrong" : "idle"}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </section>
         ) : null}
+      </div>
 
-        <div className="flex flex-col gap-2 pb-6 sm:flex-row">
-          <Button className="flex-1" onClick={() => navigate("/student/rating")}>
-            Reytingni ko'rish
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/90 backdrop-blur-xl">
+        <div className="safe-bottom mx-auto flex max-w-[640px] gap-2 px-4 pt-3">
+          <Button size="lg" variant="quiet" className="flex-1" onClick={() => navigate("/student")}>
+            Testlar
           </Button>
-          <Button className="flex-1" variant="outline" onClick={() => navigate("/student")}>
-            Testlarga qaytish
+          <Button size="lg" className="flex-1" onClick={() => navigate("/student/rating")}>
+            Reyting
           </Button>
         </div>
       </div>

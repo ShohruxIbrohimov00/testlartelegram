@@ -1,4 +1,6 @@
-import { Link, NavLink, Outlet, useNavigate } from "react-router-dom"
+import { useState } from "react"
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom"
+import { motion } from "motion/react"
 import {
   ClipboardList,
   CreditCard,
@@ -10,8 +12,14 @@ import {
   type LucideIcon,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { haptic } from "@/lib/telegram"
 import { useSession, type Role } from "@/store/session"
 import { planOf, useBilling } from "@/store/billing"
+import { Avatar } from "@/components/Avatar"
+import { Sheet } from "@/components/ui/modal"
+import { Tabs } from "@/components/ui/tabs"
+import { Row, Section } from "@/components/ui/card"
+import { Progress } from "@/components/ui/progress"
 
 interface NavItem {
   to: string
@@ -34,14 +42,18 @@ const NAV: Record<Role, NavItem[]> = {
   ],
 }
 
-/**
- * Guruh admini o'qituvchi va o'quvchi ko'rinishlari orasida almashadi.
- * Demo rejimda (Telegram'siz) bu boshqa foydalanuvchi — sahifa qayta yuklanadi.
- */
-function RoleSwitch({ className }: { className?: string }) {
-  const { role, isMock, canTeach, setRole } = useSession()
+/** Pastki menyu faqat asosiy bo'limlarda ko'rinadi; ichki sahifalarda — "Orqaga" */
+const ROOTS = new Set(Object.values(NAV).flatMap((items) => items.map((i) => i.to)))
+
+function AccountSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { role, isMock, canTeach, setRole, studentName } = useSession()
   const navigate = useNavigate()
-  if (!isMock && !canTeach) return null
+  const plan = useBilling((s) => s.plan)
+  const used = useBilling((s) => s.aiUsed)
+  const plans = useBilling((s) => s.plans)
+  const current = plans.length ? planOf(plans, plan) : null
+  const left = current ? Math.max(0, current.scans - used) : 0
+
   const pick = (r: Role) => {
     if (r === role) return
     if (isMock) {
@@ -49,120 +61,141 @@ function RoleSwitch({ className }: { className?: string }) {
       return
     }
     setRole(r)
+    onClose()
     navigate(r === "teacher" ? "/teacher" : "/student")
   }
-  return (
-    <div className={cn("flex rounded-xl bg-hint/15 p-1 text-sm font-semibold", className)}>
-      {(["teacher", "student"] as Role[]).map((r) => (
-        <button
-          key={r}
-          onClick={() => pick(r)}
-          className={cn(
-            "flex-1 rounded-lg px-3 py-1.5 transition",
-            role === r ? "bg-bg shadow-sm" : "text-hint",
-          )}
-        >
-          {r === "teacher" ? "O'qituvchi" : "O'quvchi"}
-        </button>
-      ))}
-    </div>
-  )
-}
 
-function QuotaChip() {
-  const plan = useBilling((s) => s.plan)
-  const used = useBilling((s) => s.aiUsed)
-  const limit = planOf(plan).scans
-  const left = Math.max(0, limit - used)
   return (
-    <Link
-      to="/teacher/billing"
-      className="flex items-center gap-2 rounded-xl bg-primary/10 px-3 py-2 text-sm font-semibold text-primary"
-    >
-      <Sparkles size={16} />
-      AI skaner: {left} ta qoldi
-    </Link>
+    <Sheet open={open} onClose={onClose} title={studentName || "Profil"}>
+      <div className="space-y-5 pb-3">
+        {(isMock || canTeach) && (
+          <Section
+            title="Ko'rinish"
+            footer={
+              isMock
+                ? "Demo rejimi: boshqa foydalanuvchi sifatida qayta yuklanadi."
+                : "Admin bo'lgan guruhlaringizda o'qituvchi, qolganlarida o'quvchisiz."
+            }
+          >
+            <div className="p-2">
+              <Tabs
+                value={role}
+                onChange={pick}
+                items={[
+                  { value: "teacher", label: "O'qituvchi" },
+                  { value: "student", label: "O'quvchi" },
+                ]}
+              />
+            </div>
+          </Section>
+        )}
+        {role === "teacher" && current && (
+          <Section title="Tarif">
+            <Row
+              onClick={() => {
+                onClose()
+                navigate("/teacher/billing")
+              }}
+              chevron
+              leading={
+                <span className="grid h-10 w-10 place-items-center rounded-full bg-pen-soft text-pen">
+                  <Sparkles size={19} />
+                </span>
+              }
+              title={`${current.name} tarifi`}
+              subtitle={
+                <span className="flex items-center gap-2">
+                  <Progress value={(used / current.scans) * 100} className="h-1 w-16" />
+                  AI skaner: {left} ta qoldi
+                </span>
+              }
+            />
+          </Section>
+        )}
+      </div>
+    </Sheet>
   )
 }
 
 export function AppShell() {
   const role = useSession((s) => s.role)
-  const isMock = useSession((s) => s.isMock)
-  const canTeach = useSession((s) => s.canTeach)
+  const name = useSession((s) => s.studentName)
   const items = NAV[role]
+  const { pathname } = useLocation()
+  const isRoot = ROOTS.has(pathname.replace(/\/$/, "") || "/")
+  const [account, setAccount] = useState(false)
 
   return (
     <div className="min-h-dvh">
-      {/* Kompyuter / planshet: yon panel */}
-      <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col gap-6 border-r border-border bg-bg p-4 lg:flex">
-        <div className="flex items-center gap-2 px-2 pt-2 text-xl font-bold">
-          <GraduationCap className="text-primary" />
-          TestMarkaz
+      {isRoot && (
+        <div className="mx-auto flex max-w-[640px] items-center justify-between px-4 pt-3">
+          <Link to={`/${role}`} className="flex items-center gap-2 text-[15px] font-bold tracking-[-0.01em]">
+            <span className="grid h-7 w-7 place-items-center rounded-lg bg-pen text-primary-fg">
+              <GraduationCap size={16} />
+            </span>
+            TestMarkaz
+          </Link>
+          <button
+            type="button"
+            aria-label="Profil va sozlamalar"
+            onClick={() => {
+              haptic.tap()
+              setAccount(true)
+            }}
+            className="flex items-center gap-2 rounded-full bg-card py-1 pl-1 pr-3 text-[13px] font-semibold shadow-card transition active:scale-95"
+          >
+            <Avatar name={name || "Siz"} size={26} />
+            {role === "teacher" ? "O'qituvchi" : "O'quvchi"}
+          </button>
         </div>
-        <nav className="flex flex-col gap-1">
-          {items.map(({ to, label, icon: Icon, end }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={end}
-              className={({ isActive }) =>
-                cn(
-                  "flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium transition",
-                  isActive ? "bg-primary/10 text-primary" : "text-hint hover:bg-hint/10",
-                )
-              }
-            >
-              <Icon size={20} />
-              {label}
-            </NavLink>
-          ))}
-        </nav>
-        <div className="mt-auto space-y-3">
-          {role === "teacher" && <QuotaChip />}
-          {(isMock || canTeach) && (
-            <div>
-              <p className="mb-2 px-1 text-xs text-hint">{isMock ? "Demo rejimi: rolni almashtirish" : "Ko'rinish"}</p>
-              <RoleSwitch />
-            </div>
-          )}
-        </div>
-      </aside>
+      )}
 
-      {/* Telefon: yuqori panel */}
-      <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-border bg-bg px-4 py-2.5 lg:hidden">
-        <div className="flex items-center gap-2 font-bold">
-          <GraduationCap className="text-primary" size={22} />
-          TestMarkaz
-        </div>
-        <RoleSwitch className="w-52" />
-      </header>
-
-      <main className="pb-24 lg:pb-8 lg:pl-64">
+      <main className={cn(isRoot && "pb-28")}>
         <Outlet />
       </main>
 
-      {/* Telefon: pastki navigatsiya */}
-      <nav
-        className="fixed inset-x-0 bottom-0 z-20 grid border-t border-border bg-bg pb-[env(safe-area-inset-bottom)] lg:hidden"
-        style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
-      >
-        {items.map(({ to, label, icon: Icon, end }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end={end}
-            className={({ isActive }) =>
-              cn(
-                "flex flex-col items-center gap-0.5 py-2 text-xs font-medium",
-                isActive ? "text-primary" : "text-hint",
-              )
-            }
+      {isRoot && (
+        <nav
+          aria-label="Asosiy bo'limlar"
+          className="fixed inset-x-0 bottom-0 z-30 px-3 pb-[max(10px,env(safe-area-inset-bottom))]"
+        >
+          <div
+            className="mx-auto grid max-w-[440px] rounded-[26px] border border-line bg-card/85 p-1.5 shadow-float backdrop-blur-xl"
+            style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
           >
-            <Icon size={22} />
-            {label}
-          </NavLink>
-        ))}
-      </nav>
+            {items.map(({ to, label, icon: Icon, end }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={end}
+                onClick={() => haptic.select()}
+                className={({ isActive }) =>
+                  cn(
+                    "relative flex flex-col items-center gap-0.5 rounded-[20px] py-2 text-[11px] font-semibold transition-colors",
+                    isActive ? "text-pen" : "text-hint",
+                  )
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    {isActive && (
+                      <motion.span
+                        layoutId="tab-pill"
+                        className="absolute inset-0 rounded-[20px] bg-pen-soft"
+                        transition={{ type: "spring", stiffness: 500, damping: 38 }}
+                      />
+                    )}
+                    <Icon size={22} strokeWidth={isActive ? 2.3 : 1.9} className="relative" />
+                    <span className="relative">{label}</span>
+                  </>
+                )}
+              </NavLink>
+            ))}
+          </div>
+        </nav>
+      )}
+
+      <AccountSheet open={account} onClose={() => setAccount(false)} />
     </div>
   )
 }

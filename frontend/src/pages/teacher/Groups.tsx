@@ -1,12 +1,13 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { Bot, ChevronRight, Users } from "lucide-react"
+import { AlertTriangle, Plus } from "lucide-react"
 import { Screen } from "@/components/Screen"
 import { Onboarding } from "@/components/Onboarding"
-import { Badge } from "@/components/ui/badge"
+import { Avatar } from "@/components/Avatar"
 import { Button } from "@/components/ui/button"
-import { Card, CardText, CardTitle } from "@/components/ui/card"
-import { Modal } from "@/components/ui/modal"
+import { Row, Section } from "@/components/ui/card"
+import { Callout } from "@/components/ui/feedback"
+import { Sheet } from "@/components/ui/modal"
 import { planOf, useBilling } from "@/store/billing"
 import { useMyGroups } from "@/store/teacherData"
 
@@ -15,54 +16,65 @@ export function TeacherGroups() {
   const groups = useMyGroups()
   const plans = useBilling((s) => s.plans)
   const planId = useBilling((s) => s.plan)
-  const plan = planOf(plans, planId)
+  const plan = plans.length ? planOf(plans, planId) : null
   const [help, setHelp] = useState(false)
 
-  if (groups.length === 0) return (
-    <Screen title="Guruhlarim" subtitle="Siz admin bo'lgan Telegram guruhlar">
-      <Onboarding />
-    </Screen>
-  )
+  if (groups.length === 0)
+    return (
+      <Screen title="Guruhlarim" subtitle="Siz admin bo'lgan Telegram guruhlar shu yerda ko'rinadi.">
+        <Onboarding />
+      </Screen>
+    )
 
-  const over = groups.length > plan.groups
+  const over = plan ? groups.length > plan.groups : false
+  const students = groups.reduce((s, g) => s + g.students, 0)
 
   return (
-    <Screen title="Guruhlarim" subtitle="Siz admin bo'lgan va bot qo'shilgan Telegram guruhlar" actions={<Badge tone={over ? "danger" : "primary"}>{groups.length} / {plan.groups} guruh · {plan.name}</Badge>}>
-      <Card className="flex items-start gap-3 bg-primary/10">
-        <Bot className="mt-0.5 shrink-0 text-primary" />
-        <div className="flex-1">
-          <CardTitle className="text-base">Yangi guruh qo'shish</CardTitle>
-          <CardText className="mt-1">Botni Telegram guruhingizga qo'shing va admin qiling. Guruh shu yerda o'zi paydo bo'ladi.</CardText>
-          <Button size="sm" variant="secondary" className="mt-3" onClick={() => setHelp(true)}>Yo'riqnoma</Button>
-        </div>
-      </Card>
-
-      {over && (
-        <Card className="flex flex-wrap items-center justify-between gap-3 border border-danger/40">
-          <CardText className="text-danger">Tarifingizdagi guruhlar limitidan oshdingiz.</CardText>
-          <Button size="sm" onClick={() => navigate("/teacher/billing")}>Tarifni oshirish</Button>
-        </Card>
+    <Screen
+      title="Guruhlarim"
+      subtitle={`${groups.length} ta guruh, ${students} ta o'quvchi`}
+      actions={
+        <Button size="icon" variant="secondary" aria-label="Guruh qo'shish" onClick={() => setHelp(true)}>
+          <Plus size={20} strokeWidth={2.4} />
+        </Button>
+      }
+    >
+      {over && plan && (
+        <Callout
+          tone="danger"
+          icon={<AlertTriangle size={18} />}
+          action={
+            <Button size="sm" variant="danger" onClick={() => navigate("/teacher/billing")}>
+              Oshirish
+            </Button>
+          }
+        >
+          {plan.name} tarifida {plan.groups} ta guruh mumkin, sizda {groups.length} ta.
+        </Callout>
       )}
 
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <Section
+        title={plan ? `${groups.length} / ${plan.groups} guruh · ${plan.name}` : undefined}
+        footer="A'zolar Telegram guruhning o'zida qo'shiladi yoki chiqariladi, ro'yxat shu yerda o'zi yangilanadi."
+      >
         {groups.map((g) => (
-          <Card key={g.id} role="button" onClick={() => navigate(`/teacher/groups/${g.id}`)} className="flex cursor-pointer items-center justify-between gap-3 transition hover:shadow-md active:scale-[0.99]">
-            <div className="min-w-0">
-              <CardTitle className="truncate text-base">{g.name}</CardTitle>
-              <CardText>{g.subject}</CardText>
-            </div>
-            <div className="flex items-center gap-2">
-              <Badge tone="primary"><Users size={12} className="mr-1" /> {g.students}</Badge>
-              <ChevronRight size={18} className="text-hint" />
-            </div>
-          </Card>
+          <Row
+            key={g.id}
+            chevron
+            onClick={() => navigate(`/teacher/groups/${g.id}`)}
+            leading={<Avatar name={g.subject + " " + g.name} size={40} />}
+            title={g.name}
+            subtitle={g.subject}
+            trailing={<span className="tabular text-sm text-hint">{g.students} ta</span>}
+          />
         ))}
-      </section>
+      </Section>
 
-      <Modal open={help} onClose={() => setHelp(false)} title="Guruh qo'shish" wide>
-        <Onboarding title="Botni yangi guruhga ulash" />
-        <Button className="mt-4 w-full" variant="outline" onClick={() => setHelp(false)}>Yopish</Button>
-      </Modal>
+      <Sheet open={help} onClose={() => setHelp(false)} title="Yangi guruh qo'shish">
+        <div className="pb-4">
+          <Onboarding bare />
+        </div>
+      </Sheet>
     </Screen>
   )
 }
