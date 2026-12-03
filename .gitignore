@@ -1,0 +1,20 @@
+# Muhit o'zgaruvchilari / maxfiy kalitlar
+.env
+.env.*
+!.env.example
+
+# Backend runtime ma'lumotlari
+backend/data/
+backend/*.exe
+backend/backend
+*.log
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

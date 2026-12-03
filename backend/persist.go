@@ -1,0 +1,245 @@
+package main
+
+import (
+	"bytes"
+	"database/sql"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+
+	_ "modernc.org/sqlite" // sof Go SQLite drayveri (cgo shart emas)
+)
+
+// SQLite saqlash qatlami.
+//
+// Ilova ma'lumotlarni xotirada (Store.Data) ushlab ishlaydi. Har bir obyekt (guruh, o'quvchi,
+// test, natijalar, sessiya...) "docs" jadvalida alohida qator bo'lib turadi. save() chaqirilganda
+// oxirgi saqlangan holat bilan solishtiriladi va FAQAT o'zgargan qatorlar bitta tranzaksiyada
+// yoziladi: server yozish paytida o'chsa ham baza buzilmaydi (WAL), disk yozuvi esa kichik.
+
+const schema = `
+CREATE TABLE IF NOT EXISTS docs (
+	kind TEXT    NOT NULL,
+	id   TEXT    NOT NULL,
+	seq  INTEGER NOT NULL, -- tartib (ro'yxatlar uchun)
+	data TEXT    NOT NULL, -- JSON
+	PRIMARY KEY (kind, id)
+);
+CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+`
+
+type docRow struct {
+	seq  int64
+	data []byte
+}
+
+type SQLPersister struct {
+	db   *sql.DB
+	last map[string]docRow // "kind\x00id" -> oxirgi saqlangan holat
+}
+
+func OpenSQL(path string) (*SQLPersister, error) {
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return nil, err
+	}
+	dsn := "file:" + filepath.ToSlash(path) +
+		"?_pragma=journal_mode(WAL)&_pragma=busy_timeout(5000)&_pragma=synchronous(NORMAL)&_pragma=foreign_keys(on)"
+	db, err := sql.Open("sqlite", dsn)
+	if err != nil {
+		return nil, err
+	}
+	db.SetMaxOpenConns(1) // bitta yozuvchi — Store.mu bilan mos
+	if _, err := db.Exec(schema); err != nil {
+		db.Close()
+		return nil, fmt.Errorf("sxema: %w", err)
+	}
+	return &SQLPersister{db: db, last: map[string]docRow{}}, nil
+}
+
+func (p *SQLPersister) Close() error { return p.db.Close() }
+
+// Empty baza bo'shmi (birinchi ishga tushirish)
+func (p *SQLPersister) Empty() (bool, error) {
+	var n int
+	err := p.db.QueryRow(`SELECT COUNT(*) FROM docs`).Scan(&n)
+	return n == 0, err
+}
+
+func negNum(s string, fallback int) int64 {
+	if n, err := strconv.ParseInt(strings.TrimPrefix(s, "msg_"), 10, 64); err == nil {
+		return -n // kattasi (yangisi) oldinda
+	}
+	return int64(fallback)
+}
+
+// snapshot holatni qatorlarga ajratadi
+func snapshot(d *PersistedState) (map[string]docRow, error) {
+	out := map[string]docRow{}
+	var err error
+	put := func(kind, id string, seq int64, v any) {
+		if err != nil {
+			return
+		}
+		var b []byte
+		b, err = json.Marshal(v)
+		out[kind+"\x00"+id] = docRow{seq: seq, data: b}
+	}
+	for i, g := range d.Groups {
+		put("group", g.ID, int64(i), g)
+	}
+	for i, s := range d.Students {
+		put("student", s.ID, int64(i), s)
+	}
+	for id, m := range d.Memberships {
+		if len(m) > 0 {
+			put("membership", id, 0, m)
+		}
+	}
+	for i, t := range d.Tests {
+		put("test", t.ID, negNum(t.ID, i), t)
+	}
+	for id, b := range d.Banks {
+		put("bank", id, 0, b)
+	}
+	for id, sh := range d.Sheets {
+		put("sheet", id, 0, sh)
+	}
+	for id, r := range d.Results {
+		put("result", id, 0, r)
+	}
+	for id, s := range d.Sessions {
+		put("session", id, 0, s)
+	}
+	put("billing", "main", 0, d.Billing)
+	for i, l := range d.TgLogs {
+		put("tglog", l.ID, negNum(l.ID, i), l)
+	}
+	return out, err
+}
+
+// Save faqat o'zgarishlarni yozadi (bitta tranzaksiya)
+func (p *SQLPersister) Save(d *PersistedState) error {
+	cur, err := snapshot(d)
+	if err != nil {
+		return err
+	}
+	tx, err := p.db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	up, err := tx.Prepare(`INSERT INTO docs(kind,id,seq,data) VALUES(?,?,?,?)
+		ON CONFLICT(kind,id) DO UPDATE SET seq=excluded.seq, data=excluded.data`)
+	if err != nil {
+		return err
+	}
+	defer up.Close()
+	for k, r := range cur {
+		if old, ok := p.last[k]; ok && old.seq == r.seq && bytes.Equal(old.data, r.data) {
+			continue
+		}
+		kind, id, _ := strings.Cut(k, "\x00")
+		if _, err := up.Exec(kind, id, r.seq, string(r.data)); err != nil {
+			return err
+		}
+	}
+	for k := range p.last {
+		if _, ok := cur[k]; !ok {
+			kind, id, _ := strings.Cut(k, "\x00")
+			if _, err := tx.Exec(`DELETE FROM docs WHERE kind=? AND id=?`, kind, id); err != nil {
+				return err
+			}
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	p.last = cur
+	return nil
+}
+
+// Load butun holatni bazadan o'qiydi
+func (p *SQLPersister) Load(d *PersistedState) error {
+	rows, err := p.db.Query(`SELECT kind, id, seq, data FROM docs ORDER BY kind, seq, rowid`)
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	*d = PersistedState{
+		Memberships: map[string]map[string]MemberStatus{},
+		Banks:       map[string][]Question{},
+		Sheets:      map[string]SheetInfo{},
+		Results:     map[string][]ResultRow{},
+		Sessions:    map[string]*ExamSession{},
+	}
+	last := map[string]docRow{}
+	for rows.Next() {
+		var kind, id, data string
+		var seq int64
+		if err := rows.Scan(&kind, &id, &seq, &data); err != nil {
+			return err
+		}
+		b := []byte(data)
+		var uerr error
+		switch kind {
+		case "group":
+			var v Group
+			uerr = json.Unmarshal(b, &v)
+			d.Groups = append(d.Groups, v)
+		case "student":
+			var v Student
+			uerr = json.Unmarshal(b, &v)
+			d.Students = append(d.Students, v)
+		case "membership":
+			var v map[string]MemberStatus
+			uerr = json.Unmarshal(b, &v)
+			d.Memberships[id] = v
+		case "test":
+			var v Test
+			uerr = json.Unmarshal(b, &v)
+			d.Tests = append(d.Tests, v)
+		case "bank":
+			var v []Question
+			uerr = json.Unmarshal(b, &v)
+			d.Banks[id] = v
+		case "sheet":
+			var v SheetInfo
+			uerr = json.Unmarshal(b, &v)
+			d.Sheets[id] = v
+		case "result":
+			var v []ResultRow
+			uerr = json.Unmarshal(b, &v)
+			d.Results[id] = v
+		case "session":
+			var v ExamSession
+			uerr = json.Unmarshal(b, &v)
+			d.Sessions[id] = &v
+		case "billing":
+			uerr = json.Unmarshal(b, &d.Billing)
+		case "tglog":
+			var v TgLogMessage
+			uerr = json.Unmarshal(b, &v)
+			d.TgLogs = append(d.TgLogs, v)
+		default:
+			continue // noma'lum tur — keyingi versiyalar uchun
+		}
+		if uerr != nil {
+			return fmt.Errorf("%s/%s: %w", kind, id, uerr)
+		}
+		last[kind+"\x00"+id] = docRow{seq: seq, data: b}
+	}
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	// Bazadagi JSON kanonik shaklda bo'lmasligi mumkin — birinchi save'da qayta yozilmasligi uchun
+	// "last"ni xotiradagi holatdan qayta hisoblaymiz.
+	if cur, err := snapshot(d); err == nil {
+		p.last = cur
+	} else {
+		p.last = last
+	}
+	return nil
+}

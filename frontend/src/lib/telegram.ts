@@ -1,0 +1,101 @@
+export type Role = "teacher" | "student"
+
+export interface TgUser {
+  id: number
+  first_name: string
+  last_name?: string
+  username?: string
+}
+
+interface TgWebApp {
+  initData: string
+  initDataUnsafe: { user?: TgUser; start_param?: string }
+  colorScheme: "light" | "dark"
+  ready: () => void
+  expand: () => void
+  setHeaderColor?: (c: string) => void
+  setBackgroundColor?: (c: string) => void
+  disableVerticalSwipes?: () => void
+  HapticFeedback?: {
+    impactOccurred: (s: "light" | "medium" | "heavy") => void
+    notificationOccurred: (t: "error" | "success" | "warning") => void
+    selectionChanged: () => void
+  }
+}
+
+declare global {
+  interface Window {
+    Telegram?: { WebApp?: TgWebApp }
+  }
+}
+
+export interface Session {
+  isMock: boolean
+  user: TgUser
+  initData: string
+  startTestId: string | null
+  /** Faqat demo rejimda: ?role= parametri (yo'q bo'lsa — saqlangan rol) */
+  mockRole: Role | null
+}
+
+function loadTelegramScript(timeoutMs = 1500): Promise<void> {
+    return new Promise((resolve) => {
+      if (window.Telegram?.WebApp) return resolve()
+      const s = document.createElement("script")
+      s.src = "https://telegram.org/js/telegram-web-app.js"
+      s.onerror = () => {
+        console.warn("[Telegram] Script yuklanmadi (demo rejimi)")
+        resolve()
+      }
+      s.onload = () => resolve()
+      document.head.appendChild(s)
+      setTimeout(() => {
+        if (!window.Telegram?.WebApp) {
+          console.warn("[Telegram] Timeout (demo rejimi)")
+          resolve()
+        }
+      }, timeoutMs)
+    })
+}
+
+function parseStartParam(p?: string | null): string | null {
+  if (!p) return null
+  const m = /^test_(.+)$/.exec(p)
+  return m ? m[1] : null
+}
+
+export async function initTelegram(): Promise<Session> {
+  await loadTelegramScript()
+  const wa = window.Telegram?.WebApp
+
+  if (wa && wa.initData) {
+    wa.ready()
+    wa.expand()
+    wa.disableVerticalSwipes?.()
+    return {
+      isMock: false,
+      user: wa.initDataUnsafe.user!,
+      initData: wa.initData,
+      startTestId: parseStartParam(wa.initDataUnsafe.start_param),
+      // Haqiqiy rolni backend (/api/me) aniqlaydi
+      mockRole: null,
+    }
+  }
+
+  // Brauzerda ishlab chiqish rejimi: ?role=teacher|student&test=12
+  const q = new URLSearchParams(window.location.search)
+  return {
+    isMock: true,
+    user: { id: 1, first_name: "Shohrux", last_name: "Test", username: "mock" },
+    initData: "",
+    startTestId: q.get("test"),
+    mockRole: q.get("role") === "teacher" ? "teacher" : q.get("role") === "student" ? "student" : null,
+  }
+}
+
+export const haptic = {
+  tap: () => window.Telegram?.WebApp?.HapticFeedback?.impactOccurred("light"),
+  select: () => window.Telegram?.WebApp?.HapticFeedback?.selectionChanged(),
+  success: () => window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred("success"),
+  error: () => window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred("error"),
+}

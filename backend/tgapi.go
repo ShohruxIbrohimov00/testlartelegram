@@ -1,0 +1,252 @@
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"log"
+	"net/http"
+	"net/url"
+	"strconv"
+	"sync"
+	"time"
+)
+
+// ===================== Telegram Bot API mijozi =====================
+
+type TgClient struct {
+	token string
+	base  string // testlarda almashtiriladi
+	http  *http.Client
+}
+
+func NewTgClient(token string) *TgClient {
+	return &TgClient{token: token, base: "https://api.telegram.org", http: &http.Client{Timeout: 8 * time.Second}}
+}
+
+type tgResp struct {
+	OK          bool            `json:"ok"`
+	Result      json.RawMessage `json:"result"`
+	Description string          `json:"description"`
+}
+
+func (c *TgClient) call(method string, params url.Values, out any) error {
+	if c == nil || c.token == "" {
+		return errors.New("BOT_TOKEN yo'q")
+	}
+	resp, err := c.http.PostForm(fmt.Sprintf("%s/bot%s/%s", c.base, c.token, method), params)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	var r tgResp
+	if err := json.NewDecoder(resp.Body).Decode(&r); err != nil {
+		return err
+	}
+	if !r.OK {
+		return fmt.Errorf("telegram %s: %s", method, r.Description)
+	}
+	if out != nil {
+		return json.Unmarshal(r.Result, out)
+	}
+	return nil
+}
+
+type TgChatMember struct {
+	Status   string `json:"status"` // creator | administrator | member | restricted | left | kicked
+	IsMember bool   `json:"is_member"`
+	User     TgUser `json:"user"`
+}
+
+func (c *TgClient) GetChatMember(chatID, userID int64) (TgChatMember, error) {
+	var m TgChatMember
+	err := c.call("getChatMember", url.Values{
+		"chat_id": {strconv.FormatInt(chatID, 10)},
+		"user_id": {strconv.FormatInt(userID, 10)},
+	}, &m)
+	return m, err
+}
+
+func (c *TgClient) GetMe() (TgUser, error) {
+	var u TgUser
+	err := c.call("getMe", url.Values{}, &u)
+	return u, err
+}
+
+func (c *TgClient) GetChatAdministrators(chatID int64) ([]TgChatMember, error) {
+	var ms []TgChatMember
+	err := c.call("getChatAdministrators", url.Values{"chat_id": {strconv.FormatInt(chatID, 10)}}, &ms)
+	return ms, err
+}
+
+func (c *TgClient) GetChatMemberCount(chatID int64) (int, error) {
+	var n int
+	err := c.call("getChatMemberCount", url.Values{"chat_id": {strconv.FormatInt(chatID, 10)}}, &n)
+	return n, err
+}
+
+// SendMessage guruhga xabar yuboradi. Guruhlarda web_app tugmasi ishlamaydi,
+// shuning uchun Mini App'ni t.me/<bot>/<app>?startapp=... havolasi (url tugma) ochadi.
+func (c *TgClient) SendMessage(chatID int64, text, buttonText, buttonURL string) error {
+	payload := map[string]any{"chat_id": chatID, "text": text}
+	if buttonURL != "" {
+		payload["reply_markup"] = map[string]any{
+			"inline_keyboard": [][]map[string]string{{{"text": buttonText, "url": buttonURL}}},
+		}
+	}
+	body, _ := json.Marshal(payload)
+	resp, err := c.http.Post(fmt.Sprintf("%s/bot%s/sendMessage", c.base, c.token), "application/json", bytes.NewReader(body))
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	var r tgResp
+	_ = json.NewDecoder(resp.Body).Decode(&r)
+	if !r.OK {
+		return fmt.Errorf("sendMessage: %s", r.Description)
+	}
+	return nil
+}
+
+// ===================== A'zolik (kim admin, kim o'quvchi) =====================
+
+type MemberStatus string
+
+const (
+	MemberNone   MemberStatus = "none"
+	MemberAdmin  MemberStatus = "admin"  // guruh egasi yoki admini = o'qituvchi
+	MemberMember MemberStatus = "member" // oddiy a'zo = o'quvchi
+)
+
+// Membership — foydalanuvchining guruhdagi roli. Hech qachon store.mu ushlab turilgan holda chaqirilmasin.
+type Membership interface {
+	Status(g Group, id Identity) MemberStatus
+	// StudentCount guruhdagi o'quvchilar soni (adminlar va botlarsiz, taxminiy)
+	StudentCount(g Group) int
+	// Forget guruh bo'yicha keshni tozalaydi
+	Forget(chatID int64)
+}
+
+// TgMembership haqiqiy Telegram ma'lumotlari, qisqa kesh bilan
+type TgMembership struct {
+	tg    *TgClient
+	store *Store
+
+	mu     sync.Mutex
+	status map[string]cachedStatus
+	counts map[int64]cachedCount
+}
+
+type cachedStatus struct {
+	s   MemberStatus
+	exp time.Time
+}
+type cachedCount struct {
+	n   int
+	exp time.Time
+}
+
+const membershipTTL = 2 * time.Minute
+
+func NewTgMembership(tg *TgClient, store *Store) *TgMembership {
+	return &TgMembership{tg: tg, store: store, status: map[string]cachedStatus{}, counts: map[int64]cachedCount{}}
+}
+
+func (m *TgMembership) Status(g Group, id Identity) MemberStatus {
+	if g.TgChatID == 0 || id.TgID == 0 || g.Inactive {
+		return MemberNone
+	}
+	key := fmt.Sprintf("%d:%d", g.TgChatID, id.TgID)
+	m.mu.Lock()
+	if c, ok := m.status[key]; ok && time.Now().Before(c.exp) {
+		m.mu.Unlock()
+		return c.s
+	}
+	m.mu.Unlock()
+
+	cm, err := m.tg.GetChatMember(g.TgChatID, id.TgID)
+	if err != nil {
+		log.Printf("[membership] %v", err)
+		return MemberNone // xatoni keshlamaymiz
+	}
+	st := MemberNone
+	switch cm.Status {
+	case "creator", "administrator":
+		st = MemberAdmin
+	case "member":
+		st = MemberMember
+	case "restricted":
+		if cm.IsMember {
+			st = MemberMember
+		}
+	}
+	m.mu.Lock()
+	m.status[key] = cachedStatus{st, time.Now().Add(membershipTTL)}
+	m.mu.Unlock()
+	m.store.RecordMembership(id.StudentID, g.ID, st)
+	return st
+}
+
+func (m *TgMembership) StudentCount(g Group) int {
+	m.mu.Lock()
+	if c, ok := m.counts[g.TgChatID]; ok && time.Now().Before(c.exp) {
+		m.mu.Unlock()
+		return c.n
+	}
+	m.mu.Unlock()
+	total, err := m.tg.GetChatMemberCount(g.TgChatID)
+	if err != nil {
+		return len(m.store.GroupMemberIDs(g.ID))
+	}
+	admins, err := m.tg.GetChatAdministrators(g.TgChatID)
+	if err == nil {
+		total -= len(admins)
+	}
+	total-- // botning o'zi (u admin bo'lmasa)
+	if total < 0 {
+		total = 0
+	}
+	m.mu.Lock()
+	m.counts[g.TgChatID] = cachedCount{total, time.Now().Add(10 * time.Minute)}
+	m.mu.Unlock()
+	return total
+}
+
+// Forget guruh keshini tozalaydi (bot qayta qo'shilganda, admin o'zgarganda)
+func (m *TgMembership) Forget(chatID int64) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	prefix := fmt.Sprintf("%d:", chatID)
+	for k := range m.status {
+		if len(k) >= len(prefix) && k[:len(prefix)] == prefix {
+			delete(m.status, k)
+		}
+	}
+	delete(m.counts, chatID)
+}
+
+// DevMembership — DEV_AUTH=1 uchun: dev o'qituvchi hamma guruhda admin,
+// o'quvchilar esa demo ma'lumotlardagi guruhlarining a'zosi.
+type DevMembership struct{ store *Store }
+
+func (m DevMembership) Status(g Group, id Identity) MemberStatus {
+	if g.Inactive {
+		return MemberNone
+	}
+	if id.DevTeacher {
+		return MemberAdmin
+	}
+	for _, gid := range m.store.GroupIDsOf(id.StudentID, MemberMember) {
+		if gid == g.ID {
+			return MemberMember
+		}
+	}
+	return MemberNone
+}
+
+func (m DevMembership) Forget(int64) {}
+
+func (m DevMembership) StudentCount(g Group) int {
+	return len(m.store.GroupMemberIDs(g.ID))
+}

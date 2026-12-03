@@ -1,0 +1,287 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"log"
+	"math"
+	"net/http"
+	"strings"
+	"time"
+)
+
+// ===================== Bot xabarlari (guruhga) =====================
+
+type BotNotifier struct {
+	store       *Store
+	tg          *TgClient // nil bo'lsa — faqat log (demo)
+	miniAppLink string    // https://t.me/<bot>/<app>
+}
+
+func NewBotNotifier(store *Store, tg *TgClient, miniAppLink string) *BotNotifier {
+	return &BotNotifier{store: store, tg: tg, miniAppLink: miniAppLink}
+}
+
+// testLink guruhdagi tugma uchun havola: Mini App start_param=test_<id> bilan ochiladi
+func (b *BotNotifier) testLink(testID string) string {
+	if b.miniAppLink == "" {
+		return ""
+	}
+	return b.miniAppLink + "?startapp=test_" + testID
+}
+
+func (b *BotNotifier) groupNames(ids []string) string {
+	var names []string
+	for _, id := range ids {
+		found := id
+		for _, g := range b.store.Data.Groups {
+			if g.ID == id {
+				found = g.Name
+				break
+			}
+		}
+		names = append(names, found)
+	}
+	if len(names) == 0 {
+		return "—"
+	}
+	return strings.Join(names, ", ")
+}
+
+// NotifyTestStarted — store.mu ushlab turilganda chaqiriladi
+func (b *BotNotifier) NotifyTestStarted(test Test) {
+	text := fmt.Sprintf(
+		"📝 Yangi test: %s\n\n⏳ %d daqiqa (%s da yopiladi)\n❓ %d ta savol\n\nIshlash uchun pastdagi tugmani bosing 👇",
+		test.Title, test.DurationMin, test.ClosesAt, test.Questions,
+	)
+	b.recordAndSend(test.GroupIDs, "test_started", text, "🏁 Testni boshlash", b.testLink(test.ID))
+}
+
+// NotifyTestFinished — store.mu ushlab turilganda chaqiriladi
+func (b *BotNotifier) NotifyTestFinished(test Test, rows []ResultRow) {
+	var sb strings.Builder
+	sb.WriteString(fmt.Sprintf("🏆 \"%s\" testi yakunlandi!\n\n", test.Title))
+	medals := []string{"🥇", "🥈", "🥉"}
+	for i := 0; i < len(rows) && i < 3; i++ {
+		r := rows[i]
+		sb.WriteString(fmt.Sprintf("%s %s — %d/%d (%d%%) · %02d:%02d\n",
+			medals[i], r.Student.Name, r.Correct, r.Total, r.Pct, r.Seconds/60, r.Seconds%60))
+	}
+	if len(rows) == 0 {
+		sb.WriteString("Hech kim javob topshirmadi.\n")
+	} else {
+		sb.WriteString(fmt.Sprintf("\nJami topshirdi: %d/%d o'quvchi.", len(rows), test.Total))
+	}
+	b.recordAndSend(test.GroupIDs, "test_finished_rating", sb.String(), "📊 Natijam va xatolarim", b.testLink(test.ID))
+}
+
+func (b *BotNotifier) recordAndSend(groupIDs []string, msgType, text, btnText, btnURL string) {
+	entry := TgLogMessage{
+		ID:        fmt.Sprintf("msg_%d", time.Now().UnixNano()),
+		Timestamp: time.Now().Format("02.01.2006 15:04:05"),
+		GroupIDs:  groupIDs,
+		Type:      msgType,
+		Text:      text,
+		ButtonURL: btnURL,
+	}
+	b.store.Data.TgLogs = append([]TgLogMessage{entry}, b.store.Data.TgLogs...)
+	if len(b.store.Data.TgLogs) > 200 { // log cheksiz o'smasin
+		b.store.Data.TgLogs = b.store.Data.TgLogs[:200]
+	}
+	log.Printf("[BOT -> %v] %s", groupIDs, strings.ReplaceAll(text, "\n", " | "))
+
+	if b.tg == nil {
+		return
+	}
+	for _, gid := range groupIDs {
+		for _, g := range b.store.Data.Groups {
+			if g.ID == gid && g.TgChatID != 0 && !g.Inactive {
+				chatID := g.TgChatID
+				go func() {
+					if err := b.tg.SendMessage(chatID, text, btnText, btnURL); err != nil {
+						log.Printf("[Telegram] %v", err)
+					}
+				}()
+			}
+		}
+	}
+}
+
+// ===================== Scheduler =====================
+
+// Rejalashtirilgan testlarni avtomat boshlash va vaqti tugagan testlarni avtomat yopish
+func StartScheduler(store *Store, bot *BotNotifier) {
+	ticker := time.NewTicker(5 * time.Second)
+	go func() {
+		for range ticker.C {
+			nowMs := time.Now().UnixMilli()
+			store.mu.Lock()
+			changed := false
+			for i := range store.Data.Tests {
+				t := &store.Data.Tests[i]
+				if t.Status == StatusScheduled && t.ScheduledAt != nil && *t.ScheduledAt <= nowMs {
+					start := nowMs
+					t.Status = StatusActive
+					t.StartedAt = &start
+					t.ScheduledAt = nil
+					t.ClosesAt = HHMM(time.Now().Add(time.Duration(t.DurationMin) * time.Minute))
+					bot.NotifyTestStarted(*t)
+					changed = true
+				}
+				if t.Status == StatusActive && t.StartedAt != nil && nowMs >= t.EndsAt() {
+					finalizeTestLocked(store, t, bot)
+					changed = true
+				}
+			}
+			if changed {
+				_ = store.save()
+			}
+			store.mu.Unlock()
+		}
+	}()
+}
+
+func finalizeTestLocked(store *Store, t *Test, bot *BotNotifier) {
+	now := time.Now().UnixMilli()
+	t.Status = StatusFinished
+	t.FinishedAt = &now
+	rows := store.Data.Results[t.ID]
+	if len(rows) > 0 {
+		sum := 0
+		for _, r := range rows {
+			sum += r.Pct
+		}
+		avg := int(math.Round(float64(sum) / float64(len(rows))))
+		t.Avg = &avg
+		t.Submitted = len(rows)
+	}
+	bot.NotifyTestFinished(*t, rows)
+}
+
+// ===================== Webhook: bot guruhga qo'shilishi =====================
+
+type tgChat struct {
+	ID    int64  `json:"id"`
+	Type  string `json:"type"` // private | group | supergroup | channel
+	Title string `json:"title"`
+}
+
+type tgUpdate struct {
+	Message *struct {
+		Chat            tgChat  `json:"chat"`
+		From            *TgUser `json:"from"`
+		Text            string  `json:"text"`
+		MigrateToChatID int64   `json:"migrate_to_chat_id"`
+		NewChatTitle    string  `json:"new_chat_title"`
+	} `json:"message"`
+	MyChatMember *struct {
+		Chat          tgChat       `json:"chat"`
+		From          TgUser       `json:"from"`
+		NewChatMember TgChatMember `json:"new_chat_member"`
+	} `json:"my_chat_member"`
+}
+
+// POST /api/telegram/webhook
+func (s *Server) handleTelegramWebhook(w http.ResponseWriter, r *http.Request) {
+	var u tgUpdate
+	if err := json.NewDecoder(r.Body).Decode(&u); err != nil {
+		writeErr(w, http.StatusBadRequest, "bad update")
+		return
+	}
+	if m := u.MyChatMember; m != nil && (m.Chat.Type == "group" || m.Chat.Type == "supergroup") {
+		switch m.NewChatMember.Status {
+		case "member", "administrator":
+			g := s.upsertGroup(m.Chat.ID, m.Chat.Title)
+			s.members.Forget(m.Chat.ID)
+			go s.onBotAdded(g, m.From)
+		case "left", "kicked":
+			s.setGroupInactive(m.Chat.ID)
+		}
+	}
+	if msg := u.Message; msg != nil {
+		switch {
+		case msg.MigrateToChatID != 0: // guruh supergroup'ga aylandi — chat ID o'zgaradi
+			s.migrateGroup(msg.Chat.ID, msg.MigrateToChatID)
+		case msg.NewChatTitle != "":
+			s.upsertGroup(msg.Chat.ID, msg.NewChatTitle)
+		case msg.Chat.Type == "private" && strings.HasPrefix(msg.Text, "/start") && s.tg != nil:
+			go func() {
+				_ = s.tg.SendMessage(msg.Chat.ID,
+					"Salom! 👋\n\nMeni kursingiz Telegram guruhiga qo'shing (admin qilib).\n• Guruh adminlari — test yaratadi\n• Guruh a'zolari — test ishlaydi\n\nTestlar guruhga tugma bilan yuboriladi.",
+					"📱 Ilovani ochish", s.auth.MiniAppLink)
+			}()
+		}
+	}
+	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+}
+
+func (s *Server) upsertGroup(chatID int64, title string) Group {
+	s.store.mu.Lock()
+	defer s.store.mu.Unlock()
+	title = strings.TrimSpace(title)
+	for i := range s.store.Data.Groups {
+		g := &s.store.Data.Groups[i]
+		if g.TgChatID == chatID {
+			if title != "" {
+				g.Name = title
+			}
+			g.Inactive = false
+			_ = s.store.save()
+			return *g
+		}
+	}
+	g := Group{ID: fmt.Sprintf("g%d", chatID), Name: title, Subject: "Boshqa", TgChatID: chatID}
+	s.store.Data.Groups = append(s.store.Data.Groups, g)
+	_ = s.store.save()
+	return g
+}
+
+func (s *Server) setGroupInactive(chatID int64) {
+	s.store.mu.Lock()
+	defer s.store.mu.Unlock()
+	for i := range s.store.Data.Groups {
+		if s.store.Data.Groups[i].TgChatID == chatID {
+			s.store.Data.Groups[i].Inactive = true
+		}
+	}
+	_ = s.store.save()
+	s.members.Forget(chatID)
+}
+
+func (s *Server) migrateGroup(oldID, newID int64) {
+	s.store.mu.Lock()
+	defer s.store.mu.Unlock()
+	for i := range s.store.Data.Groups {
+		if s.store.Data.Groups[i].TgChatID == oldID {
+			s.store.Data.Groups[i].TgChatID = newID
+		}
+	}
+	_ = s.store.save()
+	s.members.Forget(oldID)
+}
+
+// onBotAdded: guruh adminlarini o'qituvchi sifatida eslab qoladi va salom xabarini yuboradi
+func (s *Server) onBotAdded(g Group, addedBy TgUser) {
+	if s.tg == nil {
+		return
+	}
+	admins, err := s.tg.GetChatAdministrators(g.TgChatID)
+	if err != nil {
+		log.Printf("[webhook] adminlar: %v", err)
+	}
+	for _, a := range admins {
+		if a.User.ID == 0 {
+			continue
+		}
+		st := s.store.EnsureStudentByTg(a.User.ID, a.User.FullName())
+		s.store.RecordMembership(st.ID, g.ID, MemberAdmin)
+	}
+	if addedBy.ID != 0 { // qo'shgan odam: rolini keyin Telegram'dan tekshiramiz
+		st := s.store.EnsureStudentByTg(addedBy.ID, addedBy.FullName())
+		s.members.Status(g, Identity{StudentID: st.ID, TgID: addedBy.ID})
+	}
+	text := fmt.Sprintf("Salom, %s! 👋\n\nEndi bu guruhda test o'tkazish mumkin:\n• Adminlar — ilovada test yaratadi\n• A'zolar — test chiqqanda tugmani bosib ishlaydi\n\nNatijalar va TOP-3 shu guruhga yuboriladi.", g.Name)
+	if err := s.tg.SendMessage(g.TgChatID, text, "📱 Ilovani ochish", s.auth.MiniAppLink); err != nil {
+		log.Printf("[webhook] salom xabari: %v", err)
+	}
+}

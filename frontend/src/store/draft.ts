@@ -1,0 +1,36 @@
+import { create } from "zustand"
+import type { Question, TestMode } from "@/lib/types"
+
+export interface DraftData {
+  title: string
+  subject: string
+  mode: TestMode
+  questions: Question[]
+  sheetImage: string
+  sheetCount: number
+  sheetKeys: number[]
+  /** qoralamadan davom ettirilayotgan test id si */
+  draftId: string | null
+}
+
+const initial: DraftData = {
+  title: "",
+  subject: "Matematika",
+  mode: "questions",
+  questions: [],
+  sheetImage: "",
+  sheetCount: 20,
+  sheetKeys: [],
+  draftId: null,
+}
+
+interface DraftState extends DraftData {
+  set: (p: Partial<DraftData>) => void
+  reset: () => void
+}
+
+export const useDraft = create<DraftState>((set) => ({
+  ...initial,
+  set: (p) => set(p),
+  reset: () => set({ ...initial }),
+}))

@@ -1,0 +1,395 @@
+package main
+
+// Demo ma'lumotlar: faqat DEV_AUTH=1 rejimida (NewStore seedDemo=true) va /api/demo/reset uchun.
+// Productionda bu funksiyalar chaqirilmaydi (AI skaner namunasi ham faqat demo rejimda).
+
+import (
+	"fmt"
+	"math"
+	"net/url"
+	"sort"
+	"strings"
+	"time"
+)
+
+func HashStr(s string) uint32 {
+	var h uint32 = 2166136261
+	for i := 0; i < len(s); i++ {
+		h ^= uint32(s[i])
+		h *= 16777619
+	}
+	return h
+}
+
+func Mulberry32(seed uint32) func() float64 {
+	a := seed
+	return func() float64 {
+		a += 0x6d2b79f5
+		t := (a ^ (a >> 15)) * (1 | a)
+		t = (t + ((t ^ (t >> 7)) * (61 | t))) ^ t
+		return float64(t^(t>>14)) / 4294967296.0
+	}
+}
+
+func (s *Store) seedInitialData() {
+	groups := []Group{
+		{ID: "g1", Name: "Dush-Chor-Jum 14:00", Subject: "Matematika", Students: 38},
+		{ID: "g2", Name: "Dush-Chor-Jum 16:00", Subject: "Matematika", Students: 41},
+		{ID: "g3", Name: "Sesh-Pay-Shan 09:00", Subject: "Kids", Students: 35},
+		{ID: "g4", Name: "Sesh-Pay-Shan 11:00", Subject: "Ingliz tili", Students: 40},
+		{ID: "g5", Name: "Dush-Chor-Jum 18:00", Subject: "Fizika", Students: 44},
+		{ID: "g6", Name: "Sesh-Pay-Shan 15:00", Subject: "Biologiya", Students: 42},
+	}
+
+	male := []string{"Ali", "Vali", "Sardor", "Javohir", "Bobur", "Jasur", "Aziz", "Otabek", "Sherzod", "Doniyor", "Behruz", "Umid"}
+	female := []string{"Malika", "Dilnoza", "Madina", "Nilufar", "Zarina", "Sevara", "Shahzoda", "Gulnora", "Aziza", "Kamola", "Muattar", "Laylo"}
+	last := []string{"Aliyev", "Karimov", "Tursunov", "Rahimov", "Yusupov", "Qodirov", "Ergashev", "Nazarov", "Sobirov", "Hamidov", "Abdullayev", "Ismoilov", "Mirzayev", "Xolmatov"}
+
+	var students []Student
+	idx := 0
+	for _, g := range groups {
+		for k := 0; k < g.Students; k++ {
+			isMale := idx%2 == 0
+			l := last[(idx*7+3)%len(last)]
+			var name string
+			if isMale {
+				name = fmt.Sprintf("%s %s", male[(idx>>1)%len(male)], l)
+			} else {
+				name = fmt.Sprintf("%s %sa", female[(idx>>1)%len(female)], l)
+			}
+			students = append(students, Student{
+				ID:      fmt.Sprintf("s%d", idx),
+				Name:    name,
+				GroupID: g.ID,
+			})
+			idx++
+		}
+	}
+	if len(students) > 5 {
+		students[5].Name = "Shohrux Test"
+		students[5].TgID = 1
+	}
+
+	extraGroups := make(map[string][]string)
+	for i, st := range students {
+		if i%9 != 0 && i != 5 {
+			continue
+		}
+		gi := 0
+		for j, g := range groups {
+			if g.ID == st.GroupID {
+				gi = j
+				break
+			}
+		}
+		other := groups[(gi+1+((i/9)%5))%len(groups)]
+		if other.ID != st.GroupID {
+			extraGroups[st.ID] = []string{other.ID}
+		}
+	}
+
+	avg74, avg81 := 74, 81
+	nowMs := time.Now().UnixMilli()
+	t13Start := nowMs - 15*60000
+	t12Start := nowMs - 12*60000
+	t11Start := nowMs - 10*60000
+	t10Start, t10End := nowMs-2*86400000, nowMs-2*86400000+20*60000
+	t9Start, t9End := nowMs-40*86400000, nowMs-40*86400000+40*60000
+
+	tests := []Test{
+		{
+			ID: "13", Title: "DTM namunaviy blok (javoblar varag'i)", Subject: "Matematika",
+			GroupIDs: []string{"g2"}, Questions: 20, DurationMin: 40, Status: StatusActive,
+			Submitted: 11, Total: 41, ClosesAt: "16:40", StartedAt: &t13Start, Mode: ModeSheet, AntiCheat: false,
+		},
+		{
+			ID: "12", Title: "Kvadrat tenglamalar", Subject: "Matematika",
+			GroupIDs: []string{"g1"}, Questions: 20, DurationMin: 30, Status: StatusActive,
+			Submitted: 24, Total: 38, ClosesAt: "14:30", StartedAt: &t12Start, Mode: ModeQuestions, AntiCheat: true,
+		},
+		{
+			ID: "11", Title: "Present Perfect - nazorat", Subject: "Ingliz tili",
+			GroupIDs: []string{"g4"}, Questions: 25, DurationMin: 25, Status: StatusActive,
+			Submitted: 9, Total: 40, ClosesAt: "11:25", StartedAt: &t11Start, Mode: ModeQuestions, AntiCheat: true,
+		},
+		{
+			ID: "10", Title: "Nyuton qonunlari", Subject: "Fizika",
+			GroupIDs: []string{"g5"}, Questions: 15, DurationMin: 20, Status: StatusFinished,
+			Submitted: 42, Total: 44, Avg: &avg74, Mode: ModeQuestions, AntiCheat: true,
+			StartedAt: &t10Start, FinishedAt: &t10End,
+		},
+		{
+			ID: "9", Title: "Hujayra tuzilishi", Subject: "Biologiya",
+			GroupIDs: []string{"g6"}, Questions: 30, DurationMin: 40, Status: StatusFinished,
+			Submitted: 40, Total: 42, Avg: &avg81, Mode: ModeQuestions, AntiCheat: true,
+			StartedAt: &t9Start, FinishedAt: &t9End,
+		},
+		{
+			ID: "8", Title: "Trigonometriya (qoralama)", Subject: "Matematika",
+			GroupIDs: []string{"g1", "g2"}, Questions: 0, DurationMin: 45, Status: StatusDraft,
+			Submitted: 0, Total: 79, Mode: ModeQuestions, AntiCheat: true,
+		},
+	}
+
+	banks := map[string][]Question{
+		"12": BuildQuadratic(20, 12),
+		"11": BuildArithmetic(25, HashStr("11")),
+		"10": BuildArithmetic(15, HashStr("10")),
+		"9":  BuildArithmetic(30, HashStr("9")),
+	}
+
+	r13 := Mulberry32(13)
+	keys13 := make([]int, 20)
+	for i := 0; i < 20; i++ {
+		keys13[i] = int(math.Floor(r13() * 4))
+	}
+	sheets := map[string]SheetInfo{
+		"13": {ImageURL: MakeSheetImage(), Keys: keys13},
+	}
+
+	s.Data = PersistedState{
+		Groups:      groups,
+		Students:    students,
+		ExtraGroups: extraGroups,
+		Tests:       tests,
+		Banks:       banks,
+		Sheets:      sheets,
+		Results:     make(map[string][]ResultRow),
+		Sessions:    make(map[string]*ExamSession),
+		Billing: BillingData{
+			Plan:   PlanPro,
+			AiUsed: 37,
+			Payments: []Payment{
+				{ID: "p2", Date: "01.10.2026", Plan: "Pro", Amount: 99000},
+				{ID: "p1", Date: "01.09.2026", Plan: "Pro", Amount: 99000},
+			},
+		},
+		TgLogs: []TgLogMessage{},
+	}
+
+	for _, t := range tests {
+		if t.Submitted > 0 && t.Questions > 0 {
+			s.Data.Results[t.ID] = s.generateMockResults(t)
+		}
+	}
+}
+
+func (s *Store) generateMockResults(test Test) []ResultRow {
+	total := test.Questions
+	if total == 0 || test.Submitted == 0 {
+		return []ResultRow{}
+	}
+	r := Mulberry32(HashStr("res" + test.ID))
+	diff := make([]float64, total)
+	for i := 0; i < total; i++ {
+		diff[i] = 0.1 + r()*0.55
+	}
+	if total > 0 {
+		idx6 := 6
+		if total-1 < idx6 {
+			idx6 = total - 1
+		}
+		diff[idx6] = 0.85
+		idx13 := 13
+		if total-1 < idx13 {
+			idx13 = total - 1
+		}
+		diff[idx13] = 0.8
+	}
+
+	var eligible []Student
+	for _, st := range s.Data.Students {
+		for _, gid := range test.GroupIDs {
+			if st.GroupID == gid {
+				eligible = append(eligible, st)
+				break
+			}
+		}
+	}
+	if len(eligible) > test.Submitted {
+		eligible = eligible[:test.Submitted]
+	}
+
+	rows := make([]ResultRow, 0, len(eligible))
+	for _, student := range eligible {
+		ability := 0.45 + r()*0.55
+		answers := make([]bool, total)
+		correct := 0
+		for qi, d := range diff {
+			prob := math.Max(0.05, math.Min(0.98, ability*(1.0-d*0.7)+0.15))
+			ok := r() < prob
+			answers[qi] = ok
+			if ok {
+				correct++
+			}
+		}
+		pct := int(math.Round((float64(correct) / float64(total)) * 100.0))
+		seconds := int(math.Round((0.4 + r()*0.6) * float64(test.DurationMin) * 60.0))
+		left := 0
+		if r() < 0.15 {
+			left = 1 + int(math.Floor(r()*3))
+		}
+		rows = append(rows, ResultRow{
+			Student: student,
+			Correct: correct,
+			Total:   total,
+			Pct:     pct,
+			Seconds: seconds,
+			Left:    left,
+			Answers: answers,
+		})
+	}
+
+	sort.Slice(rows, func(i, j int) bool {
+		if rows[i].Pct != rows[j].Pct {
+			return rows[i].Pct > rows[j].Pct
+		}
+		return rows[i].Seconds < rows[j].Seconds
+	})
+	return rows
+}
+
+func placeQuestion(id, text, correct string, wrong []string, r func() float64) Question {
+	pos := int(math.Floor(r() * float64(len(wrong)+1)))
+	opts := make([]string, 0, len(wrong)+1)
+	opts = append(opts, wrong[:pos]...)
+	opts = append(opts, correct)
+	opts = append(opts, wrong[pos:]...)
+	return Question{ID: id, Text: text, Options: opts, Correct: pos}
+}
+
+func termTex(c int, v string) string {
+	if c == 0 {
+		return ""
+	}
+	sign := "+"
+	if c < 0 {
+		sign = "-"
+	}
+	m := int(math.Abs(float64(c)))
+	if v != "" && m == 1 {
+		return fmt.Sprintf(" %s %s", sign, v)
+	}
+	return fmt.Sprintf(" %s %d%s", sign, m, v)
+}
+
+func pairTex(a, b int) string {
+	if a > b {
+		a, b = b, a
+	}
+	return fmt.Sprintf("$x_1=%d,\\ x_2=%d$", a, b)
+}
+
+func BuildQuadratic(n int, seed uint32) []Question {
+	r := Mulberry32(seed)
+	nz := func() int {
+		v := 0
+		for v == 0 {
+			v = int(math.Floor(r()*13)) - 6
+		}
+		return v
+	}
+	out := make([]Question, 0, n)
+	for i := 0; i < n; i++ {
+		id := fmt.Sprintf("q%d_%d", seed, i+1)
+		if i%4 == 3 {
+			a := int(math.Floor(r()*3)) + 1
+			b := int(math.Floor(r()*13)) - 6
+			c := int(math.Floor(r()*11)) - 5
+			D := b*b - 4*a*c
+			var wrong []string
+			cands := []int{b*b + 4*a*c, -D, D + 4, D - 4, D + 8}
+			seen := map[int]bool{D: true}
+			for _, v := range cands {
+				if !seen[v] {
+					seen[v] = true
+					wrong = append(wrong, fmt.Sprintf("$D=%d$", v))
+				}
+				if len(wrong) == 3 {
+					break
+				}
+			}
+			for k := 1; len(wrong) < 3; k++ {
+				v := D + k*3
+				if !seen[v] {
+					seen[v] = true
+					wrong = append(wrong, fmt.Sprintf("$D=%d$", v))
+				}
+			}
+			aStr := ""
+			if a != 1 {
+				aStr = fmt.Sprintf("%d", a)
+			}
+			qText := fmt.Sprintf("$%sx^2%s%s = 0$ tenglamaning diskriminanti $D$ ni toping.", aStr, termTex(b, "x"), termTex(c, ""))
+			out = append(out, placeQuestion(id, qText, fmt.Sprintf("$D=%d$", D), wrong, r))
+			continue
+		}
+		p := nz()
+		q := nz()
+		correctTex := pairTex(p, q)
+		seen := map[string]bool{correctTex: true}
+		var wrong []string
+		cands := [][2]int{{-p, -q}, {p, -q}, {-p, q}, {p + 1, q}, {p, q + 1}, {p - 1, q - 1}}
+		for _, pair := range cands {
+			tex := pairTex(pair[0], pair[1])
+			if !seen[tex] {
+				seen[tex] = true
+				wrong = append(wrong, tex)
+			}
+			if len(wrong) == 3 {
+				break
+			}
+		}
+		for extra := 2; len(wrong) < 3; extra++ {
+			wrong = append(wrong, pairTex(p+extra, q))
+		}
+		qText := fmt.Sprintf("$x^2%s%s = 0$ tenglamaning ildizlarini toping.", termTex(-(p+q), "x"), termTex(p*q, ""))
+		out = append(out, placeQuestion(id, qText, correctTex, wrong, r))
+	}
+	return out
+}
+
+func BuildArithmetic(n int, seed uint32) []Question {
+	r := Mulberry32(seed)
+	out := make([]Question, 0, n)
+	for i := 0; i < n; i++ {
+		a := int(math.Floor(r()*12)) + 3
+		b := int(math.Floor(r()*12)) + 3
+		c := int(math.Floor(r()*40)) + 1
+		v := a*b + c
+		wrong := []string{
+			fmt.Sprintf("%d", v+1),
+			fmt.Sprintf("%d", v-2),
+			fmt.Sprintf("%d", v+10),
+		}
+		out = append(out, placeQuestion(
+			fmt.Sprintf("a%d_%d", seed, i+1),
+			fmt.Sprintf("%d * %d + %d = ?", a, b, c),
+			fmt.Sprintf("%d", v),
+			wrong,
+			r,
+		))
+	}
+	return out
+}
+
+func MakeSheetImage() string {
+	var bars strings.Builder
+	for i := 0; i < 16; i++ {
+		bars.WriteString(fmt.Sprintf(`<rect x="60" y="%d" width="%d" height="10" rx="5" fill="#d1d5db"/>`, 470+i*38, 420+((i*53)%230)))
+	}
+	svg := fmt.Sprintf(`<svg xmlns='http://www.w3.org/2000/svg' width='800' height='1120' viewBox='0 0 800 1120'>
+<rect width='800' height='1120' fill='white'/>
+<text x='60' y='80' font-family='Arial' font-size='34' font-weight='bold' fill='#111'>NAMUNAVIY TEST - 1-variant</text>
+<text x='60' y='125' font-family='Arial' font-size='20' fill='#555'>1-10 savollar. Chizmadan foydalaning.</text>
+<rect x='60' y='160' width='680' height='270' rx='12' fill='#f3f4f6' stroke='#d1d5db'/>
+<polygon points='160,390 420,390 300,210' fill='none' stroke='#111' stroke-width='3'/>
+<text x='140' y='410' font-family='Arial' font-size='22' fill='#111'>A</text>
+<text x='425' y='410' font-family='Arial' font-size='22' fill='#111'>B</text>
+<text x='292' y='200' font-family='Arial' font-size='22' fill='#111'>C</text>
+<circle cx='580' cy='300' r='80' fill='none' stroke='#111' stroke-width='3'/>
+<text x='565' y='306' font-family='Arial' font-size='22' fill='#111'>O</text>
+%s
+</svg>`, bars.String())
+	return "data:image/svg+xml;utf8," + url.PathEscape(svg)
+}

@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+:root {
+  --c-bg: #ffffff;
+  --c-surface: #f2f3f7;
+  --c-fg: #111318;
+  --c-hint: #6b7280;
+  --c-primary: #3390ec;
+  --c-primary-fg: #ffffff;
+  --c-border: rgba(107, 114, 128, 0.25);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --c-bg: #1c1d22;
+    --c-surface: #121316;
+    --c-fg: #f3f4f6;
+    --c-hint: #9ca3af;
+    --c-primary: #4aa3ff;
+    --c-primary-fg: #0b0c0f;
+    --c-border: rgba(156, 163, 175, 0.25);
+  }
+}
+
+@theme inline {
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-fg: var(--c-fg);
+  --color-hint: var(--c-hint);
+  --color-primary: var(--c-primary);
+  --color-primary-fg: var(--c-primary-fg);
+  --color-border: var(--c-border);
+  --color-success: #34c759;
+  --color-danger: #ff3b30;
+  --color-warning: #ff9f0a;
+  --radius-card: 16px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--c-surface);
+  color: var(--c-fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}

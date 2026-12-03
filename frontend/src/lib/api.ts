@@ -1,0 +1,254 @@
+import type {
+    Bootstrap,
+    BillingData,
+    ExamSession,
+    Group,
+    GroupStat,
+    HistoryItem,
+    LiveRow,
+    Period,
+    Plan,
+    PlanId,
+    Question,
+    RatingRow,
+    ResultRow,
+    SafeQuestion,
+    SafeSheetInfo,
+    SheetInfo,
+    Student,
+    Test,
+  } from "./types"
+  import type { Role } from "./telegram"
+  
+  const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:8080/api"
+  
+  /**
+   * Autentifikatsiya:
+   *  - Telegram ichida: X-Telegram-Init-Data (server imzoni tekshiradi)
+   *  - Lokal demo (backend DEV_AUTH=1): X-Role va X-Student-Id
+   */
+  let initData = ""
+  let devRole: Role = "student"
+  let studentId = "s5"
+  
+  export function setInitData(data: string) {
+    initData = data
+  }
+  export function setDevRole(r: Role) {
+    devRole = r
+  }
+  export function setStudentId(id: string) {
+    if (id) studentId = id
+  }
+  export function getStudentId() {
+    return studentId
+  }
+  
+  function authHeaders(): Record<string, string> {
+    if (initData) return { "X-Telegram-Init-Data": initData }
+    return { "X-Role": devRole, "X-Student-Id": studentId }
+  }
+  
+  export class ApiError extends Error {
+    status: number
+    constructor(status: number, message: string) {
+      super(message)
+      this.status = status
+    }
+  }
+  
+  async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+    const res = await fetch(`${API_BASE}${endpoint}`, {
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...authHeaders(),
+        ...(options.headers || {}),
+      },
+    })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok) {
+      throw new ApiError(res.status, (data as any)?.error || `Xatolik (${res.status})`)
+    }
+    return data as T
+  }
+  
+  const get = <T>(e: string) => request<T>(e, { method: "GET" })
+  const post = <T>(e: string, body?: unknown) =>
+    request<T>(e, { method: "POST", body: body === undefined ? undefined : JSON.stringify(body) })
+  const del = <T>(e: string) => request<T>(e, { method: "DELETE" })
+  
+  // ===== Me =====
+  export interface Me {
+    /** Biror guruhda admin bo'lsa "teacher" */
+    role: Role
+    studentId: string
+    tgId?: number
+    name: string
+    adminGroups: Group[]
+    memberGroups: Group[]
+  }
+  export const getMe = () => get<Me>("/me")
+  
+  // ===== Bootstrap =====
+  export const bootstrap = () => get<Bootstrap>("/bootstrap")
+  
+  // ===== Groups =====
+  export const getGroups = () => get<Group[]>("/groups")
+  export interface GroupDetail {
+    group: Group
+    avg: number
+    members: {
+      student: Student
+      avg: number
+      tests: number
+      otherGroups: string[]
+    }[]
+    tests: Test[]
+  }
+  export const getGroupDetail = (id: string) => get<GroupDetail>(`/groups/${id}`)
+  
+  // ===== Students =====
+  /** Serverdagi tarix yozuvi: test, mening natijam va o'rnim */
+  export interface HistoryEntry {
+    test: Test
+    row: ResultRow
+    rank: number
+    of: number
+  }
+  export interface StudentDetail {
+    student: Student
+    groups: string[]
+    history: HistoryEntry[]
+  }
+
+  /** Sahifalar uchun qulay ko'rinish */
+  export function toHistoryItem(h: HistoryEntry): HistoryItem {
+    const when = h.test.finishedAt ?? h.test.startedAt
+    const d = when ? new Date(when) : null
+    return {
+      testId: h.test.id,
+      title: h.test.title,
+      subject: h.test.subject,
+      date: d ? `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}` : "—",
+      correct: h.row.correct,
+      total: h.row.total,
+      rank: h.rank,
+      of: h.of,
+    }
+  }
+  export const getStudentDetail = (id: string) => get<StudentDetail>(`/students/${id}`)
+  
+  // ===== Tests =====
+  export const getTests = () => get<Test[]>("/tests")
+  
+  export interface CreateTestReq {
+    test: Test
+    bank?: Question[]
+    sheet?: SheetInfo
+    draftId?: string
+  }
+  export const createTest = (req: CreateTestReq) => post<Test>("/tests", req)
+  export const deleteTest = (id: string) => del<{ ok: boolean }>(`/tests/${id}`)
+  export const startTestNow = (id: string) => post<Test>(`/tests/${id}/start`)
+  export const extendTestApi = (id: string, minutes: number) => post<Test>(`/tests/${id}/extend`, { minutes })
+  export const finishTestApi = (id: string) => post<Test>(`/tests/${id}/finish`)
+  
+  // ===== Exam (o'quvchi) =====
+  export interface ExamResponse {
+    state: "ok" | "notfound" | "notstarted" | "closed" | "notmember" | string
+    test: Test
+    session?: ExamSession | null
+    bank?: Question[]
+    safeBank?: SafeQuestion[]
+    sheet?: SheetInfo
+    safeSheet?: SafeSheetInfo
+    /** Test yopiladigan vaqt (server soati, ms) */
+    endsAt?: number
+    serverNow?: number
+  }
+  export const getExam = (id: string, opts?: { state?: string; enforceMembership?: boolean }) => {
+    const p = new URLSearchParams()
+    if (opts?.state) p.set("state", opts.state)
+    if (opts?.enforceMembership) p.set("enforceMembership", "true")
+    const q = p.toString()
+    return get<ExamResponse>(`/tests/${id}/exam${q ? `?${q}` : ""}`)
+  }
+  export const saveProgress = (id: string, answers: Record<string, number>, left: number) =>
+    post<any>(`/tests/${id}/progress`, { answers, left })
+  
+  export interface SubmitResponse {
+    correct: number
+    total: number
+    pct: number
+    seconds: number
+    left: number
+    rank: number
+    of: number
+    top3: ResultRow[]
+  }
+  export const submitExam = (
+    id: string,
+    body: { answers: Record<string, number>; left: number },
+  ) => post<SubmitResponse>(`/tests/${id}/submit`, body)
+  
+  // ===== Radar & Results =====
+  export interface RadarResponse {
+    test: Test
+    rows: LiveRow[]
+  }
+  export const getRadar = (id: string) => get<RadarResponse>(`/tests/${id}/radar`)
+  
+  export interface TestResultsResponse {
+    test: Test
+    rows: ResultRow[]
+    bank: Question[]
+    avg: number
+    best: number
+    avgSec: number
+    wrongPct: number[]
+  }
+  export const getTestResults = (id: string) => get<TestResultsResponse>(`/tests/${id}/results`)
+  /** CSV auth sarlavhasi bilan yuklanadi (oddiy havola 401 qaytaradi) */
+  export async function downloadResultsCsv(id: string) {
+    const res = await fetch(`${API_BASE}/tests/${id}/results.csv`, { headers: authHeaders() })
+    if (!res.ok) throw new ApiError(res.status, `CSV yuklab bo'lmadi (${res.status})`)
+    const url = URL.createObjectURL(await res.blob())
+    const a = document.createElement("a")
+    a.href = url
+    a.download = `natija-${id}.csv`
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+  
+  // ===== Rating =====
+  export interface RatingResponse {
+    /** Qaysi guruh reytingi ("all" — admin bo'lgan barcha guruhlar) */
+    groupId: string
+    rows: RatingRow[]
+    /** Guruhlar jangi — faqat adminlarga */
+    groupStats: GroupStat[]
+  }
+  /** Reyting faqat yakunlangan testlarning haqiqiy natijalaridan */
+  export const getRating = (period: Period, groupId?: string) =>
+    get<RatingResponse>(`/rating?period=${period}${groupId ? `&groupId=${encodeURIComponent(groupId)}` : ""}`)
+  
+  // ===== AI Scan =====
+  export interface AiScanResponse {
+    questions: Question[]
+    aiUsed: number
+  }
+  export const aiScan = (sample = false) => post<AiScanResponse>(`/ai/scan${sample ? "?sample=true" : ""}`)
+  
+  // ===== Billing =====
+  export interface BillingResponse {
+    billing: BillingData
+    plans: Plan[]
+  }
+  export const getBilling = () => get<BillingResponse>("/billing")
+  export const setPlanApi = (plan: PlanId) => post<BillingData>("/billing/plan", { plan })
+  export const resetBillingApi = () => post<BillingData>("/billing/reset")
+  
+  // ===== Demo / Telegram =====
+  export const getTelegramLogs = () => get<any[]>("/demo/telegram-logs")
+  export const resetDemo = () => post<{ ok: boolean }>("/demo/reset")

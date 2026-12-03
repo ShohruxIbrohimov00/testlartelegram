@@ -1,0 +1,59 @@
+import { lazy, Suspense } from "react"
+import { Navigate, Route, Routes } from "react-router-dom"
+import { AppShell } from "@/components/AppShell"
+import { useSession } from "@/store/session"
+
+// Sahifalar alohida yuklanadi: o'quvchi o'qituvchi sahifalari kodini yuklamaydi
+const TeacherHome = lazy(() => import("@/pages/teacher/Home").then((m) => ({ default: m.TeacherHome })))
+const TeacherGroups = lazy(() => import("@/pages/teacher/Groups").then((m) => ({ default: m.TeacherGroups })))
+const GroupDetail = lazy(() => import("@/pages/teacher/GroupDetail").then((m) => ({ default: m.GroupDetail })))
+const StudentDetail = lazy(() => import("@/pages/teacher/StudentDetail").then((m) => ({ default: m.StudentDetail })))
+const Billing = lazy(() => import("@/pages/teacher/Billing").then((m) => ({ default: m.Billing })))
+const NewTest = lazy(() => import("@/pages/teacher/NewTest").then((m) => ({ default: m.NewTest })))
+const EditTest = lazy(() => import("@/pages/teacher/EditTest").then((m) => ({ default: m.EditTest })))
+const Launch = lazy(() => import("@/pages/teacher/Launch").then((m) => ({ default: m.Launch })))
+const Radar = lazy(() => import("@/pages/teacher/Radar").then((m) => ({ default: m.Radar })))
+const TeacherResults = lazy(() => import("@/pages/teacher/Results").then((m) => ({ default: m.TeacherResults })))
+const TeacherRating = lazy(() => import("@/pages/teacher/Rating").then((m) => ({ default: m.TeacherRating })))
+const StudentHome = lazy(() => import("@/pages/student/Home").then((m) => ({ default: m.StudentHome })))
+const StudentRating = lazy(() => import("@/pages/student/Rating").then((m) => ({ default: m.StudentRating })))
+const StudentResults = lazy(() => import("@/pages/student/Results").then((m) => ({ default: m.StudentResults })))
+const TestPage = lazy(() => import("@/pages/student/TestPage").then((m) => ({ default: m.TestPage })))
+
+function RootRedirect() {
+  const role = useSession((s) => s.role)
+  return <Navigate to={role === "teacher" ? "/teacher" : "/student"} replace />
+}
+
+export default function App() {
+  return (
+    <Suspense fallback={<div className="grid min-h-dvh place-items-center text-hint">Yuklanmoqda…</div>}>
+    <Routes>
+      {/* Test ishlash: to'liq ekran, yon panelsiz */}
+      <Route path="/test/:id" element={<TestPage />} />
+
+      <Route element={<AppShell />}>
+        <Route path="/" element={<RootRedirect />} />
+
+        <Route path="/teacher" element={<TeacherHome />} />
+        <Route path="/teacher/groups" element={<TeacherGroups />} />
+        <Route path="/teacher/groups/:id" element={<GroupDetail />} />
+        <Route path="/teacher/students/:id" element={<StudentDetail />} />
+        <Route path="/teacher/billing" element={<Billing />} />
+        <Route path="/teacher/rating" element={<TeacherRating />} />
+        <Route path="/teacher/new" element={<NewTest />} />
+        <Route path="/teacher/edit" element={<EditTest />} />
+        <Route path="/teacher/launch" element={<Launch />} />
+        <Route path="/teacher/radar/:id" element={<Radar />} />
+        <Route path="/teacher/results/:id" element={<TeacherResults />} />
+
+        <Route path="/student" element={<StudentHome />} />
+        <Route path="/student/rating" element={<StudentRating />} />
+        <Route path="/student/results" element={<StudentResults />} />
+
+        <Route path="*" element={<RootRedirect />} />
+      </Route>
+    </Routes>
+    </Suspense>
+  )
+}
