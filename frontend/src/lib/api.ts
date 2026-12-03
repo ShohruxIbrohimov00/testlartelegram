@@ -20,7 +20,9 @@ import type {
   } from "./types"
   import type { Role } from "./telegram"
   
-  const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:8080/api"
+  // Productionda frontend va backend bitta domenda (Caddy /api ni backendga uzatadi),
+  // lokalda esa Vite /api ni localhost:8080 ga proxy qiladi
+  const API_BASE = import.meta.env.VITE_API_URL || "/api"
   
   /**
    * Autentifikatsiya:

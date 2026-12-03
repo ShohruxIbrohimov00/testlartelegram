@@ -18,3 +18,7 @@ frontend/dist/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Deploy build
+build/
+build.tar.gz
