@@ -123,6 +123,7 @@ Hali o'lchanmagan: 10 000 kishilik **jonli musobaqa** (SSE, har 250 ms'da hammag
 - 4-etap — obuna va to'lov (Payme, Click, bepul sinov, limitlar).
 - 5-etap, 1-qadam — o'quv markaz asosi (xodimlar guruhi, guruh ulash, fanlar, o'quvchi tahlili).
 - 5-etap, 2-qadam — o'quvchini markaz guruhlariga taklif qilish va chiqarish.
+- 5-etap, 3-qadam — dars jadvali (eslatma, bekor qilish, to'qnashuv tekshiruvi).
 
 **2-etap, bajarilgan qismi:**
 - *Guruh fani.* Bot yangi guruhga qo'shilsa `Group.Subject` bo'sh. Admin ilovani ochganda `SubjectGate` (AppShell) fanni so'raydi, "Keyinroq" mumkin. `POST /api/groups/{id}/subject` (faqat admin, faqat `subjects` ro'yxatidan). Test fani **server tomonidan guruhlardan olinadi**: fani yo'q guruh yoki turli fanli guruhlar bitta testda — 400. `NewTest`dagi fan tanlash olib tashlandi; `Launch`da birinchi tanlangan guruh fani boshqa fanli guruhlarni bloklaydi.
@@ -182,10 +183,21 @@ Hali o'lchanmagan: 10 000 kishilik **jonli musobaqa** (SSE, har 250 ms'da hammag
 - Kanallar hali qo'shilmagan.
 - API: `POST /api/centers/{id}/invite {groupIds, studentId?, name?}` → `{links, text, sent}`, `POST /api/centers/{id}/students/{sid}/remove {groupIds}` (bo'sh — markazdagi barcha guruhlari) → `{results}`. Kod: `center_members.go`, testlar `center_members_test.go` (soxta Telegram server bilan). Frontend: `components/center/MemberActions.tsx` (`InviteSheet`, `RemoveSheet`); o'quvchi sahifasida "Qo'shish / Chiqarish", O'quvchilar tabida "Yangi o'quvchini taklif qilish".
 
+**5-etap, 3-qadam — dars jadvali (bajarildi).**
+- Dars (`Lesson`, `Center.Lessons`) — markazdagi sinf guruhining haftalik takrorlanadigan mashg'uloti: hafta kunlari (1 — Du … 7 — Ya), boshlanish `HH:MM` (Uzbekiston vaqti), 15 daq – 5 soat, xona va izoh (ixtiyoriy). O'qituvchisi — guruhni ulagan xodim (alohida saqlanmaydi).
+- Jadvalni barcha xodimlar ko'radi; ega/admin — hamma darslarni, o'qituvchi — faqat o'zi ulagan guruhlarnikini o'zgartiradi.
+- **To'qnashuv** (409): bir vaqtda bitta guruh, bitta o'qituvchi yoki bitta xonada (katta-kichik harf farqsiz) ikki dars bo'lmaydi; chegarada (15:30 tugaydi — 15:30 boshlanadi) mumkin.
+- Jadval qo'shilsa/o'zgarsa/o'chirilsa — sinf guruhiga to'liq haftalik jadval yuboriladi. Guruh markazdan ajratilsa — darslari ham o'chadi.
+- **Eslatma**: darsdan `RemindMin` daqiqa oldin (standart 60; 0/15/30/60/120, faqat ega/admin o'zgartiradi) — sinf guruhiga va o'qituvchiga shaxsan ("📅 Jadval" tugmasi, `startapp=schedule_<markaz>`). Scheduler (5 s) bugungi va ertangi darslarni tekshiradi; `Center.Reminded[darsID] = sana` diskka yoziladi — qayta ishga tushganda takrorlanmaydi. Bekor qilingan darsga eslatma bormaydi.
+- **Bekor qilish** — bitta sana uchun, sabab bilan (`Center.Cancels`); sinf guruhiga, xodimlar guruhiga va (boshqa kishi bekor qilsa) o'qituvchiga xabar. Qaytarish ham mumkin — guruhga "✅ Dars bo'ladi". O'tgan darsni yoki 60 kundan uzoqni bekor qilib bo'lmaydi; eski yozuvlar tozalanadi. Dars vaqti o'zgartirilsa — uning bekor qilishlari o'chadi.
+- API: `GET /api/centers/{id}/schedule` (darslar + 14 kunlik ko'rinish: hozir/o'tdi/bekor), `POST /api/centers/{id}/lessons`, `PUT/DELETE /api/centers/{id}/lessons/{lid}`, `POST /api/centers/{id}/lessons/{lid}/cancel {date, reason, undo}`, `POST /api/centers/{id}/remind {minutes}`. Kod: `schedule.go`, testlar `schedule_test.go`; `BotNotifier.SendPrivate` (telegram.go).
+- Frontend: markaz sahifasida "Jadval" tabi (`?tab=schedule`) — `components/center/Schedule.tsx`: kunlar tasmasi, "Mening darslarim" filtri, kun darslari (bosilsa — bekor qilish/qaytarish/tahrirlash), haftalik jadval, `LessonEditor`, `CancelSheet` (tayyor sabablar), eslatma sozlamasi.
+- Demo: `c1` — g1 (Du/Cho/Ju 14:00, 1-xona), g2 (16:00, 1-xona), g5 (18:00, Laboratoriya), g4 (Se/Pa/Sha 11:00, 2-xona).
+- O'quvchi ilovada jadvalni hali ko'rmaydi — eslatma va jadval guruhga keladi.
+
 **Keyingi ish (5-etap davomi):**
-1. Dars jadvali: darsdan oldin eslatma, bekor qilinsa xabar.
-3. Markaz tariflari (Markaz / Markaz+ / Tarmoq) — obunaga ulash.
-4. Ixtiyoriy: 10 000 kishilik jonli musobaqa yuklama testi.
+1. Markaz tariflari (Markaz / Markaz+ / Tarmoq) — obunaga ulash.
+2. Ixtiyoriy: 10 000 kishilik jonli musobaqa yuklama testi.
 
 **Kod xaritasi:**
 - `backend/questions.go` — savol turlari: `Question`, `NormalizeQuestion` (tekshirish), `Safe()` (javobsiz ko'rinish), `Answer`, `SanitizeAnswer`, `Grade`. Testlari: `questions_test.go`.

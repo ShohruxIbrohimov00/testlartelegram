@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from "react"
-import { Navigate, useNavigate, useParams } from "react-router-dom"
+import { Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { Building2, Check, Link2, SearchX, Unlink, UserPlus, Users } from "lucide-react"
 import { Avatar } from "@/components/Avatar"
 import { InviteSheet } from "@/components/center/MemberActions"
+import { ScheduleTab } from "@/components/center/Schedule"
 import { Screen } from "@/components/Screen"
 import { ActionSheet } from "@/components/ui/action-sheet"
 import { Badge } from "@/components/ui/badge"
@@ -172,14 +173,15 @@ function PickRow({ on, title, subtitle, onClick }: { on: boolean; title: string;
 
 /* ================= /teacher/center/:id ================= */
 
-type Tab = "groups" | "students" | "staff"
+type Tab = "groups" | "students" | "schedule" | "staff"
 
 export function CenterDetail() {
   const { id = "" } = useParams()
   const navigate = useNavigate()
   const [view, setView] = useState<CenterView | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [tab, setTab] = useState<Tab>("groups")
+  const [params] = useSearchParams()
+  const [tab, setTab] = useState<Tab>(params.get("tab") === "schedule" ? "schedule" : "groups")
 
   const load = useCallback(() => {
     api.getCenter(id).then(setView).catch((e) => setError(e?.message || "Xatolik"))
@@ -209,6 +211,7 @@ export function CenterDetail() {
   const tabs: { value: Tab; label: string }[] = [
     { value: "groups", label: "Guruhlar" },
     ...(manager ? [{ value: "students" as Tab, label: "O'quvchilar" }] : []),
+    { value: "schedule", label: "Jadval" },
     { value: "staff", label: "Xodimlar" },
   ]
 
@@ -224,6 +227,7 @@ export function CenterDetail() {
       <Tabs value={tab} onChange={setTab} items={tabs} />
       {tab === "groups" && <GroupsTab view={view} onChanged={load} />}
       {tab === "students" && manager && <StudentsTab view={view} />}
+      {tab === "schedule" && <ScheduleTab centerId={view.center.id} />}
       {tab === "staff" && <StaffTab view={view} onChanged={load} />}
     </Screen>
   )

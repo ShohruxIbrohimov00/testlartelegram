@@ -67,10 +67,12 @@ function loadTelegramScript(timeoutMs = 1500): Promise<void> {
     })
 }
 
-/** start_param: test_<id> — test, practice_<id> — kutubxona mashqi, billing — obuna. Ochiladigan sahifa manzilini qaytaradi. */
+/** start_param: test_<id> — test, practice_<id> — kutubxona mashqi, billing — obuna, schedule_<markaz> — dars jadvali. Ochiladigan sahifa manzilini qaytaradi. */
 function parseStartParam(p?: string | null): string | null {
   if (!p) return null
   if (p === "billing") return "/teacher/billing"
+  const sch = /^schedule_(.+)$/.exec(p)
+  if (sch) return `/teacher/center/${encodeURIComponent(sch[1])}?tab=schedule`
   const m = /^(test|practice)_(.+)$/.exec(p)
   return m ? `/${m[1]}/${encodeURIComponent(m[2])}` : null
 }

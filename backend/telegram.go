@@ -172,6 +172,25 @@ func (b *BotNotifier) recordAndSend(groupIDs []string, msgType, text, btnText, b
 	}
 }
 
+// SendPrivate: foydalanuvchiga shaxsiy xabar (bot bilan suhbat boshlagan bo'lsa yetadi). store.mu ushlab turilganda.
+func (b *BotNotifier) SendPrivate(tgID int64, msgType, text, btnText, btnURL string) {
+	b.store.Data.TgLogs = append([]TgLogMessage{{
+		ID: fmt.Sprintf("msg_%d", time.Now().UnixNano()), Timestamp: time.Now().Format("02.01.2006 15:04:05"),
+		GroupIDs: []string{}, Type: msgType, Text: text, ButtonURL: btnURL,
+	}}, b.store.Data.TgLogs...)
+	if len(b.store.Data.TgLogs) > 200 {
+		b.store.Data.TgLogs = b.store.Data.TgLogs[:200]
+	}
+	if b.tg == nil || tgID == 0 {
+		return
+	}
+	go func() {
+		if err := b.tg.SendMessage(tgID, text, btnText, btnURL); err != nil {
+			log.Printf("[Telegram] %v", err)
+		}
+	}()
+}
+
 // ===================== Scheduler =====================
 
 // Rejalashtirilgan testlarni avtomat boshlash va vaqti tugagan testlarni avtomat yopish
@@ -210,6 +229,9 @@ func StartScheduler(store *Store, bot *BotNotifier) {
 				}
 			}
 			if checkSubscriptionsLocked(store, bot, nowMs) {
+				changed = true
+			}
+			if store.checkLessonsLocked(bot, time.UnixMilli(nowMs)) {
 				changed = true
 			}
 			if changed {

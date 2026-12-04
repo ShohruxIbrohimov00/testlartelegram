@@ -6,6 +6,9 @@ import type {
     CenterBrief,
     CenterStudentDetail,
     CenterView,
+    LessonInput,
+    LessonView,
+    ScheduleView,
     GroupOption,
     GroupResult,
     InviteResult,
@@ -91,6 +94,8 @@ import type {
   const post = <T>(e: string, body?: unknown) =>
     request<T>(e, { method: "POST", body: body === undefined ? undefined : JSON.stringify(body) })
   const del = <T>(e: string) => request<T>(e, { method: "DELETE" })
+  const put = <T>(e: string, body?: unknown) =>
+    request<T>(e, { method: "PUT", body: body === undefined ? undefined : JSON.stringify(body) })
   
   // ===== Me =====
   export interface Me {
@@ -313,6 +318,16 @@ import type {
   /** groupIds bo'sh — markazdagi barcha guruhlaridan */
   export const centerRemove = (id: string, sid: string, groupIds: string[]) =>
     post<{ results: GroupResult[] }>(`/centers/${id}/students/${sid}/remove`, { groupIds })
+
+  // ===== Dars jadvali =====
+  export const getSchedule = (id: string) => get<ScheduleView>(`/centers/${id}/schedule`)
+  export const createLesson = (id: string, l: LessonInput) => post<LessonView>(`/centers/${id}/lessons`, l)
+  export const updateLesson = (id: string, lid: string, l: LessonInput) => put<LessonView>(`/centers/${id}/lessons/${lid}`, l)
+  export const deleteLesson = (id: string, lid: string) => del<{ ok: boolean }>(`/centers/${id}/lessons/${lid}`)
+  /** Bitta sanadagi darsni bekor qilish (undo — qaytarish); guruhga xabar boradi */
+  export const cancelLesson = (id: string, lid: string, date: string, reason = "", undo = false) =>
+    post<{ ok: boolean }>(`/centers/${id}/lessons/${lid}/cancel`, { date, reason, undo })
+  export const setLessonRemind = (id: string, minutes: number) => post<{ ok: boolean }>(`/centers/${id}/remind`, { minutes })
 
   // ===== Demo / Telegram =====
   export const getTelegramLogs = () => get<any[]>("/demo/telegram-logs")

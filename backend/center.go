@@ -36,6 +36,12 @@ type Center struct {
 	CreatedAt    int64             `json:"createdAt"`
 	Subjects     map[string]string `json:"subjects"` // xodim ID -> fan
 	Groups       []CenterGroup     `json:"groups"`
+	// 5-etap, 3-qadam: dars jadvali (schedule.go)
+	Lessons   []Lesson       `json:"lessons,omitempty"`
+	Cancels   []LessonCancel `json:"cancels,omitempty"`
+	RemindMin *int           `json:"remindMin,omitempty"` // nil — standart (60), 0 — eslatma o'chiq
+	// Reminded: dars ID -> oxirgi eslatma yuborilgan sana (YYYY-MM-DD) — qayta yuborilmasin
+	Reminded map[string]string `json:"reminded,omitempty"`
 }
 
 type CenterRole string
@@ -113,6 +119,17 @@ func (s *Server) centerByID(id string) (Center, bool) {
 func (c *Center) copy() Center {
 	out := *c
 	out.Groups = append([]CenterGroup(nil), c.Groups...)
+	out.Lessons = make([]Lesson, len(c.Lessons))
+	for i, l := range c.Lessons {
+		out.Lessons[i] = l
+		out.Lessons[i].Days = append([]int(nil), l.Days...)
+	}
+	out.Cancels = append([]LessonCancel(nil), c.Cancels...)
+	out.Reminded = nil // ichki holat — tashqariga berilmaydi
+	if c.RemindMin != nil {
+		v := *c.RemindMin
+		out.RemindMin = &v
+	}
 	out.Subjects = make(map[string]string, len(c.Subjects))
 	for k, v := range c.Subjects {
 		out.Subjects[k] = v
@@ -352,6 +369,7 @@ func (s *Server) handleUnlinkCenterGroup(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	cur.Groups = next
+	cur.dropGroupLessons(gid)
 	_ = s.store.save()
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 }

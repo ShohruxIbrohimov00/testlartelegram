@@ -431,6 +431,59 @@ export interface CenterView {
   subjects: string[]
 }
 
+// ===== Dars jadvali =====
+export interface LessonInput {
+  groupId: string
+  /** 1 — dushanba ... 7 — yakshanba */
+  days: number[]
+  /** "HH:MM", Uzbekiston vaqti */
+  start: string
+  durationMin: number
+  room?: string
+  note?: string
+}
+
+export interface LessonView extends LessonInput {
+  id: string
+  createdAt: number
+  end: string
+  group: string
+  subject: string
+  teacherId: string
+  teacher: string
+  canEdit: boolean
+}
+
+export interface LessonOcc {
+  lessonId: string
+  groupId: string
+  group: string
+  subject: string
+  teacherId: string
+  teacher: string
+  start: string
+  end: string
+  room?: string
+  note?: string
+  at: number
+  cancelled: boolean
+  reason?: string
+  past: boolean
+  now: boolean
+  canEdit: boolean
+}
+
+export interface ScheduleView {
+  /** darsdan necha daqiqa oldin eslatiladi; 0 — o'chiq */
+  remindMin: number
+  remindChoices: number[]
+  lessons: LessonView[]
+  days: { date: string; day: number; items: LessonOcc[] }[]
+  /** dars qo'shish mumkin bo'lgan guruhlar */
+  groups: { id: string; name: string; subject: string }[]
+  canSettings: boolean
+}
+
 export interface CenterHistoryItem {
   testId: string
   title: string

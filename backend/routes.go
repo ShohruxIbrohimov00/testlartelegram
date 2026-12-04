@@ -75,6 +75,12 @@ func (s *Server) routes() http.Handler {
 	mux.HandleFunc("GET /api/centers/{id}/students/{sid}", authed(s.handleCenterStudent))
 	mux.HandleFunc("POST /api/centers/{id}/invite", authed(s.handleCenterInvite))
 	mux.HandleFunc("POST /api/centers/{id}/students/{sid}/remove", authed(s.handleCenterRemove))
+	mux.HandleFunc("GET /api/centers/{id}/schedule", authed(s.handleGetSchedule))
+	mux.HandleFunc("POST /api/centers/{id}/lessons", authed(s.handleSaveLesson))
+	mux.HandleFunc("PUT /api/centers/{id}/lessons/{lid}", authed(s.handleSaveLesson))
+	mux.HandleFunc("DELETE /api/centers/{id}/lessons/{lid}", authed(s.handleDeleteLesson))
+	mux.HandleFunc("POST /api/centers/{id}/lessons/{lid}/cancel", authed(s.handleCancelLesson))
+	mux.HandleFunc("POST /api/centers/{id}/remind", authed(s.handleSetRemind))
 
 	// Demo & Telegram Webhook
 	mux.HandleFunc("GET /api/demo/telegram-logs", admin(s.handleDemoLogs))

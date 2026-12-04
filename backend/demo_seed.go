@@ -241,6 +241,12 @@ func (s *Store) seedInitialData() {
 				{GroupID: "g2", TeacherID: "dev-teacher", At: subNow - 59*day},
 				{GroupID: "g4", TeacherID: "t1", At: subNow - 50*day},
 				{GroupID: "g5", TeacherID: "t2", At: subNow - 45*day},
+			},
+			Lessons: []Lesson{
+				{ID: "l1", GroupID: "g1", Days: []int{1, 3, 5}, Start: "14:00", DurationMin: 90, Room: "1-xona", CreatedAt: subNow - 40*day},
+				{ID: "l2", GroupID: "g2", Days: []int{1, 3, 5}, Start: "16:00", DurationMin: 90, Room: "1-xona", CreatedAt: subNow - 40*day},
+				{ID: "l3", GroupID: "g4", Days: []int{2, 4, 6}, Start: "11:00", DurationMin: 90, Room: "2-xona", Note: "Lug'at daftarini olib keling", CreatedAt: subNow - 30*day},
+				{ID: "l4", GroupID: "g5", Days: []int{1, 3, 5}, Start: "18:00", DurationMin: 90, Room: "Laboratoriya", CreatedAt: subNow - 30*day},
 			}},
 	}
 	for i := range s.Data.Tests {
