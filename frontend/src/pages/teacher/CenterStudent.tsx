@@ -1,6 +1,8 @@
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { useParams } from "react-router-dom"
-import { SearchX } from "lucide-react"
+import { SearchX, UserMinus, UserPlus } from "lucide-react"
+import { InviteSheet, RemoveSheet } from "@/components/center/MemberActions"
+import { Button } from "@/components/ui/button"
 import { Screen } from "@/components/Screen"
 import { Row, Section, StatStrip } from "@/components/ui/card"
 import { EmptyState, PageSkeleton } from "@/components/ui/feedback"
@@ -15,10 +17,13 @@ export function CenterStudent() {
   const [data, setData] = useState<CenterStudentDetail | null>(null)
   const [error, setError] = useState<string | null>(null)
   const back = `/teacher/center/${id}`
+  // Har ochilishda varaq yangidan (belgilashlar joriy a'zolikdan) boshlanadi
+  const [sheet, setSheet] = useState<{ kind: "add" | "remove"; n: number } | null>(null)
 
-  useEffect(() => {
+  const load = useCallback(() => {
     api.getCenterStudent(id, sid).then(setData).catch((e) => setError(e?.message || "Xatolik"))
   }, [id, sid])
+  useEffect(load, [load])
 
   if (error)
     return (
@@ -41,6 +46,36 @@ export function CenterStudent() {
           { label: "Testlar", value: data.tests },
           { label: "Fanlar", value: data.subjects.length },
         ]}
+      />
+
+      <div className="grid grid-cols-2 gap-2">
+        <Button variant="secondary" onClick={() => setSheet({ kind: "add", n: Date.now() })}>
+          <UserPlus size={17} /> Qo'shish
+        </Button>
+        <Button
+          variant="danger-soft"
+          disabled={data.memberIds.length === 0}
+          onClick={() => setSheet({ kind: "remove", n: Date.now() })}
+        >
+          <UserMinus size={17} /> Chiqarish
+        </Button>
+      </div>
+      <InviteSheet
+        key={`add${sheet?.n}`}
+        open={sheet?.kind === "add"}
+        onClose={() => setSheet(null)}
+        centerId={id}
+        groups={data.centerGroups.filter((g) => !data.memberIds.includes(g.id))}
+        student={data.student}
+      />
+      <RemoveSheet
+        key={`rm${sheet?.n}`}
+        open={sheet?.kind === "remove"}
+        onClose={() => setSheet(null)}
+        centerId={id}
+        student={data.student}
+        groups={data.centerGroups.filter((g) => data.memberIds.includes(g.id))}
+        onDone={load}
       />
 
       {data.subjects.length > 0 && (

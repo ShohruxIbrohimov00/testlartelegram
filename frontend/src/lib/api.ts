@@ -7,6 +7,8 @@ import type {
     CenterStudentDetail,
     CenterView,
     GroupOption,
+    GroupResult,
+    InviteResult,
     Order,
     PayProvider,
     ExamSession,
@@ -305,6 +307,12 @@ import type {
   export const setTeacherSubject = (id: string, teacherId: string, subject: string) =>
     post<{ ok: boolean }>(`/centers/${id}/subjects`, { teacherId, subject })
   export const getCenterStudent = (id: string, sid: string) => get<CenterStudentDetail>(`/centers/${id}/students/${sid}`)
+  /** Bir martalik taklif havolalari (studentId bo'lsa — o'quvchiga bot orqali ham yuboriladi) */
+  export const centerInvite = (id: string, groupIds: string[], opts: { studentId?: string; name?: string } = {}) =>
+    post<InviteResult>(`/centers/${id}/invite`, { groupIds, ...opts })
+  /** groupIds bo'sh — markazdagi barcha guruhlaridan */
+  export const centerRemove = (id: string, sid: string, groupIds: string[]) =>
+    post<{ results: GroupResult[] }>(`/centers/${id}/students/${sid}/remove`, { groupIds })
 
   // ===== Demo / Telegram =====
   export const getTelegramLogs = () => get<any[]>("/demo/telegram-logs")

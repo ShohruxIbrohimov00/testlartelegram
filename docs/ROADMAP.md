@@ -122,6 +122,7 @@ Hali o'lchanmagan: 10 000 kishilik **jonli musobaqa** (SSE, har 250 ms'da hammag
 - 3-etap — 10 000+ foydalanuvchi (commit `ad79e2a`).
 - 4-etap — obuna va to'lov (Payme, Click, bepul sinov, limitlar).
 - 5-etap, 1-qadam — o'quv markaz asosi (xodimlar guruhi, guruh ulash, fanlar, o'quvchi tahlili).
+- 5-etap, 2-qadam — o'quvchini markaz guruhlariga taklif qilish va chiqarish.
 
 **2-etap, bajarilgan qismi:**
 - *Guruh fani.* Bot yangi guruhga qo'shilsa `Group.Subject` bo'sh. Admin ilovani ochganda `SubjectGate` (AppShell) fanni so'raydi, "Keyinroq" mumkin. `POST /api/groups/{id}/subject` (faqat admin, faqat `subjects` ro'yxatidan). Test fani **server tomonidan guruhlardan olinadi**: fani yo'q guruh yoki turli fanli guruhlar bitta testda — 400. `NewTest`dagi fan tanlash olib tashlandi; `Launch`da birinchi tanlangan guruh fani boshqa fanli guruhlarni bloklaydi.
@@ -173,9 +174,16 @@ Hali o'lchanmagan: 10 000 kishilik **jonli musobaqa** (SSE, har 250 ms'da hammag
 - Frontend: `pages/teacher/Center.tsx` (`CenterHome` — yaratish, `CenterDetail` — Guruhlar / O'quvchilar / Xodimlar tablari), `pages/teacher/CenterStudent.tsx`; Profil varag'ida "O'quv markaz".
 - Demo: `c1` "Bilim markazi", xodimlar guruhi `g8`, ega — dev-teacher, o'qituvchilar `t1`–`t3`; ulangan g1, g2, g4, g5; tahlil uchun yakunlangan testlar 18–20.
 
+**5-etap, 2-qadam — o'quvchini guruhlarga qo'shish / chiqarish (bajarildi).** Faqat ega va admin.
+- **Qo'shish**: bot foydalanuvchini o'zi qo'sha olmaydi — har tanlangan guruh uchun bir martalik taklif havolasi (`createChatInviteLink`, 1 kishi, 7 kun, havola nomi — o'quvchi ismi). Tanilgan o'quvchiga (botni ishga tushirgan bo'lsa) havolalar botdan shaxsan yuboriladi; yangi o'quvchi uchun — tayyor matn, "Telegram'da yuborish" va nusxalash. A'zo bo'lgan guruhga havola yaratilmaydi.
+- **Chiqarish**: `banChatMember` + `unbanChatMember(only_if_banned)` — guruhdan chiqariladi, taklif bilan qaytishi mumkin. Guruh admini, o'zi va markaz egasi chiqarilmaydi. Natijalari saqlanadi.
+- Natija har guruh bo'yicha (masalan, bot huquqi yetmasa — shu guruhda xato). Amal xodimlar guruhiga yoziladi.
+- **Bot huquqlari**: sinf guruhlarida bot admin bo'lib, "foydalanuvchilarni taklif qilish" va "a'zolarni cheklash" huquqlari yoqilgan bo'lishi kerak.
+- Kanallar hali qo'shilmagan.
+- API: `POST /api/centers/{id}/invite {groupIds, studentId?, name?}` → `{links, text, sent}`, `POST /api/centers/{id}/students/{sid}/remove {groupIds}` (bo'sh — markazdagi barcha guruhlari) → `{results}`. Kod: `center_members.go`, testlar `center_members_test.go` (soxta Telegram server bilan). Frontend: `components/center/MemberActions.tsx` (`InviteSheet`, `RemoveSheet`); o'quvchi sahifasida "Qo'shish / Chiqarish", O'quvchilar tabida "Yangi o'quvchini taklif qilish".
+
 **Keyingi ish (5-etap davomi):**
-1. Bitta tugma bilan o'quvchini markazning barcha guruhlaridan qo'shish (taklif havolasi) / chiqarish (ban+unban).
-2. Dars jadvali: darsdan oldin eslatma, bekor qilinsa xabar.
+1. Dars jadvali: darsdan oldin eslatma, bekor qilinsa xabar.
 3. Markaz tariflari (Markaz / Markaz+ / Tarmoq) — obunaga ulash.
 4. Ixtiyoriy: 10 000 kishilik jonli musobaqa yuklama testi.
 

@@ -534,7 +534,7 @@ func (s *Server) centerResultsLocked(c *Center, fn func(t Test, row ResultRow, g
 					mine = append(mine, gid)
 				}
 			}
-			if len(mine) == 0 && len(tg) == 1 { // a'zolik yozilmagan, lekin test bitta guruhda
+			if len(mine) == 0 { // a'zolik yozilmagan yoki o'quvchi keyin chiqqan — testning markaz guruhlari
 				mine = tg
 			}
 			fn(t, row, mine)
@@ -708,12 +708,17 @@ func (s *Server) handleCenterStudent(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusNotFound, "O'quvchi topilmadi")
 		return
 	}
-	groups := []string{}
+	groups, memberIDs := []string{}, []string{}
+	centerGroups := []StaffCandidate{} // qo'shish/chiqarish uchun: markazning barcha guruhlari
 	for _, cg := range cur.Groups {
+		g, ok := s.store.groupLocked(cg.GroupID)
+		if !ok {
+			continue
+		}
+		centerGroups = append(centerGroups, StaffCandidate{ID: g.ID, Name: g.Name})
 		if s.store.Data.Memberships[sid][cg.GroupID] == MemberMember {
-			if g, ok := s.store.groupLocked(cg.GroupID); ok {
-				groups = append(groups, g.Name)
-			}
+			groups = append(groups, g.Name)
+			memberIDs = append(memberIDs, g.ID)
 		}
 	}
 	history := []CenterHistoryItem{}
@@ -754,7 +759,8 @@ func (s *Server) handleCenterStudent(w http.ResponseWriter, r *http.Request) {
 	}
 	sort.Slice(subjects, func(i, j int) bool { return subjects[i].Avg > subjects[j].Avg })
 	writeJSON(w, http.StatusOK, map[string]any{
-		"student": st, "groups": groups, "avg": all.avg(), "tests": all.n,
+		"student": st, "groups": groups, "memberIds": memberIDs, "centerGroups": centerGroups,
+		"avg": all.avg(), "tests": all.n,
 		"subjects": subjects, "history": history,
 	})
 }

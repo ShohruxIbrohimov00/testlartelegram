@@ -447,8 +447,34 @@ export interface CenterHistoryItem {
 export interface CenterStudentDetail {
   student: Student
   groups: string[]
+  /** markazdagi a'zo bo'lgan guruhlari (ID) */
+  memberIds: string[]
+  /** markazning barcha guruhlari */
+  centerGroups: GroupOption[]
   avg?: number
   tests: number
   subjects: SubjectAvg[]
   history: CenterHistoryItem[]
+}
+
+export interface InviteLink {
+  groupId: string
+  group: string
+  url?: string
+  error?: string
+}
+
+export interface InviteResult {
+  links: InviteLink[]
+  /** o'quvchiga ulashish uchun tayyor matn */
+  text: string
+  /** havolalar o'quvchiga bot orqali yuborildi */
+  sent: boolean
+}
+
+export interface GroupResult {
+  groupId: string
+  group: string
+  ok: boolean
+  error?: string
 }

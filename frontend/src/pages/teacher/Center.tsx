@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react"
 import { Navigate, useNavigate, useParams } from "react-router-dom"
-import { Building2, Check, Link2, SearchX, Unlink, Users } from "lucide-react"
+import { Building2, Check, Link2, SearchX, Unlink, UserPlus, Users } from "lucide-react"
 import { Avatar } from "@/components/Avatar"
+import { InviteSheet } from "@/components/center/MemberActions"
 import { Screen } from "@/components/Screen"
 import { ActionSheet } from "@/components/ui/action-sheet"
 import { Badge } from "@/components/ui/badge"
@@ -374,10 +375,21 @@ function LinkSheet({
 function StudentsTab({ view }: { view: CenterView }) {
   const navigate = useNavigate()
   const [q, setQ] = useState("")
+  const [invite, setInvite] = useState(0) // 0 — yopiq; har ochilishda yangi kalit
   const all = view.students ?? []
   const shown = all.filter((s) => s.student.name.toLowerCase().includes(q.trim().toLowerCase()))
   return (
     <div className="space-y-3">
+      <Button size="lg" variant="secondary" onClick={() => setInvite(Date.now())}>
+        <UserPlus size={18} /> Yangi o'quvchini taklif qilish
+      </Button>
+      <InviteSheet
+        key={invite}
+        open={invite > 0}
+        onClose={() => setInvite(0)}
+        centerId={view.center.id}
+        groups={view.groups.map((g) => ({ id: g.group.id, name: g.group.name }))}
+      />
       {all.length > 6 && <SearchInput value={q} onChange={setQ} placeholder="Ism bo'yicha qidirish" />}
       {shown.length === 0 ? (
         <EmptyState icon={<Users size={24} />} title="O'quvchi topilmadi" text="Markaz guruhlaridagi o'quvchilar shu yerda ko'rinadi." />

@@ -65,6 +65,8 @@ CLICK_SECRET_KEY=...
 
 Kassa sozlamalarida manzillar: Payme — `https://<domen>/api/pay/payme`, hisob maydoni `order_id`;
 Click — Prepare `https://<domen>/api/pay/click/prepare`, Complete `https://<domen>/api/pay/click/complete`.
+**O'quv markaz uchun bot huquqlari.** Sinf guruhlarida botni admin qilganda "Foydalanuvchilarni taklif qilish" va "A'zolarni cheklash (ban)" huquqlarini yoqing — aks holda markazdan o'quvchini qo'shish/chiqarish shu guruhda ishlamaydi.
+
 Eski serverda `.env` allaqachon bor bo'lsa, shu qatorlarni qo'lda qo'shing va `systemctl restart testmarkaz`.
 
 ## 5. Kodni yuklash (har yangilanishda shu bitta buyruq)
