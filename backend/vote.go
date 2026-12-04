@@ -329,7 +329,7 @@ func (s *Server) groupByChat(chatID int64) (Group, bool) {
 
 func (s *Server) onAskCommand(chatID int64, from TgUser) {
 	g, ok := s.groupByChat(chatID)
-	if !ok || from.IsBot || from.ID == 0 {
+	if !ok || g.Staff || from.IsBot || from.ID == 0 { // xodimlar guruhida test o'ynalmaydi
 		return
 	}
 	st := s.store.EnsureStudentByTg(from.ID, from.FullName())

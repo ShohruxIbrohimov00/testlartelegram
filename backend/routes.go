@@ -65,6 +65,15 @@ func (s *Server) routes() http.Handler {
 	mux.HandleFunc("POST /api/pay/click/prepare", s.handleClick(false))
 	mux.HandleFunc("POST /api/pay/click/complete", s.handleClick(true))
 
+	// O'quv markaz (5-etap) — center.go; rol (ega/admin/o'qituvchi) handler ichida
+	mux.HandleFunc("GET /api/centers", authed(s.handleListCenters))
+	mux.HandleFunc("POST /api/centers", authed(s.handleCreateCenter))
+	mux.HandleFunc("GET /api/centers/{id}", authed(s.handleGetCenter))
+	mux.HandleFunc("POST /api/centers/{id}/groups", authed(s.handleLinkCenterGroup))
+	mux.HandleFunc("DELETE /api/centers/{id}/groups/{gid}", authed(s.handleUnlinkCenterGroup))
+	mux.HandleFunc("POST /api/centers/{id}/subjects", authed(s.handleSetTeacherSubject))
+	mux.HandleFunc("GET /api/centers/{id}/students/{sid}", authed(s.handleCenterStudent))
+
 	// Demo & Telegram Webhook
 	mux.HandleFunc("GET /api/demo/telegram-logs", admin(s.handleDemoLogs))
 	mux.HandleFunc("POST /api/demo/ask", s.devOnly(authed(s.handleDemoAsk)))

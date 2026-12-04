@@ -95,7 +95,7 @@ Hali o'lchanmagan: 10 000 kishilik **jonli musobaqa** (SSE, har 250 ms'da hammag
 - To'lov: **Payme** (Merchant API, JSON-RPC, Basic auth: Check/Create/Perform/Cancel/CheckTransaction, GetStatement; tranzaksiya 12 soatda eskiradi; bajarilgan to'lov bekor qilinmaydi) va **Click** (SHOP API prepare/complete, md5 imzo). Buyurtma (`Order`) — tarif, guruhlar, summa; to'langanda obuna yoqiladi va botdan shaxsiy xabar keladi.
 - Tugashiga 3 kun qolganda bot o'qituvchiga eslatadi (scheduler, bir marta).
 
-## 5-etap — o'quv markaz (g'oya, hozir qilinmaydi)
+## 5-etap — o'quv markaz (boshlandi)
 
 - Markaz egasi xodimlar uchun **superguruh** ochadi: ega, adminlar, o'qituvchilar; har bir o'qituvchiga fan belgilanadi.
 - O'qituvchi o'z sinf guruhlarida admin. Ega barcha guruhlar bo'yicha o'quvchi tahlilini ko'radi (bitta o'quvchi — barcha fanlardagi natijasi).
@@ -121,6 +121,7 @@ Hali o'lchanmagan: 10 000 kishilik **jonli musobaqa** (SSE, har 250 ms'da hammag
 - 2-etap, 5-qadam — muddatli oddiy test (commit `347ba42`). **2-etap yopildi.**
 - 3-etap — 10 000+ foydalanuvchi (commit `ad79e2a`).
 - 4-etap — obuna va to'lov (Payme, Click, bepul sinov, limitlar).
+- 5-etap, 1-qadam — o'quv markaz asosi (xodimlar guruhi, guruh ulash, fanlar, o'quvchi tahlili).
 
 **2-etap, bajarilgan qismi:**
 - *Guruh fani.* Bot yangi guruhga qo'shilsa `Group.Subject` bo'sh. Admin ilovani ochganda `SubjectGate` (AppShell) fanni so'raydi, "Keyinroq" mumkin. `POST /api/groups/{id}/subject` (faqat admin, faqat `subjects` ro'yxatidan). Test fani **server tomonidan guruhlardan olinadi**: fani yo'q guruh yoki turli fanli guruhlar bitta testda — 400. `NewTest`dagi fan tanlash olib tashlandi; `Launch`da birinchi tanlangan guruh fani boshqa fanli guruhlarni bloklaydi.
@@ -161,9 +162,22 @@ Hali o'lchanmagan: 10 000 kishilik **jonli musobaqa** (SSE, har 250 ms'da hammag
 - Demo: `dev-teacher` — Pro, g1–g6, 18 kun qolgan; `g7` qamralmagan.
 - Webhook'dagi Payme/Click so'rovlari loyiha ichida tekshirildi, haqiqiy kassa bilan hali sinalmagan.
 
-**Keyingi ish:**
-1. Ixtiyoriy: 10 000 kishilik jonli musobaqa yuklama testi.
-2. 5-etap (o'quv markaz) — hozircha g'oya.
+**5-etap, 1-qadam — markaz asosi (bajarildi).**
+- Markaz = xodimlar superguruhi (`Group.Staff`). Ochish: ilova → Profil → "O'quv markaz" → guruh (siz admin, testsiz, hech qaysi markazda emas) + nom. Ochgan kishi — **ega**; xodimlar guruhi adminlari — **admin**, oddiy a'zolar — **o'qituvchi**.
+- Xodimlar guruhi sinf guruhi emas: "Guruhlarim"da ko'rinmaydi, unga test chiqarilmaydi, `/test_ishlaylik` ishlamaydi.
+- **Sinf guruhini o'qituvchi ulaydi**: xodim o'zi admin bo'lgan guruhni "Guruhimni ulash" bilan qo'shadi va shu guruh o'qituvchisi bo'lib ko'rinadi. Guruh faqat bitta markazda. Ajratish — ega/admin yoki ulagan o'qituvchi. Ulanganda xodimlar guruhiga xabar boradi.
+- Ega/admin har o'qituvchiga fan belgilaydi (`Center.Subjects`).
+- Tahlil (faqat ega va admin): markaz bo'yicha o'rtacha, guruhlar o'rtachasi, har o'quvchi — barcha fanlar bo'yicha o'rtacha; o'quvchi sahifasi — fanlar bo'yicha ko'rsatkich va testlar tarixi (o'rni bilan). Faqat yakunlangan testlar.
+- Cheklov: Telegram a'zolar ro'yxatini bermaydi — xodim ro'yxatda guruhga kirgach (`chat_member`) yoki ilovani ochgach ko'rinadi.
+- Backend: `center.go` (model, rollar, API, tahlil), testlar `center_test.go`; persist turi `center`. API: `GET/POST /api/centers`, `GET /api/centers/{id}`, `POST /api/centers/{id}/groups`, `DELETE /api/centers/{id}/groups/{gid}`, `POST /api/centers/{id}/subjects`, `GET /api/centers/{id}/students/{sid}`.
+- Frontend: `pages/teacher/Center.tsx` (`CenterHome` — yaratish, `CenterDetail` — Guruhlar / O'quvchilar / Xodimlar tablari), `pages/teacher/CenterStudent.tsx`; Profil varag'ida "O'quv markaz".
+- Demo: `c1` "Bilim markazi", xodimlar guruhi `g8`, ega — dev-teacher, o'qituvchilar `t1`–`t3`; ulangan g1, g2, g4, g5; tahlil uchun yakunlangan testlar 18–20.
+
+**Keyingi ish (5-etap davomi):**
+1. Bitta tugma bilan o'quvchini markazning barcha guruhlaridan qo'shish (taklif havolasi) / chiqarish (ban+unban).
+2. Dars jadvali: darsdan oldin eslatma, bekor qilinsa xabar.
+3. Markaz tariflari (Markaz / Markaz+ / Tarmoq) — obunaga ulash.
+4. Ixtiyoriy: 10 000 kishilik jonli musobaqa yuklama testi.
 
 **Kod xaritasi:**
 - `backend/questions.go` — savol turlari: `Question`, `NormalizeQuestion` (tekshirish), `Safe()` (javobsiz ko'rinish), `Answer`, `SanitizeAnswer`, `Grade`. Testlari: `questions_test.go`.

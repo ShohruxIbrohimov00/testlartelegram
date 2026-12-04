@@ -1,0 +1,496 @@
+import { useCallback, useEffect, useState } from "react"
+import { Navigate, useNavigate, useParams } from "react-router-dom"
+import { Building2, Check, Link2, SearchX, Unlink, Users } from "lucide-react"
+import { Avatar } from "@/components/Avatar"
+import { Screen } from "@/components/Screen"
+import { ActionSheet } from "@/components/ui/action-sheet"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Row, Section, StatStrip } from "@/components/ui/card"
+import { Callout, EmptyState, PageSkeleton } from "@/components/ui/feedback"
+import { Field, Input, SearchInput } from "@/components/ui/input"
+import { Sheet } from "@/components/ui/modal"
+import { ChoiceChips, Tabs } from "@/components/ui/tabs"
+import { toast } from "@/components/ui/toast"
+import * as api from "@/lib/api"
+import { haptic } from "@/lib/telegram"
+import { cn } from "@/lib/utils"
+import { useTests } from "@/store/tests"
+import type { CenterBrief, CenterGroupView, CenterRole, CenterView, GroupOption, StaffMember } from "@/lib/types"
+
+const ROLE_LABEL: Record<CenterRole, string> = { owner: "Ega", admin: "Admin", teacher: "O'qituvchi" }
+
+/* ================= /teacher/center — markazlarim yoki yangi markaz ================= */
+
+export function CenterHome() {
+  const navigate = useNavigate()
+  const [data, setData] = useState<{ centers: CenterBrief[]; staffCandidates: GroupOption[] } | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    api.getCenters().then(setData).catch((e) => setError(e?.message || "Xatolik"))
+  }, [])
+
+  if (error)
+    return (
+      <Screen title="O'quv markaz" back="/teacher">
+        <EmptyState icon={<SearchX size={26} />} title="Yuklab bo'lmadi" text={error} />
+      </Screen>
+    )
+  if (!data)
+    return (
+      <Screen title="O'quv markaz" back="/teacher">
+        <PageSkeleton />
+      </Screen>
+    )
+  if (data.centers.length === 1) return <Navigate replace to={`/teacher/center/${data.centers[0].id}`} />
+
+  return (
+    <Screen
+      title="O'quv markaz"
+      back="/teacher"
+      subtitle="Bir nechta o'qituvchi va guruhlarni bitta markazda boshqaring."
+    >
+      {data.centers.length > 1 && (
+        <Section title="Markazlarim">
+          {data.centers.map((c) => (
+            <Row
+              key={c.id}
+              chevron
+              onClick={() => navigate(`/teacher/center/${c.id}`)}
+              leading={<CenterIcon />}
+              title={c.name}
+              subtitle={`${ROLE_LABEL[c.role]} · ${c.groups} ta guruh`}
+            />
+          ))}
+        </Section>
+      )}
+      <CreateCenter candidates={data.staffCandidates} onCreated={(c) => navigate(`/teacher/center/${c.id}`)} />
+    </Screen>
+  )
+}
+
+function CenterIcon() {
+  return (
+    <span className="grid h-10 w-10 place-items-center rounded-full bg-pen-soft text-pen">
+      <Building2 size={19} />
+    </span>
+  )
+}
+
+const STEPS = [
+  "Xodimlar uchun alohida Telegram guruh oching (o'quvchilarsiz).",
+  "Botni shu guruhga qo'shing va admin qiling. O'qituvchilarni guruhga taklif qiling.",
+  "Shu yerda guruhni tanlab, markazni oching.",
+  "O'qituvchilar ilovada o'z sinf guruhlarini markazga ulaydi.",
+]
+
+function CreateCenter({ candidates, onCreated }: { candidates: GroupOption[]; onCreated: (c: CenterBrief) => void }) {
+  const [name, setName] = useState("")
+  const [groupId, setGroupId] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const ok = name.trim().length >= 2 && !!groupId
+
+  return (
+    <section className="space-y-3">
+      <Section title="Yangi markaz qanday ochiladi">
+        <ol className="space-y-3 p-4">
+          {STEPS.map((s, i) => (
+            <li key={s} className="flex gap-3 text-[15px] leading-snug">
+              <span className="tabular grid h-6 w-6 shrink-0 place-items-center rounded-full bg-pen-soft text-[13px] font-bold text-pen">
+                {i + 1}
+              </span>
+              {s}
+            </li>
+          ))}
+        </ol>
+      </Section>
+
+      <Field label="Markaz nomi">
+        <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Masalan: Bilim markazi" maxLength={60} />
+      </Field>
+
+      <Section
+        title="Xodimlar guruhi"
+        footer="Ro'yxatda siz admin bo'lgan, testlari yo'q va hech qaysi markazga ulanmagan guruhlar. Tanlangan guruh sinf guruhi bo'lmay qoladi."
+      >
+        {candidates.length === 0 ? (
+          <p className="px-4 py-4 text-sm text-hint">
+            Mos guruh yo'q. Xodimlar uchun yangi guruh oching va botni unga admin qilib qo'shing.
+          </p>
+        ) : (
+          candidates.map((g) => (
+            <PickRow key={g.id} on={groupId === g.id} onClick={() => setGroupId(g.id)} title={g.name} />
+          ))
+        )}
+      </Section>
+
+      <Button
+        size="lg"
+        disabled={!ok}
+        loading={busy}
+        onClick={async () => {
+          if (!groupId) return
+          setBusy(true)
+          try {
+            const c = await api.createCenter(groupId, name.trim())
+            haptic.success()
+            toast.success("Markaz ochildi", "Xodimlar guruhiga xabar yuborildi")
+            onCreated(c)
+          } catch (e) {
+            toast.error("Markazni ochib bo'lmadi", (e as Error)?.message)
+            setBusy(false)
+          }
+        }}
+      >
+        <Building2 size={19} /> Markazni ochish
+      </Button>
+    </section>
+  )
+}
+
+function PickRow({ on, title, subtitle, onClick }: { on: boolean; title: string; subtitle?: string; onClick: () => void }) {
+  return (
+    <Row
+      onClick={onClick}
+      leading={
+        <span
+          className={cn(
+            "grid h-[22px] w-[22px] place-items-center rounded-full border-2 transition",
+            on ? "border-pen bg-pen text-primary-fg" : "border-line",
+          )}
+        >
+          {on && <Check size={14} strokeWidth={3} />}
+        </span>
+      }
+      title={title}
+      subtitle={subtitle}
+    />
+  )
+}
+
+/* ================= /teacher/center/:id ================= */
+
+type Tab = "groups" | "students" | "staff"
+
+export function CenterDetail() {
+  const { id = "" } = useParams()
+  const navigate = useNavigate()
+  const [view, setView] = useState<CenterView | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [tab, setTab] = useState<Tab>("groups")
+
+  const load = useCallback(() => {
+    api.getCenter(id).then(setView).catch((e) => setError(e?.message || "Xatolik"))
+  }, [id])
+  useEffect(load, [load])
+
+  if (error)
+    return (
+      <Screen back="/teacher">
+        <EmptyState
+          icon={<SearchX size={26} />}
+          title="Markaz ochilmadi"
+          text={error}
+          action={<Button onClick={() => navigate("/teacher")}>Bosh sahifa</Button>}
+        />
+      </Screen>
+    )
+  if (!view)
+    return (
+      <Screen back="/teacher" title="O'quv markaz">
+        <PageSkeleton />
+      </Screen>
+    )
+
+  const manager = view.role === "owner" || view.role === "admin"
+  const studentCount = view.students?.length ?? view.groups.reduce((s, g) => s + g.students, 0)
+  const tabs: { value: Tab; label: string }[] = [
+    { value: "groups", label: "Guruhlar" },
+    ...(manager ? [{ value: "students" as Tab, label: "O'quvchilar" }] : []),
+    { value: "staff", label: "Xodimlar" },
+  ]
+
+  return (
+    <Screen back="/teacher" title={view.center.name} subtitle={`O'quv markaz · siz: ${ROLE_LABEL[view.role].toLowerCase()}`}>
+      <StatStrip
+        items={[
+          { label: "Guruhlar", value: view.groups.length },
+          { label: "O'quvchilar", value: studentCount },
+          { label: "O'rtacha", value: view.avg != null ? `${view.avg}%` : "—" },
+        ]}
+      />
+      <Tabs value={tab} onChange={setTab} items={tabs} />
+      {tab === "groups" && <GroupsTab view={view} onChanged={load} />}
+      {tab === "students" && manager && <StudentsTab view={view} />}
+      {tab === "staff" && <StaffTab view={view} onChanged={load} />}
+    </Screen>
+  )
+}
+
+/* ---------------- Guruhlar ---------------- */
+
+function GroupsTab({ view, onChanged }: { view: CenterView; onChanged: () => void }) {
+  const navigate = useNavigate()
+  const meId = useTests((s) => s.meId)
+  const myGroups = useTests((s) => s.groups)
+  const [linkOpen, setLinkOpen] = useState(false)
+  const [menu, setMenu] = useState<CenterGroupView | null>(null)
+  const manager = view.role === "owner" || view.role === "admin"
+
+  const unlink = async (g: CenterGroupView) => {
+    try {
+      await api.unlinkCenterGroup(view.center.id, g.group.id)
+      toast.success("Guruh markazdan ajratildi", g.group.name)
+      onChanged()
+    } catch (e) {
+      toast.error("Ajratib bo'lmadi", (e as Error)?.message)
+    }
+  }
+
+  return (
+    <div className="space-y-3">
+      {view.groups.length === 0 ? (
+        <EmptyState
+          icon={<Users size={24} />}
+          title="Markazda hali guruh yo'q"
+          text="O'qituvchilar o'zi admin bo'lgan sinf guruhlarini markazga ulaydi."
+        />
+      ) : (
+        <Section footer="O'rtacha — markazdagi yakunlangan testlar bo'yicha.">
+          {view.groups.map((g) => (
+            <Row
+              key={g.group.id}
+              onClick={() => setMenu(g)}
+              leading={<Avatar name={(g.group.subject || "?") + " " + g.group.name} />}
+              title={g.group.name}
+              subtitle={`${g.group.subject || "Fan tanlanmagan"} · ${g.teacher || "—"} · ${g.students} o'quvchi`}
+              trailing={<span className="tabular font-semibold">{g.avg != null ? `${g.avg}%` : "—"}</span>}
+            />
+          ))}
+        </Section>
+      )}
+      <Button size="lg" variant="secondary" onClick={() => setLinkOpen(true)}>
+        <Link2 size={18} /> Guruhimni ulash
+      </Button>
+
+      <LinkSheet
+        open={linkOpen}
+        onClose={() => setLinkOpen(false)}
+        centerId={view.center.id}
+        options={view.linkable}
+        onLinked={onChanged}
+      />
+      <ActionSheet
+        open={!!menu}
+        onClose={() => setMenu(null)}
+        title={menu?.group.name}
+        actions={[
+          {
+            label: "Guruhni ochish",
+            icon: <Users size={18} />,
+            hidden: !menu || !myGroups.some((x) => x.id === menu.group.id),
+            onSelect: () => menu && navigate(`/teacher/groups/${menu.group.id}`),
+          },
+          {
+            label: "Markazdan ajratish",
+            icon: <Unlink size={18} />,
+            danger: true,
+            hidden: !menu || !(manager || menu.teacherId === meId),
+            onSelect: () => menu && void unlink(menu),
+          },
+        ]}
+      />
+    </div>
+  )
+}
+
+function LinkSheet({
+  open,
+  onClose,
+  centerId,
+  options,
+  onLinked,
+}: {
+  open: boolean
+  onClose: () => void
+  centerId: string
+  options: GroupOption[]
+  onLinked: () => void
+}) {
+  const [pick, setPick] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  return (
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title="Guruhni markazga ulash"
+      description="Siz admin bo'lgan va boshqa markazga ulanmagan guruhlar. Guruh o'qituvchisi sifatida siz ko'rinasiz."
+      footer={
+        options.length > 0 && (
+          <Button
+            size="lg"
+            disabled={!pick}
+            loading={busy}
+            onClick={async () => {
+              if (!pick) return
+              setBusy(true)
+              try {
+                await api.linkCenterGroup(centerId, pick)
+                haptic.success()
+                toast.success("Guruh markazga ulandi")
+                setPick(null)
+                onClose()
+                onLinked()
+              } catch (e) {
+                toast.error("Ulab bo'lmadi", (e as Error)?.message)
+              } finally {
+                setBusy(false)
+              }
+            }}
+          >
+            Ulash
+          </Button>
+        )
+      }
+    >
+      {options.length === 0 ? (
+        <p className="pb-4 text-sm text-hint">
+          Ulash uchun guruh yo'q. Botni sinf guruhingizga qo'shing va admin qiling — guruh shu yerda paydo bo'ladi.
+        </p>
+      ) : (
+        <div className="-mx-4 overflow-hidden">
+          {options.map((g) => (
+            <PickRow key={g.id} on={pick === g.id} onClick={() => setPick(g.id)} title={g.name} />
+          ))}
+        </div>
+      )}
+    </Sheet>
+  )
+}
+
+/* ---------------- O'quvchilar (ega/admin) ---------------- */
+
+function StudentsTab({ view }: { view: CenterView }) {
+  const navigate = useNavigate()
+  const [q, setQ] = useState("")
+  const all = view.students ?? []
+  const shown = all.filter((s) => s.student.name.toLowerCase().includes(q.trim().toLowerCase()))
+  return (
+    <div className="space-y-3">
+      {all.length > 6 && <SearchInput value={q} onChange={setQ} placeholder="Ism bo'yicha qidirish" />}
+      {shown.length === 0 ? (
+        <EmptyState icon={<Users size={24} />} title="O'quvchi topilmadi" text="Markaz guruhlaridagi o'quvchilar shu yerda ko'rinadi." />
+      ) : (
+        <Section footer="Har bir o'quvchi markazdagi barcha fanlar bo'yicha. Bosing — batafsil tahlil ochiladi.">
+          {shown.map((s) => (
+            <Row
+              key={s.student.id}
+              chevron
+              onClick={() => navigate(`/teacher/center/${view.center.id}/student/${s.student.id}`)}
+              leading={<Avatar name={s.student.name} />}
+              title={s.student.name}
+              subtitle={
+                s.subjects.length
+                  ? s.subjects.map((x) => `${x.subject} ${x.avg}%`).join(" · ")
+                  : `${s.groups.join(", ")} · hali test yo'q`
+              }
+              trailing={<span className="tabular font-semibold">{s.avg != null ? `${s.avg}%` : "—"}</span>}
+            />
+          ))}
+        </Section>
+      )}
+    </div>
+  )
+}
+
+/* ---------------- Xodimlar ---------------- */
+
+function StaffTab({ view, onChanged }: { view: CenterView; onChanged: () => void }) {
+  const manager = view.role === "owner" || view.role === "admin"
+  const [edit, setEdit] = useState<StaffMember | null>(null)
+  return (
+    <div className="space-y-3">
+      <Section
+        footer={
+          manager
+            ? "Xodim xodimlar guruhiga kirgach yoki ilovani ochgach ro'yxatda paydo bo'ladi. Bosing — fanini belgilang."
+            : "Xodimlar ro'yxati xodimlar guruhidan olinadi."
+        }
+      >
+        {view.staff.map((m) => (
+          <Row
+            key={m.student.id}
+            onClick={manager ? () => setEdit(m) : undefined}
+            leading={<Avatar name={m.student.name} />}
+            title={m.student.name}
+            subtitle={`${m.subject || "Fan belgilanmagan"} · ${m.groups} ta guruh`}
+            trailing={<Badge tone={m.role === "teacher" ? "neutral" : "primary"}>{ROLE_LABEL[m.role]}</Badge>}
+          />
+        ))}
+      </Section>
+      {!manager && (
+        <Callout tone="info" icon={<Building2 size={18} />}>
+          Fanlarni markaz egasi yoki admini belgilaydi.
+        </Callout>
+      )}
+      <SubjectEditor
+        key={edit?.student.id ?? "none"}
+        member={edit}
+        subjects={view.subjects}
+        centerId={view.center.id}
+        onClose={() => setEdit(null)}
+        onSaved={onChanged}
+      />
+    </div>
+  )
+}
+
+function SubjectEditor({
+  member,
+  subjects,
+  centerId,
+  onClose,
+  onSaved,
+}: {
+  member: StaffMember | null
+  subjects: string[]
+  centerId: string
+  onClose: () => void
+  onSaved: () => void
+}) {
+  const [value, setValue] = useState(member?.subject ?? "")
+  const save = async (subject: string) => {
+    if (!member) return
+    try {
+      await api.setTeacherSubject(centerId, member.student.id, subject)
+      toast.success(subject ? `Fan: ${subject}` : "Fan olib tashlandi", member.student.name)
+      onClose()
+      onSaved()
+    } catch (e) {
+      toast.error("Saqlab bo'lmadi", (e as Error)?.message)
+    }
+  }
+  return (
+    <Sheet
+      open={!!member}
+      onClose={onClose}
+      title={member?.student.name}
+      description="Bu xodim qaysi fanni o'qitadi?"
+      footer={
+        <div className="flex gap-2">
+          {member?.subject && (
+            <Button size="lg" variant="quiet" className="w-auto px-4" onClick={() => save("")}>
+              Olib tashlash
+            </Button>
+          )}
+          <Button size="lg" className="flex-1" disabled={!value || value === member?.subject} onClick={() => save(value)}>
+            Saqlash
+          </Button>
+        </div>
+      }
+    >
+      <ChoiceChips options={subjects} value={value} onChange={setValue} className="pb-2" />
+    </Sheet>
+  )
+}

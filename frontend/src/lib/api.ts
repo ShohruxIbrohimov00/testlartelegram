@@ -3,6 +3,10 @@ import type {
     Answers,
     Bootstrap,
     BillingView,
+    CenterBrief,
+    CenterStudentDetail,
+    CenterView,
+    GroupOption,
     Order,
     PayProvider,
     ExamSession,
@@ -291,6 +295,16 @@ import type {
     post<{ order: Order; payUrl: string }>("/billing/order", { plan, groupIds, provider })
   /** Faqat demo rejimda: to'lov tizimisiz to'langan deb belgilaydi */
   export const demoPay = (orderId: string) => post<BillingView>(`/billing/orders/${orderId}/demo-pay`)
+
+  // ===== O'quv markaz =====
+  export const getCenters = () => get<{ centers: CenterBrief[]; staffCandidates: GroupOption[] }>("/centers")
+  export const createCenter = (groupId: string, name: string) => post<CenterBrief>("/centers", { groupId, name })
+  export const getCenter = (id: string) => get<CenterView>(`/centers/${id}`)
+  export const linkCenterGroup = (id: string, groupId: string) => post<{ ok: boolean }>(`/centers/${id}/groups`, { groupId })
+  export const unlinkCenterGroup = (id: string, groupId: string) => del<{ ok: boolean }>(`/centers/${id}/groups/${groupId}`)
+  export const setTeacherSubject = (id: string, teacherId: string, subject: string) =>
+    post<{ ok: boolean }>(`/centers/${id}/subjects`, { teacherId, subject })
+  export const getCenterStudent = (id: string, sid: string) => get<CenterStudentDetail>(`/centers/${id}/students/${sid}`)
 
   // ===== Demo / Telegram =====
   export const getTelegramLogs = () => get<any[]>("/demo/telegram-logs")

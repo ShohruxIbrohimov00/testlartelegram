@@ -20,7 +20,7 @@ func (s *Server) candidateGroups(id Identity) []Group {
 	known := s.store.Data.Memberships[id.StudentID]
 	out := []Group{}
 	for _, g := range s.store.Data.Groups {
-		if g.Inactive {
+		if g.Inactive || g.Staff { // markaz xodimlari guruhi — sinf guruhi emas
 			continue
 		}
 		if _, ok := known[g.ID]; ok || s.auth.DevAuth {
@@ -80,7 +80,7 @@ func (s *Server) adminOfAll(id Identity, groupIDs []string) bool {
 		return false
 	}
 	for _, g := range gs {
-		if s.members.Status(g, id) != MemberAdmin {
+		if g.Staff || s.members.Status(g, id) != MemberAdmin { // xodimlar guruhiga test chiqarilmaydi
 			return false
 		}
 	}

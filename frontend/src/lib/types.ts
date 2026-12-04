@@ -349,3 +349,106 @@ export interface Bootstrap {
   /** Kutubxona mashqlarim: testId -> natija */
   practice?: Record<string, PracticeStat>
 }
+/* ---------------- O'quv markaz (5-etap) ---------------- */
+
+export type CenterRole = "owner" | "admin" | "teacher"
+
+export interface CenterGroupLink {
+  groupId: string
+  /** guruhni ulagan xodim — guruh o'qituvchisi */
+  teacherId: string
+  at: number
+}
+
+export interface Center {
+  id: string
+  name: string
+  staffGroupId: string
+  ownerId: string
+  createdAt: number
+  /** xodim ID -> fan */
+  subjects: Record<string, string>
+  groups: CenterGroupLink[]
+}
+
+export interface CenterBrief {
+  id: string
+  name: string
+  role: CenterRole
+  groups: number
+}
+
+export interface GroupOption {
+  id: string
+  name: string
+}
+
+export interface StaffMember {
+  student: Student
+  role: CenterRole
+  subject?: string
+  /** ulagan sinf guruhlari */
+  groups: number
+}
+
+export interface CenterGroupView {
+  group: Group
+  teacherId: string
+  teacher: string
+  students: number
+  /** yakunlangan testlar */
+  tests: number
+  avg?: number
+}
+
+export interface SubjectAvg {
+  subject: string
+  avg: number
+  tests: number
+}
+
+export interface CenterStudentRow {
+  student: Student
+  /** markazdagi guruhlari (nomlari) */
+  groups: string[]
+  tests: number
+  avg?: number
+  subjects: SubjectAvg[]
+  lastAt?: number
+}
+
+export interface CenterView {
+  center: Center
+  role: CenterRole
+  staff: StaffMember[]
+  groups: CenterGroupView[]
+  /** faqat ega va adminlarga */
+  students?: CenterStudentRow[]
+  avg?: number
+  tests: number
+  /** markazga ulash mumkin bo'lgan guruhlarim */
+  linkable: GroupOption[]
+  subjects: string[]
+}
+
+export interface CenterHistoryItem {
+  testId: string
+  title: string
+  subject: string
+  group: string
+  at: number
+  correct: number
+  total: number
+  pct: number
+  rank: number
+  of: number
+}
+
+export interface CenterStudentDetail {
+  student: Student
+  groups: string[]
+  avg?: number
+  tests: number
+  subjects: SubjectAvg[]
+  history: CenterHistoryItem[]
+}

@@ -98,9 +98,31 @@ func (s *Store) seedInitialData() {
 	t11Start := nowMs - 10*60000
 	t10Start, t10End := nowMs-2*86400000, nowMs-2*86400000+20*60000
 	t9Start, t9End := nowMs-40*86400000, nowMs-40*86400000+40*60000
+	t20Start, t20End := nowMs-20*86400000, nowMs-20*86400000+30*60000
+	t19Start, t19End := nowMs-9*86400000, nowMs-9*86400000+25*60000
+	t18Start, t18End := nowMs-5*86400000, nowMs-5*86400000+20*60000
 
 	t14Start := nowMs - 3*60000
 	tests := []Test{
+		// O'quv markaz tahlili uchun: bir nechta fan bo'yicha yakunlangan testlar
+		{
+			ID: "20", Title: "Kasrlar: nazorat ishi", Subject: "Matematika",
+			GroupIDs: []string{"g1", "g2"}, Questions: 15, DurationMin: 30, Status: StatusFinished,
+			Submitted: 60, Total: 79, Avg: &avg74, Mode: ModeQuestions, AntiCheat: true,
+			StartedAt: &t20Start, FinishedAt: &t20End,
+		},
+		{
+			ID: "19", Title: "Irregular verbs", Subject: "Ingliz tili",
+			GroupIDs: []string{"g4"}, Questions: 20, DurationMin: 25, Status: StatusFinished,
+			Submitted: 36, Total: 40, Avg: &avg81, Mode: ModeQuestions, AntiCheat: true,
+			StartedAt: &t19Start, FinishedAt: &t19End,
+		},
+		{
+			ID: "18", Title: "Kinematika", Subject: "Fizika",
+			GroupIDs: []string{"g5"}, Questions: 12, DurationMin: 20, Status: StatusFinished,
+			Submitted: 38, Total: 44, Avg: &avg74, Mode: ModeQuestions, AntiCheat: true,
+			StartedAt: &t18Start, FinishedAt: &t18End,
+		},
 		{
 			// Jonli musobaqa: kutish zalida, o'qituvchi "Boshlash"ni bosadi
 			ID: "17", Title: "Jonli: tez hisob", Subject: "Matematika",
@@ -177,6 +199,12 @@ func (s *Store) seedInitialData() {
 		"13": {ImageURL: MakeSheetImage(), Keys: keys13},
 	}
 
+	// O'quv markaz: g8 — xodimlar guruhi (dev-teacher — ega), t1–t3 — o'qituvchilar
+	groups = append(groups, Group{ID: "g8", Name: "Bilim markazi — xodimlar", Staff: true})
+	for i, n := range []string{"Dilnoza Karimova", "Sardor Yusupov", "Madina Tursunova"} {
+		students = append(students, Student{ID: fmt.Sprintf("t%d", i+1), Name: n, GroupID: "g8"})
+	}
+
 	s.Data = PersistedState{
 		Groups:      groups,
 		Students:    students,
@@ -204,6 +232,16 @@ func (s *Store) seedInitialData() {
 		s.Data.Orders[id] = &Order{ID: id, OwnerID: "dev-teacher", Plan: PlanPro,
 			GroupIDs: []string{"g1", "g2", "g3", "g4", "g5", "g6"}, Amount: 100000, Status: OrderPaid,
 			CreatedAt: subNow - ago*day, PaidAt: subNow - ago*day, Provider: "demo"}
+	}
+	s.Data.Centers = map[string]*Center{
+		"c1": {ID: "c1", Name: "Bilim markazi", StaffGroupID: "g8", OwnerID: "dev-teacher", CreatedAt: subNow - 60*day,
+			Subjects: map[string]string{"dev-teacher": "Matematika", "t1": "Ingliz tili", "t2": "Fizika", "t3": "Kids"},
+			Groups: []CenterGroup{
+				{GroupID: "g1", TeacherID: "dev-teacher", At: subNow - 59*day},
+				{GroupID: "g2", TeacherID: "dev-teacher", At: subNow - 59*day},
+				{GroupID: "g4", TeacherID: "t1", At: subNow - 50*day},
+				{GroupID: "g5", TeacherID: "t2", At: subNow - 45*day},
+			}},
 	}
 	for i := range s.Data.Tests {
 		if s.Data.Tests[i].Status != StatusDraft {
@@ -244,7 +282,7 @@ func (s *Store) generateMockResults(test Test) []ResultRow {
 	var eligible []Student
 	for _, st := range s.Data.Students {
 		for _, gid := range test.GroupIDs {
-			if st.GroupID == gid {
+			if st.GroupID == gid || containsStr(s.Data.ExtraGroups[st.ID], gid) {
 				eligible = append(eligible, st)
 				break
 			}

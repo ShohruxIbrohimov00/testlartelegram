@@ -9,6 +9,9 @@ const TeacherHome = lazy(() => import("@/pages/teacher/Home").then((m) => ({ def
 const TeacherGroups = lazy(() => import("@/pages/teacher/Groups").then((m) => ({ default: m.TeacherGroups })))
 const GroupDetail = lazy(() => import("@/pages/teacher/GroupDetail").then((m) => ({ default: m.GroupDetail })))
 const StudentDetail = lazy(() => import("@/pages/teacher/StudentDetail").then((m) => ({ default: m.StudentDetail })))
+const CenterHome = lazy(() => import("@/pages/teacher/Center").then((m) => ({ default: m.CenterHome })))
+const CenterDetail = lazy(() => import("@/pages/teacher/Center").then((m) => ({ default: m.CenterDetail })))
+const CenterStudent = lazy(() => import("@/pages/teacher/CenterStudent").then((m) => ({ default: m.CenterStudent })))
 const Billing = lazy(() => import("@/pages/teacher/Billing").then((m) => ({ default: m.Billing })))
 const NewTest = lazy(() => import("@/pages/teacher/NewTest").then((m) => ({ default: m.NewTest })))
 const EditTest = lazy(() => import("@/pages/teacher/EditTest").then((m) => ({ default: m.EditTest })))
@@ -48,6 +51,9 @@ export default function App() {
         <Route path="/teacher/groups/:id" element={<GroupDetail />} />
         <Route path="/teacher/students/:id" element={<StudentDetail />} />
         <Route path="/teacher/billing" element={<Billing />} />
+        <Route path="/teacher/center" element={<CenterHome />} />
+        <Route path="/teacher/center/:id" element={<CenterDetail />} />
+        <Route path="/teacher/center/:id/student/:sid" element={<CenterStudent />} />
         <Route path="/teacher/rating" element={<TeacherRating />} />
         <Route path="/teacher/new" element={<NewTest />} />
         <Route path="/teacher/edit" element={<EditTest />} />

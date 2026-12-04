@@ -2,6 +2,7 @@ import { useState } from "react"
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom"
 import { motion } from "motion/react"
 import {
+  Building2,
   ClipboardList,
   CreditCard,
   GraduationCap,
@@ -85,6 +86,24 @@ function AccountSheet({ open, onClose }: { open: boolean; onClose: () => void })
                 ]}
               />
             </div>
+          </Section>
+        )}
+        {role === "teacher" && (
+          <Section title="O'quv markaz">
+            <Row
+              onClick={() => {
+                onClose()
+                navigate("/teacher/center")
+              }}
+              chevron
+              leading={
+                <span className="grid h-10 w-10 place-items-center rounded-full bg-pen-soft text-pen">
+                  <Building2 size={19} />
+                </span>
+              }
+              title="O'quv markaz"
+              subtitle="O'qituvchilar, guruhlar va o'quvchilar tahlili"
+            />
           </Section>
         )}
         {role === "teacher" && view && (

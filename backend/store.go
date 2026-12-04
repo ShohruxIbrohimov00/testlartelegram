@@ -43,7 +43,9 @@ type PersistedState struct {
 	// 4-etap: obunalar (o'qituvchi ID -> obuna) va to'lov buyurtmalari
 	Subscriptions map[string]*Subscription `json:"subscriptions,omitempty"`
 	Orders        map[string]*Order        `json:"orders,omitempty"`
-	TgLogs        []TgLogMessage           `json:"tgLogs"`
+	// 5-etap: o'quv markazlar (center.go)
+	Centers map[string]*Center `json:"centers,omitempty"`
+	TgLogs  []TgLogMessage     `json:"tgLogs"`
 }
 
 type Store struct {
@@ -123,6 +125,9 @@ func (s *Store) ensureMaps() {
 	}
 	if d.Orders == nil {
 		d.Orders = map[string]*Order{}
+	}
+	if d.Centers == nil {
+		d.Centers = map[string]*Center{}
 	}
 	if d.Memberships == nil {
 		// Migratsiya: eski GroupID + ExtraGroups -> Memberships

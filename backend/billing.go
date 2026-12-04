@@ -406,7 +406,7 @@ func (s *Server) adminGroupsOf(me Identity) []Group {
 	s.store.mu.RUnlock()
 	out := []Group{}
 	for _, g := range all {
-		if !g.Inactive && s.members.Status(g, me) == MemberAdmin {
+		if !g.Inactive && !g.Staff && s.members.Status(g, me) == MemberAdmin {
 			out = append(out, g)
 		}
 	}

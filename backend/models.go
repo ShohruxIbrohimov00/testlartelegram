@@ -37,6 +37,8 @@ type Group struct {
 	Inactive bool `json:"inactive,omitempty"`
 	// Guruh bepul sinovni olgan (bir marta beriladi)
 	TrialUsed bool `json:"trialUsed,omitempty"`
+	// O'quv markaz xodimlari guruhi (sinf guruhi emas: test chiqarilmaydi) — center.go
+	Staff bool `json:"staff,omitempty"`
 }
 
 type Test struct {
