@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom"
-import { BellRing, BookOpen, Clock, FileImage, Layers, ListChecks } from "lucide-react"
+import { BellRing, BookOpen, Clock, Zap, FileImage, Layers, ListChecks } from "lucide-react"
 import { Screen } from "@/components/Screen"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -35,10 +35,16 @@ export function StudentHome() {
           {active.map((t) => (
             <article key={t.id} className="rounded-card bg-card p-5 shadow-card">
               <div className="flex items-center justify-between gap-2">
-                <Badge tone="success" dot>
-                  Faol
-                </Badge>
-                {t.closesAt && <span className="text-[13px] text-hint">{t.closesAt} da yopiladi</span>}
+                {t.live ? (
+                  <Badge tone="warning">
+                    <Zap size={12} /> Jonli musobaqa
+                  </Badge>
+                ) : (
+                  <Badge tone="success" dot>
+                    Faol
+                  </Badge>
+                )}
+                {t.closesAt && !t.live && <span className="text-[13px] text-hint">{t.closesAt} da yopiladi</span>}
               </div>
               <h3 className="mt-2.5 text-[20px] font-bold leading-snug tracking-[-0.02em]">{t.title}</h3>
               <p className="mt-0.5 text-sm text-hint">
@@ -52,7 +58,7 @@ export function StudentHome() {
                 </span>
                 {t.mode !== "cards" && (
                   <span className="flex items-center gap-1.5">
-                    <Clock size={16} className="text-hint" /> {t.durationMin} daqiqa
+                    <Clock size={16} className="text-hint" /> {t.live ? `har savolga ${t.liveSec} soniya` : `${t.durationMin} daqiqa`}
                   </span>
                 )}
                 {t.mode === "sheet" && (
@@ -61,8 +67,8 @@ export function StudentHome() {
                   </span>
                 )}
               </div>
-              <Button size="lg" className="mt-5" onClick={() => navigate(`/test/${t.id}`)}>
-                {t.mode === "cards" ? "Kartalarni ochish" : "Testni boshlash"}
+              <Button size="lg" className="mt-5" onClick={() => navigate(t.live ? `/live/${t.id}` : `/test/${t.id}`)}>
+                {t.mode === "cards" ? "Kartalarni ochish" : t.live ? "Musobaqaga kirish" : "Testni boshlash"}
               </Button>
             </article>
           ))}

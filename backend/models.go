@@ -57,6 +57,9 @@ type Test struct {
 	Mine        bool       `json:"mine,omitempty"`
 	// Guruh kutubxonasida: o'quvchi istalgan vaqtda mashq qiladi (reytingga ta'sir qilmaydi)
 	Library bool `json:"library,omitempty"`
+	// Jonli musobaqa: savollar hamma uchun bir vaqtda, har savolga LiveSec soniya
+	Live    bool `json:"live,omitempty"`
+	LiveSec int  `json:"liveSec,omitempty"`
 }
 
 // PracticeStat — o'quvchining kutubxona testidagi mashq natijalari

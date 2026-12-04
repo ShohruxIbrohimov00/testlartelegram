@@ -101,6 +101,12 @@ func (s *Store) seedInitialData() {
 	t14Start := nowMs - 3*60000
 	tests := []Test{
 		{
+			// Jonli musobaqa: kutish zalida, o'qituvchi "Boshlash"ni bosadi
+			ID: "17", Title: "Jonli: tez hisob", Subject: "Matematika",
+			GroupIDs: []string{"g1"}, Questions: 6, DurationMin: 3, Status: StatusActive, Total: 38,
+			StartedAt: &t14Start, ClosesAt: "—", Mode: ModeQuestions, Live: true, LiveSec: 20,
+		},
+		{
 			// Faqat kutubxona uchun: rasmiy o'tkazilmagan, o'quvchilar istalgan vaqtda mashq qiladi
 			ID: "16", Title: "Arifmetika: kundalik mashq", Subject: "Matematika",
 			GroupIDs: []string{"g1"}, Questions: 10, DurationMin: 15, Status: StatusDraft, Total: 38,
@@ -154,6 +160,7 @@ func (s *Store) seedInitialData() {
 		"14": DemoMixedBank(),
 		"15": DemoCards(),
 		"16": BuildArithmetic(10, HashStr("16")),
+		"17": BuildArithmetic(6, HashStr("17")),
 		"12": BuildQuadratic(20, 12),
 		"11": BuildArithmetic(25, HashStr("11")),
 		"10": BuildArithmetic(15, HashStr("10")),

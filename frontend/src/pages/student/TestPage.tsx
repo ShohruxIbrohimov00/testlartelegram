@@ -91,7 +91,9 @@ export function TestPage() {
       />
     )
   // Guruh admini testni ishlamaydi — jonli kuzatuvga o'tadi
-  if (state === "admin") return <Navigate to={`/teacher/radar/${id}`} replace />
+  if (state === "admin") return <Navigate to={resp.test.live ? `/teacher/live/${id}` : `/teacher/radar/${id}`} replace />
+  // Jonli musobaqa — alohida sahifa
+  if (state === "live") return <Navigate to={`/live/${id}`} replace />
 
   if (state === "notstarted")
     return (

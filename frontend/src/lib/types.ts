@@ -34,6 +34,57 @@ export interface Test {
   mine?: boolean
   /** Guruh kutubxonasida: o'quvchi istalgan vaqtda mashq qiladi */
   library?: boolean
+  /** Jonli musobaqa: savollar hamma uchun bir vaqtda */
+  live?: boolean
+  /** Jonli musobaqada har savolga soniya */
+  liveSec?: number
+}
+
+/* ===== Jonli musobaqa ===== */
+export type LivePhase = "lobby" | "question" | "reveal" | "done"
+
+export interface LiveOption {
+  count: number
+  /** Birinchi 20 ta ism */
+  names: string[]
+}
+
+export interface LiveTop {
+  studentId: string
+  name: string
+  score: number
+  correct: number
+}
+
+export interface LiveState {
+  testId: string
+  title: string
+  phase: LivePhase
+  /** -1 — kutish zali */
+  index: number
+  total: number
+  sec: number
+  deadline?: number
+  serverNow: number
+  question?: SafeQuestion
+  players: number
+  answered: number
+  /** O'quvchiga — faqat reveal'da, o'qituvchiga — savol davomida ham */
+  dist?: LiveOption[]
+  correct?: number[]
+  top?: LiveTop[]
+  joined?: string[]
+}
+
+export interface LiveMe {
+  joined: boolean
+  answer?: Answer
+  /** Faqat reveal'da */
+  correct?: boolean
+  gain: number
+  score: number
+  rank: number
+  correctN: number
 }
 
 /** O'quvchining kutubxona testidagi mashq natijalari */

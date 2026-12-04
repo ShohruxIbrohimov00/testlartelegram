@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { BookOpen, CalendarClock, ClipboardList, Copy, CopyPlus, Eye, Layers, MoreHorizontal, Play, Plus, Radar, Trash2 } from "lucide-react"
+import { BookOpen, CalendarClock, Zap, ClipboardList, Copy, CopyPlus, Eye, Layers, MoreHorizontal, Play, Plus, Radar, Trash2 } from "lucide-react"
 import { Screen } from "@/components/Screen"
 import { StatusBadge } from "@/components/StatusBadge"
 import { ConfirmModal } from "@/components/ConfirmModal"
@@ -79,7 +79,10 @@ export function TeacherHome() {
     setStarting(t.id)
     try {
       await startNow(t.id)
-      toast.success("Test boshlandi", "Guruhlarga post yuborildi")
+      if (t.live) {
+        toast.success("Musobaqa ochildi", "O'quvchilar kirib turibdi")
+        navigate(`/teacher/live/${t.id}`)
+      } else toast.success("Test boshlandi", "Guruhlarga post yuborildi")
     } catch (e: any) {
       toast.error("Testni boshlab bo'lmadi", e?.message)
     } finally {
@@ -141,6 +144,8 @@ export function TeacherHome() {
               onOpen={() =>
                 t.mode === "cards" && t.status === "active"
                   ? navigate(`/test/${t.id}`)
+                  : t.live && t.status === "active"
+                  ? navigate(`/teacher/live/${t.id}`)
                   : t.status === "active"
                   ? navigate(`/teacher/radar/${t.id}`)
                   : t.status === "finished"
@@ -231,6 +236,8 @@ function TestCard({
   const cta =
     isCards && t.status === "active"
       ? { label: "Kartalarni ko'rish", icon: <Layers size={16} />, variant: "secondary" as const }
+      : t.live && t.status === "active"
+      ? { label: "Musobaqani boshqarish", icon: <Zap size={16} />, variant: "primary" as const }
       : t.status === "active"
       ? { label: "Jonli kuzatish", icon: <Radar size={16} />, variant: "primary" as const }
       : t.status === "finished"
@@ -250,12 +257,21 @@ function TestCard({
                 <BookOpen size={12} /> Kutubxonada
               </Badge>
             )}
+            {t.live && (
+              <Badge tone="warning">
+                <Zap size={12} /> Jonli
+              </Badge>
+            )}
             {t.mode === "sheet" && <Badge>Javoblar varag'i</Badge>}
             {isCards && <Badge tone="success">Flesh-kartalar</Badge>}
           </div>
           <h3 className="text-[17px] font-semibold leading-snug tracking-[-0.01em]">{t.title}</h3>
           <p className="mt-0.5 text-[13px] text-hint">
-            {isCards ? `${t.subject} · ${t.questions} ta karta` : `${t.subject} · ${t.questions} savol · ${t.durationMin} daq`}
+            {isCards
+              ? `${t.subject} · ${t.questions} ta karta`
+              : t.live
+                ? `${t.subject} · ${t.questions} savol · har biriga ${t.liveSec} s`
+                : `${t.subject} · ${t.questions} savol · ${t.durationMin} daq`}
           </p>
           {names && <p className="mt-0.5 truncate text-[13px] text-hint">{names}</p>}
         </div>
@@ -283,7 +299,7 @@ function TestCard({
               <span className="text-hint">/{t.total} topshirdi</span>
             </span>
             {t.status === "active" ? (
-              <span className="text-hint">{t.closesAt} da yopiladi</span>
+              <span className="text-hint">{t.live ? "o'qituvchi boshqaradi" : `${t.closesAt} da yopiladi`}</span>
             ) : (
               <span className="tabular text-hint">
                 o'rtacha <span className="font-semibold text-ink">{t.avg ?? "—"}%</span>

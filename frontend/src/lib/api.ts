@@ -1,4 +1,5 @@
 import type {
+    Answer,
     Answers,
     Bootstrap,
     BillingData,
@@ -6,7 +7,9 @@ import type {
     Group,
     GroupStat,
     HistoryItem,
+    LiveMe,
     LiveRow,
+    LiveState,
     Period,
     Plan,
     PlanId,
@@ -291,3 +294,41 @@ import type {
   // ===== Demo / Telegram =====
   export const getTelegramLogs = () => get<any[]>("/demo/telegram-logs")
   export const resetDemo = () => post<{ ok: boolean }>("/demo/reset")
+// ===== Jonli musobaqa =====
+export const liveNext = (id: string, finish = false) => post<LiveState>(`/tests/${id}/live/next`, { finish })
+export const liveAnswer = (id: string, index: number, answer: Answer) =>
+  post<{ ok: boolean }>(`/tests/${id}/live/answer`, { index, answer })
+
+/**
+ * SSE oqimi. EventSource auth sarlavhasini yubora olmaydi, shuning uchun fetch + ReadableStream.
+ * Uzilsa xato bilan tugaydi — qayta ulanishni chaqiruvchi qiladi (useLive).
+ */
+export async function streamLive(
+  id: string,
+  onMessage: (m: { state: LiveState; me?: LiveMe }) => void,
+  signal: AbortSignal,
+): Promise<void> {
+  const res = await fetch(`${API_BASE}/tests/${id}/live/stream`, {
+    headers: { ...authHeaders(), Accept: "text/event-stream" },
+    signal,
+  })
+  if (!res.ok || !res.body) {
+    const data = await res.json().catch(() => ({}))
+    throw new ApiError(res.status, (data as any)?.error || `Xatolik (${res.status})`)
+  }
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
+  let buf = ""
+  for (;;) {
+    const { value, done } = await reader.read()
+    if (done) throw new ApiError(0, "Aloqa uzildi")
+    buf += value
+    let i: number
+    while ((i = buf.indexOf("\n\n")) >= 0) {
+      const chunk = buf.slice(0, i)
+      buf = buf.slice(i + 2)
+      for (const line of chunk.split("\n")) {
+        if (line.startsWith("data: ")) onMessage(JSON.parse(line.slice(6)))
+      }
+    }
+  }
+}

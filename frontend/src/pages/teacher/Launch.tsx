@@ -1,17 +1,18 @@
 import { useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
-import { BookOpen, CalendarClock, Library, Rocket, Save } from "lucide-react"
+import { AlertTriangle, BookOpen, CalendarClock, Library, Rocket, Save, Zap } from "lucide-react"
 import { Screen } from "@/components/Screen"
 import { SubjectSheet } from "@/components/SubjectPicker"
 import { Avatar } from "@/components/Avatar"
 import { Button } from "@/components/ui/button"
 import { Section } from "@/components/ui/card"
-import { EmptyState } from "@/components/ui/feedback"
+import { Callout, EmptyState } from "@/components/ui/feedback"
 import { Field, Input } from "@/components/ui/input"
 import { Checkbox, Switch } from "@/components/ui/switch"
 import { ChoiceChips, Tabs } from "@/components/ui/tabs"
 import { toast } from "@/components/ui/toast"
 import { fmtDateTime, hhmm, toLocalInput } from "@/lib/exam"
+import { LIVE_SECONDS, liveCompatible } from "@/lib/live"
 import type { Group, Test } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { haptic } from "@/lib/telegram"
@@ -38,6 +39,9 @@ export function Launch() {
   const [antiCheat, setAntiCheat] = useState(!isSheet)
   // library — rasmiy o'tkazilmaydi, faqat guruh kutubxonasiga (mashq uchun)
   const [when, setWhen] = useState<"now" | "later" | "library">("now")
+  // Jonli musobaqa: savollar hamma uchun bir vaqtda, har savolga taymer
+  const [kind, setKind] = useState<"normal" | "live">("normal")
+  const [liveSec, setLiveSec] = useState(20)
   const [library, setLibrary] = useState(false)
   const [pickSubject, setPickSubject] = useState<Group | null>(null)
   const [local, setLocal] = useState(() => toLocalInput(Date.now() + 60 * 60000))
@@ -68,8 +72,12 @@ export function Launch() {
     haptic.select()
     setSelected((s) => (s.includes(g.id) ? s.filter((x) => x !== g.id) : [...s, g.id]))
   }
+  const canLive = draft.mode === "questions"
+  const isLive = canLive && kind === "live"
+  // Jonli musobaqaga kirmaydigan birinchi savol (yozma, juftlash va h.k.)
+  const badLive = isLive ? draft.questions.findIndex((q) => !liveCompatible(q)) : -1
   const canLibrary = !isSheet
-  const onlyLibrary = when === "library"
+  const onlyLibrary = when === "library" && !isLive
   const totalStudents = chosen.reduce((s, g) => s + g.students, 0)
   const safeDuration = Math.max(5, Math.min(180, Number.isFinite(duration) ? duration : 30))
 
@@ -91,6 +99,8 @@ export function Launch() {
     mode: draft.mode,
     antiCheat: isSheet || isCards ? false : antiCheat,
     library: canLibrary && (onlyLibrary || library),
+    live: isLive,
+    liveSec: isLive ? liveSec : undefined,
   })
 
   const payload = () => ({
@@ -130,9 +140,10 @@ export function Launch() {
         closesAt: closes,
       } as Test
       const created = await addTest(t, bank, sheet, draft.draftId ?? undefined)
-      if (when === "now") toast.success("Test boshlandi", `${chosen.length} ta guruhga post yuborildi`)
+      if (when === "now" && isLive) toast.success("Musobaqa ochildi", "O'quvchilar kirib turibdi — tayyor bo'lsangiz boshlang")
+      else if (when === "now") toast.success("Test boshlandi", `${chosen.length} ta guruhga post yuborildi`)
       else toast.success("Test rejalashtirildi", fmtDateTime(scheduledMs))
-      finishUp(when === "now" ? `/teacher/radar/${created.id}` : "/teacher")
+      finishUp(when !== "now" ? "/teacher" : isLive ? `/teacher/live/${created.id}` : `/teacher/radar/${created.id}`)
     } catch (e: any) {
       toast.error("Testni boshlab bo'lmadi", e?.message)
       setLoading(null)
@@ -153,7 +164,7 @@ export function Launch() {
     }
   }
 
-  const canStart = selected.length > 0 && (when !== "later" || laterOk) && !loading
+  const canStart = selected.length > 0 && (when !== "later" || laterOk) && badLive < 0 && !loading
 
   return (
     <Screen
@@ -180,7 +191,8 @@ export function Launch() {
               </>
             ) : when === "now" ? (
               <>
-                <Rocket size={19} /> {isCards ? "Guruhga yuborish" : "Testni boshlash"}
+                {isLive ? <Zap size={19} /> : <Rocket size={19} />}{" "}
+                {isCards ? "Guruhga yuborish" : isLive ? "Musobaqani ochish" : "Testni boshlash"}
               </>
             ) : (
               <>
@@ -238,6 +250,41 @@ export function Launch() {
         )}
       </Section>
 
+      {canLive && (
+        <Section
+          title="Test turi"
+          footer={
+            isLive
+              ? "Savollar hammaga bir vaqtda chiqadi. Har savoldan keyin kim qaysi javobni tanlagani va top-5 ko'rinadi. Tez va to'g'ri javob — ko'proq ball."
+              : "Har kim o'z tezligida ishlaydi, test belgilangan vaqtda yopiladi."
+          }
+        >
+          <div className="space-y-3 p-3">
+            <Tabs
+              value={kind}
+              onChange={(k) => {
+                setKind(k)
+                if (k === "live" && when === "library") setWhen("now")
+              }}
+              items={[
+                { value: "normal", label: "Oddiy test" },
+                { value: "live", label: "Jonli musobaqa" },
+              ]}
+            />
+            {isLive && (
+              <Field label="Har savolga">
+                <ChoiceChips options={LIVE_SECONDS} value={liveSec} onChange={setLiveSec} render={(s) => `${s} soniya`} />
+              </Field>
+            )}
+            {badLive >= 0 && (
+              <Callout tone="warning" icon={<AlertTriangle size={18} />}>
+                {badLive + 1}-savol jonli musobaqaga mos emas. Musobaqada faqat bitta yoki bir nechta javobli savollar bo'ladi.
+              </Callout>
+            )}
+          </div>
+        </Section>
+      )}
+
       <Section title="Qachon?">
         <div className="space-y-3 p-3">
           <Tabs
@@ -246,7 +293,7 @@ export function Launch() {
             items={[
               { value: "now", label: "Hozir" },
               { value: "later", label: "Keyinroq" },
-              ...(canLibrary ? [{ value: "library" as const, label: "Faqat mashq" }] : []),
+              ...(canLibrary && !isLive ? [{ value: "library" as const, label: "Faqat mashq" }] : []),
             ]}
           />
           {onlyLibrary && (
@@ -277,7 +324,7 @@ export function Launch() {
         </Section>
       )}
 
-      {!isCards && !onlyLibrary && (
+      {!isCards && !onlyLibrary && !isLive && (
       <Section title="Qancha vaqt?" footer={`Test ${closes} da hamma uchun bir vaqtda yopiladi.`}>
         <div className="space-y-3 p-3">
           <ChoiceChips
@@ -309,7 +356,7 @@ export function Launch() {
       </Section>
       )}
 
-      {!isCards && !onlyLibrary && (
+      {!isCards && !onlyLibrary && !isLive && (
       <Section
         footer={
           isSheet
@@ -335,24 +382,27 @@ export function Launch() {
               <p className="mt-0.5 font-semibold">
                 {onlyLibrary
                   ? `📚 Guruh kutubxonasiga yangi test: ${draft.title || "Nomsiz test"}`
-                  : isCards
+                  : isLive
+                    ? `⚡ Jonli musobaqa: ${draft.title || "Nomsiz test"}`
+                    : isCards
                     ? `🃏 "${draft.title || "Flesh-kartalar"}": yangi kartalar to'plami`
                     : `🔥 "${draft.title || "Nomsiz test"}" bo'yicha test boshlandi!`}
               </p>
               <p className="mt-1.5">👥 {chosen.length ? chosen.map((g) => g.name).join(", ") : "Guruh tanlanmagan"}</p>
               {when === "later" && laterOk && <p>🗓 Boshlanish: {fmtDateTime(scheduledMs)}</p>}
-              {!isCards && !onlyLibrary && (
+              {!isCards && !onlyLibrary && !isLive && (
                 <p>
                   ⏳ {safeDuration} daqiqa, {closes} da yopiladi
                 </p>
               )}
+              {isLive && <p>⏱ Har savolga {liveSec} soniya. Tez va to'g'ri javob — ko'proq ball</p>}
               {onlyLibrary && <p>Istalgan vaqtda mashq qiling — reytingga ta'sir qilmaydi</p>}
               <p>{isCards ? `🃏 ${qCount} ta karta` : `📝 ${qCount} ta savol`}</p>
               <p className="mt-1 text-right text-[11px] text-hint">{hhmm(new Date(startMs || Date.now()))}</p>
             </div>
           </div>
           <div className="ml-10 mt-1 max-w-[86%] rounded-xl bg-card/70 py-2 text-center text-sm font-semibold text-pen backdrop-blur">
-            {onlyLibrary ? "Mashq qilish" : isCards ? "Kartalarni ochish" : "Testga kirish"}
+            {onlyLibrary ? "Mashq qilish" : isLive ? "Musobaqaga kirish" : isCards ? "Kartalarni ochish" : "Testga kirish"}
           </div>
         </div>
       </section>

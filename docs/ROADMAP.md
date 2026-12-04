@@ -9,7 +9,7 @@ Telegram guruhlarida ishlaydigan test platformasi. Asosiy yo'nalish — **testla
 | 1 | Barcha ma'lumot bitta global `sync.RWMutex` ostida, har saqlashda butun holat JSON'ga o'giriladi (`persist.snapshot`), hatto har bir javob (`/progress`) uchun | 10 000 kishi bir vaqtda ishlasa server bo'g'iladi | 3-etap |
 | 2 | Savol turi faqat bitta: bitta to'g'ri javobli (2–6 variant) | Testlar zerikarli, o'qituvchi talablariga javob bermaydi | **1-etap (hozir)** |
 | 3 | Billing global — hamma o'qituvchi bitta tarifda; tariflar talabga mos emas; sinov muddati yo'q | Pul olishning iloji yo'q | 4-etap |
-| 4 | Jonli musobaqa rejimi yo'q (savol-savol, hamma birga, kim nimani tanlagani) | Asosiy "wow" funksiya yo'q | 2-etap |
+| 4 | ~~Jonli musobaqa rejimi yo'q~~ | ✅ 2-etapda qilindi | 2-etap |
 | 5 | Guruhda `/test_ishlaylik` orqali o'quvchilar test so'rashi va ovoz berish yo'q | Guruh o'zi faol bo'lmaydi | 2-etap |
 | 6 | ~~Guruh kutubxonasi yo'q~~ | ✅ 2-etapda qilindi | 2-etap |
 | 7 | ~~Guruhga fan bog'lanmagan~~ | ✅ 2-etapda qilindi | 2-etap |
@@ -97,7 +97,8 @@ Bir kishi bir marta hisoblanadi, so'rov 30 daqiqa amal qiladi. Chegaraga yetgand
 
 **Bajarilgan (2026-12-04):**
 - 1-etap — savol turlari. Commit `8313d10`, GitHub `main`ga push qilingan.
-- 2-etap, 1–2-qadam — guruh fani va guruh kutubxonasi (pastda batafsil).
+- 2-etap, 1–2-qadam — guruh fani va guruh kutubxonasi (commit `95349f6`, push qilingan).
+- 2-etap, 3-qadam — jonli musobaqa (pastda batafsil).
 - Serverga (Contabo) hali `deploy.ps1` bilan yuklanmagan.
 
 **2-etap, bajarilgan qismi:**
@@ -108,13 +109,22 @@ Bir kishi bir marta hisoblanadi, so'rov 30 daqiqa amal qiladi. Chegaraga yetgand
   - UI: `Launch` — "Guruh kutubxonasiga qo'shish" switch va "Faqat mashq" varianti; o'qituvchi `Home` menyusida qo'shish/olish; `GroupDetail` → "Kutubxona" tabi (`GroupLibrary`: kim mashq qilgan, urinishlar, o'rtacha eng yaxshi natija); o'quvchi `Home`da "Guruh kutubxonasi"; `/practice/:id` (`Practice.tsx`, `TestPage`dagi `Runner` `practice` rejimi bilan qayta ishlatiladi).
   - Demo: `g7` — fani tanlanmagan guruh; 16-test — g1 uchun "Faqat mashq"; 10-test — yakunlangan va kutubxonada.
 
+- *Jonli musobaqa.* `Test.Live`, `Test.LiveSec` (5–120 s). Faqat `single`/`multi` savollar (A/B/C taqsimoti uchun), aralashtirilmaydi. Bosqichlar: `lobby` → `question` → `reveal` → … → `done`; o'qituvchi "Keyingi" bilan boshqaradi, taymer tugasa yoki hamma javob bersa natija o'zi ochiladi. Javob bir marta. Ball: to'g'ri — 500..1000 (tezlikka qarab).
+  - `backend/live.go`: `LiveHub` (o'yinlar xotirada, har birining o'z lock'i; lock tartibi `game.mu -> store.mu`), o'zgarishlar 250 ms'da bir partiya bilan yuboriladi, bosqich almashsa — darhol. Taqsimotni o'quvchi faqat `reveal`da ko'radi, o'qituvchi — savol davomida ham.
+  - API: `GET /api/tests/{id}/live/stream` (SSE; klient `fetch`+stream, chunki EventSource auth sarlavhasini yubormaydi), `POST .../live/answer {index, answer}`, `POST .../live/next {finish?}`.
+  - `done`da natijalar oddiy `ResultRow` bo'lib yoziladi (ball bo'yicha tartibda) → reyting, test `finished`, bot top-3 yuboradi. Scheduler jonli testni vaqt bo'yicha yopmaydi.
+  - **Cheklov:** server o'yin o'rtasida qayta ishga tushsa, o'yin kutish zalidan qayta boshlanadi (holat diskka yozilmaydi).
+  - Frontend: `Launch` — "Oddiy test / Jonli musobaqa", soniya tanlash, mos kelmaydigan savol haqida ogohlantirish. `pages/teacher/LiveHost.tsx` (`/teacher/live/:id`), `pages/student/LiveRoom.tsx` (`/live/:id`), `components/live/LiveParts.tsx` (taymer, taqsimot, top-5, kutish zali), `lib/live.ts` (`useLive` — qayta ulanish bilan, `useCountdown`).
+  - Demo: 17-test — g1 uchun jonli musobaqa (kutish zalida).
+
 **Keyingi ish: 2-etap davomi**, shu tartibda:
-1. Jonli musobaqa: savol-savol, har savolga taymer, javobdan keyin A/B/C... bo'yicha kim nimani tanlagani, top-5. SSE orqali.
-2. `/test_ishlaylik` + ovoz berish (chegaralar yuqoridagi jadvalda) — ovozga guruh kutubxonasidagi testlar chiqadi; `chat_member` yangilanishlarini webhookka qo'shish.
+1. `/test_ishlaylik` + ovoz berish (chegaralar yuqoridagi jadvalda) — ovozga guruh kutubxonasidagi testlar chiqadi, g'olib test jonli musobaqa sifatida ochiladi; `chat_member` yangilanishlarini webhookka qo'shish.
+2. Muddatli oddiy test ("juma 20:00 gacha"): hozir test faqat daqiqa bilan cheklanadi.
 
 **Kod xaritasi:**
 - `backend/questions.go` — savol turlari: `Question`, `NormalizeQuestion` (tekshirish), `Safe()` (javobsiz ko'rinish), `Answer`, `SanitizeAnswer`, `Grade`. Testlari: `questions_test.go`.
 - `backend/handlers.go` — test yaratish (`validateNewTest`), imtihon (`handleGetExam`, `/progress`, `/submit`), natijalar. `ModeCards` — flesh-kartalar.
+- `backend/live.go` — jonli musobaqa (o'yin holati, SSE hub, ball). Testlari: `live_test.go`.
 - `backend/library.go` — guruh fani (`groupsSubject`, `handleSetGroupSubject`), kutubxona va mashq (`practiceOpen`, `handleGetPractice`, `handlePracticeSubmit`, `groupLibrary`), umumiy `gradeBank`. Testlari: `library_test.go`.
 - `backend/store.go`, `persist.go` — xotiradagi holat + SQLite (har saqlashda to'liq snapshot — 3-etapda qayta yoziladi). Yangi hujjat turi `practice`.
 - `frontend/src/lib/questions.ts` — turlar meta, muharrir tekshiruvi, baholash (backend bilan bir xil).
@@ -123,6 +133,6 @@ Bir kishi bir marta hisoblanadi, so'rov 30 daqiqa amal qiladi. Chegaraga yetgand
 - Sahifalar: `pages/teacher/*` (NewTest → EditTest → Launch → Radar/Results), `pages/student/TestPage.tsx`, `pages/student/Practice.tsx`.
 - `frontend/src/lib/library.ts` — kutubxona qoidalari (backend bilan bir xil). `components/SubjectPicker.tsx` (`SubjectSheet`, `SubjectGate`), `components/GroupLibrary.tsx`.
 
-**Lokal ishga tushirish:** `.claude/launch.json` → `backend` (DEV_AUTH=1, :8080) va `frontend` (:5173). Demo ma'lumotni yangilash: `POST /api/demo/reset` (`X-Role: teacher`). Demo: 14-test — barcha savol turlari, 15 — flesh-kartalar, 16 — kutubxona mashqi, o'quvchi `s1` (g1 guruhi), `g7` — fani tanlanmagan guruh.
+**Lokal ishga tushirish:** `.claude/launch.json` → `backend` (DEV_AUTH=1, :8080) va `frontend` (:5173). Demo ma'lumotni yangilash: `POST /api/demo/reset` (`X-Role: teacher`). Demo: 14-test — barcha savol turlari, 15 — flesh-kartalar, 16 — kutubxona mashqi, 17 — jonli musobaqa, o'quvchi `s1` (g1 guruhi), `g7` — fani tanlanmagan guruh.
 
 **Qoidalar:** foydalanuvchi bilan o'zbekcha, etapma-etap; hamma narsa komponent; mobile-first Telegram Mini App; repo public — sirlar commit qilinmaydi.

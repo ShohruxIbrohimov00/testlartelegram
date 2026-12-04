@@ -55,6 +55,14 @@ func (b *BotNotifier) NotifyTestStarted(test Test) {
 		b.recordAndSend(test.GroupIDs, "test_started", text, "🃏 Kartalarni ochish", b.testLink(test.ID))
 		return
 	}
+	if test.Live {
+		text := fmt.Sprintf(
+			"⚡ Jonli musobaqa: %s\n\n❓ %d ta savol, har biriga %d soniya\nKirib turing — o'qituvchi boshlashi bilan savollar hammaga birdan chiqadi. Tez va to'g'ri javob — ko'proq ball 👇",
+			test.Title, test.Questions, test.LiveSec,
+		)
+		b.recordAndSend(test.GroupIDs, "test_started", text, "⚡ Musobaqaga kirish", b.testLink(test.ID))
+		return
+	}
 	text := fmt.Sprintf(
 		"📝 Yangi test: %s\n\n⏳ %d daqiqa (%s da yopiladi)\n❓ %d ta savol\n\nIshlash uchun pastdagi tugmani bosing 👇",
 		test.Title, test.DurationMin, test.ClosesAt, test.Questions,
@@ -150,7 +158,8 @@ func StartScheduler(store *Store, bot *BotNotifier) {
 					bot.NotifyTestStarted(*t)
 					changed = true
 				}
-				if t.Status == StatusActive && t.Mode != ModeCards && t.StartedAt != nil && nowMs >= t.EndsAt() {
+				// Jonli musobaqani o'qituvchi boshqaradi — vaqt bo'yicha yopilmaydi
+				if t.Status == StatusActive && t.Mode != ModeCards && !t.Live && t.StartedAt != nil && nowMs >= t.EndsAt() {
 					finalizeTestLocked(store, t, bot)
 					changed = true
 				}

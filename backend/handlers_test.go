@@ -15,9 +15,13 @@ import (
 func newTestServer(t *testing.T) (*Server, http.Handler) {
 	t.Helper()
 	store := mustStore(t, true)
+	bot := NewBotNotifier(store, nil, "")
+	live := NewLiveHub(store, bot)
+	t.Cleanup(live.Close)
 	srv := &Server{
+		live:    live,
 		store:   store,
-		bot:     NewBotNotifier(store, nil, ""),
+		bot:     bot,
 		auth:    AuthConfig{DevAuth: true},
 		members: DevMembership{store: store},
 	}
@@ -37,6 +41,9 @@ func newTestServer(t *testing.T) (*Server, http.Handler) {
 	mux.HandleFunc("POST /api/tests/{id}/library", a(srv.handleSetLibrary))
 	mux.HandleFunc("GET /api/tests/{id}/practice", a(srv.handleGetPractice))
 	mux.HandleFunc("POST /api/tests/{id}/practice", a(srv.handlePracticeSubmit))
+	mux.HandleFunc("POST /api/tests/{id}/live/answer", a(srv.handleLiveAnswer))
+	mux.HandleFunc("POST /api/tests/{id}/live/next", a(srv.handleLiveNext))
+	mux.HandleFunc("DELETE /api/tests/{id}", a(srv.handleDeleteTest))
 	return srv, mux
 }
 

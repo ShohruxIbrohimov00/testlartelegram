@@ -20,6 +20,8 @@ const StudentHome = lazy(() => import("@/pages/student/Home").then((m) => ({ def
 const StudentRating = lazy(() => import("@/pages/student/Rating").then((m) => ({ default: m.StudentRating })))
 const StudentResults = lazy(() => import("@/pages/student/Results").then((m) => ({ default: m.StudentResults })))
 const TestPage = lazy(() => import("@/pages/student/TestPage").then((m) => ({ default: m.TestPage })))
+const LiveRoom = lazy(() => import("@/pages/student/LiveRoom").then((m) => ({ default: m.LiveRoom })))
+const LiveHost = lazy(() => import("@/pages/teacher/LiveHost").then((m) => ({ default: m.LiveHost })))
 const PracticePage = lazy(() => import("@/pages/student/Practice").then((m) => ({ default: m.PracticePage })))
 
 function RootRedirect() {
@@ -35,6 +37,8 @@ export default function App() {
       <Route path="/test/:id" element={<TestPage />} />
       {/* Guruh kutubxonasidan mashq */}
       <Route path="/practice/:id" element={<PracticePage />} />
+      {/* Jonli musobaqa (o'quvchi) */}
+      <Route path="/live/:id" element={<LiveRoom />} />
 
       <Route element={<AppShell />}>
         <Route path="/" element={<RootRedirect />} />
@@ -49,6 +53,7 @@ export default function App() {
         <Route path="/teacher/edit" element={<EditTest />} />
         <Route path="/teacher/launch" element={<Launch />} />
         <Route path="/teacher/radar/:id" element={<Radar />} />
+        <Route path="/teacher/live/:id" element={<LiveHost />} />
         <Route path="/teacher/results/:id" element={<TeacherResults />} />
 
         <Route path="/student" element={<StudentHome />} />

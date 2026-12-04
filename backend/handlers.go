@@ -13,6 +13,7 @@ import (
 )
 
 type Server struct {
+	live    *LiveHub
 	store   *Store
 	bot     *BotNotifier
 	auth    AuthConfig
@@ -251,6 +252,9 @@ func validateNewTest(t *Test, bank []Question, sheet *SheetInfo, now int64) stri
 			return "Savolsiz testni kutubxonaga qo'shib bo'lmaydi"
 		}
 	}
+	if msg := validateLive(t, bank); msg != "" {
+		return msg
+	}
 	if t.Mode == ModeCards {
 		t.DurationMin = 0 // kartalar vaqt bilan cheklanmaydi
 		t.AntiCheat = false
@@ -413,6 +417,7 @@ func (s *Server) handleDeleteTest(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	s.live.drop(t.ID)
 	s.store.mu.Lock()
 	defer s.store.mu.Unlock()
 	next := []Test{}
@@ -500,7 +505,18 @@ func (s *Server) handleExtendTest(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleFinishTest(w http.ResponseWriter, r *http.Request) {
-	if _, ok := s.manageTest(w, r); !ok {
+	t, ok := s.manageTest(w, r)
+	if !ok {
+		return
+	}
+	// Jonli musobaqa: natijalar o'yin holatidan yoziladi (lock tartibi: game.mu -> store.mu)
+	if t.Live && t.Status == StatusActive {
+		g := s.live.game(t)
+		g.mu.Lock()
+		g.finishLocked()
+		g.mu.Unlock()
+		fresh, _ := s.snapshotTest(t.ID)
+		writeJSON(w, http.StatusOK, fresh)
 		return
 	}
 	code, body := s.withTest(r.PathValue("id"), func(t *Test) (int, any) {
@@ -544,6 +560,12 @@ func (s *Server) handleGetExam(w http.ResponseWriter, r *http.Request) {
 	case MemberNone:
 		writeJSON(w, http.StatusOK, map[string]any{"state": "notmember", "test": t})
 		return
+	case MemberMember:
+		// Jonli musobaqa alohida sahifada (SSE)
+		if t.Live && t.Status != StatusDraft && t.Status != StatusScheduled {
+			writeJSON(w, http.StatusOK, map[string]any{"state": "live", "test": t})
+			return
+		}
 	case MemberAdmin:
 		// Guruh admini testni ishlamaydi — frontend uni Radar'ga yo'naltiradi
 		writeJSON(w, http.StatusOK, map[string]any{"state": "admin", "test": t})

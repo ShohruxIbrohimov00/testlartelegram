@@ -57,6 +57,7 @@ func main() {
 	StartScheduler(store, bot)
 
 	srv := &Server{
+		live:    NewLiveHub(store, bot),
 		store:   store,
 		bot:     bot,
 		auth:    auth,
@@ -90,6 +91,11 @@ func main() {
 	mux.HandleFunc("POST /api/tests/{id}/extend", authed(srv.handleExtendTest))
 	mux.HandleFunc("POST /api/tests/{id}/finish", authed(srv.handleFinishTest))
 	mux.HandleFunc("POST /api/tests/{id}/library", authed(srv.handleSetLibrary))
+
+	// Jonli musobaqa (SSE)
+	mux.HandleFunc("GET /api/tests/{id}/live/stream", authed(srv.handleLiveStream))
+	mux.HandleFunc("POST /api/tests/{id}/live/answer", authed(srv.handleLiveAnswer))
+	mux.HandleFunc("POST /api/tests/{id}/live/next", authed(srv.handleLiveNext))
 
 	// Guruh kutubxonasi: mashq (reytingga ta'sir qilmaydi)
 	mux.HandleFunc("GET /api/tests/{id}/practice", authed(srv.handleGetPractice))
