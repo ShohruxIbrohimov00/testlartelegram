@@ -1,0 +1,67 @@
+package main
+
+import "net/http"
+
+// routes: barcha API yo'llari (main va yuklama testi bir xil yo'llardan foydalanadi)
+func (s *Server) routes() http.Handler {
+	mux := http.NewServeMux()
+	authed := s.requireAuth    // istalgan tizimga kirgan foydalanuvchi
+	admin := s.requireAnyAdmin // kamida bitta guruhda admin
+
+	// Health (ochiq) & Bootstrap
+	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
+	})
+	mux.HandleFunc("GET /api/me", authed(s.handleMe))
+	mux.HandleFunc("GET /api/bootstrap", authed(s.handleBootstrap))
+
+	// Guruhlar va O'quvchilar
+	// Guruh/test bo'yicha ruxsat (admin yoki a'zo) handler ichida tekshiriladi — access.go
+	mux.HandleFunc("GET /api/groups", authed(s.handleGroups))
+	mux.HandleFunc("GET /api/groups/{id}", authed(s.handleGroupDetail))
+	mux.HandleFunc("POST /api/groups/{id}/subject", authed(s.handleSetGroupSubject))
+	mux.HandleFunc("GET /api/students/{id}", authed(s.handleStudentDetail)) // o'quvchi faqat o'zini ko'radi
+
+	// Testlar (O'qituvchi)
+	mux.HandleFunc("GET /api/tests", authed(s.handleListTests))
+	mux.HandleFunc("POST /api/tests", authed(s.handleCreateTest))
+	mux.HandleFunc("DELETE /api/tests/{id}", authed(s.handleDeleteTest))
+	mux.HandleFunc("POST /api/tests/{id}/start", authed(s.handleStartTestNow))
+	mux.HandleFunc("POST /api/tests/{id}/extend", authed(s.handleExtendTest))
+	mux.HandleFunc("POST /api/tests/{id}/finish", authed(s.handleFinishTest))
+	mux.HandleFunc("POST /api/tests/{id}/library", authed(s.handleSetLibrary))
+
+	// Jonli musobaqa (SSE)
+	mux.HandleFunc("GET /api/tests/{id}/live/stream", authed(s.handleLiveStream))
+	mux.HandleFunc("POST /api/tests/{id}/live/answer", authed(s.handleLiveAnswer))
+	mux.HandleFunc("POST /api/tests/{id}/live/next", authed(s.handleLiveNext))
+
+	// Guruh kutubxonasi: mashq (reytingga ta'sir qilmaydi)
+	mux.HandleFunc("GET /api/tests/{id}/practice", authed(s.handleGetPractice))
+	mux.HandleFunc("POST /api/tests/{id}/practice", authed(s.handlePracticeSubmit))
+
+	// Jonli Radar va Rentgen Tahlili
+	mux.HandleFunc("GET /api/tests/{id}/radar", authed(s.handleRadar))
+	mux.HandleFunc("GET /api/tests/{id}/results", authed(s.handleTestResults))
+	mux.HandleFunc("GET /api/tests/{id}/results.csv", authed(s.handleTestResultsCSV))
+
+	// Imtihon ishlash (O'quvchi)
+	mux.HandleFunc("GET /api/tests/{id}/exam", authed(s.handleGetExam))
+	mux.HandleFunc("POST /api/tests/{id}/progress", authed(s.handleExamProgress))
+	mux.HandleFunc("POST /api/tests/{id}/submit", authed(s.handleExamSubmit))
+
+	// Reyting, AI Skaner va Billing
+	mux.HandleFunc("GET /api/rating", authed(s.handleRating))
+	mux.HandleFunc("POST /api/ai/scan", admin(s.handleAiScan))
+	mux.HandleFunc("GET /api/billing", admin(s.handleGetBilling))
+	// To'lov tizimi ulanmaguncha tarifni almashtirish faqat demo rejimda
+	mux.HandleFunc("POST /api/billing/plan", s.devOnly(admin(s.handleSetPlan)))
+	mux.HandleFunc("POST /api/billing/reset", s.devOnly(admin(s.handleResetBilling)))
+
+	// Demo & Telegram Webhook
+	mux.HandleFunc("GET /api/demo/telegram-logs", admin(s.handleDemoLogs))
+	mux.HandleFunc("POST /api/demo/ask", s.devOnly(authed(s.handleDemoAsk)))
+	mux.HandleFunc("POST /api/demo/reset", s.devOnly(admin(s.handleDemoReset)))
+	mux.HandleFunc("POST /api/telegram/webhook", s.webhookAuth(s.handleTelegramWebhook))
+	return corsMiddleware(mux)
+}

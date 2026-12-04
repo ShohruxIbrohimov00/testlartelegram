@@ -62,6 +62,9 @@ EnvironmentFile=$APP_DIR/.env
 ExecStart=$APP_DIR/testmarkaz
 Restart=always
 RestartSec=3
+# Ko'p ulanish (jonli musobaqa SSE) va to'xtashda xotiradagi o'zgarishlarni yozib ulgurish
+LimitNOFILE=65535
+TimeoutStopSec=20
 NoNewPrivileges=true
 ProtectSystem=full
 ReadWritePaths=$APP_DIR/data

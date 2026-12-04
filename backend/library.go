@@ -246,7 +246,7 @@ func (s *Server) handlePracticeSubmit(w http.ResponseWriter, r *http.Request) {
 		if pct > st.Best {
 			st.Best = pct
 		}
-		_ = s.store.save()
+		s.store.touch("practice", key)
 		resp["stat"] = st
 	}
 	writeJSON(w, http.StatusOK, resp)

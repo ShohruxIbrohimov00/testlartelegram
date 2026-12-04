@@ -32,6 +32,7 @@ func Mulberry32(seed uint32) func() float64 {
 }
 
 func (s *Store) seedInitialData() {
+	defer s.invalidateStudents()
 	groups := []Group{
 		{ID: "g1", Name: "Dush-Chor-Jum 14:00", Subject: "Matematika", Students: 38},
 		{ID: "g2", Name: "Dush-Chor-Jum 16:00", Subject: "Matematika", Students: 41},

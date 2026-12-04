@@ -84,6 +84,8 @@ type Store struct {
 	mu      sync.RWMutex
 	persist *SQLPersister
 	Data    PersistedState
+	wb      writeBehind // diskka kechiktirib yozish (writebehind.go)
+	sidx    studentIndex
 }
 
 // NewStore SQLite bazasini ochadi va holatni xotiraga yuklaydi.
@@ -95,6 +97,7 @@ func NewStore(dbPath string, seedDemo bool, legacyJSON string) (*Store, error) {
 		return nil, err
 	}
 	s := &Store{persist: p}
+	s.startWriter()
 	empty, err := p.Empty()
 	if err != nil {
 		return nil, err
@@ -116,13 +119,21 @@ func NewStore(dbPath string, seedDemo bool, legacyJSON string) (*Store, error) {
 		s.seedInitialData()
 	}
 	s.ensureMaps()
-	if err := s.save(); err != nil {
+	_ = s.save()
+	if err := s.Flush(); err != nil {
 		return nil, err
 	}
 	return s, nil
 }
 
-func (s *Store) Close() error { return s.persist.Close() }
+// Close yozilmagan o'zgarishlarni diskka yozadi va bazani yopadi
+func (s *Store) Close() error {
+	s.wb.stopOnce.Do(func() { close(s.wb.done) })
+	if err := s.Flush(); err != nil {
+		log.Printf("❌ Yopishda yozib bo'lmadi: %v", err)
+	}
+	return s.persist.Close()
+}
 
 func (s *Store) ensureMaps() {
 	d := &s.Data
@@ -191,13 +202,12 @@ func (s *Store) RecordMembership(studentID, groupID string, st MemberStatus) {
 			s.Data.Memberships[studentID] = cur
 		}
 		cur[groupID] = st
-		for i := range s.Data.Students {
-			if s.Data.Students[i].ID == studentID && s.Data.Students[i].GroupID == "" && st == MemberMember {
-				s.Data.Students[i].GroupID = groupID
-			}
+		if i := s.studentPos(studentID, 0); i >= 0 && s.Data.Students[i].GroupID == "" && st == MemberMember {
+			s.Data.Students[i].GroupID = groupID
+			s.touch("student", studentID)
 		}
 	}
-	_ = s.save()
+	s.touch("membership", studentID)
 }
 
 // GroupIDsOf foydalanuvchi shu rol bilan ma'lum bo'lgan guruhlar (lock oladi)
@@ -225,15 +235,6 @@ func (s *Store) GroupMemberIDs(groupID string) []string {
 		}
 	}
 	return out
-}
-
-// save o'zgarishlarni SQLite'ga yozadi. store.mu (yozish) ushlab turilganda chaqiriladi.
-func (s *Store) save() error {
-	err := s.persist.Save(&s.Data)
-	if err != nil {
-		log.Printf("❌ Bazaga yozib bo'lmadi: %v", err)
-	}
-	return err
 }
 
 // GetStudentGroups o'quvchi a'zo bo'lgan guruhlar. store.mu ushlab turilganda chaqiriladi.

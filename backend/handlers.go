@@ -624,7 +624,6 @@ func (s *Server) handleGetExam(w http.ResponseWriter, r *http.Request) {
 			if s.store.Data.Tests[i].ID == t.ID {
 				s.store.submitLocked(&s.store.Data.Tests[i], sess, me, sess.Answers, sess.Left, now)
 				t = s.store.Data.Tests[i]
-				_ = s.store.save()
 				break
 			}
 		}
@@ -633,7 +632,7 @@ func (s *Server) handleGetExam(w http.ResponseWriter, r *http.Request) {
 	if sess == nil {
 		sess = &ExamSession{TestID: t.ID, StudentID: me.StudentID, StartedAt: now, Answers: map[string]Answer{}}
 		s.store.Data.Sessions[key] = sess
-		_ = s.store.save()
+		s.store.touch("session", key)
 	}
 
 	resp := map[string]any{
@@ -745,7 +744,7 @@ func (s *Server) handleExamProgress(w http.ResponseWriter, r *http.Request) {
 	if req.Left > sess.Left { // chiqishlar soni faqat oshadi
 		sess.Left = req.Left
 	}
-	_ = s.store.save()
+	s.store.touch("session", key)
 	writeJSON(w, http.StatusOK, sess)
 }
 
@@ -813,7 +812,6 @@ func (s *Server) handleExamSubmit(w http.ResponseWriter, r *http.Request) {
 		left = req.Left
 	}
 	row, rank, of := s.store.submitLocked(test, sess, me, s.sanitizeAnswers(*test, answers), left, now)
-	_ = s.store.save()
 
 	top3 := s.store.Data.Results[test.ID]
 	if len(top3) > 3 {
@@ -862,13 +860,7 @@ func (st *Store) submitLocked(test *Test, sess *ExamSession, me Identity, answer
 	}
 
 	// Ism Telegram'dan olinadi, so'rovdan emas
-	var student Student
-	for _, x := range st.Data.Students {
-		if x.ID == me.StudentID {
-			student = x
-			break
-		}
-	}
+	student, _ := st.studentByID(me.StudentID)
 	if student.ID == "" {
 		student = Student{ID: me.StudentID, Name: me.Name}
 	}
@@ -886,23 +878,31 @@ func (st *Store) submitLocked(test *Test, sess *ExamSession, me Identity, answer
 		Seconds: seconds, Left: left, Answers: boolAnswers,
 	}
 	// Bir o'quvchiga bitta qator (masalan, demo natijasi bo'lsa — almashtiriladi)
-	replaced := false
 	for i := range rows {
 		if rows[i].Student.ID == student.ID {
-			rows[i] = newRow
-			replaced = true
+			rows = append(rows[:i:i], rows[i+1:]...)
 			break
 		}
 	}
-	if !replaced {
-		rows = append(rows, newRow)
-	}
-	sort.SliceStable(rows, func(i, j int) bool {
+	// Ro'yxat doim tartibda (foiz kamayishi, vaqt o'sishi): butunini qayta saralash o'rniga
+	// joyini ikkilik qidiruv bilan topamiz — 10 000 natijada ham har topshirish arzon.
+	// Eski (tartiblanmagan) ma'lumot bo'lsa — bir marta saralanadi.
+	less := func(i, j int) bool {
 		if rows[i].Pct != rows[j].Pct {
 			return rows[i].Pct > rows[j].Pct
 		}
 		return rows[i].Seconds < rows[j].Seconds
+	}
+	if !sort.SliceIsSorted(rows, less) {
+		sort.SliceStable(rows, less)
+	}
+	idx := sort.Search(len(rows), func(i int) bool {
+		r := rows[i]
+		return r.Pct < newRow.Pct || (r.Pct == newRow.Pct && r.Seconds > newRow.Seconds)
 	})
+	rows = append(rows, ResultRow{})
+	copy(rows[idx+1:], rows[idx:])
+	rows[idx] = newRow
 	st.Data.Results[test.ID] = rows
 	test.Submitted = len(rows)
 	if test.Status == StatusFinished { // kechikib kelgan topshirish — o'rtachani yangilaymiz
@@ -913,13 +913,10 @@ func (st *Store) submitLocked(test *Test, sess *ExamSession, me Identity, answer
 		avg := int(math.Round(float64(sum) / float64(len(rows))))
 		test.Avg = &avg
 	}
-	rank := 1
-	for i, rw := range rows {
-		if rw.Student.ID == student.ID {
-			rank = i + 1
-			break
-		}
-	}
+	rank := idx + 1
+	st.touch("session", test.ID+":"+sess.StudentID)
+	st.touch("result", test.ID)
+	st.touch("test", test.ID)
 	return newRow, rank, len(rows)
 }
 
@@ -951,9 +948,8 @@ func (s *Server) handleRadar(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	// JSON lock'dan tashqarida yoziladi: katta guruhda ham yozuvchilar kutib qolmaydi
 	s.store.mu.RLock()
-	defer s.store.mu.RUnlock()
-
 	seen := map[string]bool{}
 	rows := []LiveRow{}
 	for _, gid := range t.GroupIDs {
@@ -980,6 +976,7 @@ func (s *Server) handleRadar(w http.ResponseWriter, r *http.Request) {
 			rows = append(rows, LiveRow{Student: rw.Student, Joined: true, Answered: rw.Total, Correct: rw.Correct, Left: rw.Left, Finished: true})
 		}
 	}
+	s.store.mu.RUnlock()
 	writeJSON(w, http.StatusOK, map[string]any{"test": t, "rows": rows})
 }
 
@@ -989,13 +986,11 @@ func (s *Server) handleTestResults(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	s.store.mu.Lock()
-	rows := s.store.Data.Results[test.ID]
-	if rows == nil {
-		rows = []ResultRow{}
-	}
+	s.store.mu.RLock()
+	// Nusxa: topshirishlar ro'yxatni joyida o'zgartiradi (tartib bilan qo'shish)
+	rows := append([]ResultRow{}, s.store.Data.Results[test.ID]...)
 	bank := s.store.GetBank(test.ID, test.Questions)
-	s.store.mu.Unlock()
+	s.store.mu.RUnlock()
 
 	n := len(rows)
 	total := test.Questions

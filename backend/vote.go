@@ -358,10 +358,8 @@ func (s *Server) onChatMember(chatID int64, m TgChatMember) {
 func (s *Server) studentIDByTg(tgID int64) string {
 	s.store.mu.RLock()
 	defer s.store.mu.RUnlock()
-	for _, st := range s.store.Data.Students {
-		if st.TgID == tgID {
-			return st.ID
-		}
+	if i := s.store.studentPos("", tgID); i >= 0 {
+		return s.store.Data.Students[i].ID
 	}
 	return ""
 }

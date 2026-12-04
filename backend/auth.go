@@ -151,11 +151,8 @@ func (s *Server) resolveIdentity(r *http.Request) (Identity, error) {
 		}
 		name := ""
 		s.store.mu.RLock()
-		for _, st := range s.store.Data.Students {
-			if st.ID == sid {
-				name = st.Name
-				break
-			}
+		if st, ok := s.store.studentByID(sid); ok {
+			name = st.Name
 		}
 		s.store.mu.RUnlock()
 		return Identity{StudentID: sid, Name: name}, nil
@@ -205,18 +202,25 @@ func (s *Server) webhookAuth(h http.HandlerFunc) http.HandlerFunc {
 
 // EnsureStudentByTg Telegram ID bo'yicha o'quvchini topadi yoki yangisini yaratadi
 func (st *Store) EnsureStudentByTg(tgID int64, name string) Student {
+	// Tez yo'l (deyarli har so'rov): faqat o'qish lock'i, indeks bo'yicha
+	st.mu.RLock()
+	if i := st.studentPos("", tgID); i >= 0 {
+		s := st.Data.Students[i]
+		st.mu.RUnlock()
+		return s
+	}
+	st.mu.RUnlock()
+
 	st.mu.Lock()
 	defer st.mu.Unlock()
-	for _, s := range st.Data.Students {
-		if s.TgID == tgID {
-			return s
-		}
+	if i := st.studentPos("", tgID); i >= 0 {
+		return st.Data.Students[i]
 	}
 	if name == "" {
 		name = fmt.Sprintf("O'quvchi %d", tgID)
 	}
 	s := Student{ID: fmt.Sprintf("tg%d", tgID), Name: name, TgID: tgID}
 	st.Data.Students = append(st.Data.Students, s)
-	_ = st.save()
+	st.touch("student", s.ID)
 	return s
 }

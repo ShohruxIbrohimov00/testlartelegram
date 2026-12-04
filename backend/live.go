@@ -683,10 +683,8 @@ func (s *Server) liveGameFor(t Test) *liveGame {
 func (s *Server) playerName(id Identity) string {
 	s.store.mu.RLock()
 	defer s.store.mu.RUnlock()
-	for _, st := range s.store.Data.Students {
-		if st.ID == id.StudentID {
-			return st.Name
-		}
+	if st, ok := s.store.studentByID(id.StudentID); ok {
+		return st.Name
 	}
 	if id.Name != "" {
 		return id.Name

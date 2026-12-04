@@ -6,7 +6,7 @@ Telegram guruhlarida ishlaydigan test platformasi. Asosiy yo'nalish — **testla
 
 | # | Muammo | Ta'siri | Qaysi etapda |
 |---|---|---|---|
-| 1 | Barcha ma'lumot bitta global `sync.RWMutex` ostida, har saqlashda butun holat JSON'ga o'giriladi (`persist.snapshot`), hatto har bir javob (`/progress`) uchun | 10 000 kishi bir vaqtda ishlasa server bo'g'iladi | 3-etap |
+| 1 | ~~Har saqlashda butun holat JSON'ga o'giriladi, hatto har bir javob uchun~~ | ✅ 3-etapda qilindi (write-behind, o'lchangan) | 3-etap |
 | 2 | Savol turi faqat bitta: bitta to'g'ri javobli (2–6 variant) | Testlar zerikarli, o'qituvchi talablariga javob bermaydi | **1-etap (hozir)** |
 | 3 | Billing global — hamma o'qituvchi bitta tarifda; tariflar talabga mos emas; sinov muddati yo'q | Pul olishning iloji yo'q | 4-etap |
 | 4 | ~~Jonli musobaqa rejimi yo'q~~ | ✅ 2-etapda qilindi | 2-etap |
@@ -14,7 +14,7 @@ Telegram guruhlarida ishlaydigan test platformasi. Asosiy yo'nalish — **testla
 | 6 | ~~Guruh kutubxonasi yo'q~~ | ✅ 2-etapda qilindi | 2-etap |
 | 7 | ~~Guruhga fan bog'lanmagan~~ | ✅ 2-etapda qilindi | 2-etap |
 | 8 | Test ID `max+1` — parallel yaratishda to'qnashuv xavfi (hozir lock bilan himoyalangan, lekin shardingga to'sqinlik) | Kengayishda muammo | 3-etap |
-| 9 | Radar 2.5 s'da so'rov yuboradi (polling) | 10 000 kishida keraksiz yuk | 3-etap (SSE/WebSocket) |
+| 9 | Radar 2.5 s'da so'rov yuboradi (polling) | Faqat o'qituvchilar ko'radi — yuk sezilarsiz; JSON endi lock'dan tashqarida | kerak bo'lsa keyin |
 | 10 | AI skaner — faqat demo | Va'da qilingan funksiya ishlamaydi | 4-etap |
 | 11 | ~~Webhook `chat_member` (kim kirdi/chiqdi) olmaydi~~ | ✅ 2-etapda qilindi | 2-etap |
 
@@ -56,13 +56,27 @@ Guruhdagi oddiy a'zolar (admin va botlarsiz) soni `N`. Kerakli so'rovlar soni:
 
 Bir kishi bir marta hisoblanadi, so'rov 30 daqiqa amal qiladi. Chegaraga yetganda bot **ovoz berish** e'lon qiladi: guruh kutubxonasidagi testlar (nomi, fani, mavzusi) Telegram poll ko'rinishida, taymer 2 daqiqa. Eng ko'p ovoz olgan test jonli rejimda boshlanadi; teng bo'lsa — yangiroq test.
 
-## 3-etap — 10 000+ bir vaqtdagi foydalanuvchi
+## 3-etap — 10 000+ bir vaqtdagi foydalanuvchi ✅
 
-- Global lock o'rniga: testlar, sessiyalar, natijalar alohida `sync.Map`/shard'larda, har biri o'z lock'i bilan.
-- Saqlash: butun holat emas, faqat o'zgargan yozuv (`UPSERT docs WHERE kind, id`). `/progress` — xotirada, diskka 5 s'da bir partiya bilan (write-behind).
-- SQLite WAL rejimi, bitta yozuvchi goroutine, o'qish parallel.
-- Jonli rejim va radar uchun **SSE** (server-sent events): bir test uchun bitta hub, har savol natijasi bir marta hisoblanib hammaga yuboriladi.
-- Yuklama testi: k6 bilan 10 000 virtual o'quvchi, 1 savol/10 s. Maqsad: p95 < 150 ms, 4 vCPU.
+Tamoyil: **bitta Go binary + SQLite, tashqi servis yo'q** (Redis, Postgres, navbat kerak emas). Hamma narsa xotirada, disk orqada yangilanadi. Avval o'lchab, keyin faqat haqiqiy tor joy tuzatildi.
+
+- **Write-behind** (`writebehind.go`): so'rov diskni kutmaydi. Issiq yo'llar (`/exam` sessiya, `/progress`, `/submit`, mashq, a'zolik, yangi o'quvchi) `touch(kind, id)` bilan faqat o'z yozuvini belgilaydi; kamdan-kam amallar `save()` — butun holat solishtiriladi. Yozuvchi goroutine 300 ms ichida yig'ib, bitta tranzaksiyada yozadi; JSON'ga o'girish lock'dan tashqarida. To'satdan o'chishda ≤ ~0.3 s yo'qolishi mumkin; SIGTERM'da (`main.go` graceful shutdown) hammasi yoziladi.
+- **O'quvchilar indeksi** (`studentidx.go`): har so'rovdagi autentifikatsiya (`EnsureStudentByTg`) endi o'qish lock'i va map bilan; avval yozish lock'i + 10 000 qatorni aylanib chiqardi.
+- **Natijalar**: har topshirishda 10 000 qatorni qayta saralash o'rniga ikkilik qidiruv bilan joyiga qo'shish.
+- Radar va natijalar JSON'i lock'dan tashqarida.
+- Global lock qoldirildi: o'lchov ko'rsatdiki, xotiradagi amallar mikrosoniyalar — shard'lash murakkablik qo'shadi, foyda bermaydi.
+- `routes.go` — barcha yo'llar bitta joyda (main va yuklama testi). systemd: `LimitNOFILE=65535`, `TimeoutStopSec=20`.
+
+**Yuklama testi** (`load_test.go`, haqiqiy HTTP + SQLite; `LOAD=1 LOAD_N=10000 LOAD_INTERVAL=10s LOAD_Q=6 go test -run 'TestLoad$' -v`), noutbukda, klient va server bitta jarayonda:
+
+| Holat | So'rov/s | `/progress` p95 | `/submit` p95 | Xato |
+|---|---|---|---|---|
+| Oldin, 2 000 o'quvchi, har 2 s | 142 | 13 600 ms | 21 400 ms | 0 |
+| Keyin, 2 000 o'quvchi, har 2 s | 1 199 | 0.6 ms | 1.1 ms | 0 |
+| **Keyin, 10 000 o'quvchi, har 10 s (maqsad)** | 1 142 | **0.7 ms** | **2.8 ms** | 0 |
+| Keyin, 10 000 o'quvchi, har 1 s (10× zaxira) | 10 800 | 117 ms | 218 ms | 0 |
+
+Hali o'lchanmagan: 10 000 kishilik **jonli musobaqa** (SSE, har 250 ms'da hammaga holat) — kerak bo'lsa alohida yuklama testi.
 
 ## 4-etap — obuna va to'lov
 
@@ -100,7 +114,8 @@ Bir kishi bir marta hisoblanadi, so'rov 30 daqiqa amal qiladi. Chegaraga yetgand
 - 2-etap, 1–2-qadam — guruh fani va guruh kutubxonasi (commit `95349f6`, push qilingan).
 - 2-etap, 3-qadam — jonli musobaqa (commit `62e5112`).
 - 2-etap, 4-qadam — `/test_ishlaylik`, ovoz berish, avto musobaqa, `chat_member` (commit `1272a4b`).
-- 2-etap, 5-qadam — muddatli oddiy test (pastda batafsil). **2-etap shu bilan yopildi.**
+- 2-etap, 5-qadam — muddatli oddiy test (commit `347ba42`). **2-etap yopildi.**
+- 3-etap — 10 000+ foydalanuvchi: write-behind, o'quvchilar indeksi, yuklama testi (yuqorida, "3-etap" bo'limida o'lchovlar bilan).
 
 **2-etap, bajarilgan qismi:**
 - *Guruh fani.* Bot yangi guruhga qo'shilsa `Group.Subject` bo'sh. Admin ilovani ochganda `SubjectGate` (AppShell) fanni so'raydi, "Keyinroq" mumkin. `POST /api/groups/{id}/subject` (faqat admin, faqat `subjects` ro'yxatidan). Test fani **server tomonidan guruhlardan olinadi**: fani yo'q guruh yoki turli fanli guruhlar bitta testda — 400. `NewTest`dagi fan tanlash olib tashlandi; `Launch`da birinchi tanlangan guruh fani boshqa fanli guruhlarni bloklaydi.
@@ -135,7 +150,7 @@ Bir kishi bir marta hisoblanadi, so'rov 30 daqiqa amal qiladi. Chegaraga yetgand
   - Frontend: `Launch` → "Qancha vaqt?" — "Hamma birga / Muddat bilan", sana-vaqt, "Har kimga N daq"; `closesText`, `fmtDeadline`, `fmtLeft` (`lib/exam.ts`); Radar uzoq muddatni "1 kun 8 soat" ko'rinishida sanaydi.
 
 **Keyingi ish: 2-etap davomi**, shu tartibda:
-1. **3-etap — 10 000+ bir vaqtdagi foydalanuvchi** (reja yuqorida): global lock o'rniga shard'lar, o'zgargan yozuvnigina saqlash, `/progress` write-behind, Radar polling → SSE, yuklama testi.
+1. **4-etap — obuna va to'lov** (reja yuqorida). Ixtiyoriy: 10 000 kishilik jonli musobaqa yuklama testi.
 
 **Kod xaritasi:**
 - `backend/questions.go` — savol turlari: `Question`, `NormalizeQuestion` (tekshirish), `Safe()` (javobsiz ko'rinish), `Answer`, `SanitizeAnswer`, `Grade`. Testlari: `questions_test.go`.
@@ -144,7 +159,7 @@ Bir kishi bir marta hisoblanadi, so'rov 30 daqiqa amal qiladi. Chegaraga yetgand
 - `backend/deadline_test.go` — muddatli test (`EndsAtFor`, avtomat topshirish).
 - `backend/vote.go` — `/test_ishlaylik`, ovoz berish, avto musobaqa, `chat_member`. Testlari: `vote_test.go`. Telegram poll: `tgapi.go` (`SendPoll`, `StopPoll`).
 - `backend/library.go` — guruh fani (`groupsSubject`, `handleSetGroupSubject`), kutubxona va mashq (`practiceOpen`, `handleGetPractice`, `handlePracticeSubmit`, `groupLibrary`), umumiy `gradeBank`. Testlari: `library_test.go`.
-- `backend/store.go`, `persist.go` — xotiradagi holat + SQLite (har saqlashda to'liq snapshot — 3-etapda qayta yoziladi). Yangi hujjat turi `practice`.
+- `backend/store.go`, `persist.go`, `writebehind.go` — xotiradagi holat + SQLite: `touch(kind,id)` (bitta yozuv) yoki `save()` (to'liq solishtirish), orqada yoziladi. `studentidx.go` — o'quvchilar indeksi. `load_test.go` — yuklama testi.
 - `frontend/src/lib/questions.ts` — turlar meta, muharrir tekshiruvi, baholash (backend bilan bir xil).
 - `frontend/src/components/question/` — `QuestionView` (o'quvchi va tahlil), `QuestionEditor` (o'qituvchi), `Match`, `Cloze`, `Passage`, `ChoiceList`, `TextAnswer`, `Flashcards`.
 - `frontend/src/components/ui/` — barcha UI komponentlari (Button, Sheet, Select, Tabs, Badge, Bubble...). Ranglar: `index.css` tokenlari (`--c-pen`, `--c-green`, `--thread-*`).

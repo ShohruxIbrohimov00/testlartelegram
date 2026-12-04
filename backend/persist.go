@@ -123,12 +123,8 @@ func snapshot(d *PersistedState) (map[string]docRow, error) {
 	return out, err
 }
 
-// Save faqat o'zgarishlarni yozadi (bitta tranzaksiya)
-func (p *SQLPersister) Save(d *PersistedState) error {
-	cur, err := snapshot(d)
-	if err != nil {
-		return err
-	}
+// Save to'liq holatni (snapshot) oxirgi yozilgani bilan solishtirib, faqat farqni yozadi (bitta tranzaksiya)
+func (p *SQLPersister) Save(cur map[string]docRow) error {
 	tx, err := p.db.Begin()
 	if err != nil {
 		return err
@@ -161,6 +157,44 @@ func (p *SQLPersister) Save(d *PersistedState) error {
 		return err
 	}
 	p.last = cur
+	return nil
+}
+
+// SaveRows faqat berilgan yozuvlarni yozadi (nil — o'chirilgan), bitta tranzaksiyada
+func (p *SQLPersister) SaveRows(rows map[string]*docRow) error {
+	tx, err := p.db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	for k, r := range rows {
+		kind, id, _ := strings.Cut(k, "\x00")
+		if r == nil {
+			if _, ok := p.last[k]; ok {
+				if _, err := tx.Exec(`DELETE FROM docs WHERE kind=? AND id=?`, kind, id); err != nil {
+					return err
+				}
+			}
+			continue
+		}
+		if old, ok := p.last[k]; ok && old.seq == r.seq && bytes.Equal(old.data, r.data) {
+			continue
+		}
+		if _, err := tx.Exec(`INSERT INTO docs(kind,id,seq,data) VALUES(?,?,?,?)
+			ON CONFLICT(kind,id) DO UPDATE SET seq=excluded.seq, data=excluded.data`, kind, id, r.seq, string(r.data)); err != nil {
+			return err
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	for k, r := range rows {
+		if r == nil {
+			delete(p.last, k)
+		} else {
+			p.last[k] = *r
+		}
+	}
 	return nil
 }
 
