@@ -8,7 +8,7 @@ Telegram guruhlarida ishlaydigan test platformasi. Asosiy yo'nalish — **testla
 |---|---|---|---|
 | 1 | ~~Har saqlashda butun holat JSON'ga o'giriladi, hatto har bir javob uchun~~ | ✅ 3-etapda qilindi (write-behind, o'lchangan) | 3-etap |
 | 2 | Savol turi faqat bitta: bitta to'g'ri javobli (2–6 variant) | Testlar zerikarli, o'qituvchi talablariga javob bermaydi | **1-etap (hozir)** |
-| 3 | Billing global — hamma o'qituvchi bitta tarifda; tariflar talabga mos emas; sinov muddati yo'q | Pul olishning iloji yo'q | 4-etap |
+| 3 | ~~Billing global, sinov yo'q, to'lov yo'q~~ | ✅ 4-etapda qilindi (obuna guruhga, Payme/Click) | 4-etap |
 | 4 | ~~Jonli musobaqa rejimi yo'q~~ | ✅ 2-etapda qilindi | 2-etap |
 | 5 | ~~Guruhda `/test_ishlaylik` va ovoz berish yo'q~~ | ✅ 2-etapda qilindi | 2-etap |
 | 6 | ~~Guruh kutubxonasi yo'q~~ | ✅ 2-etapda qilindi | 2-etap |
@@ -78,18 +78,22 @@ Tamoyil: **bitta Go binary + SQLite, tashqi servis yo'q** (Redis, Postgres, navb
 
 Hali o'lchanmagan: 10 000 kishilik **jonli musobaqa** (SSE, har 250 ms'da hammaga holat) — kerak bo'lsa alohida yuklama testi.
 
-## 4-etap — obuna va to'lov
+## 4-etap — obuna va to'lov ✅
 
-- Obuna **guruhga** bog'lanadi, to'lovchi — Telegram ID.
-- Yangi Telegram ID: **1 oy bepul, 1 guruh uchun** (bir marta).
+- Obuna **o'qituvchiga** (to'lovchi — Telegram ID) tegishli va u tanlagan **guruhlarni** qamraydi; bitta o'qituvchi — bitta obuna. To'lov 30 kunga uzaytiradi (muddatdan oldin to'lansa — davomiga qo'shiladi).
+- Yangi o'qituvchi: **1 oy bepul, 1 guruh uchun**, bir marta (guruh ham sinovni bir marta oladi). Obuna sahifasida yoki guruhga birinchi test chiqarganda o'zi boshlanadi. Sinov limitlari: oyiga 40 test, 20 AI skaner.
 
-| Tarif | Guruhlar | Test/oy | Narx |
-|---|---|---|---|
-| Boshlang'ich | 1 | 10 | 20 000 so'm |
-| O'qituvchi | 3 gacha | 40 | 50 000 so'm |
-| Pro | 10 gacha | 150 | 100 000 so'm |
+| Tarif | Guruhlar | Test/oy | AI skaner/oy | Narx (30 kun) |
+|---|---|---|---|---|
+| Boshlang'ich | 1 | 10 | 10 | 20 000 so'm |
+| O'qituvchi | 3 gacha | 40 | 50 | 50 000 so'm |
+| Pro | 10 gacha | 150 | 200 | 100 000 so'm |
 
-- To'lov: Click / Payme (yoki Telegram Stars). Muddat tugashidan 3 kun oldin eslatma.
+- **Limit qachon yeyiladi:** test guruhga chiqarilganda (faol, rejalashtirilgan yoki kutubxonaga) — bir marta (`Test.Charged`). Qoralama bepul; keyin boshlansa yoki kutubxonaga qo'shilsa — o'shanda hisoblanadi. Bir nechta guruhli test har guruhni qamragan obunadan bittadan (bir obuna — bir marta). Guruhni boshqa admin obunasi qamragan bo'lsa ham test chiqariladi. Limit oyi — Uzbekiston vaqti bo'yicha.
+- `/test_ishlaylik` (guruh tanlovi) limitni yemaydi, lekin guruh obunasi faol bo'lishi shart.
+- Xato: obuna yo'q / limit tugagan — `402` va tushunarli matn; `Launch`da oldindan ogohlantirish, `Guruhlar`da obunaga kirmagan guruhlar.
+- To'lov: **Payme** (Merchant API, JSON-RPC, Basic auth: Check/Create/Perform/Cancel/CheckTransaction, GetStatement; tranzaksiya 12 soatda eskiradi; bajarilgan to'lov bekor qilinmaydi) va **Click** (SHOP API prepare/complete, md5 imzo). Buyurtma (`Order`) — tarif, guruhlar, summa; to'langanda obuna yoqiladi va botdan shaxsiy xabar keladi.
+- Tugashiga 3 kun qolganda bot o'qituvchiga eslatadi (scheduler, bir marta).
 
 ## 5-etap — o'quv markaz (g'oya, hozir qilinmaydi)
 
@@ -116,7 +120,7 @@ Hali o'lchanmagan: 10 000 kishilik **jonli musobaqa** (SSE, har 250 ms'da hammag
 - 2-etap, 4-qadam — `/test_ishlaylik`, ovoz berish, avto musobaqa, `chat_member` (commit `1272a4b`).
 - 2-etap, 5-qadam — muddatli oddiy test (commit `347ba42`). **2-etap yopildi.**
 - 3-etap — 10 000+ foydalanuvchi (commit `ad79e2a`).
-- 4-etap — obuna va to'lov: boshlangan (pastda "Keyingi ish").
+- 4-etap — obuna va to'lov (Payme, Click, bepul sinov, limitlar).
 
 **2-etap, bajarilgan qismi:**
 - *Guruh fani.* Bot yangi guruhga qo'shilsa `Group.Subject` bo'sh. Admin ilovani ochganda `SubjectGate` (AppShell) fanni so'raydi, "Keyinroq" mumkin. `POST /api/groups/{id}/subject` (faqat admin, faqat `subjects` ro'yxatidan). Test fani **server tomonidan guruhlardan olinadi**: fani yo'q guruh yoki turli fanli guruhlar bitta testda — 400. `NewTest`dagi fan tanlash olib tashlandi; `Launch`da birinchi tanlangan guruh fani boshqa fanli guruhlarni bloklaydi.
@@ -150,14 +154,16 @@ Hali o'lchanmagan: 10 000 kishilik **jonli musobaqa** (SSE, har 250 ms'da hammag
   - Vaqtlar guruhga Uzbekiston vaqtida (UTC+5) yoziladi: `HHMM`, `DeadlineLabel` ("05.12 (shanba) 20:00") — server qaysi zonada bo'lmasin.
   - Frontend: `Launch` → "Qancha vaqt?" — "Hamma birga / Muddat bilan", sana-vaqt, "Har kimga N daq"; `closesText`, `fmtDeadline`, `fmtLeft` (`lib/exam.ts`); Radar uzoq muddatni "1 kun 8 soat" ko'rinishida sanaydi.
 
-**Keyingi ish: 2-etap davomi**, shu tartibda:
-1. **4-etap — obuna va to'lov (BOSHLANGAN, davom ettiriladi).** To'lov usuli tanlandi: **Payme va Click** (so'mda).
-   - Yozilgan, lekin hali ulanmagan (fayllar `//go:build billing` belgisi bilan vaqtincha build'dan chiqarilgan — loyiha yig'iladi):
-     - `backend/billing.go` — tariflar (Boshlang'ich 20 000 / 1 guruh / 10 test; O'qituvchi 50 000 / 3 / 40; Pro 100 000 / 10 / 150), bepul sinov (30 kun, 1 guruh, o'qituvchiga ham, guruhga ham bir marta), `Subscription` (bitta o'qituvchi — bitta obuna, tanlangan guruhlarni qamraydi, oylik `Usage`), `Order`, `chargeTestLocked` (test chiqarishda obuna + limit; qamralmagan guruhda sinov avtomatik boshlanadi), `activateOrderLocked` (+30 kun), API `GET /api/billing`, `POST /api/billing/trial`, `POST /api/billing/order` (payUrl qaytaradi), `POST /api/billing/orders/{id}/demo-pay` (DEV), tugashiga 3 kun qolganda eslatma `checkSubscriptionsLocked`, `PayConfig` (.env: `PAYME_MERCHANT_ID`, `PAYME_KEY`, `PAYME_TEST`, `CLICK_SERVICE_ID`, `CLICK_MERCHANT_ID`, `CLICK_SECRET_KEY`, `PAY_RETURN_URL`).
-     - `backend/payme.go` — Payme Merchant API (JSON-RPC, Basic auth): Check/Create/Perform/Cancel/CheckTransaction, GetStatement; checkout havolasi.
-     - `backend/click.go` — Click SHOP API: prepare/complete (md5 imzo); to'lov havolasi.
-   - **Qolgan ish:** `//go:build billing`ni olib tashlash; eski `Plans`/`GetPlan` (store.go), `PlanID/Plan/Payment/BillingData` (models.go), eski billing handlerlari va AI skaner limiti (handlers.go), bootstrap'dagi `billing`, demo_seed'dagi `Billing` — yangisiga almashtirish; `PersistedState`ga `Subscriptions map[string]*Subscription`, `Orders map[string]*Order` + persist turlari (`subscription`, `order`) + `docLocked`; `Group.TrialUsed`; `Test.Charged` (qoralama boshlanganda bir marta hisoblash); `Server.pay` + `LoadPayConfig` (main.go); routes: `/api/billing*` (admin), `/api/pay/payme`, `/api/pay/click/prepare`, `/api/pay/click/complete` (ochiq, auth'siz); `chargeTestLocked` — test yaratish, "hozir boshlash", `/test_ishlaylik` (faqat obuna tekshiruvi, limitsiz); scheduler'da eslatma; demo'da `dev-teacher`ga Pro obuna, `load_test.go`ga obuna; testlar (payme/click imzo va holatlar); frontend `Billing.tsx` qayta (tariflar, guruh tanlash, Payme/Click tugmalari `openLink`), `startapp=billing`; `.env.example` va deploy README.
-2. Ixtiyoriy: 10 000 kishilik jonli musobaqa yuklama testi.
+**4-etap — obuna va to'lov (yopildi).** Payme va Click kodi ulangan va testlangan; haqiqiy kassa kalitlari `.env`ga qo'shilgach ishlaydi (`deploy/README.md`). Kalitsiz — to'lov tugmalari ko'rinmaydi, demo rejimda "Demo to'lov".
+- Backend: `billing.go` (tariflar, sinov, `chargeTestLocked`, API, eslatma), `payme.go`, `click.go`; `PersistedState.Subscriptions/Orders` (persist turlari `subscription`, `order`); `Group.TrialUsed`, `Test.Charged`; AI skaner limiti obunadan. Eski global `Billing`/`Plans` olib tashlandi (bazadagi eski `billing` qatori e'tiborsiz qoladi). Testlar: `billing_test.go`.
+- API: `GET /api/billing`, `POST /api/billing/trial {groupId}`, `POST /api/billing/order {plan, groupIds, provider}` → `{order, payUrl}`, `POST /api/billing/orders/{id}/demo-pay` (DEV); ochiq: `POST /api/pay/payme`, `/api/pay/click/prepare`, `/api/pay/click/complete`. Bootstrap'da `sub` (qisqa holat).
+- Frontend: `pages/teacher/Billing.tsx` (joriy obuna, bepul sinov, tarif + guruh tanlash, Payme/Click tugmalari `openLink`, to'lovlar tarixi), `store/billing.ts`, `startapp=billing`; `Launch` — `SubNotice`; `Guruhlar` — obunasiz guruhlar ogohlantirishi.
+- Demo: `dev-teacher` — Pro, g1–g6, 18 kun qolgan; `g7` qamralmagan.
+- Webhook'dagi Payme/Click so'rovlari loyiha ichida tekshirildi, haqiqiy kassa bilan hali sinalmagan.
+
+**Keyingi ish:**
+1. Ixtiyoriy: 10 000 kishilik jonli musobaqa yuklama testi.
+2. 5-etap (o'quv markaz) — hozircha g'oya.
 
 **Kod xaritasi:**
 - `backend/questions.go` — savol turlari: `Question`, `NormalizeQuestion` (tekshirish), `Safe()` (javobsiz ko'rinish), `Answer`, `SanitizeAnswer`, `Grade`. Testlari: `questions_test.go`.

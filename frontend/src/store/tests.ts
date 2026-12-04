@@ -1,6 +1,7 @@
 import { create } from "zustand"
-import type { Group, Plan, PracticeStat, Question, SheetInfo, Student, Test } from "@/lib/types"
+import type { Group, PracticeStat, Question, SheetInfo, Student, Test } from "@/lib/types"
 import * as api from "@/lib/api"
+import { useBilling } from "@/store/billing"
 import { BOT_USERNAME } from "@/lib/constants"
 
 interface TestsState {
@@ -16,7 +17,6 @@ interface TestsState {
   tests: Test[]
   banks: Record<string, Question[]>
   sheets: Record<string, SheetInfo>
-  plans: Plan[]
   practice: Record<string, PracticeStat>
 
   load: () => Promise<void>
@@ -45,7 +45,6 @@ export const useTests = create<TestsState>((set, get) => ({
   tests: [],
   banks: {},
   sheets: {},
-  plans: [],
   practice: {},
 
   load: async () => {
@@ -67,7 +66,6 @@ export const useTests = create<TestsState>((set, get) => ({
         tests: data.tests ?? [],
         banks: data.banks ?? {},
         sheets: data.sheets ?? {},
-        plans: data.plans ?? [],
         practice: data.practice ?? {},
       })
     } catch (e) {
@@ -78,6 +76,7 @@ export const useTests = create<TestsState>((set, get) => ({
 
   addTest: async (t, bank, sheet, draftId) => {
     const created = await api.createTest({ test: t, bank, sheet, draftId })
+    void useBilling.getState().load() // oylik limit o'zgargan bo'lishi mumkin
     set((s) => ({
       tests: [created, ...s.tests.filter((x) => x.id !== created.id && x.id !== draftId)],
       banks: bank ? { ...s.banks, [created.id]: bank } : s.banks,
@@ -100,6 +99,7 @@ export const useTests = create<TestsState>((set, get) => ({
 
   startNow: async (id) => {
     const updated = await api.startTestNow(id)
+    void useBilling.getState().load()
     set((s) => ({ tests: s.tests.map((t) => (t.id === id ? updated : t)) }))
   },
 
@@ -110,6 +110,7 @@ export const useTests = create<TestsState>((set, get) => ({
 
   setLibrary: async (id, on) => {
     const updated = await api.setLibraryApi(id, on)
+    void useBilling.getState().load()
     set((s) => ({ tests: s.tests.map((t) => (t.id === id ? { ...updated, mine: t.mine } : t)) }))
     return updated
   },

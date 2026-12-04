@@ -1,5 +1,3 @@
-//go:build billing
-
 package main
 
 import (

@@ -2,7 +2,9 @@ import type {
     Answer,
     Answers,
     Bootstrap,
-    BillingData,
+    BillingView,
+    Order,
+    PayProvider,
     ExamSession,
     Group,
     GroupStat,
@@ -11,7 +13,6 @@ import type {
     LiveRow,
     LiveState,
     Period,
-    Plan,
     PlanId,
     PracticeStat,
     Question,
@@ -283,15 +284,14 @@ import type {
   }
   export const aiScan = (sample = false) => post<AiScanResponse>(`/ai/scan${sample ? "?sample=true" : ""}`)
   
-  // ===== Billing =====
-  export interface BillingResponse {
-    billing: BillingData
-    plans: Plan[]
-  }
-  export const getBilling = () => get<BillingResponse>("/billing")
-  export const setPlanApi = (plan: PlanId) => post<BillingData>("/billing/plan", { plan })
-  export const resetBillingApi = () => post<BillingData>("/billing/reset")
-  
+  // ===== Obuna =====
+  export const getBilling = () => get<BillingView>("/billing")
+  export const startTrial = (groupId: string) => post<BillingView>("/billing/trial", { groupId })
+  export const createOrder = (plan: PlanId, groupIds: string[], provider: PayProvider) =>
+    post<{ order: Order; payUrl: string }>("/billing/order", { plan, groupIds, provider })
+  /** Faqat demo rejimda: to'lov tizimisiz to'langan deb belgilaydi */
+  export const demoPay = (orderId: string) => post<BillingView>(`/billing/orders/${orderId}/demo-pay`)
+
   // ===== Demo / Telegram =====
   export const getTelegramLogs = () => get<any[]>("/demo/telegram-logs")
   export const resetDemo = () => post<{ ok: boolean }>("/demo/reset")

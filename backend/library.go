@@ -100,6 +100,7 @@ func (s *Server) handleSetLibrary(w http.ResponseWriter, r *http.Request) {
 	if _, ok := s.manageTest(w, r); !ok {
 		return
 	}
+	me := identityFrom(r)
 	var req struct {
 		On bool `json:"on"`
 	}
@@ -115,6 +116,12 @@ func (s *Server) handleSetLibrary(w http.ResponseWriter, r *http.Request) {
 		}
 		if t.Library == req.On {
 			return http.StatusOK, *t
+		}
+		if req.On && !t.Charged { // qoralama kutubxonaga chiqsa — guruhga chiqarilgan hisoblanadi
+			if msg := s.store.chargeTestLocked(me, t.GroupIDs, time.Now().UnixMilli(), true); msg != "" {
+				return http.StatusPaymentRequired, map[string]string{"error": msg}
+			}
+			t.Charged = true
 		}
 		t.Library = req.On
 		if req.On && practiceOpen(*t) {

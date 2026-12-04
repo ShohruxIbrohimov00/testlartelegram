@@ -209,6 +209,9 @@ func StartScheduler(store *Store, bot *BotNotifier) {
 					changed = true
 				}
 			}
+			if checkSubscriptionsLocked(store, bot, nowMs) {
+				changed = true
+			}
 			if changed {
 				_ = store.save()
 			}

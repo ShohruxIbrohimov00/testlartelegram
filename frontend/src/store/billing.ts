@@ -1,65 +1,63 @@
 import { create } from "zustand"
-import type { Payment, Plan, PlanId } from "@/lib/types"
+import type { BillingView, Plan, PlanId } from "@/lib/types"
 import * as api from "@/lib/api"
 
 interface BillingState {
   loaded: boolean
-  plan: PlanId
-  aiUsed: number
-  payments: Payment[]
-  plans: Plan[]
+  view: BillingView | null
   load: () => Promise<void>
+  set: (v: BillingView) => void
   canScan: () => boolean
-  setPlan: (p: PlanId) => Promise<void>
-  resetUsage: () => Promise<void>
-  applyScan: (aiUsed: number) => void
+  applyScan: (used: number) => void
 }
 
 export const useBilling = create<BillingState>((set, get) => ({
   loaded: false,
-  plan: "free",
-  aiUsed: 0,
-  payments: [],
-  plans: [],
+  view: null,
 
   load: async () => {
     try {
-      const res = await api.getBilling()
-      set({
-        loaded: true,
-        plan: res.billing.plan,
-        aiUsed: res.billing.aiUsed,
-        payments: res.billing.payments ?? [],
-        plans: res.plans ?? [],
-      })
+      set({ view: await api.getBilling(), loaded: true })
     } catch {
-      // Agar backend ishlamasa, tests store dan plans ni olamiz
+      set({ loaded: true })
     }
   },
 
+  set: (view) => set({ view, loaded: true }),
+
   canScan: () => {
-    const { plan, aiUsed, plans } = get()
-    const current = plans.find((p) => p.id === plan)
-    return current ? aiUsed < current.scans : false
+    const p = currentPlan(get().view)
+    const v = get().view
+    return !!p && !!v?.active && v.usedScans < p.scans
   },
 
-  setPlan: async (plan) => {
-    const res = await api.setPlanApi(plan)
-    set({ plan: res.plan, aiUsed: res.aiUsed, payments: res.payments ?? [] })
+  applyScan: (used) => {
+    const v = get().view
+    if (v) set({ view: { ...v, usedScans: used } })
   },
-
-  resetUsage: async () => {
-    const res = await api.resetBillingApi()
-    set({ plan: res.plan, aiUsed: res.aiUsed, payments: res.payments ?? [] })
-  },
-
-  applyScan: (aiUsed) => set({ aiUsed }),
 }))
 
-export function planOf(id: PlanId): Plan
-export function planOf(plans: Plan[], id: PlanId): Plan
-export function planOf(a: Plan[] | PlanId, b?: PlanId): Plan {
-  const plans = Array.isArray(a) ? a : useBilling.getState().plans
-  const targetId = Array.isArray(a) ? (b as PlanId) : (a as PlanId)
-  return plans.find((p) => p.id === targetId) ?? plans[0]
+export function planById(v: BillingView | null, id?: PlanId): Plan | null {
+  if (!v || !id) return null
+  if (id === "trial") return v.trial
+  return v.plans.find((p) => p.id === id) ?? null
+}
+
+/** Joriy obuna tarifi (tugagan bo'lsa ham — oxirgisi) */
+export function currentPlan(v: BillingView | null): Plan | null {
+  return planById(v, v?.sub?.plan)
+}
+
+export const DAY_MS = 24 * 3600 * 1000
+
+/** Obuna tugashiga necha kun qoldi (yuqoriga yaxlitlangan, tugagan bo'lsa 0) */
+export function daysLeft(until: number, now = Date.now()) {
+  return Math.max(0, Math.ceil((until - now) / DAY_MS))
+}
+
+export const money = (n: number) => `${n.toLocaleString("ru-RU")} so'm`
+
+export function fmtDate(ms: number) {
+  const d = new Date(ms)
+  return `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`
 }

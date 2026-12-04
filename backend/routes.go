@@ -50,13 +50,20 @@ func (s *Server) routes() http.Handler {
 	mux.HandleFunc("POST /api/tests/{id}/progress", authed(s.handleExamProgress))
 	mux.HandleFunc("POST /api/tests/{id}/submit", authed(s.handleExamSubmit))
 
-	// Reyting, AI Skaner va Billing
+	// Reyting va AI Skaner
 	mux.HandleFunc("GET /api/rating", authed(s.handleRating))
 	mux.HandleFunc("POST /api/ai/scan", admin(s.handleAiScan))
+
+	// Obuna (o'qituvchi) — billing.go
 	mux.HandleFunc("GET /api/billing", admin(s.handleGetBilling))
-	// To'lov tizimi ulanmaguncha tarifni almashtirish faqat demo rejimda
-	mux.HandleFunc("POST /api/billing/plan", s.devOnly(admin(s.handleSetPlan)))
-	mux.HandleFunc("POST /api/billing/reset", s.devOnly(admin(s.handleResetBilling)))
+	mux.HandleFunc("POST /api/billing/trial", admin(s.handleStartTrial))
+	mux.HandleFunc("POST /api/billing/order", admin(s.handleCreateOrder))
+	mux.HandleFunc("POST /api/billing/orders/{id}/demo-pay", s.devOnly(admin(s.handleDemoPay)))
+
+	// To'lov tizimlari serverdan-serverga (auth'siz; imzo/kalit handler ichida tekshiriladi)
+	mux.HandleFunc("POST /api/pay/payme", s.handlePayme)
+	mux.HandleFunc("POST /api/pay/click/prepare", s.handleClick(false))
+	mux.HandleFunc("POST /api/pay/click/complete", s.handleClick(true))
 
 	// Demo & Telegram Webhook
 	mux.HandleFunc("GET /api/demo/telegram-logs", admin(s.handleDemoLogs))

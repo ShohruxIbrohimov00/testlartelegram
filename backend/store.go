@@ -11,42 +11,6 @@ import (
 	"time"
 )
 
-var Plans = []Plan{
-	{
-		ID:       PlanFree,
-		Name:     "Bepul",
-		Price:    0,
-		Scans:    10,
-		Groups:   2,
-		Features: []string{"Oyiga 10 ta AI skaner", "2 tagacha guruh", "Asosiy reyting"},
-	},
-	{
-		ID:       PlanPro,
-		Name:     "Pro",
-		Price:    99000,
-		Scans:    200,
-		Groups:   10,
-		Features: []string{"Oyiga 200 ta AI skaner", "10 tagacha guruh", "Rentgen tahlili", "CSV eksport"},
-	},
-	{
-		ID:       PlanCenter,
-		Name:     "Markaz",
-		Price:    299000,
-		Scans:    1000,
-		Groups:   50,
-		Features: []string{"Oyiga 1000 ta AI skaner", "50 tagacha guruh", "Rentgen tahlili", "CSV eksport", "Ustuvor yordam"},
-	},
-}
-
-func GetPlan(id PlanID) Plan {
-	for _, p := range Plans {
-		if p.ID == id {
-			return p
-		}
-	}
-	return Plans[0]
-}
-
 // Uzbekiston vaqti (UTC+5, yozgi vaqt yo'q): server qaysi zonada bo'lmasin, guruhga shu vaqt yoziladi
 var uzTime = time.FixedZone("UZT", 5*3600)
 
@@ -76,8 +40,10 @@ type PersistedState struct {
 	Sessions    map[string]*ExamSession            `json:"sessions"`
 	// Practice: "testID:studentID" -> kutubxona mashqlari
 	Practice map[string]*PracticeStat `json:"practice,omitempty"`
-	Billing  BillingData              `json:"billing"`
-	TgLogs   []TgLogMessage           `json:"tgLogs"`
+	// 4-etap: obunalar (o'qituvchi ID -> obuna) va to'lov buyurtmalari
+	Subscriptions map[string]*Subscription `json:"subscriptions,omitempty"`
+	Orders        map[string]*Order        `json:"orders,omitempty"`
+	TgLogs        []TgLogMessage           `json:"tgLogs"`
 }
 
 type Store struct {
@@ -152,8 +118,11 @@ func (s *Store) ensureMaps() {
 	if d.Practice == nil {
 		d.Practice = map[string]*PracticeStat{}
 	}
-	if d.Billing.Plan == "" {
-		d.Billing.Plan = PlanFree
+	if d.Subscriptions == nil {
+		d.Subscriptions = map[string]*Subscription{}
+	}
+	if d.Orders == nil {
+		d.Orders = map[string]*Order{}
 	}
 	if d.Memberships == nil {
 		// Migratsiya: eski GroupID + ExtraGroups -> Memberships

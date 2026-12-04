@@ -154,6 +154,12 @@ func (s *Server) askTest(g Group, id Identity, name string) string {
 	if len(cands) == 0 {
 		return reply("📚 Guruh kutubxonasida musobaqaga mos test yo'q.\nAdmin kutubxonaga bitta yoki bir nechta javobli savollardan iborat test qo'shsa, /test_ishlaylik ishlaydi.")
 	}
+	s.store.mu.Lock()
+	noSub := s.store.chargeTestLocked(Identity{}, []string{g.ID}, time.Now().UnixMilli(), false) != ""
+	s.store.mu.Unlock()
+	if noSub {
+		return reply("💳 Guruh obunasi tugagan — musobaqa boshlab bo'lmaydi.\nGuruh admini obunani uzaytirsa, /test_ishlaylik yana ishlaydi.")
+	}
 	need := askThreshold(s.members.StudentCount(g))
 
 	b := s.asks

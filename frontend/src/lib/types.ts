@@ -3,7 +3,7 @@ export type Role = "teacher" | "student"
 export type TestStatus = "active" | "finished" | "draft" | "scheduled"
 export type TestMode = "questions" | "sheet" | "cards"
 export type Period = "month" | "all"
-export type PlanId = "free" | "pro" | "center"
+export type PlanId = "trial" | "starter" | "teacher" | "pro"
 
 export interface Group {
   id: string
@@ -241,23 +241,78 @@ export interface HistoryItem {
 export interface Plan {
   id: PlanId
   name: string
+  /** so'm, 30 kun uchun */
   price: number
-  scans: number
+  /** nechta guruh */
   groups: number
+  /** oyiga nechta test */
+  tests: number
+  /** oyiga AI skaner */
+  scans: number
   features: string[]
 }
 
-export interface Payment {
-  id: string
-  date: string
-  plan: string
-  amount: number
+/** O'qituvchi obunasi: tanlangan guruhlarni qamraydi, to'lov 30 kunga uzaytiradi */
+export interface Subscription {
+  ownerId: string
+  plan: PlanId
+  /** ms; o'tgan bo'lsa — tugagan */
+  until: number
+  groupIds: string[]
+  /** "2026-12" -> chiqarilgan testlar */
+  usage: Record<string, number>
+  aiUsage: Record<string, number>
+  trialUsed: boolean
 }
 
-export interface BillingData {
+export type OrderStatus = "pending" | "paid" | "cancelled"
+export type PayProvider = "payme" | "click" | "demo"
+
+export interface Order {
+  id: string
   plan: PlanId
-  aiUsed: number
-  payments: Payment[]
+  groupIds: string[]
+  amount: number
+  status: OrderStatus
+  createdAt: number
+  paidAt?: number
+  provider: PayProvider
+}
+
+export interface BillingGroup {
+  id: string
+  name: string
+  /** mening obunamda */
+  mine: boolean
+  /** boshqa admin obunasi qamragan */
+  byOther: boolean
+  /** shu guruh uchun bepul sinov olish mumkin */
+  trialOpen: boolean
+}
+
+export interface BillingView {
+  plans: Plan[]
+  trial: Plan
+  sub: Subscription | null
+  active: boolean
+  usedTests: number
+  usedScans: number
+  groups: BillingGroup[]
+  orders: Order[]
+  providers: { payme: boolean; click: boolean }
+  demoPay: boolean
+  serverNow: number
+}
+
+/** Bootstrap'dagi qisqa holat */
+export interface SubSummary {
+  plan: PlanId
+  name: string
+  until: number
+  active: boolean
+  usedTests: number
+  tests: number
+  groups: number
 }
 
 export interface ExamSession {
@@ -289,8 +344,8 @@ export interface Bootstrap {
   tests: Test[]
   banks: Record<string, Question[]>
   sheets: Record<string, SheetInfo>
-  billing: BillingData
-  plans: Plan[]
+  /** O'qituvchi obunasi (faqat adminlarga; yo'q bo'lsa — null) */
+  sub?: SubSummary | null
   /** Kutubxona mashqlarim: testId -> natija */
   practice?: Record<string, PracticeStat>
 }

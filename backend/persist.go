@@ -116,7 +116,12 @@ func snapshot(d *PersistedState) (map[string]docRow, error) {
 	for id, p := range d.Practice {
 		put("practice", id, 0, p)
 	}
-	put("billing", "main", 0, d.Billing)
+	for id, v := range d.Subscriptions {
+		put("subscription", id, 0, v)
+	}
+	for id, v := range d.Orders {
+		put("order", id, 0, v)
+	}
 	for i, l := range d.TgLogs {
 		put("tglog", l.ID, negNum(l.ID, i), l)
 	}
@@ -206,12 +211,14 @@ func (p *SQLPersister) Load(d *PersistedState) error {
 	}
 	defer rows.Close()
 	*d = PersistedState{
-		Memberships: map[string]map[string]MemberStatus{},
-		Banks:       map[string][]Question{},
-		Sheets:      map[string]SheetInfo{},
-		Results:     map[string][]ResultRow{},
-		Sessions:    map[string]*ExamSession{},
-		Practice:    map[string]*PracticeStat{},
+		Memberships:   map[string]map[string]MemberStatus{},
+		Banks:         map[string][]Question{},
+		Sheets:        map[string]SheetInfo{},
+		Results:       map[string][]ResultRow{},
+		Sessions:      map[string]*ExamSession{},
+		Practice:      map[string]*PracticeStat{},
+		Subscriptions: map[string]*Subscription{},
+		Orders:        map[string]*Order{},
 	}
 	last := map[string]docRow{}
 	for rows.Next() {
@@ -259,8 +266,14 @@ func (p *SQLPersister) Load(d *PersistedState) error {
 			var v PracticeStat
 			uerr = json.Unmarshal(b, &v)
 			d.Practice[id] = &v
-		case "billing":
-			uerr = json.Unmarshal(b, &d.Billing)
+		case "subscription":
+			var v Subscription
+			uerr = json.Unmarshal(b, &v)
+			d.Subscriptions[id] = &v
+		case "order":
+			var v Order
+			uerr = json.Unmarshal(b, &v)
+			d.Orders[id] = &v
 		case "tglog":
 			var v TgLogMessage
 			uerr = json.Unmarshal(b, &v)

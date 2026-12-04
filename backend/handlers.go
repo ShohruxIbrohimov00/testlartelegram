@@ -20,6 +20,7 @@ type Server struct {
 	members Membership
 	tg      *TgClient // DEV_AUTH rejimida nil bo'lishi mumkin
 	asks    *AskBook  // /test_ishlaylik so'rovlari va ovoz berish
+	pay     PayConfig // Payme / Click kalitlari (bo'sh — o'chiq)
 }
 
 // Vaqt tugaganda avtomat topshirish tarmoq kechikishi bilan kelishi mumkin
@@ -125,7 +126,6 @@ func (s *Server) handleBootstrap(w http.ResponseWriter, r *http.Request) {
 		"tests":    tests,
 		"banks":    banks,
 		"sheets":   sheets,
-		"plans":    Plans,
 	}
 	adminGroupIDs := []string{}
 	for _, g := range adminGroups {
@@ -133,7 +133,7 @@ func (s *Server) handleBootstrap(w http.ResponseWriter, r *http.Request) {
 	}
 	if len(adminGroups) > 0 {
 		role = RoleTeacher
-		resp["billing"] = s.store.Data.Billing
+		resp["sub"] = s.store.subSummaryLocked(me.StudentID, time.Now().UnixMilli())
 	}
 	resp["role"] = role
 	resp["adminGroupIds"] = adminGroupIDs
@@ -383,6 +383,24 @@ func (s *Server) handleCreateTest(w http.ResponseWriter, r *http.Request) {
 	s.store.mu.Lock()
 	defer s.store.mu.Unlock()
 
+	// Obuna: guruhlarga chiqarilayotgan test oylik limitdan bitta yeydi (qoralama — bepul).
+	// Oldin hisoblangan qoralamani qayta saqlash qayta hisoblanmaydi.
+	t.Charged = false
+	if req.DraftID != "" {
+		for _, x := range s.store.Data.Tests {
+			if x.ID == req.DraftID && x.Charged {
+				t.Charged = true
+			}
+		}
+	}
+	if needsCharge(t) && !t.Charged {
+		if msg := s.store.chargeTestLocked(me, t.GroupIDs, now, true); msg != "" {
+			writeErr(w, http.StatusPaymentRequired, msg)
+			return
+		}
+		t.Charged = true
+	}
+
 	if req.DraftID != "" {
 		filtered := []Test{}
 		for _, x := range s.store.Data.Tests {
@@ -476,6 +494,7 @@ func (s *Server) handleStartTestNow(w http.ResponseWriter, r *http.Request) {
 	if _, ok := s.manageTest(w, r); !ok {
 		return
 	}
+	me := identityFrom(r)
 	code, body := s.withTest(r.PathValue("id"), func(t *Test) (int, any) {
 		if t.Status != StatusDraft && t.Status != StatusScheduled {
 			return http.StatusConflict, map[string]string{"error": "Test allaqachon boshlangan yoki yakunlangan"}
@@ -487,6 +506,12 @@ func (s *Server) handleStartTestNow(w http.ResponseWriter, r *http.Request) {
 		nowMs := now.UnixMilli()
 		if t.DeadlineAt != nil && *t.DeadlineAt < nowMs+int64(t.DurationMin)*60000 {
 			return http.StatusBadRequest, map[string]string{"error": "Muddat o'tib ketgan yoki juda yaqin — testni tahrirlab, yangi muddat qo'ying"}
+		}
+		if !t.Charged {
+			if msg := s.store.chargeTestLocked(me, t.GroupIDs, nowMs, true); msg != "" {
+				return http.StatusPaymentRequired, map[string]string{"error": msg}
+			}
+			t.Charged = true
 		}
 		t.Status = StatusActive
 		t.StartedAt = &nowMs
@@ -1163,70 +1188,44 @@ func (s *Server) handleStudentDetail(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// ===================== AI skaner va billing (adminlar) =====================
+// ===================== AI skaner (adminlar) =====================
 
 // AI skaner hali haqiqiy modelga ulanmagan: faqat demo rejimda namunaviy savollar qaytaradi.
+// Limit — o'qituvchi obunasidan (oyiga Plan.Scans).
 func (s *Server) handleAiScan(w http.ResponseWriter, r *http.Request) {
 	if !s.auth.DevAuth {
 		writeErr(w, http.StatusNotImplemented, "AI skaner hali ulanmagan. Savollarni qo'lda kiriting.")
 		return
 	}
+	me := identityFrom(r)
 	isSample := r.URL.Query().Get("sample") == "true"
 	s.store.mu.Lock()
 	defer s.store.mu.Unlock()
+	now := time.Now().UnixMilli()
+	used := 0
 	if !isSample {
-		plan := GetPlan(s.store.Data.Billing.Plan)
-		if s.store.Data.Billing.AiUsed >= plan.Scans {
+		sub := s.store.Data.Subscriptions[me.StudentID]
+		if !sub.Active(now) {
+			writeErr(w, http.StatusForbidden, "AI skaner uchun faol obuna kerak")
+			return
+		}
+		p, _ := GetPlan(sub.Plan)
+		month := monthKey(now)
+		if sub.AiUsage[month] >= p.Scans {
 			writeErr(w, http.StatusForbidden, "AI skaner limiti tugagan. Tarifni oshiring.")
 			return
 		}
-		s.store.Data.Billing.AiUsed++
-		_ = s.store.save()
+		if sub.AiUsage == nil {
+			sub.AiUsage = map[string]int{}
+		}
+		sub.AiUsage[month]++
+		used = sub.AiUsage[month]
+		s.store.touch("subscription", sub.OwnerID)
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"questions": BuildQuadratic(12, 77),
-		"aiUsed":    s.store.Data.Billing.AiUsed,
+		"aiUsed":    used,
 	})
-}
-
-func (s *Server) handleGetBilling(w http.ResponseWriter, r *http.Request) {
-	s.store.mu.RLock()
-	defer s.store.mu.RUnlock()
-	writeJSON(w, http.StatusOK, map[string]any{"billing": s.store.Data.Billing, "plans": Plans})
-}
-
-func (s *Server) handleSetPlan(w http.ResponseWriter, r *http.Request) {
-	var req struct {
-		Plan PlanID `json:"plan"`
-	}
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		writeErr(w, http.StatusBadRequest, "Noto'g'ri format")
-		return
-	}
-	s.store.mu.Lock()
-	defer s.store.mu.Unlock()
-	p := GetPlan(req.Plan)
-	if s.store.Data.Billing.Plan != p.ID {
-		s.store.Data.Billing.Plan = p.ID
-		if p.Price > 0 {
-			s.store.Data.Billing.Payments = append([]Payment{{
-				ID:     fmt.Sprintf("p%d", time.Now().UnixMilli()),
-				Date:   time.Now().Format("02.01.2006"),
-				Plan:   p.Name,
-				Amount: p.Price,
-			}}, s.store.Data.Billing.Payments...)
-		}
-		_ = s.store.save()
-	}
-	writeJSON(w, http.StatusOK, s.store.Data.Billing)
-}
-
-func (s *Server) handleResetBilling(w http.ResponseWriter, r *http.Request) {
-	s.store.mu.Lock()
-	defer s.store.mu.Unlock()
-	s.store.Data.Billing.AiUsed = 0
-	_ = s.store.save()
-	writeJSON(w, http.StatusOK, s.store.Data.Billing)
 }
 
 // ===================== Demo =====================

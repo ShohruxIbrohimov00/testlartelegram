@@ -18,7 +18,7 @@ import { LETTERS } from "@/lib/exam"
 import { makeSheetImage } from "@/lib/sheet"
 import { parseKeys, parseQuiz } from "@/lib/parse"
 import { cn } from "@/lib/utils"
-import { planOf, useBilling } from "@/store/billing"
+import { currentPlan, useBilling } from "@/store/billing"
 import { useDraft } from "@/store/draft"
 
 type Tab = "manual" | "ai" | "sheet" | "paste" | "cards"
@@ -135,14 +135,12 @@ const STEPS = ["Fayl yuklanmoqda", "Savollar o'qilmoqda", "Javoblar kaliti qidir
 function AiPanel() {
   const navigate = useNavigate()
   const draft = useDraft()
-  const plans = useBilling((s) => s.plans)
-  const planId = useBilling((s) => s.plan)
-  const used = useBilling((s) => s.aiUsed)
+  const view = useBilling((s) => s.view)
   const applyScan = useBilling((s) => s.applyScan)
   const canScan = useBilling((s) => s.canScan)
 
-  const plan = plans.length ? planOf(plans, planId) : { scans: 0 }
-  const left = Math.max(0, plan.scans - used)
+  const plan = (view?.active && currentPlan(view)) || { scans: 0 }
+  const left = Math.max(0, plan.scans - (view?.usedScans ?? 0))
   const noQuota = left === 0
 
   const filesRef = useRef<File[]>([])
@@ -198,7 +196,7 @@ function AiPanel() {
         </Badge>
         {noQuota && (
           <Link to="/teacher/billing" className="text-sm font-semibold text-pen">
-            Tarifni oshirish
+            Obuna
           </Link>
         )}
       </div>

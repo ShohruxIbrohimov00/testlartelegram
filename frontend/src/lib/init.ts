@@ -38,12 +38,8 @@ export async function initApp(): Promise<void> {
   for (const r of results) {
     if (r.status === "rejected") console.warn("[init] Yuklashda xatolik:", r.reason)
   }
-  const testsStore = useTests.getState()
-  if (testsStore.plans.length && !useBilling.getState().plans.length) {
-    useBilling.setState({ plans: testsStore.plans })
-  }
 
-  // 4. Guruhdagi tugma: startapp=test_<id> yoki practice_<id> — darhol shu sahifani ochamiz
+  // 4. Tugmadan ochilgan: startapp=test_<id>, practice_<id> yoki billing — darhol shu sahifani ochamiz
   if (tg.startPath) {
     window.history.replaceState(null, "", tg.startPath)
   }

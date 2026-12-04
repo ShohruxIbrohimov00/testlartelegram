@@ -40,6 +40,17 @@ WEBHOOK_SECRET=$SECRET
 MINIAPP_LINK=
 PORT=8080
 DB_PATH=$APP_DIR/data/testmarkaz.db
+# To'lov (bo'sh qolsa — o'sha tizim o'chiq). Payme kassa endpoint: https://<domen>/api/pay/payme
+PAYME_MERCHANT_ID=
+PAYME_KEY=
+# 1 — Payme test muhiti (checkout.test.paycom.uz)
+PAYME_TEST=
+# Click SHOP API: prepare https://<domen>/api/pay/click/prepare, complete .../click/complete
+CLICK_SERVICE_ID=
+CLICK_MERCHANT_ID=
+CLICK_SECRET_KEY=
+# To'lovdan keyin qaytish manzili (bo'sh — MINIAPP_LINK?startapp=billing)
+PAY_RETURN_URL=
 EOF
   chmod 600 "$APP_DIR/.env"
   chown testmarkaz:testmarkaz "$APP_DIR/.env"

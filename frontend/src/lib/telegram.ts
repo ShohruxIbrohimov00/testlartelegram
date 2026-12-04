@@ -16,6 +16,7 @@ interface TgWebApp {
   setHeaderColor?: (c: string) => void
   setBackgroundColor?: (c: string) => void
   disableVerticalSwipes?: () => void
+  openLink?: (url: string) => void
   onEvent?: (e: string, cb: () => void) => void
   BackButton?: {
     show: () => void
@@ -66,9 +67,10 @@ function loadTelegramScript(timeoutMs = 1500): Promise<void> {
     })
 }
 
-/** start_param: test_<id> — test, practice_<id> — kutubxona mashqi. Ochiladigan sahifa manzilini qaytaradi. */
+/** start_param: test_<id> — test, practice_<id> — kutubxona mashqi, billing — obuna. Ochiladigan sahifa manzilini qaytaradi. */
 function parseStartParam(p?: string | null): string | null {
   if (!p) return null
+  if (p === "billing") return "/teacher/billing"
   const m = /^(test|practice)_(.+)$/.exec(p)
   return m ? `/${m[1]}/${encodeURIComponent(m[2])}` : null
 }
@@ -134,3 +136,10 @@ export function applyTheme(scheme: "light" | "dark") {
 }
 
 export const tgBackButton = () => window.Telegram?.WebApp?.initData ? window.Telegram.WebApp.BackButton : undefined
+
+/** Tashqi havola (to'lov sahifasi): Telegram ichida — tizim brauzerida, demo'da — yangi oynada */
+export function openLink(url: string) {
+  const wa = window.Telegram?.WebApp
+  if (wa?.openLink && wa.initData) wa.openLink(url)
+  else window.open(url, "_blank", "noopener")
+}

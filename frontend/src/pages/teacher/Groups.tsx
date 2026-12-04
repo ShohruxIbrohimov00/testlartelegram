@@ -8,15 +8,13 @@ import { Button } from "@/components/ui/button"
 import { Row, Section } from "@/components/ui/card"
 import { Callout } from "@/components/ui/feedback"
 import { Sheet } from "@/components/ui/modal"
-import { planOf, useBilling } from "@/store/billing"
+import { useBilling } from "@/store/billing"
 import { useMyGroups } from "@/store/teacherData"
 
 export function TeacherGroups() {
   const navigate = useNavigate()
   const groups = useMyGroups()
-  const plans = useBilling((s) => s.plans)
-  const planId = useBilling((s) => s.plan)
-  const plan = plans.length ? planOf(plans, planId) : null
+  const billing = useBilling((s) => s.view)
   const [help, setHelp] = useState(false)
 
   if (groups.length === 0)
@@ -26,7 +24,8 @@ export function TeacherGroups() {
       </Screen>
     )
 
-  const over = plan ? groups.length > plan.groups : false
+  // Obunasiz guruhlar: ularga test chiqarib bo'lmaydi
+  const uncovered = billing ? billing.groups.filter((g) => !g.mine && !g.byOther) : []
   const students = groups.reduce((s, g) => s + g.students, 0)
 
   return (
@@ -39,22 +38,24 @@ export function TeacherGroups() {
         </Button>
       }
     >
-      {over && plan && (
+      {uncovered.length > 0 && (
         <Callout
-          tone="danger"
+          tone="warning"
           icon={<AlertTriangle size={18} />}
           action={
-            <Button size="sm" variant="danger" onClick={() => navigate("/teacher/billing")}>
-              Oshirish
+            <Button size="sm" variant="secondary" onClick={() => navigate("/teacher/billing")}>
+              Obuna
             </Button>
           }
         >
-          {plan.name} tarifida {plan.groups} ta guruh mumkin, sizda {groups.length} ta.
+          {uncovered.length === 1
+            ? `«${uncovered[0].name}» guruhi obunaga kirmagan — unga test chiqarib bo'lmaydi.`
+            : `${uncovered.length} ta guruh obunaga kirmagan — ularga test chiqarib bo'lmaydi.`}
         </Callout>
       )}
 
       <Section
-        title={plan ? `${groups.length} / ${plan.groups} guruh · ${plan.name}` : undefined}
+        title={`${groups.length} ta guruh`}
         footer="A'zolar Telegram guruhning o'zida qo'shiladi yoki chiqariladi, ro'yxat shu yerda o'zi yangilanadi."
       >
         {groups.map((g) => (

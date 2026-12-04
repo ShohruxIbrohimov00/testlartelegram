@@ -186,15 +186,29 @@ func (s *Store) seedInitialData() {
 		Sheets:      sheets,
 		Results:     make(map[string][]ResultRow),
 		Sessions:    make(map[string]*ExamSession),
-		Billing: BillingData{
-			Plan:   PlanPro,
-			AiUsed: 37,
-			Payments: []Payment{
-				{ID: "p2", Date: "01.10.2026", Plan: "Pro", Amount: 99000},
-				{ID: "p1", Date: "01.09.2026", Plan: "Pro", Amount: 99000},
-			},
-		},
-		TgLogs: []TgLogMessage{},
+		TgLogs:      []TgLogMessage{},
+	}
+
+	// Obuna: dev-teacher — Pro tarifi, g1–g6 (g7 qamralmagan — "obuna yo'q" holatini ko'rish uchun)
+	subNow := time.Now().UnixMilli()
+	day := int64(24 * 3600 * 1000)
+	month := monthKey(subNow)
+	s.Data.Subscriptions = map[string]*Subscription{
+		"dev-teacher": {OwnerID: "dev-teacher", Plan: PlanPro, Until: subNow + 18*day,
+			GroupIDs: []string{"g1", "g2", "g3", "g4", "g5", "g6"},
+			Usage:    map[string]int{month: 23}, AiUsage: map[string]int{month: 37}, TrialUsed: true},
+	}
+	s.Data.Orders = map[string]*Order{}
+	for i, ago := range []int64{42, 12} {
+		id := fmt.Sprintf("%d", 1001+i)
+		s.Data.Orders[id] = &Order{ID: id, OwnerID: "dev-teacher", Plan: PlanPro,
+			GroupIDs: []string{"g1", "g2", "g3", "g4", "g5", "g6"}, Amount: 100000, Status: OrderPaid,
+			CreatedAt: subNow - ago*day, PaidAt: subNow - ago*day, Provider: "demo"}
+	}
+	for i := range s.Data.Tests {
+		if s.Data.Tests[i].Status != StatusDraft {
+			s.Data.Tests[i].Charged = true
+		}
 	}
 
 	for _, t := range tests {

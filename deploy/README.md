@@ -53,6 +53,20 @@ nano /opt/testmarkaz/.env
 
 `BOT_TOKEN=` va `MINIAPP_LINK=` ni to'ldiring (`WEBHOOK_SECRET` avtomat yaratilgan). Saqlash: `Ctrl+O`, `Enter`, `Ctrl+X`. Keyin `exit`.
 
+**To'lov (Payme / Click).** Kassa ochilgach `.env`ga qo'shing (bo'sh bo'lsa — tugma ko'rinmaydi):
+
+```bash
+PAYME_MERCHANT_ID=...   # Payme kabinetidagi kassa ID
+PAYME_KEY=...           # kassa kaliti (test uchun test kaliti va PAYME_TEST=1)
+CLICK_SERVICE_ID=...
+CLICK_MERCHANT_ID=...
+CLICK_SECRET_KEY=...
+```
+
+Kassa sozlamalarida manzillar: Payme — `https://<domen>/api/pay/payme`, hisob maydoni `order_id`;
+Click — Prepare `https://<domen>/api/pay/click/prepare`, Complete `https://<domen>/api/pay/click/complete`.
+Eski serverda `.env` allaqachon bor bo'lsa, shu qatorlarni qo'lda qo'shing va `systemctl restart testmarkaz`.
+
 ## 5. Kodni yuklash (har yangilanishda shu bitta buyruq)
 
 ```powershell

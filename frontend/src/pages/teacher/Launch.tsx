@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
-import { AlertTriangle, BookOpen, CalendarClock, Library, Rocket, Save, Zap } from "lucide-react"
+import { AlertTriangle, BookOpen, CalendarClock, Gift, Library, Rocket, Save, Zap } from "lucide-react"
 import { Screen } from "@/components/Screen"
 import { SubjectSheet } from "@/components/SubjectPicker"
 import { Avatar } from "@/components/Avatar"
@@ -19,6 +19,7 @@ import { haptic } from "@/lib/telegram"
 import { useDraft } from "@/store/draft"
 import { useMyGroups } from "@/store/teacherData"
 import { useTests } from "@/store/tests"
+import { useBilling } from "@/store/billing"
 
 const DURATIONS = [10, 15, 20, 30, 45, 60, 90]
 const DEADLINE_MAX_MS = 60 * 24 * 3600 * 1000
@@ -278,6 +279,8 @@ export function Launch() {
         )}
       </Section>
 
+      <SubNotice selected={selected} />
+
       {canLive && (
         <Section
           title="Test turi"
@@ -465,5 +468,33 @@ export function Launch() {
 
       <SubjectSheet group={pickSubject} open={!!pickSubject} onClose={() => setPickSubject(null)} />
     </Screen>
+  )
+}
+
+/** Tanlangan guruh obunaga kirmagan bo'lsa ogohlantiradi (qoralama bepul) */
+function SubNotice({ selected }: { selected: string[] }) {
+  const view = useBilling((s) => s.view)
+  if (!view) return null
+  const off = view.groups.filter((g) => selected.includes(g.id) && !g.mine && !g.byOther)
+  if (off.length === 0) return null
+  const trial = !view.active && !view.sub?.trialUsed && off.length === 1 && off[0].trialOpen && selected.length === 1
+  if (trial)
+    return (
+      <Callout tone="success" icon={<Gift size={18} />}>
+        «{off[0].name}» uchun 1 oylik bepul sinov shu test bilan boshlanadi.
+      </Callout>
+    )
+  return (
+    <Callout
+      tone="warning"
+      icon={<AlertTriangle size={18} />}
+      action={
+        <Link to="/teacher/billing" className="text-sm font-semibold">
+          Obuna
+        </Link>
+      }
+    >
+      {off.map((g) => `«${g.name}»`).join(", ")} obunaga kirmagan — test chiqarib bo'lmaydi. Qoralamaga saqlash mumkin.
+    </Callout>
   )
 }

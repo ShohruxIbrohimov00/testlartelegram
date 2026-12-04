@@ -102,6 +102,9 @@ func (s *Store) Flush() error {
 		for k := range keys {
 			kind, id, _ := strings.Cut(k, "\x00")
 			seq, v := s.docLocked(kind, id)
+			if _, skip := v.(skipDoc); skip {
+				continue // to'liq solishtirishda yoziladi
+			}
 			picked[k] = pending{seq, v}
 		}
 	}
@@ -166,6 +169,16 @@ func (s *Store) docLocked(kind, id string) (int64, any) {
 			c := *v
 			return 0, &c
 		}
+	case "subscription":
+		if v, ok := d.Subscriptions[id]; ok {
+			return 0, v.clone()
+		}
+	case "order":
+		if v, ok := d.Orders[id]; ok {
+			c := *v
+			c.GroupIDs = append([]string(nil), v.GroupIDs...)
+			return 0, &c
+		}
 	case "membership":
 		if v, ok := d.Memberships[id]; ok && len(v) > 0 {
 			c := make(map[string]MemberStatus, len(v))
@@ -192,6 +205,10 @@ func (s *Store) docLocked(kind, id string) (int64, any) {
 		s.wb.dirtyAll = true
 		s.wb.dmu.Unlock()
 		s.signalWriter()
+		return 0, skipDoc{}
 	}
 	return 0, nil
 }
+
+// skipDoc: touch qo'llab-quvvatlamaydigan tur — o'chirilgan deb hisoblanmasin
+type skipDoc struct{}

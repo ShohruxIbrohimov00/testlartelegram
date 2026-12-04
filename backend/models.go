@@ -35,6 +35,8 @@ type Group struct {
 	TgChatID int64  `json:"tgChatId,omitempty"`
 	// Bot guruhdan chiqarilgan bo'lsa true
 	Inactive bool `json:"inactive,omitempty"`
+	// Guruh bepul sinovni olgan (bir marta beriladi)
+	TrialUsed bool `json:"trialUsed,omitempty"`
 }
 
 type Test struct {
@@ -66,6 +68,8 @@ type Test struct {
 	Reminded bool `json:"reminded,omitempty"`
 	// Guruh o'zi tanlagan (/test_ishlaylik) musobaqa: o'qituvchisiz, o'zi boshlanadi va davom etadi
 	LiveAuto bool `json:"liveAuto,omitempty"`
+	// Obunaning oylik test limitidan hisoblangan (bir marta)
+	Charged bool `json:"charged,omitempty"`
 }
 
 // PracticeStat — o'quvchining kutubxona testidagi mashq natijalari
@@ -184,37 +188,6 @@ type HistoryItem struct {
 	Total   int    `json:"total"`
 	Rank    int    `json:"rank"`
 	Of      int    `json:"of"`
-}
-
-// Billing & Plans
-type PlanID string
-
-const (
-	PlanFree   PlanID = "free"
-	PlanPro    PlanID = "pro"
-	PlanCenter PlanID = "center"
-)
-
-type Plan struct {
-	ID       PlanID   `json:"id"`
-	Name     string   `json:"name"`
-	Price    int      `json:"price"`
-	Scans    int      `json:"scans"`
-	Groups   int      `json:"groups"`
-	Features []string `json:"features"`
-}
-
-type Payment struct {
-	ID     string `json:"id"`
-	Date   string `json:"date"`
-	Plan   string `json:"plan"`
-	Amount int    `json:"amount"`
-}
-
-type BillingData struct {
-	Plan     PlanID    `json:"plan"`
-	AiUsed   int       `json:"aiUsed"`
-	Payments []Payment `json:"payments"`
 }
 
 // Demo Telegram xabarlar logi

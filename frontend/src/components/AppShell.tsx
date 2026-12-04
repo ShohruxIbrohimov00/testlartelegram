@@ -14,7 +14,7 @@ import {
 import { cn } from "@/lib/utils"
 import { haptic } from "@/lib/telegram"
 import { useSession, type Role } from "@/store/session"
-import { planOf, useBilling } from "@/store/billing"
+import { currentPlan, daysLeft, useBilling } from "@/store/billing"
 import { Avatar } from "@/components/Avatar"
 import { Sheet } from "@/components/ui/modal"
 import { Tabs } from "@/components/ui/tabs"
@@ -34,7 +34,7 @@ const NAV: Record<Role, NavItem[]> = {
     { to: "/teacher", label: "Testlar", icon: ClipboardList, end: true },
     { to: "/teacher/groups", label: "Guruhlar", icon: Users },
     { to: "/teacher/rating", label: "Reyting", icon: Trophy },
-    { to: "/teacher/billing", label: "Tarif", icon: CreditCard },
+    { to: "/teacher/billing", label: "Obuna", icon: CreditCard },
   ],
   student: [
     { to: "/student", label: "Testlar", icon: ClipboardList, end: true },
@@ -49,11 +49,8 @@ const ROOTS = new Set(Object.values(NAV).flatMap((items) => items.map((i) => i.t
 function AccountSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { role, isMock, canTeach, setRole, studentName } = useSession()
   const navigate = useNavigate()
-  const plan = useBilling((s) => s.plan)
-  const used = useBilling((s) => s.aiUsed)
-  const plans = useBilling((s) => s.plans)
-  const current = plans.length ? planOf(plans, plan) : null
-  const left = current ? Math.max(0, current.scans - used) : 0
+  const view = useBilling((s) => s.view)
+  const current = currentPlan(view)
 
   const pick = (r: Role) => {
     if (r === role) return
@@ -90,8 +87,8 @@ function AccountSheet({ open, onClose }: { open: boolean; onClose: () => void })
             </div>
           </Section>
         )}
-        {role === "teacher" && current && (
-          <Section title="Tarif">
+        {role === "teacher" && view && (
+          <Section title="Obuna">
             <Row
               onClick={() => {
                 onClose()
@@ -103,12 +100,16 @@ function AccountSheet({ open, onClose }: { open: boolean; onClose: () => void })
                   <Sparkles size={19} />
                 </span>
               }
-              title={`${current.name} tarifi`}
+              title={current && view.active ? `${current.name} tarifi` : "Obuna yo'q"}
               subtitle={
-                <span className="flex items-center gap-2">
-                  <Progress value={(used / current.scans) * 100} className="h-1 w-16" />
-                  AI skaner: {left} ta qoldi
-                </span>
+                current && view.active && view.sub ? (
+                  <span className="flex items-center gap-2">
+                    <Progress value={(view.usedTests / current.tests) * 100} className="h-1 w-16" />
+                    {view.usedTests}/{current.tests} test · {daysLeft(view.sub.until)} kun qoldi
+                  </span>
+                ) : (
+                  "Guruhlarga test chiqarish uchun tarif tanlang"
+                )
               }
             />
           </Section>

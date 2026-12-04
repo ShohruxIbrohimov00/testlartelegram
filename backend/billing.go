@@ -1,5 +1,3 @@
-//go:build billing
-
 package main
 
 import (
@@ -85,6 +83,42 @@ type Subscription struct {
 }
 
 func (s *Subscription) Active(now int64) bool { return s != nil && s.Until > now }
+
+// clone: diskka yozish uchun nusxa (Usage xaritalari joyida o'zgaradi)
+func (s *Subscription) clone() *Subscription {
+	c := *s
+	c.GroupIDs = append([]string(nil), s.GroupIDs...)
+	c.Usage = make(map[string]int, len(s.Usage))
+	for k, v := range s.Usage {
+		c.Usage[k] = v
+	}
+	c.AiUsage = make(map[string]int, len(s.AiUsage))
+	for k, v := range s.AiUsage {
+		c.AiUsage[k] = v
+	}
+	return &c
+}
+
+// SubSummary: bootstrap'dagi qisqa holat (o'qituvchi bosh sahifasidagi ogohlantirish uchun)
+type SubSummary struct {
+	Plan      PlanID `json:"plan"`
+	Name      string `json:"name"`
+	Until     int64  `json:"until"`
+	Active    bool   `json:"active"`
+	UsedTests int    `json:"usedTests"`
+	Tests     int    `json:"tests"`
+	Groups    int    `json:"groups"`
+}
+
+func (st *Store) subSummaryLocked(ownerID string, now int64) *SubSummary {
+	sub := st.Data.Subscriptions[ownerID]
+	if sub == nil {
+		return nil
+	}
+	p, _ := GetPlan(sub.Plan)
+	return &SubSummary{Plan: sub.Plan, Name: p.Name, Until: sub.Until, Active: sub.Active(now),
+		UsedTests: sub.Usage[monthKey(now)], Tests: p.Tests, Groups: len(sub.GroupIDs)}
+}
 
 type OrderStatus string
 
@@ -207,6 +241,7 @@ func (st *Store) startTrialLocked(me Identity, groupID string, now int64) *Subsc
 			st.Data.Groups[i].TrialUsed = true
 		}
 	}
+	_ = st.save()
 	return sub
 }
 
@@ -260,6 +295,10 @@ func (st *Store) chargeTestLocked(me Identity, groupIDs []string, now int64, cha
 	}
 	return ""
 }
+
+// needsCharge: test guruhga chiqarilganmi (faol, rejalashtirilgan, yakunlangan yoki kutubxonada).
+// Kutubxonasiz qoralama — bepul.
+func needsCharge(t Test) bool { return t.Status != StatusDraft || t.Library }
 
 // activateOrderLocked: to'langan buyurtma obunani 30 kunga uzaytiradi
 func (st *Store) activateOrderLocked(o *Order, now int64) *Subscription {
