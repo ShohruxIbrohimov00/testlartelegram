@@ -175,3 +175,38 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Moslashtirish savolidagi iplar: bir-biridan aniq ajraladigan, ikkala mavzuda o'qiladigan ranglar */
+:root {
+  --thread-1: #2443d6;
+  --thread-2: #0b8f7f;
+  --thread-3: #d0530f;
+  --thread-4: #8a3ffc;
+  --thread-5: #d02670;
+  --thread-6: #8f6a00;
+  --thread-7: #1f7fc4;
+  --thread-8: #5a7d00;
+  --thread-9: #b8325a;
+  --thread-10: #6b5bd6;
+}
+:root[data-theme="dark"] {
+  --thread-1: #6f87ff;
+  --thread-2: #2fd0b8;
+  --thread-3: #ff8a4c;
+  --thread-4: #b48cff;
+  --thread-5: #ff6fae;
+  --thread-6: #e0b43a;
+  --thread-7: #5cb8ff;
+  --thread-8: #a6d63c;
+  --thread-9: #ff7a9e;
+  --thread-10: #a39aff;
+}
+
+/* Flesh-karta aylanishi */
+.flip-scene {
+  perspective: 1400px;
+}
+.flip-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}

@@ -1,6 +1,6 @@
 import type { SafeQuestion } from "./types"
 
-export const LETTERS = ["A", "B", "C", "D"]
+export const LETTERS = ["A", "B", "C", "D", "E", "F", "G", "H"]
 
 export function hashStr(s: string): number {
   let h = 2166136261
@@ -39,7 +39,7 @@ export interface ExamItem {
 
 /** Anti-cheat aralashtirish. SafeQuestion bilan ishlaydi (correct yo'q). */
 export function buildExam(qs: SafeQuestion[], seed: number, shuffle: boolean): ExamItem[] {
-  const base: ExamItem[] = qs.map((q) => ({ q, order: q.options.map((_, i) => i) }))
+  const base: ExamItem[] = qs.map((q) => ({ q, order: (q.options ?? []).map((_, i) => i) }))
   if (!shuffle) return base
   return seededShuffle(base, seed).map((it, i) => ({
     q: it.q,

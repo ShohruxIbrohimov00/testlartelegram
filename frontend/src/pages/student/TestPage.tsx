@@ -5,23 +5,27 @@ import {
   AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, Clock, Hourglass,
   Lock, Maximize2, Minus, Plus, SearchX,
 } from "lucide-react"
+import { AnswerArea, QuestionPrompt, ReviewCard, TypeBadge } from "@/components/question/QuestionView"
+import { PassageText } from "@/components/question/Passage"
+import { Flashcards } from "@/components/question/Flashcards"
+import { answeredParts, isAnswered, toSafe } from "@/lib/questions"
 import { Badge } from "@/components/ui/badge"
 import { Bubble } from "@/components/ui/bubble"
 import { Button } from "@/components/ui/button"
 import { Sheet } from "@/components/ui/modal"
 import { Spinner } from "@/components/ui/spinner"
 import { toast } from "@/components/ui/toast"
-import { Rich } from "@/components/Rich"
 import { ScoreRing } from "@/components/ScoreRing"
 import { StateScreen } from "@/components/StateScreen"
 import { RankMark } from "@/components/RatingList"
-import { useBack } from "@/components/Screen"
+import { Screen, useBack } from "@/components/Screen"
 import * as api from "@/lib/api"
 import type { ExamResponse as ApiExamResponse } from "@/lib/api"
 import { buildExam, fmtClock, hashStr, LETTERS, type ExamItem } from "@/lib/exam"
-import type { Question, ResultRow, SafeQuestion, SafeSheetInfo, SheetInfo, Test } from "@/lib/types"
+import type { Answer, Answers, Question, ResultRow, SafeQuestion, SafeSheetInfo, SheetInfo, Test } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { haptic } from "@/lib/telegram"
+import { useTests } from "@/store/tests"
 
 /* ======================= Kirish ======================= */
 export function TestPage() {
@@ -99,14 +103,32 @@ export function TestPage() {
       />
     )
 
+  if (state === "cards") return <CardsDeck resp={resp} />
+
   return <Exam resp={resp} />
+}
+
+/* ======================= Flesh-kartalar ======================= */
+function CardsDeck({ resp }: { resp: ApiExamResponse }) {
+  const cards = useMemo(
+    () => (resp.bank ?? []).map((q) => ({ id: q.id, front: q.text, back: q.back ?? "" })),
+    [resp.bank],
+  )
+  // O'qituvchi o'z to'plamini ko'rayotgan bo'lsa — o'z bo'limiga qaytadi
+  const mine = useTests((s) => s.tests.some((t) => t.id === resp.test.id && t.mine))
+  const back = mine ? "/teacher" : "/student"
+  return (
+    <Screen back={back} title={resp.test.title} subtitle={`${resp.test.subject} · ${cards.length} ta flesh-karta`}>
+      <Flashcards cards={cards} storageKey={`cards:${resp.test.id}`} />
+    </Screen>
+  )
 }
 
 /* ======================= Imtihon ======================= */
 function Exam({ resp }: { resp: ApiExamResponse }) {
   const test = resp.test
   const navigate = useNavigate()
-  const [submitted, setSubmitted] = useState<{ result: api.SubmitResponse; answers: Record<string, number> } | null>(null)
+  const [submitted, setSubmitted] = useState<{ result: api.SubmitResponse; answers: Answers } | null>(null)
 
   if (submitted) return <ResultView test={test} result={submitted.result} answers={submitted.answers} resp={resp} />
 
@@ -144,7 +166,7 @@ function Runner({
   onSubmitted,
 }: {
   resp: ApiExamResponse
-  onSubmitted: (r: api.SubmitResponse, answers: Record<string, number>) => void
+  onSubmitted: (r: api.SubmitResponse, answers: Answers) => void
 }) {
   const test = resp.test
   const reduce = useReducedMotion()
@@ -162,7 +184,7 @@ function Runner({
 
   // Mavjud session bo'lsa, shundan davom etamiz
   const session = resp.session
-  const [answers, setAnswers] = useState<Record<string, number>>(session?.answers ?? {})
+  const [answers, setAnswers] = useState<Answers>(session?.answers ?? {})
   const [left, setLeft] = useState(session?.left ?? 0)
   // Server soati bilan farq: telefon soati noto'g'ri bo'lsa ham taymer to'g'ri ishlaydi
   const [clockOffset] = useState(() => (resp.serverNow ? resp.serverNow - Date.now() : 0))
@@ -240,13 +262,12 @@ function Runner({
     if (remaining === 0 && !doneRef.current) finish()
   }, [remaining, finish])
 
-  const choose = useCallback(
-    (key: string, idx: number) => {
-      haptic.select()
+  const setAnswer = useCallback(
+    (key: string, a: Answer | undefined) => {
       setAnswers((prev) => {
         const next = { ...prev }
-        if (next[key] === idx) delete next[key]
-        else next[key] = idx
+        if (a === undefined) delete next[key]
+        else next[key] = a
         return next
       })
       saveProgress()
@@ -254,10 +275,23 @@ function Runner({
     [saveProgress],
   )
 
+  // Varaq rejimi va klaviatura: bitta variantni tanlash / bekor qilish
+  const choose = useCallback(
+    (key: string, idx: number) => {
+      haptic.select()
+      setAnswer(key, answersRef.current[key]?.c === idx ? undefined : { c: idx })
+    },
+    [setAnswer],
+  )
+
   const go = useCallback(
     (i: number) => {
-      setDir(i > cur ? 1 : -1)
-      setCur(Math.max(0, Math.min(items.length - 1, i)))
+      const next = Math.max(0, Math.min(items.length - 1, i))
+      if (next === cur) return
+      setDir(next > cur ? 1 : -1)
+      setCur(next)
+      // uzun savoldan (matn) keyin yangi savol tepadan boshlansin
+      window.scrollTo({ top: 0 })
     },
     [cur, items.length],
   )
@@ -273,16 +307,25 @@ function Runner({
       else if (e.key === "ArrowLeft") go(cur - 1)
       else {
         const k = e.key.toLowerCase()
-        const pos = "abcd".indexOf(k) >= 0 ? "abcd".indexOf(k) : "1234".indexOf(k)
+        const pos = "abcdefgh".indexOf(k) >= 0 ? "abcdefgh".indexOf(k) : "12345678".indexOf(k)
         const it = items[cur]
-        if (pos >= 0 && it && pos < it.order.length) choose(it.q.id, it.order[pos])
+        if (pos < 0 || !it || pos >= it.order.length) return
+        const orig = it.order[pos]
+        if (it.q.type === "single") choose(it.q.id, orig)
+        else if (it.q.type === "multi") {
+          haptic.select()
+          const m = answersRef.current[it.q.id]?.m ?? []
+          const next = m.includes(orig) ? m.filter((x) => x !== orig) : [...m, orig].sort((a, b) => a - b)
+          setAnswer(it.q.id, next.length ? { m: next } : undefined)
+        }
       }
     }
     window.addEventListener("keydown", h)
     return () => window.removeEventListener("keydown", h)
-  }, [test.mode, items, cur, confirm, choose, go])
+  }, [test.mode, items, cur, confirm, choose, setAnswer, go])
 
-  const answered = Object.keys(answers).length
+  const answered =
+    test.mode === "questions" ? items.filter((it) => isAnswered(it.q, answers[it.q.id])).length : Object.keys(answers).length
   const unanswered = Math.max(0, total - answered)
   const low = remaining < 60
   const warnTime = remaining < 300
@@ -350,7 +393,7 @@ function Runner({
       {unanswered > 0 && test.mode === "questions" && (
         <div className="flex flex-wrap gap-1.5 pb-2">
           {items.map((it, i) =>
-            answers[it.q.id] === undefined ? (
+            !isAnswered(it.q, answers[it.q.id]) ? (
               <button
                 key={it.q.id}
                 type="button"
@@ -393,7 +436,7 @@ function Runner({
           <div className="overflow-hidden rounded-card bg-card shadow-card">
             {Array.from({ length: total }, (_, i) => {
               const key = String(i)
-              const val = answers[key]
+              const val = answers[key]?.c
               return (
                 <div
                   key={key}
@@ -453,22 +496,26 @@ function Runner({
   /* ---------- Savollar rejimi ---------- */
   const item = items[cur]
   const isLast = cur === items.length - 1
+  const wide = item?.q.type === "passage"
+  const width = wide ? "max-w-[640px] lg:max-w-[1120px]" : "max-w-[640px]"
 
   return (
     <div className="min-h-dvh bg-paper pb-32">
       {header}
-      <div className="mx-auto max-w-[640px] space-y-4 px-4 pt-3">
+      <div className={cn("mx-auto space-y-4 px-4 pt-3", width)}>
         {warn}
 
         {/* Savollar xaritasi — varaqdagi raqamlar */}
         <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 py-1">
           {items.map((it, i) => {
-            const done = answers[it.q.id] !== undefined
+            const [got, all] = answeredParts(it.q, answers[it.q.id])
+            const done = got > 0 && got >= all
+            const part = got > 0 && got < all
             return (
               <button
                 key={it.q.id}
                 type="button"
-                aria-label={`${i + 1}-savol${done ? ", belgilangan" : ""}`}
+                aria-label={`${i + 1}-savol${done ? ", javob berilgan" : part ? `, ${got}/${all} qismi` : ""}`}
                 aria-current={i === cur}
                 onClick={() => {
                   haptic.select()
@@ -480,7 +527,9 @@ function Runner({
                     ? "bg-ink text-paper"
                     : done
                       ? "bg-pen-soft text-pen"
-                      : "bg-card text-hint shadow-card",
+                      : part
+                        ? "bg-card text-pen shadow-card ring-2 ring-inset ring-pen/35"
+                        : "bg-card text-hint shadow-card",
                 )}
               >
                 {i + 1}
@@ -496,45 +545,37 @@ function Runner({
               custom={dir}
               initial={reduce ? { opacity: 0 } : { opacity: 0, x: dir * 28 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={reduce ? { opacity: 0 } : { opacity: 0, x: dir * -28 }}
+              // chiqib ketayotgan savolga tasodifan bosilmasin
+              exit={reduce ? { opacity: 0, pointerEvents: "none" } : { opacity: 0, x: dir * -28, pointerEvents: "none" }}
               transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
               className="space-y-5"
             >
-              <div className="px-1">
-                <p className="tabular text-[13px] font-semibold text-hint">
+              <div className="space-y-2 px-1">
+                <p className="tabular flex flex-wrap items-center gap-2 text-[13px] font-semibold text-hint">
                   {cur + 1}-savol, {items.length} tadan
+                  <TypeBadge type={item.q.type} />
+                  {item.q.points > 1 && <span className="font-medium">· {item.q.points} ball</span>}
                 </p>
-                <Rich className="mt-2 text-[21px] font-semibold leading-snug tracking-[-0.015em]">{item.q.text}</Rich>
+                <QuestionPrompt q={item.q} className={wide ? "text-[18px]" : undefined} />
               </div>
-
-              <div role="radiogroup" className="space-y-2.5">
-                {item.order.map((orig, pos) => {
-                  const selected = answers[item.q.id] === orig
-                  return (
-                    <button
-                      key={orig}
-                      type="button"
-                      role="radio"
-                      aria-checked={selected}
-                      onClick={() => choose(item.q.id, orig)}
-                      className={cn(
-                        "flex w-full items-center gap-3.5 rounded-[22px] border-2 bg-card p-3.5 pr-4 text-left shadow-card transition-[border-color,transform] active:scale-[0.985]",
-                        selected ? "border-pen" : "border-transparent hover:border-hint/20",
-                      )}
-                    >
-                      <Bubble letter={LETTERS[pos]} state={selected ? "filled" : "idle"} size={40} />
-                      <Rich className="min-w-0 flex-1 text-[17px] leading-snug">{item.q.options[orig]}</Rich>
-                    </button>
-                  )
-                })}
+              <div className={cn(wide && "grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start lg:gap-6")}>
+                {wide && <PassageText text={item.q.passage ?? ""} wide />}
+                <AnswerArea
+                  q={item.q}
+                  order={item.order}
+                  value={answers[item.q.id]}
+                  onChange={(a) => setAnswer(item.q.id, a)}
+                />
               </div>
             </motion.section>
           )}
         </AnimatePresence>
 
-        <p className="hidden text-center text-[13px] text-hint sm:block">
-          Klaviatura: ← → savollar, A–D yoki 1–4 javob
-        </p>
+        {(item?.q.type === "single" || item?.q.type === "multi") && (
+          <p className="hidden text-center text-[13px] text-hint sm:block">
+            Klaviatura: ← → savollar, A–{"ABCDEFGH"[Math.max(0, (item.q.options?.length ?? 4) - 1)]} yoki 1–{item.q.options?.length ?? 4} javob
+          </p>
+        )}
       </div>
 
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/90 backdrop-blur-xl">
@@ -573,7 +614,7 @@ function ResultView({
 }: {
   test: Test
   result: api.SubmitResponse
-  answers: Record<string, number>
+  answers: Answers
   resp: ApiExamResponse
 }) {
   const navigate = useNavigate()
@@ -597,7 +638,7 @@ function ResultView({
           </div>
           <h1 className="mt-4 text-[26px] font-bold leading-tight tracking-[-0.03em]">{verdict}</h1>
           <p className="tabular mt-1 text-[15px] text-hint">
-            {result.correct} ta to'g'ri, {result.total} tadan · {fmtClock(result.seconds)}
+            {result.correct} / {result.total} ball · {fmtClock(result.seconds)}
           </p>
           <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
             {result.of > 0 && (
@@ -640,51 +681,16 @@ function ResultView({
         ) : bank ? (
           <section className="space-y-3">
             <h2 className="px-1 text-[13px] font-semibold text-hint">Javoblar tahlili</h2>
-            {bank.map((q, i) => {
-              const mine = answers[q.id]
-              const ok = mine === q.correct
-              return (
-                <article key={q.id} className="space-y-3 rounded-card bg-card p-4 shadow-card">
-                  <div className="flex items-center justify-between">
-                    <span className="tabular text-[13px] font-semibold text-hint">{i + 1}-savol</span>
-                    {mine === undefined ? (
-                      <Badge>Belgilanmagan</Badge>
-                    ) : ok ? (
-                      <Badge tone="success">To'g'ri</Badge>
-                    ) : (
-                      <Badge tone="danger">Xato</Badge>
-                    )}
-                  </div>
-                  <Rich className="text-[17px] font-semibold leading-snug">{q.text}</Rich>
-                  <div className="space-y-1.5">
-                    {q.options.map((opt, oi) => {
-                      const state = oi === q.correct ? "correct" : oi === mine ? "wrong" : "idle"
-                      return (
-                        <div
-                          key={oi}
-                          className={cn(
-                            "flex items-center gap-3 rounded-2xl px-2.5 py-2",
-                            state === "correct" && "bg-success/8",
-                            state === "wrong" && "bg-danger/6",
-                          )}
-                        >
-                          <Bubble letter={LETTERS[oi]} state={state} size={32} />
-                          <Rich className={cn("min-w-0 flex-1", state === "idle" && "text-hint")}>{opt}</Rich>
-                          {oi === mine && <span className="shrink-0 text-xs font-medium text-hint">siz</span>}
-                        </div>
-                      )
-                    })}
-                  </div>
-                </article>
-              )
-            })}
+            {bank.map((q, i) => (
+              <ReviewCard key={q.id} q={q} index={i} answer={answers[q.id]} safe={toSafe(q)} />
+            ))}
           </section>
         ) : sheet ? (
           <section className="space-y-2">
             <h2 className="px-1 text-[13px] font-semibold text-hint">Javoblar tahlili</h2>
             <div className="overflow-hidden rounded-card bg-card shadow-card">
               {sheet.keys.map((k, i) => {
-                const mine = answers[String(i)]
+                const mine = answers[String(i)]?.c
                 return (
                   <div key={i} className="flex items-center justify-between gap-3 border-b border-line px-4 py-2 last:border-0">
                     <span className="tabular w-8 text-[17px] font-bold">{i + 1}</span>

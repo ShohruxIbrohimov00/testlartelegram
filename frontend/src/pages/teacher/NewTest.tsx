@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { Link, useNavigate } from "react-router-dom"
-import { ClipboardPaste, FileImage, FileText, ScanLine, Sparkles, UploadCloud, X } from "lucide-react"
+import { ClipboardPaste, FileImage, FileText, Layers, PencilRuler, ScanLine, Sparkles, UploadCloud, X } from "lucide-react"
+import { TypePicker } from "@/components/question/QuestionEditor"
+import { emptyQuestion, newId } from "@/lib/questions"
+import type { Question } from "@/lib/types"
 import { Screen } from "@/components/Screen"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Callout } from "@/components/ui/feedback"
 import { Field, Input } from "@/components/ui/input"
 import { Progress } from "@/components/ui/progress"
-import { ChoiceChips, Tabs } from "@/components/ui/tabs"
+import { ChipTabs, ChoiceChips } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import { toast } from "@/components/ui/toast"
 import * as api from "@/lib/api"
@@ -19,11 +22,11 @@ import { planOf, useBilling } from "@/store/billing"
 import { useDraft } from "@/store/draft"
 import { useTests } from "@/store/tests"
 
-type Tab = "ai" | "sheet" | "paste"
+type Tab = "manual" | "ai" | "sheet" | "paste" | "cards"
 
 export function NewTest() {
   const draft = useDraft()
-  const [tab, setTab] = useState<Tab>("ai")
+  const [tab, setTab] = useState<Tab>("manual")
   const subjects = useTests((s) => s.subjects)
 
   return (
@@ -43,15 +46,19 @@ export function NewTest() {
 
       <div className="space-y-3">
         <h2 className="px-1 text-[13px] font-semibold text-hint">Savollar qayerdan olinadi?</h2>
-        <Tabs
+        <ChipTabs
           value={tab}
           onChange={setTab}
           items={[
+            { value: "manual", label: "Qo'lda", icon: <PencilRuler size={15} /> },
             { value: "ai", label: "Fayldan", icon: <Sparkles size={15} /> },
-            { value: "sheet", label: "Varaq", icon: <FileImage size={15} /> },
             { value: "paste", label: "Matndan", icon: <ClipboardPaste size={15} /> },
+            { value: "sheet", label: "Varaq", icon: <FileImage size={15} /> },
+            { value: "cards", label: "Flesh-kartalar", icon: <Layers size={15} /> },
           ]}
         />
+        {tab === "manual" && <ManualPanel />}
+        {tab === "cards" && <CardsPanel />}
         {tab === "ai" && <AiPanel />}
         {tab === "sheet" && <SheetPanel />}
         {tab === "paste" && <PastePanel />}
@@ -439,6 +446,70 @@ function PastePanel() {
       >
         Savollarga aylantirish
       </Button>
+    </Panel>
+  )
+}
+
+function ManualPanel() {
+  const draft = useDraft()
+  const navigate = useNavigate()
+  return (
+    <Panel
+      title="Qo'lda yaratish"
+      text="Birinchi savol turini tanlang. Keyin har bir savolga boshqa tur berish mumkin: bitta yoki bir nechta javob, yozma, to'ldirish, matn, juftlik."
+    >
+      <TypePicker
+        onPick={(t) => {
+          draft.set({ mode: "questions", questions: [emptyQuestion(t)], title: draft.title || "Yangi test" })
+          navigate("/teacher/edit")
+        }}
+      />
+    </Panel>
+  )
+}
+
+/** "so'z — tarjima" qatorlarini kartalarga aylantiradi */
+function parseCards(text: string): Question[] {
+  return text
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .map((l) => {
+      const m = /^(.+?)\s*(?:\t|—|–| - |=|:)\s*(.+)$/.exec(l)
+      return m ? { id: newId("c"), type: "card" as const, text: m[1].trim(), back: m[2].trim(), correct: -1 } : null
+    })
+    .filter((x): x is NonNullable<typeof x> => !!x)
+}
+
+function CardsPanel() {
+  const draft = useDraft()
+  const navigate = useNavigate()
+  const [text, setText] = useState("")
+  const cards = parseCards(text)
+  const go = (qs: Question[]) => {
+    draft.set({ mode: "cards", questions: qs, title: draft.title || "Flesh-kartalar" })
+    navigate("/teacher/edit")
+  }
+  return (
+    <Panel
+      title="Flesh-kartalar"
+      text="So'z yodlash, ta'riflar, formulalar uchun. O'quvchi kartani aylantirib o'zini tekshiradi. Baholanmaydi va serverni yuklamaydi."
+    >
+      <Textarea
+        className="min-h-40 font-mono text-[15px]"
+        placeholder={"apple — olma\nbook — kitob\nriver — daryo"}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+      />
+      <p className="text-xs text-hint">Har qatorda: old tomoni — orqa tomoni. Ajratuvchi: tire, "=", ":" yoki Tab (Excel'dan nusxa).</p>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <Button size="lg" className="flex-1" disabled={cards.length === 0} onClick={() => go(cards)}>
+          {cards.length ? `${cards.length} ta kartani tekshirish` : "Kartalar topilmadi"}
+        </Button>
+        <Button size="lg" variant="quiet" className="sm:w-auto" onClick={() => go([emptyQuestion("card")])}>
+          Bo'shdan boshlash
+        </Button>
+      </div>
     </Panel>
   )
 }

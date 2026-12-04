@@ -232,7 +232,10 @@ func validateNewTest(t *Test, bank []Question, sheet *SheetInfo, now int64) stri
 	if len(t.GroupIDs) == 0 {
 		return "Kamida bitta guruh tanlang"
 	}
-	if t.DurationMin < 1 || t.DurationMin > 600 {
+	if t.Mode == ModeCards {
+		t.DurationMin = 0 // kartalar vaqt bilan cheklanmaydi
+		t.AntiCheat = false
+	} else if t.DurationMin < 1 || t.DurationMin > 600 {
 		return "Davomiylik 1–600 daqiqa bo'lishi kerak"
 	}
 	switch t.Status {
@@ -245,14 +248,29 @@ func validateNewTest(t *Test, bank []Question, sheet *SheetInfo, now int64) stri
 		return "Noto'g'ri holat"
 	}
 	switch t.Mode {
-	case ModeQuestions:
-		for i, q := range bank {
-			if strings.TrimSpace(q.Text) == "" || len(q.Options) < 2 || len(q.Options) > 6 || q.Correct < 0 || q.Correct >= len(q.Options) {
-				return fmt.Sprintf("%d-savol noto'g'ri to'ldirilgan", i+1)
+	case ModeQuestions, ModeCards:
+		what := "savol"
+		if t.Mode == ModeCards {
+			what = "karta"
+		}
+		if len(bank) > 300 {
+			return what + "lar 300 tadan oshmasin"
+		}
+		ids := map[string]bool{}
+		for i := range bank {
+			if msg := NormalizeQuestion(&bank[i], t.Mode == ModeCards); msg != "" {
+				return fmt.Sprintf("%d-%s: %s", i+1, what, msg)
 			}
+			if bank[i].ID == "" || ids[bank[i].ID] || len(bank[i].ID) > 64 {
+				bank[i].ID = fmt.Sprintf("q%d", i+1)
+				for ids[bank[i].ID] {
+					bank[i].ID += "x"
+				}
+			}
+			ids[bank[i].ID] = true
 		}
 		if t.Status != StatusDraft && len(bank) == 0 {
-			return "Savollar yo'q"
+			return what + "lar yo'q"
 		}
 		t.Questions = len(bank)
 	case ModeSheet:
@@ -348,7 +366,7 @@ func (s *Server) handleCreateTest(w http.ResponseWriter, r *http.Request) {
 	}
 
 	s.store.Data.Tests = append([]Test{t}, s.store.Data.Tests...)
-	if t.Mode == ModeQuestions && len(req.Bank) > 0 {
+	if (t.Mode == ModeQuestions || t.Mode == ModeCards) && len(req.Bank) > 0 {
 		s.store.Data.Banks[t.ID] = req.Bank
 	}
 	if t.Mode == ModeSheet && req.Sheet != nil {
@@ -478,7 +496,16 @@ func (s *Server) handleGetExam(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	switch s.roleIn(me, t.GroupIDs) {
+	role := s.roleIn(me, t.GroupIDs)
+	// Flesh-kartalar: sessiya yo'q, hamma narsa brauzerda. O'qituvchi ham ko'ra oladi.
+	if t.Mode == ModeCards && (role == MemberAdmin || (role == MemberMember && t.Status != StatusDraft && t.Status != StatusScheduled)) {
+		s.store.mu.RLock()
+		bank := s.store.GetBank(t.ID, t.Questions)
+		s.store.mu.RUnlock()
+		writeJSON(w, http.StatusOK, map[string]any{"state": "cards", "test": t, "bank": bank})
+		return
+	}
+	switch role {
 	case MemberNone:
 		writeJSON(w, http.StatusOK, map[string]any{"state": "notmember", "test": t})
 		return
@@ -506,7 +533,7 @@ func (s *Server) handleGetExam(w http.ResponseWriter, r *http.Request) {
 
 	// Birinchi ochilishda sessiya ochiladi: vaqtni SERVER hisoblaydi
 	if sess == nil {
-		sess = &ExamSession{TestID: t.ID, StudentID: me.StudentID, StartedAt: now, Answers: map[string]int{}}
+		sess = &ExamSession{TestID: t.ID, StudentID: me.StudentID, StartedAt: now, Answers: map[string]Answer{}}
 		s.store.Data.Sessions[key] = sess
 		_ = s.store.save()
 	}
@@ -522,7 +549,7 @@ func (s *Server) handleGetExam(w http.ResponseWriter, r *http.Request) {
 		bank := s.store.GetBank(t.ID, t.Questions)
 		safe := make([]SafeQuestion, len(bank))
 		for i, q := range bank {
-			safe[i] = SafeQuestion{ID: q.ID, Text: q.Text, Options: q.Options}
+			safe[i] = q.Safe()
 		}
 		resp["safeBank"] = safe
 		// To'g'ri javoblar faqat test yopilgandan keyin
@@ -540,19 +567,21 @@ func (s *Server) handleGetExam(w http.ResponseWriter, r *http.Request) {
 }
 
 // sanitizeAnswers faqat mavjud savollar va to'g'ri variant indekslarini qoldiradi. store.mu ushlab turilganda.
-func (s *Server) sanitizeAnswers(t Test, in map[string]int) map[string]int {
-	out := map[string]int{}
+func (s *Server) sanitizeAnswers(t Test, in map[string]Answer) map[string]Answer {
+	out := map[string]Answer{}
 	if t.Mode == ModeQuestions {
 		for _, q := range s.store.GetBank(t.ID, t.Questions) {
-			if v, ok := in[q.ID]; ok && v >= 0 && v < len(q.Options) {
-				out[q.ID] = v
+			if v, ok := in[q.ID]; ok {
+				if clean, ok := SanitizeAnswer(q, v); ok {
+					out[q.ID] = clean
+				}
 			}
 		}
-	} else {
+	} else if t.Mode == ModeSheet {
 		n := len(s.store.Data.Sheets[t.ID].Keys)
 		for k, v := range in {
-			if i, err := strconv.Atoi(k); err == nil && i >= 0 && i < n && v >= 0 && v <= 3 {
-				out[strconv.Itoa(i)] = v
+			if i, err := strconv.Atoi(k); err == nil && i >= 0 && i < n && v.C != nil && *v.C >= 0 && *v.C <= 3 {
+				out[strconv.Itoa(i)] = Answer{C: intp(*v.C)}
 			}
 		}
 	}
@@ -582,9 +611,13 @@ func (s *Server) handleExamProgress(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusForbidden, "Bu test sizning guruhingiz uchun emas")
 		return
 	}
+	if t.Mode == ModeCards {
+		writeErr(w, http.StatusBadRequest, "Flesh-kartalar topshirilmaydi")
+		return
+	}
 	var req struct {
-		Answers map[string]int `json:"answers"`
-		Left    int            `json:"left"`
+		Answers map[string]Answer `json:"answers"`
+		Left    int               `json:"left"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeErr(w, http.StatusBadRequest, "Noto'g'ri format")
@@ -601,7 +634,7 @@ func (s *Server) handleExamProgress(w http.ResponseWriter, r *http.Request) {
 	key := t.ID + ":" + me.StudentID
 	sess := s.store.Data.Sessions[key]
 	if sess == nil {
-		sess = &ExamSession{TestID: t.ID, StudentID: me.StudentID, StartedAt: now, Answers: map[string]int{}}
+		sess = &ExamSession{TestID: t.ID, StudentID: me.StudentID, StartedAt: now, Answers: map[string]Answer{}}
 		s.store.Data.Sessions[key] = sess
 	}
 	if sess.Finished {
@@ -630,9 +663,13 @@ func (s *Server) handleExamSubmit(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusForbidden, "Bu test sizning guruhingiz uchun emas")
 		return
 	}
+	if t.Mode == ModeCards {
+		writeErr(w, http.StatusBadRequest, "Flesh-kartalar topshirilmaydi")
+		return
+	}
 	var req struct {
-		Answers map[string]int `json:"answers"`
-		Left    int            `json:"left"`
+		Answers map[string]Answer `json:"answers"`
+		Left    int               `json:"left"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeErr(w, http.StatusBadRequest, "Noto'g'ri JSON")
@@ -676,18 +713,20 @@ func (s *Server) handleExamSubmit(w http.ResponseWriter, r *http.Request) {
 		bank := s.store.GetBank(test.ID, test.Questions)
 		total = len(bank)
 		boolAnswers = make([]bool, total)
+		total = 0
 		for i, q := range bank {
-			if v, ok := answers[q.ID]; ok && v == q.Correct {
-				correct++
-				boolAnswers[i] = true
-			}
+			v, has := answers[q.ID]
+			got, max := Grade(q, v, has), q.Points()
+			correct += got
+			total += max
+			boolAnswers[i] = max > 0 && got == max
 		}
 	} else {
 		keys := s.store.Data.Sheets[test.ID].Keys
 		total = len(keys)
 		boolAnswers = make([]bool, total)
 		for i, k := range keys {
-			if v, ok := answers[strconv.Itoa(i)]; ok && v == k {
+			if v, ok := answers[strconv.Itoa(i)]; ok && v.C != nil && *v.C == k {
 				correct++
 				boolAnswers[i] = true
 			}

@@ -1,3 +1,4 @@
+import type { Question } from "@/lib/types"
 import { useDraft } from "@/store/draft"
 import { useTests } from "@/store/tests"
 
@@ -29,8 +30,8 @@ export function openInEditor(id: string, copy: boolean): string {
   useDraft.getState().set({
     title,
     subject: t.subject,
-    mode: "questions",
-    questions: bank.map((q, i) => ({ ...q, id: `c${stamp}${i}`, options: [...q.options] })),
+    mode: t.mode === "cards" ? "cards" : "questions",
+    questions: bank.map((q, i) => ({ ...(structuredClone(q) as Question), id: `c${stamp}${i}` })),
     sheetImage: "",
     sheetKeys: [],
     sheetCount: 20,

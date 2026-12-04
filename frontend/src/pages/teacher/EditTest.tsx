@@ -1,52 +1,43 @@
+import { useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { ArrowRight, Minus, Plus, Trash2 } from "lucide-react"
+import { ArrowRight, Minus, Plus } from "lucide-react"
 import { Screen } from "@/components/Screen"
-import { Rich } from "@/components/Rich"
 import { Badge } from "@/components/ui/badge"
 import { Bubble } from "@/components/ui/bubble"
 import { Button } from "@/components/ui/button"
 import { Field, Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
+import { Sheet } from "@/components/ui/modal"
+import { QuestionEditor, TypePicker } from "@/components/question/QuestionEditor"
 import { LETTERS } from "@/lib/exam"
-import type { Question } from "@/lib/types"
+import { emptyQuestion, finalizeQuestion, questionProblem } from "@/lib/questions"
+import type { Question, QType } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { haptic } from "@/lib/telegram"
 import { useDraft } from "@/store/draft"
-
-const pad4 = (o: string[]) => Array.from({ length: 4 }, (_, k) => o[k] ?? "")
-
-function finalize(q: Question): Question {
-  const o = [...q.options]
-  while (o.length > 2 && !o[o.length - 1].trim()) o.pop()
-  return { ...q, text: q.text.trim(), options: o.map((s) => s.trim()) }
-}
-
-function qValid(q: Question) {
-  const f = finalize(q)
-  return f.text.length > 0 && f.options.length >= 2 && f.options.every(Boolean) && f.correct >= 0 && f.correct < f.options.length
-}
 
 export function EditTest() {
   const navigate = useNavigate()
   const draft = useDraft()
   const isSheet = draft.mode === "sheet"
 
-  const upd = (i: number, patch: Partial<Question>) =>
-    draft.set({ questions: draft.questions.map((q, k) => (k === i ? { ...q, ...patch } : q)) })
+  const isCards = draft.mode === "cards"
+  const [picker, setPicker] = useState(false)
+  const unit = isCards ? "karta" : "savol"
 
-  const setOpt = (i: number, j: number, val: string) => {
-    const opts = pad4(draft.questions[i].options)
-    opts[j] = val
-    upd(i, { options: opts })
+  const upd = (i: number, q: Question) => draft.set({ questions: draft.questions.map((x, k) => (k === i ? q : x)) })
+  const move = (i: number, d: -1 | 1) => {
+    const j = i + d
+    if (j < 0 || j >= draft.questions.length) return
+    const qs = [...draft.questions]
+    ;[qs[i], qs[j]] = [qs[j], qs[i]]
+    draft.set({ questions: qs })
   }
-
-  const addQuestion = () =>
-    draft.set({
-      questions: [
-        ...draft.questions,
-        { id: `n${Date.now().toString(36)}${draft.questions.length}`, text: "", options: ["", "", "", ""], correct: -1 },
-      ],
-    })
+  const add = (t: QType) => {
+    setPicker(false)
+    draft.set({ questions: [...draft.questions, emptyQuestion(t)] })
+    // yangi savolga aylantirib boramiz
+    setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" }), 60)
+  }
 
   const setCount = (n: number) => {
     const c = Math.max(1, Math.min(200, n))
@@ -55,10 +46,10 @@ export function EditTest() {
 
   const invalid = isSheet
     ? draft.sheetKeys.filter((k) => k < 0).length
-    : draft.questions.filter((q) => !qValid(q)).length || (draft.questions.length === 0 ? 1 : 0)
+    : draft.questions.filter((q) => questionProblem(q)).length || (draft.questions.length === 0 ? 1 : 0)
 
   const next = () => {
-    if (!isSheet) draft.set({ questions: draft.questions.map(finalize) })
+    if (!isSheet) draft.set({ questions: draft.questions.map(finalizeQuestion) })
     navigate("/teacher/launch")
   }
 
@@ -66,12 +57,18 @@ export function EditTest() {
     <Screen
       back="/teacher/new"
       title="Tekshirish"
-      subtitle={isSheet ? "Varaq va kalitlarni ko'zdan kechiring." : "Savollarni ko'zdan kechiring, kerak joyini tuzating."}
+      subtitle={
+        isSheet
+          ? "Varaq va kalitlarni ko'zdan kechiring."
+          : isCards
+            ? "Kartalarning old va orqa tomonini yozing."
+            : "Savollarni ko'zdan kechiring, turini tanlang, kerak joyini tuzating."
+      }
       bottom={
         <>
           {invalid > 0 && (
             <p className="text-center text-[13px] font-medium text-warning">
-              {invalid} ta {isSheet ? "kalit" : "savol"} to'ldirilmagan
+              {invalid} ta {isSheet ? "kalit" : unit} to'ldirilmagan
             </p>
           )}
           <Button size="lg" disabled={invalid > 0} onClick={next}>
@@ -86,7 +83,8 @@ export function EditTest() {
         </Field>
         <div className="flex flex-wrap gap-1.5">
           <Badge tone="primary">{draft.subject}</Badge>
-          <Badge>{isSheet ? `${draft.sheetCount} ta kalit` : `${draft.questions.length} ta savol`}</Badge>
+          <Badge>{isSheet ? `${draft.sheetCount} ta kalit` : `${draft.questions.length} ta ${unit}`}</Badge>
+          {isCards && <Badge tone="success">Flesh-kartalar</Badge>}
         </div>
       </div>
 
@@ -141,72 +139,23 @@ export function EditTest() {
         </>
       ) : (
         <>
-          {draft.questions.map((q, i) => {
-            const opts = pad4(q.options)
-            const ok = qValid(q)
-            return (
-              <article
-                key={q.id}
-                className={cn("space-y-3 rounded-card bg-card p-4 shadow-card", !ok && "ring-2 ring-warning/50")}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-[13px] font-semibold text-hint">
-                    {i + 1}-savol
-                    {!ok && <span className="ml-2 text-warning">to'ldirilmagan</span>}
-                  </span>
-                  <Button
-                    size="icon-sm"
-                    variant="danger-soft"
-                    aria-label={`${i + 1}-savolni o'chirish`}
-                    onClick={() => draft.set({ questions: draft.questions.filter((_, k) => k !== i) })}
-                  >
-                    <Trash2 size={15} />
-                  </Button>
-                </div>
-                <Textarea
-                  className="min-h-20"
-                  placeholder="Savol matni. Formula: $x^2 + 1$"
-                  value={q.text}
-                  onChange={(e) => upd(i, { text: e.target.value })}
-                />
-                {q.text.includes("$") && (
-                  <div className="rounded-2xl border border-line px-4 py-3">
-                    <Rich>{q.text}</Rich>
-                  </div>
-                )}
-                <div className="space-y-2">
-                  {opts.map((o, j) => (
-                    <div key={j} className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          haptic.select()
-                          upd(i, { correct: j })
-                        }}
-                        aria-label={`${LETTERS[j]} — to'g'ri javob`}
-                        aria-pressed={q.correct === j}
-                        className="rounded-full active:scale-90"
-                      >
-                        <Bubble letter={LETTERS[j]} state={q.correct === j ? "correct" : "idle"} size={40} />
-                      </button>
-                      <Input
-                        className="h-11"
-                        value={o}
-                        placeholder={`${LETTERS[j]} variant`}
-                        onChange={(e) => setOpt(i, j, e.target.value)}
-                      />
-                    </div>
-                  ))}
-                </div>
-                {q.correct < 0 && (
-                  <p className="text-[13px] text-warning">To'g'ri javobni belgilash uchun harfni bosing.</p>
-                )}
-              </article>
-            )
-          })}
-          <Button size="lg" variant="secondary" onClick={addQuestion}>
-            <Plus size={18} /> Savol qo'shish
+          {draft.questions.map((q, i) => (
+            <QuestionEditor
+              key={q.id}
+              q={q}
+              index={i}
+              total={draft.questions.length}
+              onChange={(nq) => upd(i, nq)}
+              onMove={(d) => move(i, d)}
+              onRemove={() => draft.set({ questions: draft.questions.filter((_, k) => k !== i) })}
+            />
+          ))}
+          <Button size="lg" variant="secondary" onClick={() => (isCards ? add("card") : setPicker(true))}>
+            <Plus size={18} /> {isCards ? "Karta qo'shish" : "Savol qo'shish"}
           </Button>
+          <Sheet open={picker} onClose={() => setPicker(false)} title="Savol turi" description="Keyin ham o'zgartirish mumkin.">
+            <TypePicker onPick={add} />
+          </Sheet>
         </>
       )}
     </Screen>

@@ -28,6 +28,7 @@ export function Launch() {
   const bot = useTests((s) => s.botUsername)
 
   const isSheet = draft.mode === "sheet"
+  const isCards = draft.mode === "cards"
   const qCount = isSheet ? draft.sheetKeys.length : draft.questions.length
 
   const [selected, setSelected] = useState<string[]>([])
@@ -72,7 +73,7 @@ export function Launch() {
     submitted: 0,
     total: totalStudents,
     mode: draft.mode,
-    antiCheat: isSheet ? false : antiCheat,
+    antiCheat: isSheet || isCards ? false : antiCheat,
   })
 
   const payload = () => ({
@@ -126,7 +127,7 @@ export function Launch() {
     <Screen
       back="/teacher/edit"
       title="Boshlash"
-      subtitle={`${draft.title || "Nomsiz test"} · ${qCount} ta savol`}
+      subtitle={`${draft.title || "Nomsiz test"} · ${qCount} ta ${isCards ? "karta" : "savol"}`}
       bottom={
         <div className="flex gap-2">
           <Button
@@ -143,7 +144,7 @@ export function Launch() {
           <Button size="lg" className="flex-1" disabled={!canStart} loading={loading === "start"} onClick={start}>
             {when === "now" ? (
               <>
-                <Rocket size={19} /> Testni boshlash
+                <Rocket size={19} /> {isCards ? "Guruhga yuborish" : "Testni boshlash"}
               </>
             ) : (
               <>
@@ -217,6 +218,7 @@ export function Launch() {
         </div>
       </Section>
 
+      {!isCards && (
       <Section title="Qancha vaqt?" footer={`Test ${closes} da hamma uchun bir vaqtda yopiladi.`}>
         <div className="space-y-3 p-3">
           <ChoiceChips
@@ -246,7 +248,9 @@ export function Launch() {
           )}
         </div>
       </Section>
+      )}
 
+      {!isCards && (
       <Section
         footer={
           isSheet
@@ -259,6 +263,7 @@ export function Launch() {
           <Switch checked={antiCheat && !isSheet} disabled={isSheet} onChange={setAntiCheat} label="Anti-cheat" />
         </div>
       </Section>
+      )}
 
       {/* Guruhga tushadigan post — Telegram xabari ko'rinishida */}
       <section className="space-y-2">
@@ -268,18 +273,22 @@ export function Launch() {
             <Avatar name={bot || "Bot"} size={32} />
             <div className="max-w-[86%] rounded-[18px] rounded-bl-md bg-card px-3.5 pb-2 pt-2.5 text-[15px] leading-snug shadow-sm">
               <p className="text-[13px] font-semibold text-pen">{bot || "TestMarkaz bot"}</p>
-              <p className="mt-0.5 font-semibold">🔥 "{draft.title || "Nomsiz test"}" bo'yicha test boshlandi!</p>
+              <p className="mt-0.5 font-semibold">
+                {isCards ? `🃏 "${draft.title || "Flesh-kartalar"}": yangi kartalar to'plami` : `🔥 "${draft.title || "Nomsiz test"}" bo'yicha test boshlandi!`}
+              </p>
               <p className="mt-1.5">👥 {chosen.length ? chosen.map((g) => g.name).join(", ") : "Guruh tanlanmagan"}</p>
               {when === "later" && laterOk && <p>🗓 Boshlanish: {fmtDateTime(scheduledMs)}</p>}
-              <p>
-                ⏳ {safeDuration} daqiqa, {closes} da yopiladi
-              </p>
-              <p>📝 {qCount} ta savol</p>
+              {!isCards && (
+                <p>
+                  ⏳ {safeDuration} daqiqa, {closes} da yopiladi
+                </p>
+              )}
+              <p>{isCards ? `🃏 ${qCount} ta karta` : `📝 ${qCount} ta savol`}</p>
               <p className="mt-1 text-right text-[11px] text-hint">{hhmm(new Date(startMs || Date.now()))}</p>
             </div>
           </div>
           <div className="ml-10 mt-1 max-w-[86%] rounded-xl bg-card/70 py-2 text-center text-sm font-semibold text-pen backdrop-blur">
-            Testga kirish
+            {isCards ? "Kartalarni ochish" : "Testga kirish"}
           </div>
         </div>
       </section>

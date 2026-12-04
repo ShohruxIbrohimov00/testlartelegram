@@ -245,7 +245,7 @@ export function TeacherResults() {
                     {r.pct}%
                   </p>
                   <p className="tabular text-xs text-hint">
-                    {r.correct}/{r.total}
+                    {r.correct}/{r.total} ball
                   </p>
                 </div>
               }

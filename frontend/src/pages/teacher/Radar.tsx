@@ -207,7 +207,8 @@ function RadarInner({
         ) : (
           <div className="overflow-hidden rounded-card bg-card shadow-card">
             {shown.map((l: LiveRow) => {
-              const pct = total ? Math.round((l.answered / total) * 100) : 0
+              // topshirganlarda answered = jami ball (server), qolganlarda — javob berilgan savollar soni
+              const pct = l.finished ? 100 : total ? Math.min(100, Math.round((l.answered / total) * 100)) : 0
               return (
                 <div
                   key={l.student.id}
@@ -220,7 +221,7 @@ function RadarInner({
                     <div className="flex items-center justify-between gap-2">
                       <p className={cn("truncate font-medium", !l.joined && "text-hint")}>{l.student.name}</p>
                       {l.finished ? (
-                        <Badge tone="success">{total ? Math.round((l.correct / total) * 100) : 0}%</Badge>
+                        <Badge tone="success">{l.answered ? Math.round((l.correct / l.answered) * 100) : 0}%</Badge>
                       ) : l.joined ? (
                         <span className="tabular text-[13px] font-semibold">
                           {l.answered}

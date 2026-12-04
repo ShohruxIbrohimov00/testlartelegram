@@ -11,22 +11,27 @@ export function Bubble({
   letter,
   state = "idle",
   size = 40,
+  square,
   className,
 }: {
   letter: string
   state?: BubbleState
   size?: number
+  /** Kvadrat — bir nechta javob tanlanadigan savollar uchun */
+  square?: boolean
   className?: string
 }) {
+  const shape = square ? "rounded-[30%]" : "rounded-full"
   const fill = state === "filled" ? "bg-pen text-primary-fg" : state === "correct" ? "bg-success text-white" : ""
   return (
     <span
       aria-hidden
       className={cn(
-        "relative grid shrink-0 place-items-center rounded-full border-2 font-bold transition-colors duration-150",
+        "relative grid shrink-0 place-items-center border-2 font-bold transition-colors duration-150",
         state === "idle" && "border-hint/35 text-hint",
         (state === "filled" || state === "correct") && "border-transparent",
         state === "wrong" && "border-danger text-danger",
+        shape,
         fill,
         className,
       )}
@@ -34,7 +39,7 @@ export function Bubble({
     >
       {(state === "filled" || state === "correct") && (
         <motion.span
-          className={cn("absolute inset-0 rounded-full", state === "filled" ? "bg-pen" : "bg-success")}
+          className={cn("absolute inset-0", shape, state === "filled" ? "bg-pen" : "bg-success")}
           initial={{ scale: 0.4, opacity: 0.4 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: "spring", stiffness: 600, damping: 26 }}

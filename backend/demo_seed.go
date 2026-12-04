@@ -96,7 +96,18 @@ func (s *Store) seedInitialData() {
 	t10Start, t10End := nowMs-2*86400000, nowMs-2*86400000+20*60000
 	t9Start, t9End := nowMs-40*86400000, nowMs-40*86400000+40*60000
 
+	t14Start := nowMs - 3*60000
 	tests := []Test{
+		{
+			ID: "15", Title: "Ingliz tili: 12 ta so'z", Subject: "Ingliz tili",
+			GroupIDs: []string{"g1"}, Questions: 12, Status: StatusActive, Total: 38,
+			StartedAt: &t14Start, Mode: ModeCards,
+		},
+		{
+			ID: "14", Title: "Aralash savollar: barcha turlar", Subject: "Ona tili",
+			GroupIDs: []string{"g1"}, Questions: 7, DurationMin: 60, Status: StatusActive, Total: 38,
+			ClosesAt: HHMM(time.UnixMilli(t14Start + 60*60000)), StartedAt: &t14Start, Mode: ModeQuestions,
+		},
 		{
 			ID: "13", Title: "DTM namunaviy blok (javoblar varag'i)", Subject: "Matematika",
 			GroupIDs: []string{"g2"}, Questions: 20, DurationMin: 40, Status: StatusActive,
@@ -132,6 +143,8 @@ func (s *Store) seedInitialData() {
 	}
 
 	banks := map[string][]Question{
+		"14": DemoMixedBank(),
+		"15": DemoCards(),
 		"12": BuildQuadratic(20, 12),
 		"11": BuildArithmetic(25, HashStr("11")),
 		"10": BuildArithmetic(15, HashStr("10")),
@@ -392,4 +405,43 @@ func MakeSheetImage() string {
 %s
 </svg>`, bars.String())
 	return "data:image/svg+xml;utf8," + url.PathEscape(svg)
+}
+
+// DemoMixedBank — barcha savol turlaridan bittadan
+func DemoMixedBank() []Question {
+	qs := []Question{
+		{ID: "m1", Type: QSingle, Text: "O'zbekiston poytaxti qaysi shahar?", Options: []string{"Samarqand", "Toshkent", "Buxoro", "Xiva"}, Correct: 1},
+		{ID: "m2", Type: QMulti, Text: "Quyidagilardan qaysilari **tub sonlar**?", Options: []string{"2", "9", "11", "15", "17"}, Corrects: []int{0, 2, 4}},
+		{ID: "m3", Type: QText, Text: "$3x + 5 = 20$ tenglamani yeching.", Accept: []string{"5"}, Hint: "Faqat sonni yozing, masalan: 7", Explain: "$3x = 15$, demak $x = 5$."},
+		{ID: "m4", Type: QCloze, Text: "Alisher Navoiy .... yilda Hirotda tug'ilgan. U \"Xamsa\" asarini .... tilida yozgan.",
+			Gaps: []Gap{{Options: []string{"1441", "1483", "1501"}, Correct: 0}, {Options: []string{"fors", "turkiy", "arab"}, Correct: 1}}},
+		{ID: "m5", Type: QCloze, Text: "Suv .... gradusda qaynaydi, .... gradusda muzlaydi.", Hint: "Faqat son yozing", Gaps: []Gap{{Accept: []string{"100"}}, {Accept: []string{"0"}}}},
+		{ID: "m6", Type: QPassage, Text: "Matnni o'qing va savollarga javob bering.",
+			Passage: "Orol dengizi bir vaqtlar dunyodagi to'rtinchi eng katta ko'l edi. 1960-yillardan boshlab Amudaryo va Sirdaryo suvlari paxta dalalarini sug'orish uchun ko'proq olina boshlandi. Natijada dengizga quyiladigan suv keskin kamaydi.\n\nBugungi kunda dengizning katta qismi qurib, o'rnida Orolqum cho'li paydo bo'lgan. Shamol qurigan tubdan tuz va changni yuzlab kilometrga olib ketadi, bu esa odamlar salomatligiga zarar yetkazadi.\n\nSo'nggi yillarda qurigan tubda saksovul ekish ishlari olib borilmoqda. Saksovul qumni mustahkamlaydi va chang bo'ronlarini kamaytiradi.",
+			Items: []SubQuestion{
+				{Text: "Orol dengizi qurishining asosiy sababi nima?", Options: []string{"Iqlim isishi", "Daryo suvlarining sug'orishga olinishi", "Zilzila", "Yog'ingarchilik ko'payishi"}, Correct: 1},
+				{Text: "Qurigan tub o'rnida qanday cho'l paydo bo'ldi?", Options: []string{"Qizilqum", "Qoraqum", "Orolqum"}, Correct: 2},
+				{Text: "Saksovul nima uchun ekilmoqda?", Options: []string{"Meva olish uchun", "Qumni mustahkamlash uchun", "Chorva uchun"}, Correct: 1},
+			}},
+		{ID: "m7", Type: QMatch, Text: "Mamlakatlarni poytaxtlari bilan ulang.",
+			Pairs: []Pair{{"Yaponiya", "Tokio"}, {"Fransiya", "Parij"}, {"Misr", "Qohira"}, {"Braziliya", "Braziliya"}}},
+	}
+	for i := range qs {
+		NormalizeQuestion(&qs[i], false)
+	}
+	return qs
+}
+
+// DemoCards — flesh-kartalar namunasi
+func DemoCards() []Question {
+	words := [][2]string{
+		{"apple", "olma"}, {"book", "kitob"}, {"window", "deraza"}, {"river", "daryo"},
+		{"friend", "do'st"}, {"teacher", "o'qituvchi"}, {"bridge", "ko'prik"}, {"cloud", "bulut"},
+		{"honest", "halol, rostgo'y"}, {"to borrow", "qarzga olmoq"}, {"to improve", "yaxshilamoq"}, {"journey", "sayohat"},
+	}
+	out := make([]Question, len(words))
+	for i, w := range words {
+		out[i] = Question{ID: fmt.Sprintf("c%d", i+1), Type: QCard, Text: w[0], Back: w[1]}
+	}
+	return out
 }

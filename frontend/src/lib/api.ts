@@ -1,4 +1,5 @@
 import type {
+    Answers,
     Bootstrap,
     BillingData,
     ExamSession,
@@ -158,7 +159,7 @@ import type {
   
   // ===== Exam (o'quvchi) =====
   export interface ExamResponse {
-    state: "ok" | "notfound" | "notstarted" | "closed" | "notmember" | string
+    state: "ok" | "cards" | "notfound" | "notstarted" | "closed" | "notmember" | string
     test: Test
     session?: ExamSession | null
     bank?: Question[]
@@ -176,7 +177,7 @@ import type {
     const q = p.toString()
     return get<ExamResponse>(`/tests/${id}/exam${q ? `?${q}` : ""}`)
   }
-  export const saveProgress = (id: string, answers: Record<string, number>, left: number) =>
+  export const saveProgress = (id: string, answers: Answers, left: number) =>
     post<any>(`/tests/${id}/progress`, { answers, left })
   
   export interface SubmitResponse {
@@ -191,7 +192,7 @@ import type {
   }
   export const submitExam = (
     id: string,
-    body: { answers: Record<string, number>; left: number },
+    body: { answers: Answers; left: number },
   ) => post<SubmitResponse>(`/tests/${id}/submit`, body)
   
   // ===== Radar & Results =====

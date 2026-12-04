@@ -1,7 +1,7 @@
 // src/lib/types.ts
 export type Role = "teacher" | "student"
 export type TestStatus = "active" | "finished" | "draft" | "scheduled"
-export type TestMode = "questions" | "sheet"
+export type TestMode = "questions" | "sheet" | "cards"
 export type Period = "month" | "all"
 export type PlanId = "free" | "pro" | "center"
 
@@ -33,18 +33,77 @@ export interface Test {
   mine?: boolean
 }
 
-export interface Question {
-  id: string
+/** Savol turlari. card — flesh-karta (faqat "cards" rejimidagi to'plamda) */
+export type QType = "single" | "multi" | "text" | "cloze" | "passage" | "match" | "card"
+
+/** Cloze bo'sh joyi: options bo'lsa — tanlanadi, bo'lmasa — yoziladi (accept) */
+export interface Gap {
+  options?: string[]
+  correct: number
+  accept?: string[]
+}
+
+export interface Pair {
+  left: string
+  right: string
+}
+
+export interface SubQuestion {
   text: string
   options: string[]
   correct: number
 }
 
+/** O'qituvchi ko'radigan to'liq savol (to'g'ri javoblar bilan) */
+export interface Question {
+  id: string
+  /** bo'sh = single (eski savollar) */
+  type?: QType
+  text: string
+  options?: string[]
+  correct: number
+  corrects?: number[]
+  accept?: string[]
+  hint?: string
+  gaps?: Gap[]
+  passage?: string
+  items?: SubQuestion[]
+  pairs?: Pair[]
+  /** match: o'quvchiga ko'rsatiladigan o'ng ustun tartibi (server yaratadi) */
+  perm?: number[]
+  back?: string
+  explain?: string
+}
+
+/** O'quvchiga test davomida beriladigan savol — to'g'ri javoblarsiz */
 export interface SafeQuestion {
   id: string
+  type: QType
   text: string
-  options: string[]
+  options?: string[]
+  hint?: string
+  gaps?: { options?: string[] }[]
+  passage?: string
+  items?: { text: string; options: string[] }[]
+  lefts?: string[]
+  /** server aralashtirgan tartibda */
+  rights?: string[]
+  points: number
 }
+
+/**
+ * Bitta savolga javob:
+ *  single, sheet → c · multi → m · passage → m (har ichki savolga variant, -1 bo'sh)
+ *  match → m (har chap elementga o'ng ustundagi o'rin, -1 bo'sh) · text → t
+ *  cloze → g (tanlansa variant raqami matn ko'rinishida, yozilsa matn)
+ */
+export interface Answer {
+  c?: number
+  m?: number[]
+  t?: string
+  g?: string[]
+}
+export type Answers = Record<string, Answer>
 
 export interface SheetInfo {
   imageUrl: string
@@ -134,7 +193,7 @@ export interface ExamSession {
   studentId: string
   startedAt: number
   finishedAt?: number
-  answers: Record<string, number>
+  answers: Answers
   left: number
   finished: boolean
   correct: number

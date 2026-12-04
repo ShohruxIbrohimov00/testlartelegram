@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { CalendarClock, ClipboardList, Copy, CopyPlus, Eye, MoreHorizontal, Play, Plus, Radar, Trash2 } from "lucide-react"
+import { CalendarClock, ClipboardList, Copy, CopyPlus, Eye, Layers, MoreHorizontal, Play, Plus, Radar, Trash2 } from "lucide-react"
 import { Screen } from "@/components/Screen"
 import { StatusBadge } from "@/components/StatusBadge"
 import { ConfirmModal } from "@/components/ConfirmModal"
@@ -125,7 +125,9 @@ export function TeacherHome() {
               t={t}
               starting={starting === t.id}
               onOpen={() =>
-                t.status === "active"
+                t.mode === "cards" && t.status === "active"
+                  ? navigate(`/test/${t.id}`)
+                  : t.status === "active"
                   ? navigate(`/teacher/radar/${t.id}`)
                   : t.status === "finished"
                     ? navigate(`/teacher/results/${t.id}`)
@@ -205,8 +207,11 @@ function TestCard({
 }) {
   const names = t.groupIds.map(groupName).join(", ")
   const pct = t.total ? Math.round((t.submitted / t.total) * 100) : 0
+  const isCards = t.mode === "cards"
   const cta =
-    t.status === "active"
+    isCards && t.status === "active"
+      ? { label: "Kartalarni ko'rish", icon: <Layers size={16} />, variant: "secondary" as const }
+      : t.status === "active"
       ? { label: "Jonli kuzatish", icon: <Radar size={16} />, variant: "primary" as const }
       : t.status === "finished"
         ? { label: "Tahlilni ochish", variant: "secondary" as const }
@@ -221,10 +226,11 @@ function TestCard({
           <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
             <StatusBadge status={t.status} />
             {t.mode === "sheet" && <Badge>Javoblar varag'i</Badge>}
+            {isCards && <Badge tone="success">Flesh-kartalar</Badge>}
           </div>
           <h3 className="text-[17px] font-semibold leading-snug tracking-[-0.01em]">{t.title}</h3>
           <p className="mt-0.5 text-[13px] text-hint">
-            {t.subject} · {t.questions} savol · {t.durationMin} daq
+            {isCards ? `${t.subject} · ${t.questions} ta karta` : `${t.subject} · ${t.questions} savol · ${t.durationMin} daq`}
           </p>
           {names && <p className="mt-0.5 truncate text-[13px] text-hint">{names}</p>}
         </div>
@@ -244,7 +250,7 @@ function TestCard({
         </div>
       )}
 
-      {(t.status === "active" || t.status === "finished") && (
+      {!isCards && (t.status === "active" || t.status === "finished") && (
         <div className="mt-3.5">
           <div className="mb-1.5 flex justify-between text-[13px]">
             <span className="tabular font-medium">

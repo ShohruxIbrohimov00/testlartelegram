@@ -1,5 +1,7 @@
 import type { Question } from "./types"
 
+type Draft = Question & { options: string[] }
+
 let counter = 0
 const uid = () => `q${Date.now().toString(36)}${counter++}`
 
@@ -20,8 +22,8 @@ export function parseKeys(input: string): Record<number, number> {
  * yoki alohida qatorda "Javob: B".
  */
 export function parseQuiz(input: string): Question[] {
-  const qs: Question[] = []
-  let cur: Question | null = null
+  const qs: Draft[] = []
+  let cur: Draft | null = null
 
   for (const raw of input.split(/\r?\n/)) {
     let line = raw.trim()
@@ -54,7 +56,7 @@ export function parseQuiz(input: string): Question[] {
     if (cur && cur.options.length === 0) {
       cur.text += " " + text
     } else {
-      cur = { id: uid(), text, options: [], correct: -1 }
+      cur = { id: uid(), type: "single", text, options: [], correct: -1 }
       qs.push(cur)
     }
   }

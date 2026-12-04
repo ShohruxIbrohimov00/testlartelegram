@@ -50,6 +50,11 @@ func (b *BotNotifier) groupNames(ids []string) string {
 
 // NotifyTestStarted — store.mu ushlab turilganda chaqiriladi
 func (b *BotNotifier) NotifyTestStarted(test Test) {
+	if test.Mode == ModeCards {
+		text := fmt.Sprintf("🃏 Yangi flesh-kartalar: %s\n\n%d ta karta. Istalgan vaqtda takrorlang 👇", test.Title, test.Questions)
+		b.recordAndSend(test.GroupIDs, "test_started", text, "🃏 Kartalarni ochish", b.testLink(test.ID))
+		return
+	}
 	text := fmt.Sprintf(
 		"📝 Yangi test: %s\n\n⏳ %d daqiqa (%s da yopiladi)\n❓ %d ta savol\n\nIshlash uchun pastdagi tugmani bosing 👇",
 		test.Title, test.DurationMin, test.ClosesAt, test.Questions,
@@ -128,7 +133,7 @@ func StartScheduler(store *Store, bot *BotNotifier) {
 					bot.NotifyTestStarted(*t)
 					changed = true
 				}
-				if t.Status == StatusActive && t.StartedAt != nil && nowMs >= t.EndsAt() {
+				if t.Status == StatusActive && t.Mode != ModeCards && t.StartedAt != nil && nowMs >= t.EndsAt() {
 					finalizeTestLocked(store, t, bot)
 					changed = true
 				}

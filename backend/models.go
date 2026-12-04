@@ -21,6 +21,8 @@ type TestMode string
 const (
 	ModeQuestions TestMode = "questions"
 	ModeSheet     TestMode = "sheet"
+	// Flesh-kartalar to'plami: baholanmaydi, butunlay brauzerda ishlaydi
+	ModeCards TestMode = "cards"
 )
 
 // Group — bot qo'shilgan Telegram guruhi (= kurs)
@@ -62,20 +64,6 @@ func (t Test) EndsAt() int64 {
 	return *t.StartedAt + int64(t.DurationMin)*60000
 }
 
-type Question struct {
-	ID      string   `json:"id"`
-	Text    string   `json:"text"`
-	Options []string `json:"options"`
-	Correct int      `json:"correct"`
-}
-
-// O'quvchi imtihon topshirayotganda to'g'ri javob indeksi yashirilgan versiya
-type SafeQuestion struct {
-	ID      string   `json:"id"`
-	Text    string   `json:"text"`
-	Options []string `json:"options"`
-}
-
 type SheetInfo struct {
 	ImageURL string `json:"imageUrl"`
 	Keys     []int  `json:"keys"`
@@ -100,22 +88,23 @@ type ResultRow struct {
 	Pct     int     `json:"pct"`
 	Seconds int     `json:"seconds"`
 	Left    int     `json:"left"`
-	Answers []bool  `json:"answers"`
+	// Har bir savol to'liq to'g'ri javob berilganmi
+	Answers []bool `json:"answers"`
 }
 
 // O'quvchining jonli imtihon urinishi (Attempt)
 type ExamSession struct {
-	TestID     string         `json:"testId"`
-	StudentID  string         `json:"studentId"`
-	StartedAt  int64          `json:"startedAt"`
-	FinishedAt *int64         `json:"finishedAt,omitempty"`
-	Answers    map[string]int `json:"answers"`
-	Left       int            `json:"left"`
-	Finished   bool           `json:"finished"`
-	Correct    int            `json:"correct"`
-	Total      int            `json:"total"`
-	Pct        int            `json:"pct"`
-	Seconds    int            `json:"seconds"`
+	TestID     string            `json:"testId"`
+	StudentID  string            `json:"studentId"`
+	StartedAt  int64             `json:"startedAt"`
+	FinishedAt *int64            `json:"finishedAt,omitempty"`
+	Answers    map[string]Answer `json:"answers"`
+	Left       int               `json:"left"`
+	Finished   bool              `json:"finished"`
+	Correct    int               `json:"correct"`
+	Total      int               `json:"total"`
+	Pct        int               `json:"pct"`
+	Seconds    int               `json:"seconds"`
 }
 
 // Radar uchun jonli qator

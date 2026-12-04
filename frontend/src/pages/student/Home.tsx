@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom"
-import { BellRing, Clock, FileImage, ListChecks } from "lucide-react"
+import { BellRing, Clock, FileImage, Layers, ListChecks } from "lucide-react"
 import { Screen } from "@/components/Screen"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -38,11 +38,14 @@ export function StudentHome() {
               </p>
               <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-sm">
                 <span className="flex items-center gap-1.5">
-                  <ListChecks size={16} className="text-hint" /> {t.questions} ta savol
+                  {t.mode === "cards" ? <Layers size={16} className="text-hint" /> : <ListChecks size={16} className="text-hint" />}
+                  {t.questions} ta {t.mode === "cards" ? "karta" : "savol"}
                 </span>
-                <span className="flex items-center gap-1.5">
-                  <Clock size={16} className="text-hint" /> {t.durationMin} daqiqa
-                </span>
+                {t.mode !== "cards" && (
+                  <span className="flex items-center gap-1.5">
+                    <Clock size={16} className="text-hint" /> {t.durationMin} daqiqa
+                  </span>
+                )}
                 {t.mode === "sheet" && (
                   <span className="flex items-center gap-1.5">
                     <FileImage size={16} className="text-hint" /> Javoblar varag'i
@@ -50,7 +53,7 @@ export function StudentHome() {
                 )}
               </div>
               <Button size="lg" className="mt-5" onClick={() => navigate(`/test/${t.id}`)}>
-                Testni boshlash
+                {t.mode === "cards" ? "Kartalarni ochish" : "Testni boshlash"}
               </Button>
             </article>
           ))}
