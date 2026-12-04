@@ -37,7 +37,7 @@ export function StudentHome() {
               <div className="flex items-center justify-between gap-2">
                 {t.live ? (
                   <Badge tone="warning">
-                    <Zap size={12} /> Jonli musobaqa
+                    <Zap size={12} /> {t.liveAuto ? "Guruh tanlovi" : "Jonli musobaqa"}
                   </Badge>
                 ) : (
                   <Badge tone="success" dot>

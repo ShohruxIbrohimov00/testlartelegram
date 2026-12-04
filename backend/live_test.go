@@ -129,7 +129,7 @@ func TestLiveGameFlow(t *testing.T) {
 
 	// 2-savol: vaqtidan oldin ochish, keyin yakunlash
 	do(t, h, teacher, "POST", "/api/tests/"+id+"/live/next", nil)
-	ans(s1, 1, map[string]any{"m": []int{2, 1}}) // tartib muhim emas
+	ans(s1, 1, map[string]any{"m": []int{2, 1}})                  // tartib muhim emas
 	do(t, h, teacher, "POST", "/api/tests/"+id+"/live/next", nil) // reveal
 	if st := liveState(g, false); st.Phase != LiveReveal {
 		t.Fatalf("natija ochilmadi: %s", st.Phase)

@@ -7,6 +7,7 @@ import { RankMark } from "@/components/RatingList"
 import { Bubble } from "@/components/ui/bubble"
 import { LETTERS } from "@/lib/exam"
 import type { LiveOption, LiveTop } from "@/lib/types"
+import { useCountdown } from "@/lib/live"
 import { cn } from "@/lib/utils"
 
 /** Savol taymeri: raqam va qisqarib boruvchi chiziq */
@@ -159,6 +160,16 @@ export function LiveLobby({ players, names }: { players: number; names: string[]
         </div>
       )}
     </div>
+  )
+}
+
+/** Avto rejim: "... N soniya" */
+export function AutoCountdown({ at, offset, label }: { at?: number; offset: number; label: string }) {
+  const left = useCountdown(at, offset)
+  return (
+    <span className="tabular">
+      {label} {Math.ceil(left)} soniya
+    </span>
   )
 }
 

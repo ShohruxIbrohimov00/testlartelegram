@@ -55,6 +55,14 @@ func (b *BotNotifier) NotifyTestStarted(test Test) {
 		b.recordAndSend(test.GroupIDs, "test_started", text, "🃏 Kartalarni ochish", b.testLink(test.ID))
 		return
 	}
+	if test.LiveAuto {
+		text := fmt.Sprintf(
+			"⚡ Guruh tanlovi: %s\n\n❓ %d ta savol, har biriga %d soniya\nMusobaqa 1 daqiqadan keyin o'zi boshlanadi — hozir kirib turing. Tez va to'g'ri javob — ko'proq ball 👇",
+			test.Title, test.Questions, test.LiveSec,
+		)
+		b.recordAndSend(test.GroupIDs, "test_started", text, "⚡ Musobaqaga kirish", b.testLink(test.ID))
+		return
+	}
 	if test.Live {
 		text := fmt.Sprintf(
 			"⚡ Jonli musobaqa: %s\n\n❓ %d ta savol, har biriga %d soniya\nKirib turing — o'qituvchi boshlashi bilan savollar hammaga birdan chiqadi. Tez va to'g'ri javob — ko'proq ball 👇",
@@ -210,6 +218,11 @@ type tgUpdate struct {
 		From          TgUser       `json:"from"`
 		NewChatMember TgChatMember `json:"new_chat_member"`
 	} `json:"my_chat_member"`
+	// Boshqa a'zolar: kirdi / chiqdi / admin bo'ldi (bot admin bo'lsa keladi)
+	ChatMember *struct {
+		Chat          tgChat       `json:"chat"`
+		NewChatMember TgChatMember `json:"new_chat_member"`
+	} `json:"chat_member"`
 }
 
 // POST /api/telegram/webhook
@@ -229,8 +242,15 @@ func (s *Server) handleTelegramWebhook(w http.ResponseWriter, r *http.Request) {
 			s.setGroupInactive(m.Chat.ID)
 		}
 	}
+	if m := u.ChatMember; m != nil && (m.Chat.Type == "group" || m.Chat.Type == "supergroup") {
+		s.onChatMember(m.Chat.ID, m.NewChatMember)
+	}
 	if msg := u.Message; msg != nil {
+		isGroup := msg.Chat.Type == "group" || msg.Chat.Type == "supergroup"
 		switch {
+		case isGroup && msg.From != nil && isCommand(msg.Text, "test_ishlaylik"):
+			from := *msg.From
+			go s.onAskCommand(msg.Chat.ID, from)
 		case msg.MigrateToChatID != 0: // guruh supergroup'ga aylandi — chat ID o'zgaradi
 			s.migrateGroup(msg.Chat.ID, msg.MigrateToChatID)
 		case msg.NewChatTitle != "":
@@ -238,7 +258,7 @@ func (s *Server) handleTelegramWebhook(w http.ResponseWriter, r *http.Request) {
 		case msg.Chat.Type == "private" && strings.HasPrefix(msg.Text, "/start") && s.tg != nil:
 			go func() {
 				_ = s.tg.SendMessage(msg.Chat.ID,
-					"Salom! 👋\n\nMeni kursingiz Telegram guruhiga qo'shing (admin qilib).\n• Guruh adminlari — test yaratadi\n• Guruh a'zolari — test ishlaydi\n\nTestlar guruhga tugma bilan yuboriladi.",
+					"Salom! 👋\n\nMeni kursingiz Telegram guruhiga qo'shing (admin qilib).\n• Guruh adminlari — test yaratadi\n• Guruh a'zolari — test ishlaydi, /test_ishlaylik bilan o'zlari musobaqa so'raydi\n\nTestlar guruhga tugma bilan yuboriladi.",
 					"📱 Ilovani ochish", s.auth.MiniAppLink)
 			}()
 		}
@@ -312,7 +332,7 @@ func (s *Server) onBotAdded(g Group, addedBy TgUser) {
 		st := s.store.EnsureStudentByTg(addedBy.ID, addedBy.FullName())
 		s.members.Status(g, Identity{StudentID: st.ID, TgID: addedBy.ID})
 	}
-	text := fmt.Sprintf("Salom, %s! 👋\n\nEndi bu guruhda test o'tkazish mumkin:\n• Adminlar — ilovani ochib, avval guruh fanini tanlaydi, keyin test yaratadi\n• A'zolar — test chiqqanda tugmani bosib ishlaydi\n\nNatijalar va TOP-3 shu guruhga yuboriladi.", g.Name)
+	text := fmt.Sprintf("Salom, %s! 👋\n\nEndi bu guruhda test o'tkazish mumkin:\n• Adminlar — ilovani ochib, avval guruh fanini tanlaydi, keyin test yaratadi\n• A'zolar — test chiqqanda tugmani bosib ishlaydi\n• /test_ishlaylik — yetarli a'zo so'rasa, kutubxonadagi testlardan ovoz berib, jonli musobaqa o'tkaziladi\n\nNatijalar va TOP-3 shu guruhga yuboriladi.", g.Name)
 	if err := s.tg.SendMessage(g.TgChatID, text, "📱 Ilovani ochish", s.auth.MiniAppLink); err != nil {
 		log.Printf("[webhook] salom xabari: %v", err)
 	}

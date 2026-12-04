@@ -18,6 +18,9 @@ import (
 //   reveal   — vaqt tugadi (yoki hamma javob berdi): A/B/C... bo'yicha kim nimani tanlagani, top-5
 //   done     — o'yin tugadi, natijalar rasmiy natijalarga yoziladi (reytingga kiradi)
 //
+// Avto rejim (LiveAuto, guruh /test_ishlaylik bilan tanlagan musobaqa): o'qituvchi kerak emas —
+// kutish zali autoLobby'dan keyin o'zi boshlanadi, natija autoReveal ko'rsatilgach keyingi savol ochiladi.
+//
 // Ball: to'g'ri javob 500..1000 (qancha tez — shuncha ko'p), noto'g'ri — 0.
 //
 // Holat faqat xotirada (har o'yinning o'z lock'i bor, store.mu ga tegmaydi). Yangilanishlar
@@ -105,6 +108,8 @@ type liveGame struct {
 	mu        sync.Mutex
 	hub       *LiveHub
 	test      Test
+	startsAt  int64 // avto: kutish zali tugaydigan vaqt
+	nextAt    int64 // avto: keyingi savol ochiladigan vaqt
 	bank      []Question
 	limitMs   int64
 	phase     LivePhase
@@ -151,6 +156,10 @@ type LiveState struct {
 	Top     []LiveTop    `json:"top,omitempty"`
 	// Kutish zalidagi ismlar (birinchi 50 tasi)
 	Joined []string `json:"joined,omitempty"`
+	// Avto rejim: o'yin o'zi boshlanadi (StartsAt) va o'zi davom etadi (NextAt)
+	Auto     bool  `json:"auto,omitempty"`
+	StartsAt int64 `json:"startsAt,omitempty"`
+	NextAt   int64 `json:"nextAt,omitempty"`
 }
 
 type LiveMe struct {
@@ -176,10 +185,16 @@ type LiveHub struct {
 	store *Store
 	bot   *BotNotifier
 	stop  chan struct{}
+	// Avto rejim vaqtlari (testlarda qisqartiriladi)
+	autoLobby  time.Duration
+	autoReveal time.Duration
 }
 
 func NewLiveHub(store *Store, bot *BotNotifier) *LiveHub {
-	h := &LiveHub{games: map[string]*liveGame{}, store: store, bot: bot, stop: make(chan struct{})}
+	h := &LiveHub{
+		games: map[string]*liveGame{}, store: store, bot: bot, stop: make(chan struct{}),
+		autoLobby: 60 * time.Second, autoReveal: 6 * time.Second,
+	}
 	go h.loop()
 	return h
 }
@@ -230,6 +245,32 @@ func (h *LiveHub) game(t Test) *liveGame {
 		subs:    map[*liveSub]bool{},
 	}
 	h.games[t.ID] = g
+	if t.LiveAuto {
+		// Server qayta ishga tushgan bo'lsa ham o'quvchilar kirib olishga ulgursin
+		start := time.Now().Add(h.autoLobby)
+		if t.StartedAt != nil {
+			if at := time.UnixMilli(*t.StartedAt).Add(h.autoLobby); at.After(time.Now().Add(h.autoLobby / 4)) {
+				start = at
+			} else {
+				start = time.Now().Add(h.autoLobby / 4)
+			}
+		}
+		g.mu.Lock()
+		g.startsAt = start.UnixMilli()
+		g.timer = time.AfterFunc(time.Until(start), func() {
+			g.mu.Lock()
+			defer g.mu.Unlock()
+			if g.phase != LiveLobby {
+				return
+			}
+			if len(g.players) == 0 { // hech kim kirmadi
+				g.finishLocked()
+				return
+			}
+			g.nextLocked()
+		})
+		g.mu.Unlock()
+	}
 	return g
 }
 
@@ -304,6 +345,18 @@ func (g *liveGame) revealLocked() {
 		g.timer.Stop()
 	}
 	g.phase = LiveReveal
+	g.nextAt = 0
+	if g.test.LiveAuto {
+		i, wait := g.index, g.hub.autoReveal
+		g.nextAt = time.Now().Add(wait).UnixMilli()
+		g.timer = time.AfterFunc(wait, func() {
+			g.mu.Lock()
+			defer g.mu.Unlock()
+			if g.phase == LiveReveal && g.index == i {
+				g.nextLocked()
+			}
+		})
+	}
 	g.broadcastLocked()
 }
 
@@ -459,7 +512,15 @@ func (g *liveGame) stateLocked(admin bool) LiveState {
 	s := LiveState{
 		TestID: g.test.ID, Title: g.test.Title, Phase: g.phase, Index: g.index,
 		Total: len(g.bank), Sec: g.test.LiveSec, ServerNow: time.Now().UnixMilli(),
-		Players: len(g.players),
+		Players: len(g.players), Auto: g.test.LiveAuto,
+	}
+	if g.test.LiveAuto {
+		switch g.phase {
+		case LiveLobby:
+			s.StartsAt = g.startsAt
+		case LiveReveal:
+			s.NextAt = g.nextAt
+		}
 	}
 	if g.phase == LiveLobby {
 		for _, id := range g.order {

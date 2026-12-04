@@ -4,7 +4,7 @@ import { ChevronRight, Copy, Flag, MoreHorizontal, Play, SearchX, Trophy } from 
 import { ConfirmModal } from "@/components/ConfirmModal"
 import { Screen } from "@/components/Screen"
 import { TypeBadge, QuestionPrompt } from "@/components/question/QuestionView"
-import { LiveDistribution, LiveLobby, LiveOffline, LiveTimer, LiveTopList } from "@/components/live/LiveParts"
+import { AutoCountdown, LiveDistribution, LiveLobby, LiveOffline, LiveTimer, LiveTopList } from "@/components/live/LiveParts"
 import { ActionSheet } from "@/components/ui/action-sheet"
 import { Button } from "@/components/ui/button"
 import { EmptyState, PageSkeleton } from "@/components/ui/feedback"
@@ -101,7 +101,14 @@ export function LiveHost() {
         <>
           <LiveLobby players={state.players} names={state.joined ?? []} />
           <p className="px-4 text-center text-sm text-hint">
-            Guruhga "Musobaqaga kirish" tugmali xabar yuborildi. O'quvchilar kirib bo'lgach, "Boshlash"ni bosing.
+            {state.auto ? (
+              <>
+                Guruh bu testni o'zi tanladi (/test_ishlaylik). Musobaqa o'zi boshlanadi va davom etadi —{" "}
+                <AutoCountdown at={state.startsAt} offset={offset} label="boshlanishiga" />. Xohlasangiz, hozir boshlang.
+              </>
+            ) : (
+              `Guruhga "Musobaqaga kirish" tugmali xabar yuborildi. O'quvchilar kirib bo'lgach, "Boshlash"ni bosing.`
+            )}
           </p>
         </>
       )}

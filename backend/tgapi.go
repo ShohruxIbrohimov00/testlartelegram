@@ -250,3 +250,59 @@ func (m DevMembership) Forget(int64) {}
 func (m DevMembership) StudentCount(g Group) int {
 	return len(m.store.GroupMemberIDs(g.ID))
 }
+
+// SendPoll guruhga anonim so'rovnoma yuboradi va xabar ID'sini qaytaradi.
+// Taymer (open_period) qo'yilmaydi: ovozni StopPoll bilan o'zimiz yopib, sonlarini olamiz.
+func (c *TgClient) SendPoll(chatID int64, question string, options []string) (int64, error) {
+	opts := make([]map[string]string, len(options))
+	for i, o := range options {
+		opts[i] = map[string]string{"text": o}
+	}
+	var msg struct {
+		MessageID int64 `json:"message_id"`
+	}
+	err := c.callJSON("sendPoll", map[string]any{
+		"chat_id": chatID, "question": question, "options": opts, "is_anonymous": true,
+	}, &msg)
+	return msg.MessageID, err
+}
+
+// StopPoll so'rovnomani yopadi va har variant ovozlari sonini qaytaradi
+func (c *TgClient) StopPoll(chatID, messageID int64) ([]int, error) {
+	var poll struct {
+		Options []struct {
+			VoterCount int `json:"voter_count"`
+		} `json:"options"`
+	}
+	if err := c.callJSON("stopPoll", map[string]any{"chat_id": chatID, "message_id": messageID}, &poll); err != nil {
+		return nil, err
+	}
+	out := make([]int, len(poll.Options))
+	for i, o := range poll.Options {
+		out[i] = o.VoterCount
+	}
+	return out, nil
+}
+
+func (c *TgClient) callJSON(method string, payload any, out any) error {
+	if c == nil || c.token == "" {
+		return errors.New("BOT_TOKEN yo'q")
+	}
+	body, _ := json.Marshal(payload)
+	resp, err := c.http.Post(fmt.Sprintf("%s/bot%s/%s", c.base, c.token, method), "application/json", bytes.NewReader(body))
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	var r tgResp
+	if err := json.NewDecoder(resp.Body).Decode(&r); err != nil {
+		return err
+	}
+	if !r.OK {
+		return fmt.Errorf("telegram %s: %s", method, r.Description)
+	}
+	if out != nil {
+		return json.Unmarshal(r.Result, out)
+	}
+	return nil
+}

@@ -58,6 +58,7 @@ func main() {
 
 	srv := &Server{
 		live:    NewLiveHub(store, bot),
+		asks:    NewAskBook(),
 		store:   store,
 		bot:     bot,
 		auth:    auth,
@@ -121,6 +122,7 @@ func main() {
 
 	// Demo & Telegram Webhook
 	mux.HandleFunc("GET /api/demo/telegram-logs", admin(srv.handleDemoLogs))
+	mux.HandleFunc("POST /api/demo/ask", srv.devOnly(authed(srv.handleDemoAsk)))
 	mux.HandleFunc("POST /api/demo/reset", srv.devOnly(admin(srv.handleDemoReset)))
 	mux.HandleFunc("POST /api/telegram/webhook", srv.webhookAuth(srv.handleTelegramWebhook))
 

@@ -20,6 +20,7 @@ func newTestServer(t *testing.T) (*Server, http.Handler) {
 	t.Cleanup(live.Close)
 	srv := &Server{
 		live:    live,
+		asks:    NewAskBook(),
 		store:   store,
 		bot:     bot,
 		auth:    AuthConfig{DevAuth: true},

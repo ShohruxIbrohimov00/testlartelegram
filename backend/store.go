@@ -6,6 +6,7 @@ import (
 	"log"
 	"os"
 	"sort"
+	"strconv"
 	"sync"
 	"time"
 )
@@ -146,6 +147,17 @@ func (s *Store) ensureMaps() {
 		}
 		d.ExtraGroups = nil
 	}
+}
+
+// nextTestIDLocked: yangi test ID'si (eng katta raqamli ID + 1). store.mu ushlab turilganda.
+func (s *Store) nextTestIDLocked() string {
+	maxID := 0
+	for _, x := range s.Data.Tests {
+		if n, err := strconv.Atoi(x.ID); err == nil && n > maxID {
+			maxID = n
+		}
+	}
+	return strconv.Itoa(maxID + 1)
 }
 
 // RecordMembership Telegram'dan tekshirilgan rolni eslab qoladi

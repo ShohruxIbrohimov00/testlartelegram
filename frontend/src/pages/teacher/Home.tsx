@@ -259,7 +259,7 @@ function TestCard({
             )}
             {t.live && (
               <Badge tone="warning">
-                <Zap size={12} /> Jonli
+                <Zap size={12} /> {t.liveAuto ? "Guruh tanlovi" : "Jonli"}
               </Badge>
             )}
             {t.mode === "sheet" && <Badge>Javoblar varag'i</Badge>}
@@ -299,7 +299,7 @@ function TestCard({
               <span className="text-hint">/{t.total} topshirdi</span>
             </span>
             {t.status === "active" ? (
-              <span className="text-hint">{t.live ? "o'qituvchi boshqaradi" : `${t.closesAt} da yopiladi`}</span>
+              <span className="text-hint">{t.live ? (t.liveAuto ? "o'zi davom etadi" : "o'qituvchi boshqaradi") : `${t.closesAt} da yopiladi`}</span>
             ) : (
               <span className="tabular text-hint">
                 o'rtacha <span className="font-semibold text-ink">{t.avg ?? "—"}%</span>

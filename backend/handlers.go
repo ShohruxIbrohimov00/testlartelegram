@@ -19,6 +19,7 @@ type Server struct {
 	auth    AuthConfig
 	members Membership
 	tg      *TgClient // DEV_AUTH rejimida nil bo'lishi mumkin
+	asks    *AskBook  // /test_ishlaylik so'rovlari va ovoz berish
 }
 
 // Vaqt tugaganda avtomat topshirish tarmoq kechikishi bilan kelishi mumkin
@@ -376,14 +377,9 @@ func (s *Server) handleCreateTest(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Server tomonidan belgilanadigan maydonlar
-	maxID := 0
-	for _, x := range s.store.Data.Tests {
-		if n, err := strconv.Atoi(x.ID); err == nil && n > maxID {
-			maxID = n
-		}
-	}
-	t.ID = strconv.Itoa(maxID + 1)
+	t.ID = s.store.nextTestIDLocked()
 	t.Mine = true
+	t.LiveAuto = false // faqat guruh tanlovi (/test_ishlaylik) yaratadi
 	t.Submitted = 0
 	t.Avg = nil
 	t.Total = total

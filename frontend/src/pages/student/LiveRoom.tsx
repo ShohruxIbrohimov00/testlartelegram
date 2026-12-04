@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "motion/react"
 import { CheckCircle2, Clock, Lock, SearchX, Trophy, XCircle, Zap } from "lucide-react"
 import { ChoiceList } from "@/components/question/ChoiceList"
 import { QuestionPrompt } from "@/components/question/QuestionView"
-import { LiveDistribution, LiveLobby, LiveOffline, LiveTimer, LiveTopList } from "@/components/live/LiveParts"
+import { AutoCountdown, LiveDistribution, LiveLobby, LiveOffline, LiveTimer, LiveTopList } from "@/components/live/LiveParts"
 import { StateScreen } from "@/components/StateScreen"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
@@ -87,12 +87,17 @@ export function LiveRoom() {
           <>
             <LiveLobby players={state.players} names={state.joined ?? []} />
             <div className="flex items-center justify-center gap-2 text-sm text-hint">
-              <Spinner size={16} /> O'qituvchi boshlashini kuting. Savollar hammaga birdan chiqadi.
+              <Spinner size={16} />
+              {state.auto ? (
+                <AutoCountdown at={state.startsAt} offset={offset} label="Musobaqa boshlanishiga" />
+              ) : (
+                "O'qituvchi boshlashini kuting. Savollar hammaga birdan chiqadi."
+              )}
             </div>
           </>
         )}
         {state.phase === "question" && <QuestionPhase key={state.index} id={id} state={state} me={me} offset={offset} />}
-        {state.phase === "reveal" && <RevealPhase state={state} me={me} meId={meId} />}
+        {state.phase === "reveal" && <RevealPhase state={state} me={me} meId={meId} offset={offset} />}
         {state.phase === "done" && <DonePhase state={state} me={me} meId={meId} />}
       </main>
 
@@ -184,7 +189,7 @@ function QuestionPhase({ id, state, me, offset }: { id: string; state: LiveState
   )
 }
 
-function RevealPhase({ state, me, meId }: { state: LiveState; me: LiveMe | null; meId: string }) {
+function RevealPhase({ state, me, meId, offset }: { state: LiveState; me: LiveMe | null; meId: string; offset: number }) {
   const q = state.question!
   const mine = chosenOf(me?.answer)
   const tone = !me?.answer ? "none" : me.correct ? "ok" : "bad"
@@ -216,7 +221,17 @@ function RevealPhase({ state, me, meId }: { state: LiveState; me: LiveMe | null;
       </div>
       {state.dist && <LiveDistribution options={q.options ?? []} dist={state.dist} correct={state.correct} mine={mine} />}
       <LiveTopList top={state.top ?? []} meId={meId} />
-      <p className="text-center text-[13px] text-hint">Keyingi savolni o'qituvchi ochadi</p>
+      <p className="text-center text-[13px] text-hint">
+        {state.auto ? (
+          <AutoCountdown
+            at={state.nextAt}
+            offset={offset}
+            label={state.index + 1 >= state.total ? "Yakuniy natijagacha" : "Keyingi savolgacha"}
+          />
+        ) : (
+          "Keyingi savolni o'qituvchi ochadi"
+        )}
+      </p>
     </div>
   )
 }

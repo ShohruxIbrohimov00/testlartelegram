@@ -38,6 +38,8 @@ export interface Test {
   live?: boolean
   /** Jonli musobaqada har savolga soniya */
   liveSec?: number
+  /** Guruh o'zi tanlagan (/test_ishlaylik): o'qituvchisiz, o'zi boshlanadi va davom etadi */
+  liveAuto?: boolean
 }
 
 /* ===== Jonli musobaqa ===== */
@@ -74,6 +76,10 @@ export interface LiveState {
   correct?: number[]
   top?: LiveTop[]
   joined?: string[]
+  /** Avto rejim: kutish zali tugaydigan va keyingi savol ochiladigan vaqt (server soati, ms) */
+  auto?: boolean
+  startsAt?: number
+  nextAt?: number
 }
 
 export interface LiveMe {

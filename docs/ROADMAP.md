@@ -10,13 +10,13 @@ Telegram guruhlarida ishlaydigan test platformasi. Asosiy yo'nalish — **testla
 | 2 | Savol turi faqat bitta: bitta to'g'ri javobli (2–6 variant) | Testlar zerikarli, o'qituvchi talablariga javob bermaydi | **1-etap (hozir)** |
 | 3 | Billing global — hamma o'qituvchi bitta tarifda; tariflar talabga mos emas; sinov muddati yo'q | Pul olishning iloji yo'q | 4-etap |
 | 4 | ~~Jonli musobaqa rejimi yo'q~~ | ✅ 2-etapda qilindi | 2-etap |
-| 5 | Guruhda `/test_ishlaylik` orqali o'quvchilar test so'rashi va ovoz berish yo'q | Guruh o'zi faol bo'lmaydi | 2-etap |
+| 5 | ~~Guruhda `/test_ishlaylik` va ovoz berish yo'q~~ | ✅ 2-etapda qilindi | 2-etap |
 | 6 | ~~Guruh kutubxonasi yo'q~~ | ✅ 2-etapda qilindi | 2-etap |
 | 7 | ~~Guruhga fan bog'lanmagan~~ | ✅ 2-etapda qilindi | 2-etap |
 | 8 | Test ID `max+1` — parallel yaratishda to'qnashuv xavfi (hozir lock bilan himoyalangan, lekin shardingga to'sqinlik) | Kengayishda muammo | 3-etap |
 | 9 | Radar 2.5 s'da so'rov yuboradi (polling) | 10 000 kishida keraksiz yuk | 3-etap (SSE/WebSocket) |
 | 10 | AI skaner — faqat demo | Va'da qilingan funksiya ishlamaydi | 4-etap |
-| 11 | Webhook faqat `message`, `my_chat_member` oladi — `chat_member` (kim kirdi/chiqdi) yo'q | O'quvchilar soni noaniq | 2-etap |
+| 11 | ~~Webhook `chat_member` (kim kirdi/chiqdi) olmaydi~~ | ✅ 2-etapda qilindi | 2-etap |
 
 ## 1-etap — savol turlari (hozir)
 
@@ -98,8 +98,8 @@ Bir kishi bir marta hisoblanadi, so'rov 30 daqiqa amal qiladi. Chegaraga yetgand
 **Bajarilgan (2026-12-04):**
 - 1-etap — savol turlari. Commit `8313d10`, GitHub `main`ga push qilingan.
 - 2-etap, 1–2-qadam — guruh fani va guruh kutubxonasi (commit `95349f6`, push qilingan).
-- 2-etap, 3-qadam — jonli musobaqa (pastda batafsil).
-- Serverga (Contabo) hali `deploy.ps1` bilan yuklanmagan.
+- 2-etap, 3-qadam — jonli musobaqa (commit `62e5112`).
+- 2-etap, 4-qadam — `/test_ishlaylik`, ovoz berish, avto musobaqa, `chat_member` (pastda batafsil).
 
 **2-etap, bajarilgan qismi:**
 - *Guruh fani.* Bot yangi guruhga qo'shilsa `Group.Subject` bo'sh. Admin ilovani ochganda `SubjectGate` (AppShell) fanni so'raydi, "Keyinroq" mumkin. `POST /api/groups/{id}/subject` (faqat admin, faqat `subjects` ro'yxatidan). Test fani **server tomonidan guruhlardan olinadi**: fani yo'q guruh yoki turli fanli guruhlar bitta testda — 400. `NewTest`dagi fan tanlash olib tashlandi; `Launch`da birinchi tanlangan guruh fani boshqa fanli guruhlarni bloklaydi.
@@ -117,14 +117,24 @@ Bir kishi bir marta hisoblanadi, so'rov 30 daqiqa amal qiladi. Chegaraga yetgand
   - Frontend: `Launch` — "Oddiy test / Jonli musobaqa", soniya tanlash, mos kelmaydigan savol haqida ogohlantirish. `pages/teacher/LiveHost.tsx` (`/teacher/live/:id`), `pages/student/LiveRoom.tsx` (`/live/:id`), `components/live/LiveParts.tsx` (taymer, taqsimot, top-5, kutish zali), `lib/live.ts` (`useLive` — qayta ulanish bilan, `useCountdown`).
   - Demo: 17-test — g1 uchun jonli musobaqa (kutish zalida).
 
+- *`/test_ishlaylik`.* `backend/vote.go`. Guruhda oddiy a'zo yozadi → so'rov sanaladi (bir kishi bir marta, 30 daqiqa amal qiladi); chegara `askThreshold(N)` (N — `StudentCount`, jadval yuqorida). Admin yozsa — ovoz berish darhol. Guruhda jonli musobaqa ketayotgan bo'lsa — unga havola; kutubxonada mos test bo'lmasa — shuni aytadi.
+  - Nomzodlar: guruh kutubxonasidagi, mashqqa ochiq va kamida bitta `single`/`multi` savolli testlar, yangisidan boshlab, ko'pi bilan 10. Bitta bo'lsa — ovozsiz darhol boshlanadi.
+  - Ovoz: anonim Telegram poll (`sendPoll`), taymersiz; 2 daqiqadan keyin `stopPoll` bilan yopib, ovozlar sanaladi. Teng bo'lsa — yangiroq test. Poll ochilmasa — eng yangi test.
+  - G'olibdan **yangi** test yaratiladi: `Live`, `LiveAuto`, 20 s, faqat mos savollar, `active`. `LiveAuto` o'yini o'qituvchisiz: kutish zali 60 s (`autoLobby`), natija 6 s (`autoReveal`) ko'rsatilgach keyingi savol, oxirida natijalar reytingga. Hech kim kirmasa — yakunlanadi. Admin xohlasa `LiveHost`dan boshqara oladi. `liveAuto`ni API orqali o'rnatib bo'lmaydi.
+  - So'rovlar va ovoz holati faqat xotirada (`AskBook`).
+  - `chat_member`: kirgan/chiqqan/admin bo'lgan a'zo `Memberships`ga yoziladi, a'zolik keshi tozalanadi. `deploy/set-webhook.sh` — `allowed_updates`ga `chat_member` qo'shildi (bot guruhda admin bo'lishi shart). **Webhook'ni qayta o'rnatish kerak.**
+  - Frontend: `LiveState.auto/startsAt/nextAt`; o'quvchi va o'qituvchi sahifasida "boshlanishiga N soniya", "keyingi savolgacha N soniya" (`AutoCountdown`); `Home`da "Guruh tanlovi" belgisi.
+  - Demo: `POST /api/demo/ask {groupId, studentId}` (faqat DEV_AUTH) — guruhda `/test_ishlaylik` yozishni taqlid qiladi; `studentId` bo'sh — admin.
+
 **Keyingi ish: 2-etap davomi**, shu tartibda:
-1. `/test_ishlaylik` + ovoz berish (chegaralar yuqoridagi jadvalda) — ovozga guruh kutubxonasidagi testlar chiqadi, g'olib test jonli musobaqa sifatida ochiladi; `chat_member` yangilanishlarini webhookka qo'shish.
-2. Muddatli oddiy test ("juma 20:00 gacha"): hozir test faqat daqiqa bilan cheklanadi.
+1. Muddatli oddiy test ("juma 20:00 gacha"): hozir test faqat daqiqa bilan cheklanadi.
+2. Shundan keyin 2-etap yopiladi → 3-etap (10 000+ foydalanuvchi).
 
 **Kod xaritasi:**
 - `backend/questions.go` — savol turlari: `Question`, `NormalizeQuestion` (tekshirish), `Safe()` (javobsiz ko'rinish), `Answer`, `SanitizeAnswer`, `Grade`. Testlari: `questions_test.go`.
 - `backend/handlers.go` — test yaratish (`validateNewTest`), imtihon (`handleGetExam`, `/progress`, `/submit`), natijalar. `ModeCards` — flesh-kartalar.
-- `backend/live.go` — jonli musobaqa (o'yin holati, SSE hub, ball). Testlari: `live_test.go`.
+- `backend/live.go` — jonli musobaqa (o'yin holati, SSE hub, ball, avto rejim). Testlari: `live_test.go`.
+- `backend/vote.go` — `/test_ishlaylik`, ovoz berish, avto musobaqa, `chat_member`. Testlari: `vote_test.go`. Telegram poll: `tgapi.go` (`SendPoll`, `StopPoll`).
 - `backend/library.go` — guruh fani (`groupsSubject`, `handleSetGroupSubject`), kutubxona va mashq (`practiceOpen`, `handleGetPractice`, `handlePracticeSubmit`, `groupLibrary`), umumiy `gradeBank`. Testlari: `library_test.go`.
 - `backend/store.go`, `persist.go` — xotiradagi holat + SQLite (har saqlashda to'liq snapshot — 3-etapda qayta yoziladi). Yangi hujjat turi `practice`.
 - `frontend/src/lib/questions.ts` — turlar meta, muharrir tekshiruvi, baholash (backend bilan bir xil).

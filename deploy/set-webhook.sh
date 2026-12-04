@@ -17,7 +17,7 @@ fi
 curl -sS "https://api.telegram.org/bot${BOT_TOKEN}/setWebhook" \
   --data-urlencode "url=https://${DOMAIN}/api/telegram/webhook" \
   --data-urlencode "secret_token=${WEBHOOK_SECRET}" \
-  --data-urlencode 'allowed_updates=["message","my_chat_member"]'
+  --data-urlencode 'allowed_updates=["message","my_chat_member","chat_member"]'
 echo
 echo "Tekshirish:"
 curl -sS "https://api.telegram.org/bot${BOT_TOKEN}/getWebhookInfo"

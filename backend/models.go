@@ -60,6 +60,8 @@ type Test struct {
 	// Jonli musobaqa: savollar hamma uchun bir vaqtda, har savolga LiveSec soniya
 	Live    bool `json:"live,omitempty"`
 	LiveSec int  `json:"liveSec,omitempty"`
+	// Guruh o'zi tanlagan (/test_ishlaylik) musobaqa: o'qituvchisiz, o'zi boshlanadi va davom etadi
+	LiveAuto bool `json:"liveAuto,omitempty"`
 }
 
 // PracticeStat — o'quvchining kutubxona testidagi mashq natijalari
