@@ -90,3 +90,28 @@ Bir kishi bir marta hisoblanadi, so'rov 30 daqiqa amal qiladi. Chegaraga yetgand
 | Markaz | 1 | 20 | 300 | 500 000 so'm |
 | Markaz+ | 3 | 80 | 1 000 | 1 000 000 so'm |
 | Tarmoq | 5 | 200 | 2 000 | 1 700 000 so'm |
+
+---
+
+## Hozirgi holat va keyingi qadam (yangi sessiya shu yerdan boshlaydi)
+
+**Bajarilgan (2026-12-04):** 1-etap — savol turlari. Commit `8313d10`, GitHub `main`ga push qilingan. Serverga (Contabo) hali `deploy.ps1` bilan yuklanmagan.
+
+**Keyingi ish: 2-etap**, shu tartibda:
+1. Guruhni fanga bog'lash (`Group.Subject` majburiy, Mini App'da tanlash).
+2. Guruh kutubxonasi: testni guruhga biriktirish, o'quvchi istalgan vaqtda mashq qiladi.
+3. Jonli musobaqa: savol-savol, har savolga taymer, javobdan keyin A/B/C... bo'yicha kim nimani tanlagani, top-5. SSE orqali.
+4. `/test_ishlaylik` + ovoz berish (chegaralar yuqoridagi jadvalda), `chat_member` yangilanishlarini webhookka qo'shish.
+
+**Kod xaritasi:**
+- `backend/questions.go` — savol turlari: `Question`, `NormalizeQuestion` (tekshirish), `Safe()` (javobsiz ko'rinish), `Answer`, `SanitizeAnswer`, `Grade`. Testlari: `questions_test.go`.
+- `backend/handlers.go` — test yaratish (`validateNewTest`), imtihon (`handleGetExam`, `/progress`, `/submit`), natijalar. `ModeCards` — flesh-kartalar.
+- `backend/store.go`, `persist.go` — xotiradagi holat + SQLite (har saqlashda to'liq snapshot — 3-etapda qayta yoziladi).
+- `frontend/src/lib/questions.ts` — turlar meta, muharrir tekshiruvi, baholash (backend bilan bir xil).
+- `frontend/src/components/question/` — `QuestionView` (o'quvchi va tahlil), `QuestionEditor` (o'qituvchi), `Match`, `Cloze`, `Passage`, `ChoiceList`, `TextAnswer`, `Flashcards`.
+- `frontend/src/components/ui/` — barcha UI komponentlari (Button, Sheet, Select, Tabs, Badge, Bubble...). Ranglar: `index.css` tokenlari (`--c-pen`, `--c-green`, `--thread-*`).
+- Sahifalar: `pages/teacher/*` (NewTest → EditTest → Launch → Radar/Results), `pages/student/TestPage.tsx`.
+
+**Lokal ishga tushirish:** `.claude/launch.json` → `backend` (DEV_AUTH=1, :8080) va `frontend` (:5173). Demo ma'lumotni yangilash: `POST /api/demo/reset` (`X-Role: teacher`). Demo: 14-test — barcha savol turlari, 15 — flesh-kartalar, o'quvchi `s1` (g1 guruhi).
+
+**Qoidalar:** foydalanuvchi bilan o'zbekcha, etapma-etap; hamma narsa komponent; mobile-first Telegram Mini App; repo public — sirlar commit qilinmaydi.
