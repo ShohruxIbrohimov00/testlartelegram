@@ -61,6 +61,29 @@ export function fmtDateTime(ms: number): string {
   return `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")} ${hhmm(d)}`
 }
 
+const WEEKDAYS = ["yakshanba", "dushanba", "seshanba", "chorshanba", "payshanba", "juma", "shanba"]
+
+/** Muddat: "05.12 (juma) 20:00" */
+export function fmtDeadline(ms: number): string {
+  const d = new Date(ms)
+  return `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")} (${WEEKDAYS[d.getDay()]}) ${hhmm(d)}`
+}
+
+/** Uzoq qolgan vaqt: "2 kun 3 soat", "5 soat 10 daq", soatdan kam bo'lsa — 12:30 */
+export function fmtLeft(sec: number): string {
+  const s = Math.max(0, Math.floor(sec))
+  if (s < 3600) return fmtClock(s)
+  const d = Math.floor(s / 86400)
+  const h = Math.floor((s % 86400) / 3600)
+  const m = Math.floor((s % 3600) / 60)
+  return d > 0 ? `${d} kun ${h} soat` : `${h} soat ${m} daq`
+}
+
+/** Test qachon yopilishi: muddatli — sana bilan, oddiy — soat */
+export function closesText(t: { deadlineAt?: number; closesAt?: string }): string {
+  return t.deadlineAt ? `${fmtDeadline(t.deadlineAt)} gacha` : t.closesAt ? `${t.closesAt} da yopiladi` : ""
+}
+
 export function toLocalInput(ms: number): string {
   const off = new Date(ms).getTimezoneOffset() * 60000
   return new Date(ms - off).toISOString().slice(0, 16)

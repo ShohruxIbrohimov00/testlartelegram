@@ -38,6 +38,8 @@ export interface Test {
   live?: boolean
   /** Jonli musobaqada har savolga soniya */
   liveSec?: number
+  /** Muddatli test: shu vaqtgacha (ms) istalgan paytda boshlanadi, har kimga durationMin daqiqa */
+  deadlineAt?: number
   /** Guruh o'zi tanlagan (/test_ishlaylik): o'qituvchisiz, o'zi boshlanadi va davom etadi */
   liveAuto?: boolean
 }

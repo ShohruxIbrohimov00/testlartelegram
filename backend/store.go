@@ -47,8 +47,20 @@ func GetPlan(id PlanID) Plan {
 	return Plans[0]
 }
 
+// Uzbekiston vaqti (UTC+5, yozgi vaqt yo'q): server qaysi zonada bo'lmasin, guruhga shu vaqt yoziladi
+var uzTime = time.FixedZone("UZT", 5*3600)
+
 func HHMM(t time.Time) string {
+	t = t.In(uzTime)
 	return fmt.Sprintf("%02d:%02d", t.Hour(), t.Minute())
+}
+
+var uzWeekdays = [...]string{"yakshanba", "dushanba", "seshanba", "chorshanba", "payshanba", "juma", "shanba"}
+
+// DeadlineLabel: "05.12 (juma) 20:00"
+func DeadlineLabel(ms int64) string {
+	t := time.UnixMilli(ms).In(uzTime)
+	return fmt.Sprintf("%02d.%02d (%s) %s", t.Day(), int(t.Month()), uzWeekdays[t.Weekday()], HHMM(t))
 }
 
 type PersistedState struct {

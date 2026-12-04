@@ -21,7 +21,7 @@ import { RankMark } from "@/components/RatingList"
 import { Screen, useBack } from "@/components/Screen"
 import * as api from "@/lib/api"
 import type { ExamResponse as ApiExamResponse } from "@/lib/api"
-import { buildExam, fmtClock, hashStr, LETTERS, type ExamItem } from "@/lib/exam"
+import { buildExam, fmtClock, fmtDeadline, hashStr, LETTERS, type ExamItem } from "@/lib/exam"
 import type { Answer, Answers, Question, ResultRow, SafeQuestion, SafeSheetInfo, SheetInfo, Test } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { haptic } from "@/lib/telegram"
@@ -37,13 +37,15 @@ export function TestPage() {
   const [error, setError] = useState<string | null>(null)
 
   const forced = sp.get("state")
+  // Muddatli test: shaxsiy taymer "Boshlash" bosilgandagina ishga tushadi
+  const [begun, setBegun] = useState(false)
 
   useEffect(() => {
     api
-      .getExam(id, { state: forced ?? undefined, enforceMembership: true })
+      .getExam(id, { state: forced ?? undefined, enforceMembership: true, start: begun })
       .then(setResp)
       .catch((e) => setError(e?.message || "Xatolik"))
-  }, [id, forced])
+  }, [id, forced, begun])
 
   const back = (
     <Button size="lg" variant="quiet" onClick={() => navigate("/student")}>
@@ -105,9 +107,42 @@ export function TestPage() {
       />
     )
 
+  if (state === "ready") return <ReadyScreen test={resp.test} onStart={() => setBegun(true)} onBack={() => navigate("/student")} />
+
   if (state === "cards") return <CardsDeck resp={resp} />
 
   return <Exam resp={resp} />
+}
+
+/* ======================= Muddatli test: boshlashdan oldin ======================= */
+
+function ReadyScreen({ test, onStart, onBack }: { test: Test; onStart: () => void; onBack: () => void }) {
+  const [starting, setStarting] = useState(false)
+  return (
+    <StateScreen
+      icon={<Hourglass size={34} />}
+      title={test.title}
+      text={`${test.questions} ta savol. Boshlaganingizdan keyin ${test.durationMin} daqiqa vaqtingiz bo'ladi — to'xtatib bo'lmaydi. Test ${test.deadlineAt ? fmtDeadline(test.deadlineAt) : ""} gacha ochiq.`}
+      action={
+        <div className="flex w-full flex-col gap-2">
+          <Button
+            size="lg"
+            loading={starting}
+            onClick={() => {
+              haptic.tap()
+              setStarting(true)
+              onStart()
+            }}
+          >
+            Boshlash
+          </Button>
+          <Button size="lg" variant="quiet" onClick={onBack}>
+            Keyinroq
+          </Button>
+        </div>
+      }
+    />
+  )
 }
 
 /* ======================= Flesh-kartalar ======================= */
@@ -707,7 +742,11 @@ function ResultView({
             <div>
               <p className="font-semibold">Xatolar test yopilgandan keyin ochiladi</p>
               <p className="mt-0.5 text-sm text-hint">
-                {test.closesAt ? `Test ${test.closesAt} da yopiladi. Keyin shu sahifani qayta oching.` : "Test yopilganda guruhga xabar keladi."}
+                {test.deadlineAt
+                  ? `Test ${fmtDeadline(test.deadlineAt)} da yopiladi. Keyin shu sahifani qayta oching.`
+                  : test.closesAt
+                    ? `Test ${test.closesAt} da yopiladi. Keyin shu sahifani qayta oching.`
+                    : "Test yopilganda guruhga xabar keladi."}
               </p>
             </div>
           </div>

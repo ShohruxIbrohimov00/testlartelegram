@@ -14,7 +14,7 @@ import { EmptyState } from "@/components/ui/feedback"
 import { Progress } from "@/components/ui/progress"
 import { ChipTabs } from "@/components/ui/tabs"
 import { toast } from "@/components/ui/toast"
-import { fmtDateTime } from "@/lib/exam"
+import { closesText, fmtDateTime } from "@/lib/exam"
 import { openInEditor } from "@/lib/actions"
 import { libraryOnly, practiceOpen } from "@/lib/library"
 import { groupName } from "@/lib/names"
@@ -299,7 +299,7 @@ function TestCard({
               <span className="text-hint">/{t.total} topshirdi</span>
             </span>
             {t.status === "active" ? (
-              <span className="text-hint">{t.live ? (t.liveAuto ? "o'zi davom etadi" : "o'qituvchi boshqaradi") : `${t.closesAt} da yopiladi`}</span>
+              <span className="text-hint">{t.live ? (t.liveAuto ? "o'zi davom etadi" : "o'qituvchi boshqaradi") : closesText(t)}</span>
             ) : (
               <span className="tabular text-hint">
                 o'rtacha <span className="font-semibold text-ink">{t.avg ?? "—"}%</span>

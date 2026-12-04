@@ -71,11 +71,38 @@ func (b *BotNotifier) NotifyTestStarted(test Test) {
 		b.recordAndSend(test.GroupIDs, "test_started", text, "⚡ Musobaqaga kirish", b.testLink(test.ID))
 		return
 	}
+	if test.DeadlineAt != nil {
+		text := fmt.Sprintf(
+			"📝 Yangi test: %s\n\n📅 Muddat: %s gacha\n⏳ Boshlagach %d daqiqa vaqt beriladi\n❓ %d ta savol\n\nO'zingizga qulay paytda ishlang 👇",
+			test.Title, DeadlineLabel(*test.DeadlineAt), test.DurationMin, test.Questions,
+		)
+		b.recordAndSend(test.GroupIDs, "test_started", text, "🏁 Testni boshlash", b.testLink(test.ID))
+		return
+	}
 	text := fmt.Sprintf(
 		"📝 Yangi test: %s\n\n⏳ %d daqiqa (%s da yopiladi)\n❓ %d ta savol\n\nIshlash uchun pastdagi tugmani bosing 👇",
 		test.Title, test.DurationMin, test.ClosesAt, test.Questions,
 	)
 	b.recordAndSend(test.GroupIDs, "test_started", text, "🏁 Testni boshlash", b.testLink(test.ID))
+}
+
+// deadlineReminderMs: muddatgacha shuncha qolganda eslatma (test kamida 2 baravar uzoq ochiq bo'lsa)
+const deadlineReminderMs = 3600_000
+
+// NotifyDeadlineSoon — store.mu ushlab turilganda chaqiriladi
+func (b *BotNotifier) NotifyDeadlineSoon(test Test) {
+	left := test.Total - test.Submitted
+	if left < 0 {
+		left = 0
+	}
+	text := fmt.Sprintf(
+		"⏰ \"%s\" testi %s da yopiladi — 1 soat qoldi.\n\n✅ Topshirdi: %d/%d\nHali ishlamaganlar ulgurib qoling 👇",
+		test.Title, HHMM(time.UnixMilli(*test.DeadlineAt)), test.Submitted, test.Total,
+	)
+	if left == 0 {
+		return
+	}
+	b.recordAndSend(test.GroupIDs, "deadline_soon", text, "🏁 Testni boshlash", b.testLink(test.ID))
 }
 
 // practiceLink: Mini App kutubxona mashqi bilan ochiladi (start_param=practice_<id>)
@@ -162,8 +189,18 @@ func StartScheduler(store *Store, bot *BotNotifier) {
 					t.Status = StatusActive
 					t.StartedAt = &start
 					t.ScheduledAt = nil
-					t.ClosesAt = HHMM(time.Now().Add(time.Duration(t.DurationMin) * time.Minute))
+					t.ClosesAt = HHMM(time.UnixMilli(t.EndsAt()))
 					bot.NotifyTestStarted(*t)
+					changed = true
+				}
+				if t.Status == StatusActive && t.DeadlineAt != nil && !t.Reminded && t.StartedAt != nil &&
+					nowMs >= *t.DeadlineAt-deadlineReminderMs && *t.DeadlineAt-*t.StartedAt >= 2*deadlineReminderMs {
+					t.Reminded = true
+					bot.NotifyDeadlineSoon(*t)
+					changed = true
+				}
+				// Muddatli test: shaxsiy vaqti tugab, ilovani yopib qo'ygan o'quvchilar saqlangan javoblari bilan topshiriladi
+				if t.Status == StatusActive && store.autoSubmitExpiredLocked(t, nowMs, false) {
 					changed = true
 				}
 				// Jonli musobaqani o'qituvchi boshqaradi — vaqt bo'yicha yopilmaydi
@@ -182,6 +219,7 @@ func StartScheduler(store *Store, bot *BotNotifier) {
 
 func finalizeTestLocked(store *Store, t *Test, bot *BotNotifier) {
 	now := time.Now().UnixMilli()
+	store.autoSubmitExpiredLocked(t, now, true) // muddatli test: boshlab, topshirmay qolganlar
 	t.Status = StatusFinished
 	t.FinishedAt = &now
 	rows := store.Data.Results[t.ID]

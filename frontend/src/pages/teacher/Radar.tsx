@@ -14,7 +14,7 @@ import { ChipTabs } from "@/components/ui/tabs"
 import { toast } from "@/components/ui/toast"
 import * as api from "@/lib/api"
 import type { RadarResponse } from "@/lib/api"
-import { fmtClock } from "@/lib/exam"
+import { closesText, fmtLeft } from "@/lib/exam"
 import type { LiveRow } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { useTests } from "@/store/tests"
@@ -111,9 +111,12 @@ function RadarInner({
   const [extending, setExtending] = useState<number | null>(null)
   const [now, setNow] = useState(Date.now())
 
-  const endsAt = (test.startedAt ?? Date.now()) + test.durationMin * 60000
+  const startedAt = test.startedAt ?? Date.now()
+  // Muddatli testda yopilish — muddat, oddiy testda — boshlanish + davomiylik
+  const endsAt = test.deadlineAt ?? startedAt + test.durationMin * 60000
+  const span = Math.max(1, (endsAt - startedAt) / 1000)
   const remaining = Math.max(0, Math.ceil((endsAt - now) / 1000))
-  const elapsedPct = Math.min(100, ((test.durationMin * 60 - remaining) / (test.durationMin * 60)) * 100)
+  const elapsedPct = Math.min(100, ((span - remaining) / span) * 100)
 
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000)
@@ -163,7 +166,7 @@ function RadarInner({
           <span className="flex items-center gap-1.5 text-[13px] font-semibold text-success">
             <Radio size={15} className="animate-pulse" /> Jonli
           </span>
-          <span className="text-[13px] text-hint">{test.closesAt} da yopiladi</span>
+          <span className="text-[13px] text-hint">{closesText(test)}</span>
         </div>
         <p
           className={cn(
@@ -171,7 +174,7 @@ function RadarInner({
             remaining < 60 && "text-danger",
           )}
         >
-          {fmtClock(remaining)}
+          {fmtLeft(remaining)}
         </p>
         <Progress value={elapsedPct} className="mt-4" tone={remaining < 60 ? "danger" : "primary"} />
 

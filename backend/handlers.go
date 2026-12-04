@@ -25,6 +25,9 @@ type Server struct {
 // Vaqt tugaganda avtomat topshirish tarmoq kechikishi bilan kelishi mumkin
 const submitGraceMs = 30_000
 
+// Muddatli test ko'pi bilan 60 kun ochiq turadi
+const deadlineMaxMs = 60 * 24 * 3600 * 1000
+
 func writeJSON(w http.ResponseWriter, status int, data any) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(status)
@@ -262,6 +265,22 @@ func validateNewTest(t *Test, bank []Question, sheet *SheetInfo, now int64) stri
 	} else if t.DurationMin < 1 || t.DurationMin > 600 {
 		return "Davomiylik 1–600 daqiqa bo'lishi kerak"
 	}
+	if t.DeadlineAt != nil {
+		if t.Mode == ModeCards || t.Live {
+			t.DeadlineAt = nil // kartalar vaqtsiz, jonli musobaqani o'qituvchi boshqaradi
+		} else {
+			start := now
+			if t.Status == StatusScheduled && t.ScheduledAt != nil {
+				start = *t.ScheduledAt
+			}
+			if *t.DeadlineAt < start+int64(t.DurationMin)*60000 {
+				return "Muddat boshlanish vaqtidan kamida test davomiyligicha keyin bo'lishi kerak"
+			}
+			if *t.DeadlineAt > start+deadlineMaxMs {
+				return "Muddat ko'pi bilan 60 kun"
+			}
+		}
+	}
 	switch t.Status {
 	case StatusDraft, StatusActive:
 	case StatusScheduled:
@@ -380,6 +399,7 @@ func (s *Server) handleCreateTest(w http.ResponseWriter, r *http.Request) {
 	t.ID = s.store.nextTestIDLocked()
 	t.Mine = true
 	t.LiveAuto = false // faqat guruh tanlovi (/test_ishlaylik) yaratadi
+	t.Reminded = false
 	t.Submitted = 0
 	t.Avg = nil
 	t.Total = total
@@ -389,7 +409,7 @@ func (s *Server) handleCreateTest(w http.ResponseWriter, r *http.Request) {
 	}
 	if t.Status == StatusActive {
 		t.StartedAt = &now
-		t.ClosesAt = HHMM(nowT.Add(time.Duration(t.DurationMin) * time.Minute))
+		t.ClosesAt = HHMM(time.UnixMilli(t.EndsAt()))
 	}
 
 	s.store.Data.Tests = append([]Test{t}, s.store.Data.Tests...)
@@ -465,10 +485,13 @@ func (s *Server) handleStartTestNow(w http.ResponseWriter, r *http.Request) {
 		}
 		now := time.Now()
 		nowMs := now.UnixMilli()
+		if t.DeadlineAt != nil && *t.DeadlineAt < nowMs+int64(t.DurationMin)*60000 {
+			return http.StatusBadRequest, map[string]string{"error": "Muddat o'tib ketgan yoki juda yaqin — testni tahrirlab, yangi muddat qo'ying"}
+		}
 		t.Status = StatusActive
 		t.StartedAt = &nowMs
 		t.ScheduledAt = nil
-		t.ClosesAt = HHMM(now.Add(time.Duration(t.DurationMin) * time.Minute))
+		t.ClosesAt = HHMM(time.UnixMilli(t.EndsAt()))
 		s.bot.NotifyTestStarted(*t)
 		_ = s.store.save()
 		return http.StatusOK, *t
@@ -492,7 +515,13 @@ func (s *Server) handleExtendTest(w http.ResponseWriter, r *http.Request) {
 		if t.Status != StatusActive || t.StartedAt == nil {
 			return http.StatusConflict, map[string]string{"error": "Faqat faol testni uzaytirish mumkin"}
 		}
-		t.DurationMin += req.Minutes
+		if t.DeadlineAt != nil { // muddatli test: muddat suriladi, har kimning vaqti o'zgarmaydi
+			d := *t.DeadlineAt + int64(req.Minutes)*60000
+			t.DeadlineAt = &d
+			t.Reminded = false
+		} else {
+			t.DurationMin += req.Minutes
+		}
 		t.ClosesAt = HHMM(time.UnixMilli(t.EndsAt()))
 		_ = s.store.save()
 		return http.StatusOK, *t
@@ -584,6 +613,22 @@ func (s *Server) handleGetExam(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Muddatli test: shaxsiy taymer o'quvchi "Boshlash"ni bosgandagina ishga tushadi
+	if sess == nil && t.DeadlineAt != nil && t.Status == StatusActive && r.URL.Query().Get("start") != "1" {
+		writeJSON(w, http.StatusOK, map[string]any{"state": "ready", "test": t, "serverNow": now})
+		return
+	}
+	// Muddatli test: shaxsiy vaqti tugagan, topshirilmagan — saqlangan javoblar bilan topshiriladi
+	if sess != nil && !sess.Finished && t.DeadlineAt != nil && t.Status == StatusActive && now > t.EndsAtFor(sess)+submitGraceMs {
+		for i := range s.store.Data.Tests {
+			if s.store.Data.Tests[i].ID == t.ID {
+				s.store.submitLocked(&s.store.Data.Tests[i], sess, me, sess.Answers, sess.Left, now)
+				t = s.store.Data.Tests[i]
+				_ = s.store.save()
+				break
+			}
+		}
+	}
 	// Birinchi ochilishda sessiya ochiladi: vaqtni SERVER hisoblaydi
 	if sess == nil {
 		sess = &ExamSession{TestID: t.ID, StudentID: me.StudentID, StartedAt: now, Answers: map[string]Answer{}}
@@ -595,7 +640,7 @@ func (s *Server) handleGetExam(w http.ResponseWriter, r *http.Request) {
 		"state":     "ok",
 		"test":      t,
 		"session":   sess,
-		"endsAt":    t.EndsAt(),
+		"endsAt":    t.EndsAtFor(sess),
 		"serverNow": now,
 	}
 	if t.Mode == ModeQuestions {
@@ -642,10 +687,10 @@ func (s *Server) sanitizeAnswers(t Test, in map[string]Answer) map[string]Answer
 }
 
 // canStillSubmit: test faol (yoki yaqinda yopilgan — kechikkan avtomat topshirish uchun)
-func canStillSubmit(t Test, now int64) bool {
+func canStillSubmit(t Test, sess *ExamSession, now int64) bool {
 	switch t.Status {
 	case StatusActive:
-		return now <= t.EndsAt()+submitGraceMs
+		return now <= t.EndsAtFor(sess)+submitGraceMs
 	case StatusFinished:
 		return t.FinishedAt != nil && now <= *t.FinishedAt+submitGraceMs
 	}
@@ -680,12 +725,12 @@ func (s *Server) handleExamProgress(w http.ResponseWriter, r *http.Request) {
 	s.store.mu.Lock()
 	defer s.store.mu.Unlock()
 	now := time.Now().UnixMilli()
-	if t.Status != StatusActive || now > t.EndsAt() {
+	key := t.ID + ":" + me.StudentID
+	sess := s.store.Data.Sessions[key]
+	if t.Status != StatusActive || (sess != nil && now > t.EndsAtFor(sess)) || now > t.EndsAt() {
 		writeErr(w, http.StatusConflict, "Test yopilgan")
 		return
 	}
-	key := t.ID + ":" + me.StudentID
-	sess := s.store.Data.Sessions[key]
 	if sess == nil {
 		sess = &ExamSession{TestID: t.ID, StudentID: me.StudentID, StartedAt: now, Answers: map[string]Answer{}}
 		s.store.Data.Sessions[key] = sess
@@ -744,28 +789,57 @@ func (s *Server) handleExamSubmit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	now := time.Now().UnixMilli()
-	if !canStillSubmit(*test, now) {
-		writeErr(w, http.StatusConflict, "Test yopilgan, javob qabul qilinmaydi")
-		return
-	}
 	key := test.ID + ":" + me.StudentID
 	sess := s.store.Data.Sessions[key]
 	if sess != nil && sess.Finished {
 		writeErr(w, http.StatusConflict, "Siz bu testni allaqachon topshirgansiz")
 		return
 	}
+	answers := req.Answers
+	if !canStillSubmit(*test, sess, now) {
+		// Muddatli testda shaxsiy vaqt tugagan (masalan, ilova yopilib qolgan): saqlangan javoblar topshiriladi
+		if test.Status != StatusActive || test.DeadlineAt == nil || sess == nil {
+			writeErr(w, http.StatusConflict, "Test yopilgan, javob qabul qilinmaydi")
+			return
+		}
+		answers = sess.Answers
+	}
 	if sess == nil {
 		sess = &ExamSession{TestID: test.ID, StudentID: me.StudentID, StartedAt: now}
 		s.store.Data.Sessions[key] = sess
 	}
+	left := sess.Left
+	if req.Left > left {
+		left = req.Left
+	}
+	row, rank, of := s.store.submitLocked(test, sess, me, s.sanitizeAnswers(*test, answers), left, now)
+	_ = s.store.save()
 
-	answers := s.sanitizeAnswers(*test, req.Answers)
+	top3 := s.store.Data.Results[test.ID]
+	if len(top3) > 3 {
+		top3 = top3[:3]
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"correct": row.Correct,
+		"total":   row.Total,
+		"pct":     row.Pct,
+		"seconds": row.Seconds,
+		"left":    row.Left,
+		"rank":    rank,
+		"of":      of,
+		"top3":    top3,
+	})
+}
+
+// submitLocked: javoblarni baholaydi, sessiyani yopadi va natijalar jadvaliga yozadi (saqlamaydi).
+// store.mu ushlab turilganda chaqiriladi. Qaytaradi: qator, o'rin, jami topshirganlar.
+func (st *Store) submitLocked(test *Test, sess *ExamSession, me Identity, answers map[string]Answer, left int, now int64) (ResultRow, int, int) {
 	correct, total := 0, 0
 	var boolAnswers []bool
 	if test.Mode == ModeQuestions {
-		correct, total, boolAnswers = gradeBank(s.store.GetBank(test.ID, test.Questions), answers)
+		correct, total, boolAnswers = gradeBank(st.GetBank(test.ID, test.Questions), answers)
 	} else {
-		keys := s.store.Data.Sheets[test.ID].Keys
+		keys := st.Data.Sheets[test.ID].Keys
 		total = len(keys)
 		boolAnswers = make([]bool, total)
 		for i, k := range keys {
@@ -777,25 +851,21 @@ func (s *Server) handleExamSubmit(w http.ResponseWriter, r *http.Request) {
 	}
 	pct := pctOf(correct, total)
 
-	// Sarflangan vaqt: sessiya ochilgandan topshirishgacha, test yopilish vaqtidan oshmaydi (klientga ishonmaymiz)
+	// Sarflangan vaqt: sessiya ochilgandan topshirishgacha, tugash vaqtidan oshmaydi (klientga ishonmaymiz)
 	end := now
-	if e := test.EndsAt(); e > 0 && e < end {
+	if e := test.EndsAtFor(sess); e > 0 && e < end {
 		end = e
 	}
 	seconds := int((end - sess.StartedAt) / 1000)
 	if seconds < 0 {
 		seconds = 0
 	}
-	left := sess.Left
-	if req.Left > left {
-		left = req.Left
-	}
 
 	// Ism Telegram'dan olinadi, so'rovdan emas
 	var student Student
-	for _, st := range s.store.Data.Students {
-		if st.ID == me.StudentID {
-			student = st
+	for _, x := range st.Data.Students {
+		if x.ID == me.StudentID {
+			student = x
 			break
 		}
 	}
@@ -810,7 +880,7 @@ func (s *Server) handleExamSubmit(w http.ResponseWriter, r *http.Request) {
 	sess.FinishedAt = &finishedAt
 	sess.Correct, sess.Total, sess.Pct, sess.Seconds = correct, total, pct, seconds
 
-	rows := s.store.Data.Results[test.ID]
+	rows := st.Data.Results[test.ID]
 	newRow := ResultRow{
 		Student: student, Correct: correct, Total: total, Pct: pct,
 		Seconds: seconds, Left: left, Answers: boolAnswers,
@@ -833,7 +903,7 @@ func (s *Server) handleExamSubmit(w http.ResponseWriter, r *http.Request) {
 		}
 		return rows[i].Seconds < rows[j].Seconds
 	})
-	s.store.Data.Results[test.ID] = rows
+	st.Data.Results[test.ID] = rows
 	test.Submitted = len(rows)
 	if test.Status == StatusFinished { // kechikib kelgan topshirish — o'rtachani yangilaymiz
 		sum := 0
@@ -843,8 +913,6 @@ func (s *Server) handleExamSubmit(w http.ResponseWriter, r *http.Request) {
 		avg := int(math.Round(float64(sum) / float64(len(rows))))
 		test.Avg = &avg
 	}
-	_ = s.store.save()
-
 	rank := 1
 	for i, rw := range rows {
 		if rw.Student.ID == student.ID {
@@ -852,20 +920,27 @@ func (s *Server) handleExamSubmit(w http.ResponseWriter, r *http.Request) {
 			break
 		}
 	}
-	top3 := rows
-	if len(top3) > 3 {
-		top3 = top3[:3]
+	return newRow, rank, len(rows)
+}
+
+// autoSubmitExpiredLocked: muddatli testda shaxsiy vaqti tugagan, lekin topshirmagan o'quvchilarning
+// saqlangan javoblari topshiriladi (all=true — test yopilayotganda hammasi). store.mu ushlab turilganda.
+func (st *Store) autoSubmitExpiredLocked(test *Test, now int64, all bool) bool {
+	if test.DeadlineAt == nil {
+		return false
 	}
-	writeJSON(w, http.StatusOK, map[string]any{
-		"correct": correct,
-		"total":   total,
-		"pct":     pct,
-		"seconds": seconds,
-		"left":    left,
-		"rank":    rank,
-		"of":      len(rows),
-		"top3":    top3,
-	})
+	changed := false
+	for _, sess := range st.Data.Sessions {
+		if sess.TestID != test.ID || sess.Finished || len(sess.Answers) == 0 {
+			continue
+		}
+		if !all && now <= test.EndsAtFor(sess)+submitGraceMs {
+			continue
+		}
+		st.submitLocked(test, sess, Identity{StudentID: sess.StudentID}, sess.Answers, sess.Left, now)
+		changed = true
+	}
+	return changed
 }
 
 // ===================== Radar va natijalar (o'qituvchi) =====================

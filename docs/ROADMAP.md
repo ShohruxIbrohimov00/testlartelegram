@@ -99,7 +99,8 @@ Bir kishi bir marta hisoblanadi, so'rov 30 daqiqa amal qiladi. Chegaraga yetgand
 - 1-etap — savol turlari. Commit `8313d10`, GitHub `main`ga push qilingan.
 - 2-etap, 1–2-qadam — guruh fani va guruh kutubxonasi (commit `95349f6`, push qilingan).
 - 2-etap, 3-qadam — jonli musobaqa (commit `62e5112`).
-- 2-etap, 4-qadam — `/test_ishlaylik`, ovoz berish, avto musobaqa, `chat_member` (pastda batafsil).
+- 2-etap, 4-qadam — `/test_ishlaylik`, ovoz berish, avto musobaqa, `chat_member` (commit `1272a4b`).
+- 2-etap, 5-qadam — muddatli oddiy test (pastda batafsil). **2-etap shu bilan yopildi.**
 
 **2-etap, bajarilgan qismi:**
 - *Guruh fani.* Bot yangi guruhga qo'shilsa `Group.Subject` bo'sh. Admin ilovani ochganda `SubjectGate` (AppShell) fanni so'raydi, "Keyinroq" mumkin. `POST /api/groups/{id}/subject` (faqat admin, faqat `subjects` ro'yxatidan). Test fani **server tomonidan guruhlardan olinadi**: fani yo'q guruh yoki turli fanli guruhlar bitta testda — 400. `NewTest`dagi fan tanlash olib tashlandi; `Launch`da birinchi tanlangan guruh fani boshqa fanli guruhlarni bloklaydi.
@@ -126,14 +127,21 @@ Bir kishi bir marta hisoblanadi, so'rov 30 daqiqa amal qiladi. Chegaraga yetgand
   - Frontend: `LiveState.auto/startsAt/nextAt`; o'quvchi va o'qituvchi sahifasida "boshlanishiga N soniya", "keyingi savolgacha N soniya" (`AutoCountdown`); `Home`da "Guruh tanlovi" belgisi.
   - Demo: `POST /api/demo/ask {groupId, studentId}` (faqat DEV_AUTH) — guruhda `/test_ishlaylik` yozishni taqlid qiladi; `studentId` bo'sh — admin.
 
+- *Muddatli test.* `Test.DeadlineAt` (ms). Test muddatgacha ochiq (`EndsAt()` = muddat, scheduler shu paytda yopadi); o'quvchi istalgan paytda boshlaydi, har kimga `DurationMin` daqiqa — `EndsAtFor(sess)` = min(boshlagan + davomiylik, muddat). Jonli musobaqa va kartalarga muddat qo'yilmaydi; muddat ≥ boshlanish + davomiylik, ≤ 60 kun.
+  - Taymer o'quvchi ochganda emas, "Boshlash"ni bosganda boshlanadi: `GET /exam` → `state: "ready"`, `?start=1` bilan sessiya ochiladi (`ReadyScreen`).
+  - Shaxsiy vaqti tugab, topshirmay qolganlar: saqlangan (`/progress`) javoblari bilan topshiriladi — scheduler har 5 s, o'quvchi qayta ochganda yoki kech `/submit`da (so'rovdagi emas, saqlangan javoblar), test yopilganda hammasi. Javobsiz sessiya topshirilmaydi (faqat qayta ochganda — 0%). Umumiy kod: `Store.submitLocked`, `Store.autoSubmitExpiredLocked`.
+  - "Uzaytirish" muddatli testda muddatni suradi. Muddatga 1 soat qolganda bot eslatadi (test kamida 2 soat ochiq bo'lsa, hamma topshirmagan bo'lsa) — `Test.Reminded`.
+  - Vaqtlar guruhga Uzbekiston vaqtida (UTC+5) yoziladi: `HHMM`, `DeadlineLabel` ("05.12 (shanba) 20:00") — server qaysi zonada bo'lmasin.
+  - Frontend: `Launch` → "Qancha vaqt?" — "Hamma birga / Muddat bilan", sana-vaqt, "Har kimga N daq"; `closesText`, `fmtDeadline`, `fmtLeft` (`lib/exam.ts`); Radar uzoq muddatni "1 kun 8 soat" ko'rinishida sanaydi.
+
 **Keyingi ish: 2-etap davomi**, shu tartibda:
-1. Muddatli oddiy test ("juma 20:00 gacha"): hozir test faqat daqiqa bilan cheklanadi.
-2. Shundan keyin 2-etap yopiladi → 3-etap (10 000+ foydalanuvchi).
+1. **3-etap — 10 000+ bir vaqtdagi foydalanuvchi** (reja yuqorida): global lock o'rniga shard'lar, o'zgargan yozuvnigina saqlash, `/progress` write-behind, Radar polling → SSE, yuklama testi.
 
 **Kod xaritasi:**
 - `backend/questions.go` — savol turlari: `Question`, `NormalizeQuestion` (tekshirish), `Safe()` (javobsiz ko'rinish), `Answer`, `SanitizeAnswer`, `Grade`. Testlari: `questions_test.go`.
 - `backend/handlers.go` — test yaratish (`validateNewTest`), imtihon (`handleGetExam`, `/progress`, `/submit`), natijalar. `ModeCards` — flesh-kartalar.
 - `backend/live.go` — jonli musobaqa (o'yin holati, SSE hub, ball, avto rejim). Testlari: `live_test.go`.
+- `backend/deadline_test.go` — muddatli test (`EndsAtFor`, avtomat topshirish).
 - `backend/vote.go` — `/test_ishlaylik`, ovoz berish, avto musobaqa, `chat_member`. Testlari: `vote_test.go`. Telegram poll: `tgapi.go` (`SendPoll`, `StopPoll`).
 - `backend/library.go` — guruh fani (`groupsSubject`, `handleSetGroupSubject`), kutubxona va mashq (`practiceOpen`, `handleGetPractice`, `handlePracticeSubmit`, `groupLibrary`), umumiy `gradeBank`. Testlari: `library_test.go`.
 - `backend/store.go`, `persist.go` — xotiradagi holat + SQLite (har saqlashda to'liq snapshot — 3-etapda qayta yoziladi). Yangi hujjat turi `practice`.

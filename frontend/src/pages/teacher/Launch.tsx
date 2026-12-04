@@ -11,7 +11,7 @@ import { Field, Input } from "@/components/ui/input"
 import { Checkbox, Switch } from "@/components/ui/switch"
 import { ChoiceChips, Tabs } from "@/components/ui/tabs"
 import { toast } from "@/components/ui/toast"
-import { fmtDateTime, hhmm, toLocalInput } from "@/lib/exam"
+import { fmtDateTime, fmtDeadline, hhmm, toLocalInput } from "@/lib/exam"
 import { LIVE_SECONDS, liveCompatible } from "@/lib/live"
 import type { Group, Test } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -21,6 +21,15 @@ import { useMyGroups } from "@/store/teacherData"
 import { useTests } from "@/store/tests"
 
 const DURATIONS = [10, 15, 20, 30, 45, 60, 90]
+const DEADLINE_MAX_MS = 60 * 24 * 3600 * 1000
+
+/** Standart muddat: ertaga 20:00 */
+function defaultDeadline(): number {
+  const d = new Date()
+  d.setDate(d.getDate() + 1)
+  d.setHours(20, 0, 0, 0)
+  return d.getTime()
+}
 
 export function Launch() {
   const navigate = useNavigate()
@@ -45,6 +54,9 @@ export function Launch() {
   const [library, setLibrary] = useState(false)
   const [pickSubject, setPickSubject] = useState<Group | null>(null)
   const [local, setLocal] = useState(() => toLocalInput(Date.now() + 60 * 60000))
+  // Oddiy test qanday yopiladi: hamma uchun bir vaqtda yoki muddatgacha (har kim o'zi boshlaydi)
+  const [limit, setLimit] = useState<"together" | "deadline">("together")
+  const [deadlineLocal, setDeadlineLocal] = useState(() => toLocalInput(defaultDeadline()))
   const [loading, setLoading] = useState<"start" | "draft" | null>(null)
 
   if (qCount === 0)
@@ -84,7 +96,22 @@ export function Launch() {
   const scheduledMs = new Date(local).getTime()
   const laterOk = Number.isFinite(scheduledMs) && scheduledMs > Date.now()
   const startMs = when === "later" ? scheduledMs : Date.now()
-  const closes = Number.isFinite(startMs) ? hhmm(new Date(startMs + safeDuration * 60000)) : "—"
+  const useDeadline = !isCards && !isLive && !onlyLibrary && limit === "deadline"
+  const deadlineMs = new Date(deadlineLocal).getTime()
+  const deadlineErr = !useDeadline
+    ? null
+    : !Number.isFinite(deadlineMs) || deadlineMs < startMs + safeDuration * 60000
+      ? `Muddat boshlanishdan kamida ${safeDuration} daqiqa keyin bo'lishi kerak.`
+      : deadlineMs > startMs + DEADLINE_MAX_MS
+        ? "Muddat ko'pi bilan 60 kun."
+        : null
+  const closes = useDeadline
+    ? Number.isFinite(deadlineMs)
+      ? fmtDeadline(deadlineMs)
+      : "—"
+    : Number.isFinite(startMs)
+      ? hhmm(new Date(startMs + safeDuration * 60000))
+      : "—"
 
   const base = (): Omit<Test, "id"> => ({
     title: draft.title || "Nomsiz test",
@@ -101,6 +128,7 @@ export function Launch() {
     library: canLibrary && (onlyLibrary || library),
     live: isLive,
     liveSec: isLive ? liveSec : undefined,
+    deadlineAt: useDeadline ? deadlineMs : undefined,
   })
 
   const payload = () => ({
@@ -137,7 +165,7 @@ export function Launch() {
         status: when === "now" ? "active" : "scheduled",
         startedAt: when === "now" ? Date.now() : undefined,
         scheduledAt: when === "later" ? scheduledMs : undefined,
-        closesAt: closes,
+        closesAt: useDeadline ? undefined : closes,
       } as Test
       const created = await addTest(t, bank, sheet, draft.draftId ?? undefined)
       if (when === "now" && isLive) toast.success("Musobaqa ochildi", "O'quvchilar kirib turibdi — tayyor bo'lsangiz boshlang")
@@ -164,7 +192,7 @@ export function Launch() {
     }
   }
 
-  const canStart = selected.length > 0 && (when !== "later" || laterOk) && badLive < 0 && !loading
+  const canStart = selected.length > 0 && (when !== "later" || laterOk) && badLive < 0 && !deadlineErr && !loading
 
   return (
     <Screen
@@ -256,7 +284,7 @@ export function Launch() {
           footer={
             isLive
               ? "Savollar hammaga bir vaqtda chiqadi. Har savoldan keyin kim qaysi javobni tanlagani va top-5 ko'rinadi. Tez va to'g'ri javob — ko'proq ball."
-              : "Har kim o'z tezligida ishlaydi, test belgilangan vaqtda yopiladi."
+              : "Har kim o'z tezligida ishlaydi: hamma birga yoki o'ziga qulay paytda, muddatgacha."
           }
         >
           <div className="space-y-3 p-3">
@@ -325,8 +353,34 @@ export function Launch() {
       )}
 
       {!isCards && !onlyLibrary && !isLive && (
-      <Section title="Qancha vaqt?" footer={`Test ${closes} da hamma uchun bir vaqtda yopiladi.`}>
+      <Section
+        title="Qancha vaqt?"
+        footer={
+          useDeadline
+            ? `O'quvchi ${closes} gacha o'ziga qulay paytda boshlaydi, boshlagach ${safeDuration} daqiqa vaqti bo'ladi. Muddatga 1 soat qolganda bot guruhga eslatadi.`
+            : `Test ${closes} da hamma uchun bir vaqtda yopiladi.`
+        }
+      >
         <div className="space-y-3 p-3">
+          <Tabs
+            value={limit}
+            onChange={setLimit}
+            items={[
+              { value: "together", label: "Hamma birga" },
+              { value: "deadline", label: "Muddat bilan" },
+            ]}
+          />
+          {useDeadline && (
+            <Field label="Qachongacha?" error={deadlineErr ?? undefined}>
+              <Input
+                type="datetime-local"
+                value={deadlineLocal}
+                onChange={(e) => setDeadlineLocal(e.target.value)}
+                aria-invalid={!!deadlineErr}
+              />
+            </Field>
+          )}
+          {useDeadline && <p className="px-1 text-[13px] font-semibold text-hint">Har kimga</p>}
           <ChoiceChips
             options={[...DURATIONS, -1]}
             value={custom ? -1 : safeDuration}
@@ -390,7 +444,9 @@ export function Launch() {
               </p>
               <p className="mt-1.5">👥 {chosen.length ? chosen.map((g) => g.name).join(", ") : "Guruh tanlanmagan"}</p>
               {when === "later" && laterOk && <p>🗓 Boshlanish: {fmtDateTime(scheduledMs)}</p>}
-              {!isCards && !onlyLibrary && !isLive && (
+              {useDeadline && <p>📅 Muddat: {closes} gacha</p>}
+              {useDeadline && <p>⏳ Boshlagach {safeDuration} daqiqa vaqt beriladi</p>}
+              {!isCards && !onlyLibrary && !isLive && !useDeadline && (
                 <p>
                   ⏳ {safeDuration} daqiqa, {closes} da yopiladi
                 </p>

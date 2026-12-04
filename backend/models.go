@@ -60,6 +60,10 @@ type Test struct {
 	// Jonli musobaqa: savollar hamma uchun bir vaqtda, har savolga LiveSec soniya
 	Live    bool `json:"live,omitempty"`
 	LiveSec int  `json:"liveSec,omitempty"`
+	// Muddatli test: o'quvchi shu vaqtgacha istalgan paytda boshlaydi, har kimga DurationMin daqiqa
+	DeadlineAt *int64 `json:"deadlineAt,omitempty"`
+	// Muddatdan oldingi eslatma yuborilgan
+	Reminded bool `json:"reminded,omitempty"`
 	// Guruh o'zi tanlagan (/test_ishlaylik) musobaqa: o'qituvchisiz, o'zi boshlanadi va davom etadi
 	LiveAuto bool `json:"liveAuto,omitempty"`
 }
@@ -79,7 +83,22 @@ func (t Test) EndsAt() int64 {
 	if t.StartedAt == nil {
 		return 0
 	}
+	if t.DeadlineAt != nil {
+		return *t.DeadlineAt
+	}
 	return *t.StartedAt + int64(t.DurationMin)*60000
+}
+
+// EndsAtFor: o'quvchining shaxsiy tugash vaqti. Muddatli testda — o'zi boshlagandan DurationMin,
+// lekin muddatdan oshmaydi; oddiy testda — hamma uchun bir xil (EndsAt).
+func (t Test) EndsAtFor(sess *ExamSession) int64 {
+	if t.DeadlineAt == nil || sess == nil {
+		return t.EndsAt()
+	}
+	if own := sess.StartedAt + int64(t.DurationMin)*60000; own < *t.DeadlineAt {
+		return own
+	}
+	return *t.DeadlineAt
 }
 
 type SheetInfo struct {

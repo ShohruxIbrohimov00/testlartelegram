@@ -205,13 +205,14 @@ import type {
     safeBank?: SafeQuestion[]
     sheet?: SheetInfo
     safeSheet?: SafeSheetInfo
-    /** Test yopiladigan vaqt (server soati, ms) */
+    /** Test yopiladigan vaqt (server soati, ms); muddatli testda — o'quvchining shaxsiy tugash vaqti */
     endsAt?: number
     serverNow?: number
   }
-  export const getExam = (id: string, opts?: { state?: string; enforceMembership?: boolean }) => {
+  export const getExam = (id: string, opts?: { state?: string; enforceMembership?: boolean; start?: boolean }) => {
     const p = new URLSearchParams()
     if (opts?.state) p.set("state", opts.state)
+    if (opts?.start) p.set("start", "1")
     if (opts?.enforceMembership) p.set("enforceMembership", "true")
     const q = p.toString()
     return get<ExamResponse>(`/tests/${id}/exam${q ? `?${q}` : ""}`)

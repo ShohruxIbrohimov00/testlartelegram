@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Row, Section } from "@/components/ui/card"
 import { EmptyState } from "@/components/ui/feedback"
+import { closesText } from "@/lib/exam"
 import { libraryHref, libraryOpen } from "@/lib/library"
 import { groupName } from "@/lib/names"
 import type { PracticeStat, Test } from "@/lib/types"
@@ -44,7 +45,7 @@ export function StudentHome() {
                     Faol
                   </Badge>
                 )}
-                {t.closesAt && !t.live && <span className="text-[13px] text-hint">{t.closesAt} da yopiladi</span>}
+                {!t.live && closesText(t) && <span className="text-[13px] text-hint">{closesText(t)}</span>}
               </div>
               <h3 className="mt-2.5 text-[20px] font-bold leading-snug tracking-[-0.02em]">{t.title}</h3>
               <p className="mt-0.5 text-sm text-hint">
@@ -58,7 +59,7 @@ export function StudentHome() {
                 </span>
                 {t.mode !== "cards" && (
                   <span className="flex items-center gap-1.5">
-                    <Clock size={16} className="text-hint" /> {t.live ? `har savolga ${t.liveSec} soniya` : `${t.durationMin} daqiqa`}
+                    <Clock size={16} className="text-hint" /> {t.live ? `har savolga ${t.liveSec} soniya` : t.deadlineAt ? `boshlagach ${t.durationMin} daqiqa` : `${t.durationMin} daqiqa`}
                   </span>
                 )}
                 {t.mode === "sheet" && (
