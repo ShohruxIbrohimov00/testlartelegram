@@ -115,7 +115,8 @@ Hali o'lchanmagan: 10 000 kishilik **jonli musobaqa** (SSE, har 250 ms'da hammag
 - 2-etap, 3-qadam — jonli musobaqa (commit `62e5112`).
 - 2-etap, 4-qadam — `/test_ishlaylik`, ovoz berish, avto musobaqa, `chat_member` (commit `1272a4b`).
 - 2-etap, 5-qadam — muddatli oddiy test (commit `347ba42`). **2-etap yopildi.**
-- 3-etap — 10 000+ foydalanuvchi: write-behind, o'quvchilar indeksi, yuklama testi (yuqorida, "3-etap" bo'limida o'lchovlar bilan).
+- 3-etap — 10 000+ foydalanuvchi (commit `ad79e2a`).
+- 4-etap — obuna va to'lov: boshlangan (pastda "Keyingi ish").
 
 **2-etap, bajarilgan qismi:**
 - *Guruh fani.* Bot yangi guruhga qo'shilsa `Group.Subject` bo'sh. Admin ilovani ochganda `SubjectGate` (AppShell) fanni so'raydi, "Keyinroq" mumkin. `POST /api/groups/{id}/subject` (faqat admin, faqat `subjects` ro'yxatidan). Test fani **server tomonidan guruhlardan olinadi**: fani yo'q guruh yoki turli fanli guruhlar bitta testda — 400. `NewTest`dagi fan tanlash olib tashlandi; `Launch`da birinchi tanlangan guruh fani boshqa fanli guruhlarni bloklaydi.
@@ -150,7 +151,13 @@ Hali o'lchanmagan: 10 000 kishilik **jonli musobaqa** (SSE, har 250 ms'da hammag
   - Frontend: `Launch` → "Qancha vaqt?" — "Hamma birga / Muddat bilan", sana-vaqt, "Har kimga N daq"; `closesText`, `fmtDeadline`, `fmtLeft` (`lib/exam.ts`); Radar uzoq muddatni "1 kun 8 soat" ko'rinishida sanaydi.
 
 **Keyingi ish: 2-etap davomi**, shu tartibda:
-1. **4-etap — obuna va to'lov** (reja yuqorida). Ixtiyoriy: 10 000 kishilik jonli musobaqa yuklama testi.
+1. **4-etap — obuna va to'lov (BOSHLANGAN, davom ettiriladi).** To'lov usuli tanlandi: **Payme va Click** (so'mda).
+   - Yozilgan, lekin hali ulanmagan (fayllar `//go:build billing` belgisi bilan vaqtincha build'dan chiqarilgan — loyiha yig'iladi):
+     - `backend/billing.go` — tariflar (Boshlang'ich 20 000 / 1 guruh / 10 test; O'qituvchi 50 000 / 3 / 40; Pro 100 000 / 10 / 150), bepul sinov (30 kun, 1 guruh, o'qituvchiga ham, guruhga ham bir marta), `Subscription` (bitta o'qituvchi — bitta obuna, tanlangan guruhlarni qamraydi, oylik `Usage`), `Order`, `chargeTestLocked` (test chiqarishda obuna + limit; qamralmagan guruhda sinov avtomatik boshlanadi), `activateOrderLocked` (+30 kun), API `GET /api/billing`, `POST /api/billing/trial`, `POST /api/billing/order` (payUrl qaytaradi), `POST /api/billing/orders/{id}/demo-pay` (DEV), tugashiga 3 kun qolganda eslatma `checkSubscriptionsLocked`, `PayConfig` (.env: `PAYME_MERCHANT_ID`, `PAYME_KEY`, `PAYME_TEST`, `CLICK_SERVICE_ID`, `CLICK_MERCHANT_ID`, `CLICK_SECRET_KEY`, `PAY_RETURN_URL`).
+     - `backend/payme.go` — Payme Merchant API (JSON-RPC, Basic auth): Check/Create/Perform/Cancel/CheckTransaction, GetStatement; checkout havolasi.
+     - `backend/click.go` — Click SHOP API: prepare/complete (md5 imzo); to'lov havolasi.
+   - **Qolgan ish:** `//go:build billing`ni olib tashlash; eski `Plans`/`GetPlan` (store.go), `PlanID/Plan/Payment/BillingData` (models.go), eski billing handlerlari va AI skaner limiti (handlers.go), bootstrap'dagi `billing`, demo_seed'dagi `Billing` — yangisiga almashtirish; `PersistedState`ga `Subscriptions map[string]*Subscription`, `Orders map[string]*Order` + persist turlari (`subscription`, `order`) + `docLocked`; `Group.TrialUsed`; `Test.Charged` (qoralama boshlanganda bir marta hisoblash); `Server.pay` + `LoadPayConfig` (main.go); routes: `/api/billing*` (admin), `/api/pay/payme`, `/api/pay/click/prepare`, `/api/pay/click/complete` (ochiq, auth'siz); `chargeTestLocked` — test yaratish, "hozir boshlash", `/test_ishlaylik` (faqat obuna tekshiruvi, limitsiz); scheduler'da eslatma; demo'da `dev-teacher`ga Pro obuna, `load_test.go`ga obuna; testlar (payme/click imzo va holatlar); frontend `Billing.tsx` qayta (tariflar, guruh tanlash, Payme/Click tugmalari `openLink`), `startapp=billing`; `.env.example` va deploy README.
+2. Ixtiyoriy: 10 000 kishilik jonli musobaqa yuklama testi.
 
 **Kod xaritasi:**
 - `backend/questions.go` — savol turlari: `Question`, `NormalizeQuestion` (tekshirish), `Safe()` (javobsiz ko'rinish), `Answer`, `SanitizeAnswer`, `Grade`. Testlari: `questions_test.go`.
