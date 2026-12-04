@@ -94,7 +94,7 @@ function StatusCard({ view }: { view: BillingView }) {
   )
 }
 
-function Meter({ icon, label, used, max }: { icon: ReactNode; label: string; used: number; max: number }) {
+export function Meter({ icon, label, used, max }: { icon: ReactNode; label: string; used: number; max: number }) {
   const pct = max ? Math.round((used / max) * 100) : 100
   const tone = pct >= 90 ? "danger" : pct >= 70 ? "warning" : "primary"
   return (
@@ -285,7 +285,15 @@ function PlanPicker({ view }: { view: BillingView }) {
                 multi
                 onClick={() => toggle(g)}
                 title={g.name}
-                note={cut ? "tarif limitidan tashqari" : g.byOther && !g.mine ? "boshqa admin obunasida" : undefined}
+                note={
+                  cut
+                    ? "tarif limitidan tashqari"
+                    : g.byCenter
+                      ? `«${g.byCenter}» markaz tarifida`
+                      : g.byOther && !g.mine
+                        ? "boshqa admin obunasida"
+                        : undefined
+                }
               />
             )
           })}
@@ -340,7 +348,7 @@ function PlanPicker({ view }: { view: BillingView }) {
 }
 
 /** Tanlanadigan guruh qatori (radio yoki checkbox ko'rinishida) */
-function PickRow({
+export function PickRow({
   on,
   multi,
   title,

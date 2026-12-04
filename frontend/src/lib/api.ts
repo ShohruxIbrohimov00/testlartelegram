@@ -6,6 +6,7 @@ import type {
     CenterBrief,
     CenterStudentDetail,
     CenterView,
+    CenterBillingView,
     LessonInput,
     LessonView,
     ScheduleView,
@@ -328,6 +329,11 @@ import type {
   export const cancelLesson = (id: string, lid: string, date: string, reason = "", undo = false) =>
     post<{ ok: boolean }>(`/centers/${id}/lessons/${lid}/cancel`, { date, reason, undo })
   export const setLessonRemind = (id: string, minutes: number) => post<{ ok: boolean }>(`/centers/${id}/remind`, { minutes })
+
+  // ===== Markaz tarifi =====
+  export const getCenterBilling = (id: string) => get<CenterBillingView>(`/centers/${id}/billing`)
+  export const centerOrder = (id: string, plan: PlanId, centerIds: string[], provider: PayProvider) =>
+    post<{ order: Order; payUrl: string }>(`/centers/${id}/billing/order`, { plan, centerIds, provider })
 
   // ===== Demo / Telegram =====
   export const getTelegramLogs = () => get<any[]>("/demo/telegram-logs")

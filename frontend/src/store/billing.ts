@@ -25,10 +25,10 @@ export const useBilling = create<BillingState>((set, get) => ({
 
   set: (view) => set({ view, loaded: true }),
 
+  // AI skaner: shaxsiy obuna, bo'lmasa markaz tarifi (server scanMax'ni hisoblaydi)
   canScan: () => {
-    const p = currentPlan(get().view)
     const v = get().view
-    return !!p && !!v?.active && v.usedScans < p.scans
+    return !!v && v.scanMax > 0 && v.usedScans < v.scanMax
   },
 
   applyScan: (used) => {

@@ -1204,7 +1204,7 @@ func (s *Server) handleAiScan(w http.ResponseWriter, r *http.Request) {
 	now := time.Now().UnixMilli()
 	used := 0
 	if !isSample {
-		sub := s.store.Data.Subscriptions[me.StudentID]
+		sub := s.store.scanSubLocked(me.StudentID, now)
 		if !sub.Active(now) {
 			writeErr(w, http.StatusForbidden, "AI skaner uchun faol obuna kerak")
 			return
@@ -1220,7 +1220,7 @@ func (s *Server) handleAiScan(w http.ResponseWriter, r *http.Request) {
 		}
 		sub.AiUsage[month]++
 		used = sub.AiUsage[month]
-		s.store.touch("subscription", sub.OwnerID)
+		s.store.touch("subscription", sub.Key())
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"questions": BuildQuadratic(12, 77),

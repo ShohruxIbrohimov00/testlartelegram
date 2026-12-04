@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useState, type ReactNode } from "react"
 import { Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom"
-import { Building2, Check, Link2, SearchX, Unlink, UserPlus, Users } from "lucide-react"
+import { Building2, Check, CreditCard, Link2, SearchX, Unlink, UserPlus, Users } from "lucide-react"
 import { Avatar } from "@/components/Avatar"
 import { InviteSheet } from "@/components/center/MemberActions"
 import { ScheduleTab } from "@/components/center/Schedule"
@@ -224,12 +224,44 @@ export function CenterDetail() {
           { label: "O'rtacha", value: view.avg != null ? `${view.avg}%` : "—" },
         ]}
       />
+      {manager && <PlanRow view={view} onClick={() => navigate(`/teacher/center/${view.center.id}/billing`)} />}
       <Tabs value={tab} onChange={setTab} items={tabs} />
       {tab === "groups" && <GroupsTab view={view} onChanged={load} />}
       {tab === "students" && manager && <StudentsTab view={view} />}
       {tab === "schedule" && <ScheduleTab centerId={view.center.id} />}
       {tab === "staff" && <StaffTab view={view} onChanged={load} />}
     </Screen>
+  )
+}
+
+/* ---------------- Markaz tarifi (ega va admin) ---------------- */
+
+function PlanRow({ view, onClick }: { view: CenterView; onClick: () => void }) {
+  const p = view.plan
+  let subtitle = "Olinmagan — o'qituvchilar o'z obunasi bilan ishlaydi"
+  let badge: ReactNode = null
+  if (p?.active) {
+    subtitle = `${p.daysLeft} kun qoldi · ${p.groups}/${p.maxGroups} guruh`
+    badge = <Badge tone={p.daysLeft <= 3 ? "warning" : "success"}>{p.name}</Badge>
+  } else if (p) {
+    subtitle = `${p.name} tarifi tugagan — uzaytiring`
+    badge = <Badge tone="danger">Tugagan</Badge>
+  }
+  return (
+    <Section>
+      <Row
+        chevron
+        onClick={onClick}
+        leading={
+          <span className="grid h-10 w-10 place-items-center rounded-full bg-pen-soft text-pen">
+            <CreditCard size={19} />
+          </span>
+        }
+        title="Markaz tarifi"
+        subtitle={subtitle}
+        trailing={badge}
+      />
+    </Section>
   )
 }
 
@@ -269,7 +301,11 @@ function GroupsTab({ view, onChanged }: { view: CenterView; onChanged: () => voi
               onClick={() => setMenu(g)}
               leading={<Avatar name={(g.group.subject || "?") + " " + g.group.name} />}
               title={g.group.name}
-              subtitle={`${g.group.subject || "Fan tanlanmagan"} · ${g.teacher || "—"} · ${g.students} o'quvchi`}
+              subtitle={
+                view.plan?.active && !g.covered
+                  ? `${g.teacher || "—"} · tarifdan tashqari`
+                  : `${g.group.subject || "Fan tanlanmagan"} · ${g.teacher || "—"} · ${g.students} o'quvchi`
+              }
               trailing={<span className="tabular font-semibold">{g.avg != null ? `${g.avg}%` : "—"}</span>}
             />
           ))}

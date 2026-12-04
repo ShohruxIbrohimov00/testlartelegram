@@ -428,6 +428,7 @@ type CenterGroupView struct {
 	Students  int    `json:"students"`
 	Tests     int    `json:"tests"` // yakunlangan
 	Avg       *int   `json:"avg,omitempty"`
+	Covered   bool   `json:"covered"` // markaz tarifi qamragan
 }
 
 type SubjectAvg struct {
@@ -456,6 +457,8 @@ type CenterView struct {
 	// Ulash mumkin bo'lgan guruhlarim (men admin, hech qaysi markazda emas)
 	Linkable []StaffCandidate `json:"linkable"`
 	Subjects []string         `json:"subjects"`
+	// 5-etap, 4-qadam: markaz tarifi (hech olinmagan bo'lsa — yo'q)
+	Plan *CenterPlanBrief `json:"plan,omitempty"`
 }
 
 // staffIDLocked: xodimlar guruhi a'zosi yoki egasi
@@ -608,6 +611,8 @@ func (s *Server) centerViewLocked(c *Center, role CenterRole) CenterView {
 	})
 	v.Tests = len(tests)
 	v.Avg = total.avg()
+	var covered map[string]bool
+	v.Plan, covered = s.store.centerPlanBriefLocked(c, time.Now().UnixMilli())
 
 	members := map[string][]string{} // o'quvchi -> markaz guruhlari
 	for _, cg := range c.Groups {
@@ -615,7 +620,7 @@ func (s *Server) centerViewLocked(c *Center, role CenterRole) CenterView {
 		if !ok {
 			continue
 		}
-		gv := CenterGroupView{Group: g, TeacherID: cg.TeacherID, Teacher: names[cg.TeacherID]}
+		gv := CenterGroupView{Group: g, TeacherID: cg.TeacherID, Teacher: names[cg.TeacherID], Covered: covered[g.ID]}
 		if gv.Teacher == "" {
 			if st, ok := s.store.studentLocked(cg.TeacherID); ok {
 				gv.Teacher = st.Name

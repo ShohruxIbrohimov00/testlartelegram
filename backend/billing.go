@@ -38,6 +38,9 @@ type Plan struct {
 	Tests    int      `json:"tests"`  // oyiga nechta test
 	Scans    int      `json:"scans"`  // oyiga AI skaner
 	Features []string `json:"features"`
+	// 5-etap: markaz tarifi — egasining tanlangan markazlari (filiallar) guruhlarini qamraydi
+	Center  bool `json:"center,omitempty"`
+	Centers int  `json:"centers,omitempty"` // nechta filial
 }
 
 var Plans = []Plan{
@@ -67,6 +70,11 @@ func GetPlan(id PlanID) (Plan, bool) {
 			return p, true
 		}
 	}
+	for _, p := range CenterPlans {
+		if p.ID == id {
+			return p, true
+		}
+	}
 	return Plan{}, false
 }
 
@@ -80,14 +88,28 @@ type Subscription struct {
 	AiUsage   map[string]int `json:"aiUsage"` // "2026-12" -> AI skaner
 	TrialUsed bool           `json:"trialUsed"`
 	Reminded  bool           `json:"reminded,omitempty"` // tugashidan oldingi eslatma yuborilgan
+	// Markaz obunasi (center_billing.go): GroupIDs ishlatilmaydi, qamrov — CenterIDs markazlari guruhlari
+	Center    bool     `json:"center,omitempty"`
+	CenterIDs []string `json:"centerIds,omitempty"`
 }
 
 func (s *Subscription) Active(now int64) bool { return s != nil && s.Until > now }
+
+// Key: Subscriptions xaritasidagi kalit (o'qituvchi obunasi — egasi ID, markaz obunasi — "c:"+egasi)
+func (s *Subscription) Key() string { return subKey(s.OwnerID, s.Center) }
+
+func subKey(ownerID string, center bool) string {
+	if center {
+		return "c:" + ownerID
+	}
+	return ownerID
+}
 
 // clone: diskka yozish uchun nusxa (Usage xaritalari joyida o'zgaradi)
 func (s *Subscription) clone() *Subscription {
 	c := *s
 	c.GroupIDs = append([]string(nil), s.GroupIDs...)
+	c.CenterIDs = append([]string(nil), s.CenterIDs...)
 	c.Usage = make(map[string]int, len(s.Usage))
 	for k, v := range s.Usage {
 		c.Usage[k] = v
@@ -134,7 +156,8 @@ type Order struct {
 	OwnerTg   int64       `json:"ownerTg,omitempty"`
 	Plan      PlanID      `json:"plan"`
 	GroupIDs  []string    `json:"groupIds"`
-	Amount    int         `json:"amount"` // so'm
+	CenterIDs []string    `json:"centerIds,omitempty"` // markaz tarifi
+	Amount    int         `json:"amount"`              // so'm
 	Status    OrderStatus `json:"status"`
 	CreatedAt int64       `json:"createdAt"`
 	PaidAt    int64       `json:"paidAt,omitempty"`
@@ -193,11 +216,24 @@ func (c PayConfig) Click() bool {
 func (st *Store) coveringLocked(groupID string, now int64) []*Subscription {
 	var out []*Subscription
 	for _, sub := range st.Data.Subscriptions {
-		if sub.Active(now) && containsStr(sub.GroupIDs, groupID) {
+		if !sub.Active(now) {
+			continue
+		}
+		if sub.Center {
+			if st.centerCoversLocked(sub, groupID) {
+				out = append(out, sub)
+			}
+		} else if containsStr(sub.GroupIDs, groupID) {
 			out = append(out, sub)
 		}
 	}
-	sort.Slice(out, func(i, j int) bool { return out[i].OwnerID < out[j].OwnerID })
+	// markaz obunasi birinchi (markaz guruhida o'qituvchi o'z limitini yemaydi)
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].Center != out[j].Center {
+			return out[i].Center
+		}
+		return out[i].OwnerID < out[j].OwnerID
+	})
 	return out
 }
 
@@ -262,9 +298,15 @@ func (st *Store) chargeTestLocked(me Identity, groupIDs []string, now int64, cha
 			return fmt.Sprintf("«%s» guruhining obunasi yo'q yoki tugagan. Obuna bo'limida to'lang.", st.groupNameLocked(gid))
 		}
 		var ok *Subscription
-		for _, sub := range subs { // o'zining obunasi birinchi
-			if sub.OwnerID == me.StudentID {
-				subs = append([]*Subscription{sub}, subs...)
+		for _, sub := range subs { // markaz obunasidan keyin — o'zining obunasi
+			if sub.OwnerID == me.StudentID && !sub.Center {
+				rest := []*Subscription{}
+				for _, x := range subs {
+					if x.Center {
+						rest = append(rest, x)
+					}
+				}
+				subs = append(append(rest, sub), subs...)
 				break
 			}
 		}
@@ -290,7 +332,7 @@ func (st *Store) chargeTestLocked(me Identity, groupIDs []string, now int64, cha
 				sub.Usage = map[string]int{}
 			}
 			sub.Usage[month]++
-			st.touch("subscription", sub.OwnerID)
+			st.touch("subscription", sub.Key())
 		}
 	}
 	return ""
@@ -304,10 +346,12 @@ func needsCharge(t Test) bool { return t.Status != StatusDraft || t.Library }
 func (st *Store) activateOrderLocked(o *Order, now int64) *Subscription {
 	o.Status = OrderPaid
 	o.PaidAt = now
-	sub := st.Data.Subscriptions[o.OwnerID]
+	p, _ := GetPlan(o.Plan)
+	key := subKey(o.OwnerID, p.Center)
+	sub := st.Data.Subscriptions[key]
 	if sub == nil {
-		sub = &Subscription{OwnerID: o.OwnerID, Usage: map[string]int{}, AiUsage: map[string]int{}}
-		st.Data.Subscriptions[o.OwnerID] = sub
+		sub = &Subscription{OwnerID: o.OwnerID, Center: p.Center, Usage: map[string]int{}, AiUsage: map[string]int{}}
+		st.Data.Subscriptions[key] = sub
 	}
 	base := now
 	if sub.Active(now) && sub.Plan != PlanTrial { // to'lov muddatdan oldin — davomiga qo'shiladi
@@ -319,8 +363,9 @@ func (st *Store) activateOrderLocked(o *Order, now int64) *Subscription {
 	sub.Plan = o.Plan
 	sub.Until = base + subPeriod.Milliseconds()
 	sub.GroupIDs = append([]string(nil), o.GroupIDs...)
+	sub.CenterIDs = append([]string(nil), o.CenterIDs...)
 	sub.Reminded = false
-	st.touch("subscription", o.OwnerID)
+	st.touch("subscription", key)
 	st.touch("order", o.ID)
 	return sub
 }
@@ -330,9 +375,10 @@ func (st *Store) activateOrderLocked(o *Order, now int64) *Subscription {
 type BillingGroup struct {
 	ID        string `json:"id"`
 	Name      string `json:"name"`
-	Mine      bool   `json:"mine"`      // mening obunamda
-	ByOther   bool   `json:"byOther"`   // boshqa admin obunasi qamragan
-	TrialOpen bool   `json:"trialOpen"` // shu guruh uchun sinov olish mumkin
+	Mine      bool   `json:"mine"`               // mening obunamda
+	ByOther   bool   `json:"byOther"`            // boshqa admin obunasi qamragan
+	ByCenter  string `json:"byCenter,omitempty"` // markaz tarifi qamragan (markaz nomi)
+	TrialOpen bool   `json:"trialOpen"`          // shu guruh uchun sinov olish mumkin
 }
 
 type BillingView struct {
@@ -347,6 +393,9 @@ type BillingView struct {
 	Providers map[string]bool `json:"providers"`
 	DemoPay   bool            `json:"demoPay"`
 	ServerNow int64           `json:"serverNow"`
+	// AI skaner qaysi obunadan: shaxsiy, bo'lmasa markaz tarifi (center_billing.go)
+	ScanMax    int  `json:"scanMax"`
+	ScanCenter bool `json:"scanCenter,omitempty"`
 }
 
 func (s *Server) billingView(me Identity, adminGroups []Group) BillingView {
@@ -365,12 +414,22 @@ func (s *Server) billingView(me Identity, adminGroups []Group) BillingView {
 		v.UsedTests = sub.Usage[month]
 		v.UsedScans = sub.AiUsage[month]
 	}
+	if sub := st.scanSubLocked(me.StudentID, now); sub != nil {
+		p, _ := GetPlan(sub.Plan)
+		v.ScanMax, v.ScanCenter, v.UsedScans = p.Scans, sub.Center, sub.AiUsage[month]
+	}
 	for _, g := range adminGroups {
 		bg := BillingGroup{ID: g.ID, Name: g.Name}
 		for _, sub := range st.coveringLocked(g.ID, now) {
-			if sub.OwnerID == me.StudentID {
+			switch {
+			case sub.Center:
+				bg.ByOther = true
+				if c := st.centerOfGroupLocked(g.ID); c != nil {
+					bg.ByCenter = c.Name
+				}
+			case sub.OwnerID == me.StudentID:
 				bg.Mine = true
-			} else {
+			default:
 				bg.ByOther = true
 			}
 		}
@@ -378,7 +437,7 @@ func (s *Server) billingView(me Identity, adminGroups []Group) BillingView {
 		v.Groups = append(v.Groups, bg)
 	}
 	for _, o := range st.Data.Orders {
-		if o.OwnerID == me.StudentID && o.Status != OrderPending {
+		if o.OwnerID == me.StudentID && o.Status != OrderPending && len(o.CenterIDs) == 0 {
 			v.Orders = append(v.Orders, *o)
 		}
 	}
@@ -458,7 +517,7 @@ func (s *Server) handleCreateOrder(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	p, ok := GetPlan(req.Plan)
-	if !ok || p.ID == PlanTrial {
+	if !ok || p.ID == PlanTrial || p.Center {
 		writeErr(w, http.StatusBadRequest, "Tarif topilmadi")
 		return
 	}
@@ -515,6 +574,19 @@ func (st *Store) nextOrderIDLocked() string {
 		}
 	}
 	return strconv.Itoa(max + 1)
+}
+
+// providerOK: to'lov usuli yoqilganmi
+func (s *Server) providerOK(p string) bool {
+	switch p {
+	case "payme":
+		return s.pay.Payme()
+	case "click":
+		return s.pay.Click()
+	case "demo":
+		return s.auth.DevAuth
+	}
+	return false
 }
 
 func (s *Server) payURL(o *Order) string {
@@ -590,6 +662,12 @@ func (b *BotNotifier) NotifyOwner(tgID int64, msgType, text string) {
 
 func (b *BotNotifier) NotifyPaid(o Order, sub Subscription) {
 	p, _ := GetPlan(o.Plan)
+	if p.Center {
+		b.NotifyOwner(o.OwnerTg, "paid", fmt.Sprintf(
+			"✅ To'lov qabul qilindi: %s\n\n%s tarifi · %d ta filial\nMarkaz obunasi %s gacha faol. O'qituvchilar markaz guruhlariga alohida to'lovsiz test chiqaradi.",
+			fmtSum(o.Amount), p.Name, len(o.CenterIDs), dateLabel(sub.Until)))
+		return
+	}
 	b.NotifyOwner(o.OwnerTg, "paid", fmt.Sprintf(
 		"✅ To'lov qabul qilindi: %s\n\n%s tarifi · %d ta guruh\nObuna %s gacha faol.",
 		fmtSum(o.Amount), p.Name, len(o.GroupIDs), dateLabel(sub.Until)))
@@ -606,11 +684,14 @@ func checkSubscriptionsLocked(store *Store, bot *BotNotifier, now int64) bool {
 		changed = true
 		p, _ := GetPlan(sub.Plan)
 		text := fmt.Sprintf("⏰ Obunangiz %s kuni tugaydi (%s).\nGuruhlarga test chiqarishda uzilish bo'lmasligi uchun oldindan uzaytiring 👇", dateLabel(sub.Until), p.Name)
+		if sub.Center {
+			text = fmt.Sprintf("⏰ Markaz obunasi %s kuni tugaydi (%s).\nO'qituvchilar markaz guruhlariga test chiqara olishi uchun oldindan uzaytiring 👇", dateLabel(sub.Until), p.Name)
+		}
 		if sub.Plan == PlanTrial {
 			text = fmt.Sprintf("⏰ Bepul sinov %s kuni tugaydi.\nDavom ettirish uchun tarif tanlang — eng arzoni %s/oy 👇", dateLabel(sub.Until), fmtSum(Plans[0].Price))
 		}
 		bot.NotifyOwner(sub.OwnerTg, "sub_reminder", text)
-		store.touch("subscription", sub.OwnerID)
+		store.touch("subscription", sub.Key())
 	}
 	return changed
 }

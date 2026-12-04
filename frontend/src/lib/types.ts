@@ -3,7 +3,7 @@ export type Role = "teacher" | "student"
 export type TestStatus = "active" | "finished" | "draft" | "scheduled"
 export type TestMode = "questions" | "sheet" | "cards"
 export type Period = "month" | "all"
-export type PlanId = "trial" | "starter" | "teacher" | "pro"
+export type PlanId = "trial" | "starter" | "teacher" | "pro" | "center" | "center_plus" | "network"
 
 export interface Group {
   id: string
@@ -250,6 +250,10 @@ export interface Plan {
   /** oyiga AI skaner */
   scans: number
   features: string[]
+  /** markaz tarifi */
+  center?: boolean
+  /** nechta filial (markaz) */
+  centers?: number
 }
 
 /** O'qituvchi obunasi: tanlangan guruhlarni qamraydi, to'lov 30 kunga uzaytiradi */
@@ -272,6 +276,8 @@ export interface Order {
   id: string
   plan: PlanId
   groupIds: string[]
+  /** markaz tarifi: filiallar */
+  centerIds?: string[]
   amount: number
   status: OrderStatus
   createdAt: number
@@ -286,6 +292,8 @@ export interface BillingGroup {
   mine: boolean
   /** boshqa admin obunasi qamragan */
   byOther: boolean
+  /** markaz tarifi qamragan (markaz nomi) */
+  byCenter?: string
   /** shu guruh uchun bepul sinov olish mumkin */
   trialOpen: boolean
 }
@@ -302,6 +310,9 @@ export interface BillingView {
   providers: { payme: boolean; click: boolean }
   demoPay: boolean
   serverNow: number
+  /** AI skaner limiti (shaxsiy obuna, bo'lmasa markaz tarifi) */
+  scanMax: number
+  scanCenter?: boolean
 }
 
 /** Bootstrap'dagi qisqa holat */
@@ -399,6 +410,8 @@ export interface CenterGroupView {
   /** yakunlangan testlar */
   tests: number
   avg?: number
+  /** markaz tarifi qamragan */
+  covered: boolean
 }
 
 export interface SubjectAvg {
@@ -429,6 +442,43 @@ export interface CenterView {
   /** markazga ulash mumkin bo'lgan guruhlarim */
   linkable: GroupOption[]
   subjects: string[]
+  /** markaz tarifi (hech olinmagan bo'lsa — yo'q) */
+  plan?: CenterPlanBrief
+}
+
+export interface CenterPlanBrief {
+  plan: PlanId
+  name: string
+  until: number
+  active: boolean
+  /** qamralgan guruhlar (barcha filiallar) */
+  groups: number
+  maxGroups: number
+  usedTests: number
+  tests: number
+  daysLeft: number
+  /** shu markazda tarifdan tashqari qolgan guruhlar */
+  overGroups: number
+}
+
+export interface CenterBillingView {
+  plans: Plan[]
+  sub: (Subscription & { centerIds?: string[] }) | null
+  active: boolean
+  usedTests: number
+  usedScans: number
+  covered: number
+  /** egasining markazlari (filiallar) */
+  centers: { id: string; name: string; groups: number; mine: boolean }[]
+  canPay: boolean
+  owner: string
+  orders: Order[]
+  providers: { payme: boolean; click: boolean }
+  demoPay: boolean
+  serverNow: number
+  currentId: string
+  /** markaz guruhlarini shaxsiy obuna bilan qamrab turgan o'qituvchilar */
+  teacherSubs: number
 }
 
 // ===== Dars jadvali =====

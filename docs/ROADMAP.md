@@ -124,6 +124,7 @@ Hali o'lchanmagan: 10 000 kishilik **jonli musobaqa** (SSE, har 250 ms'da hammag
 - 5-etap, 1-qadam — o'quv markaz asosi (xodimlar guruhi, guruh ulash, fanlar, o'quvchi tahlili).
 - 5-etap, 2-qadam — o'quvchini markaz guruhlariga taklif qilish va chiqarish.
 - 5-etap, 3-qadam — dars jadvali (eslatma, bekor qilish, to'qnashuv tekshiruvi).
+- 5-etap, 4-qadam — markaz tariflari (Markaz / Markaz+ / Tarmoq).
 
 **2-etap, bajarilgan qismi:**
 - *Guruh fani.* Bot yangi guruhga qo'shilsa `Group.Subject` bo'sh. Admin ilovani ochganda `SubjectGate` (AppShell) fanni so'raydi, "Keyinroq" mumkin. `POST /api/groups/{id}/subject` (faqat admin, faqat `subjects` ro'yxatidan). Test fani **server tomonidan guruhlardan olinadi**: fani yo'q guruh yoki turli fanli guruhlar bitta testda — 400. `NewTest`dagi fan tanlash olib tashlandi; `Launch`da birinchi tanlangan guruh fani boshqa fanli guruhlarni bloklaydi.
@@ -195,8 +196,18 @@ Hali o'lchanmagan: 10 000 kishilik **jonli musobaqa** (SSE, har 250 ms'da hammag
 - Demo: `c1` — g1 (Du/Cho/Ju 14:00, 1-xona), g2 (16:00, 1-xona), g5 (18:00, Laboratoriya), g4 (Se/Pa/Sha 11:00, 2-xona).
 - O'quvchi ilovada jadvalni hali ko'rmaydi — eslatma va jadval guruhga keladi.
 
-**Keyingi ish (5-etap davomi):**
-1. Markaz tariflari (Markaz / Markaz+ / Tarmoq) — obunaga ulash.
+**5-etap, 4-qadam — markaz tariflari (bajarildi).**
+- **Filial** = markaz. Bitta egada bir nechta markaz (har biri o'z xodimlar guruhi bilan) bo'lishi mumkin; markaz tarifi ega tanlagan filiallarni qamraydi.
+- Markaz obunasi egaga tegishli: `Subscriptions["c:"+egasi]`, `Subscription.Center`, `CenterIDs` (o'qituvchi obunasi bilan bir xaritada, kalit farqli; `Subscription.Key()`). Buyurtma — `Order.CenterIDs`; Payme/Click o'zgarishsiz ishlaydi (summa va buyurtma ID).
+- **Qamrov**: tanlangan filiallarning sinf guruhlari — filial tartibida va ulanish tartibida birinchi `Plan.Groups` tasi (`centerCoveredLocked`). Ortiqchasi "tarifdan tashqari" — o'qituvchining shaxsiy obunasi bilan ishlaydi. Qamrov dinamik: guruh markazga ulansa/ajratilsa — darhol hisobga olinadi.
+- **Limit**: markaz guruhiga test chiqarilganda birinchi markaz obunasi ishlatiladi (`coveringLocked` markaz obunalarini oldinga qo'yadi), o'qituvchining shaxsiy limiti yeyilmaydi. AI skaner: shaxsiy obuna, bo'lmasa xodim bo'lgan markazning tarifi (`scanSubLocked`; `BillingView.scanMax/scanCenter`).
+- Faqat **ega** to'laydi; ega va adminlar holatni ko'radi. Markaz tarifi uchun bepul sinov yo'q (o'qituvchilarning shaxsiy sinovi bor). Tugashiga 3 kun qolganda egaga eslatma, to'langanda xabar.
+- API: `GET /api/centers/{id}/billing`, `POST /api/centers/{id}/billing/order {plan, centerIds, provider}`; demo to'lov — umumiy `/api/billing/orders/{id}/demo-pay`. `GET /api/centers/{id}` → `plan` (qisqa holat), guruhlarda `covered`. O'qituvchi `/api/billing`da guruh `byCenter` — "«X» markaz tarifida". Markaz tarifi o'qituvchi buyurtmasida rad etiladi. Kod: `center_billing.go`, testlar `center_billing_test.go`.
+- Frontend: `pages/teacher/CenterBilling.tsx` (`/teacher/center/:id/billing`: joriy tarif — guruhlar/testlar/AI hisoblagichlari, tarif va filial tanlash, Payme/Click/demo, tarix; adminga — faqat ko'rish); markaz sahifasida "Markaz tarifi" qatori (ega/admin), guruhlar ro'yxatida "tarifdan tashqari". `Billing.tsx` `Meter`, `PickRow` eksport qilindi.
+- Demo: `c1`da markaz tarifi yo'q — sahifada demo to'lov bilan sinash mumkin.
+
+**Keyingi ish:**
+1. 5-etap asosiy rejasi bajarildi. Qolgan ixtiyoriy ishlar: kanallarni markazga ulash (qo'shish/chiqarish), o'quvchiga ilovada dars jadvali, superguruh mavzulari (topics) — har fan uchun.
 2. Ixtiyoriy: 10 000 kishilik jonli musobaqa yuklama testi.
 
 **Kod xaritasi:**
