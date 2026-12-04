@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
-import { SearchX, Users } from "lucide-react"
+import { BookOpen, SearchX, Users } from "lucide-react"
 import { Avatar } from "@/components/Avatar"
 import { Screen } from "@/components/Screen"
+import { GroupLibrary } from "@/components/GroupLibrary"
+import { SubjectSheet } from "@/components/SubjectPicker"
 import { StatusBadge } from "@/components/StatusBadge"
 import { Button } from "@/components/ui/button"
 import { Row, Section, StatStrip } from "@/components/ui/card"
@@ -11,18 +13,23 @@ import { SearchInput } from "@/components/ui/input"
 import { Tabs } from "@/components/ui/tabs"
 import * as api from "@/lib/api"
 import { groupName } from "@/lib/names"
+import { useTests } from "@/store/tests"
 
 export function GroupDetail() {
   const { id = "" } = useParams()
   const navigate = useNavigate()
   const [q, setQ] = useState("")
-  const [tab, setTab] = useState<"members" | "tests">("members")
+  const [tab, setTab] = useState<"members" | "tests" | "library">("members")
   const [detail, setDetail] = useState<api.GroupDetail | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [subjectOpen, setSubjectOpen] = useState(false)
+  // Fan o'zgarsa — store yangilanadi, sahifani qayta yuklash shart emas
+  const storeSubject = useTests((s) => s.groups.find((g) => g.id === id)?.subject)
 
-  useEffect(() => {
+  const load = useCallback(() => {
     api.getGroupDetail(id).then(setDetail).catch((e) => setError(e?.message || "Xatolik"))
   }, [id])
+  useEffect(load, [load])
 
   if (error)
     return (
@@ -43,11 +50,21 @@ export function GroupDetail() {
       </Screen>
     )
 
-  const { group, avg, members, tests: gTests } = detail
+  const { group, avg, members, tests: gTests, library = [] } = detail
+  const subject = storeSubject ?? group.subject
   const shown = members.filter((m) => m.student.name.toLowerCase().includes(q.trim().toLowerCase()))
 
   return (
-    <Screen back="/teacher/groups" title={group.name} subtitle={group.subject}>
+    <Screen
+      back="/teacher/groups"
+      title={group.name}
+      subtitle={subject || "Fan tanlanmagan"}
+      actions={
+        <Button size="sm" variant={subject ? "secondary" : "primary"} onClick={() => setSubjectOpen(true)}>
+          <BookOpen size={16} /> {subject ? "Fan" : "Fanni tanlash"}
+        </Button>
+      }
+    >
       <StatStrip
         items={[
           { label: "A'zolar", value: members.length },
@@ -62,10 +79,13 @@ export function GroupDetail() {
         items={[
           { value: "members", label: `A'zolar` },
           { value: "tests", label: `Testlar` },
+          { value: "library", label: `Kutubxona` },
         ]}
       />
 
-      {tab === "members" ? (
+      {tab === "library" ? (
+        <GroupLibrary items={library} tests={gTests} onChanged={load} />
+      ) : tab === "members" ? (
         <div className="space-y-3">
           {members.length > 6 && <SearchInput value={q} onChange={setQ} placeholder="Ism bo'yicha qidirish" />}
           {shown.length === 0 ? (
@@ -110,6 +130,12 @@ export function GroupDetail() {
           ))}
         </Section>
       )}
+
+      <SubjectSheet
+        group={{ ...group, subject }}
+        open={subjectOpen}
+        onClose={() => setSubjectOpen(false)}
+      />
     </Screen>
   )
 }

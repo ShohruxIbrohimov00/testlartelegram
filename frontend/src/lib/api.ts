@@ -10,6 +10,7 @@ import type {
     Period,
     Plan,
     PlanId,
+    PracticeStat,
     Question,
     RatingRow,
     ResultRow,
@@ -108,8 +109,19 @@ import type {
       otherGroups: string[]
     }[]
     tests: Test[]
+    /** Guruh kutubxonasi va mashq statistikasi */
+    library: LibraryItem[]
+  }
+  export interface LibraryItem {
+    test: Test
+    /** Nechta o'quvchi mashq qilgan */
+    students: number
+    attempts: number
+    /** O'quvchilar eng yaxshi natijasining o'rtachasi */
+    avgBest: number
   }
   export const getGroupDetail = (id: string) => get<GroupDetail>(`/groups/${id}`)
+  export const setGroupSubjectApi = (id: string, subject: string) => post<Group>(`/groups/${id}/subject`, { subject })
   
   // ===== Students =====
   /** Serverdagi tarix yozuvi: test, mening natijam va o'rnim */
@@ -156,6 +168,30 @@ import type {
   export const startTestNow = (id: string) => post<Test>(`/tests/${id}/start`)
   export const extendTestApi = (id: string, minutes: number) => post<Test>(`/tests/${id}/extend`, { minutes })
   export const finishTestApi = (id: string) => post<Test>(`/tests/${id}/finish`)
+  export const setLibraryApi = (id: string, on: boolean) => post<Test>(`/tests/${id}/library`, { on })
+
+  // ===== Kutubxona mashqi (reytingga ta'sir qilmaydi) =====
+  export interface PracticeResponse {
+    state: "ok" | "notfound" | "notmember" | "nopractice"
+    test: Test
+    safeBank?: SafeQuestion[]
+    serverNow?: number
+    stat?: PracticeStat
+  }
+  export const getPractice = (id: string) => get<PracticeResponse>(`/tests/${id}/practice`)
+  export interface PracticeResult {
+    correct: number
+    total: number
+    pct: number
+    seconds: number
+    answers: Answers
+    /** Mashqda to'g'ri javoblar darhol ko'rsatiladi */
+    bank: Question[]
+    /** O'qituvchi mashq qilsa — yo'q */
+    stat?: PracticeStat
+  }
+  export const submitPractice = (id: string, answers: Answers, seconds: number) =>
+    post<PracticeResult>(`/tests/${id}/practice`, { answers, seconds })
   
   // ===== Exam (o'quvchi) =====
   export interface ExamResponse {

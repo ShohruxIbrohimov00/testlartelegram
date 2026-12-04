@@ -32,6 +32,11 @@ func newTestServer(t *testing.T) (*Server, http.Handler) {
 	mux.HandleFunc("GET /api/rating", a(srv.handleRating))
 	mux.HandleFunc("POST /api/tests/{id}/progress", a(srv.handleExamProgress))
 	mux.HandleFunc("POST /api/tests/{id}/submit", a(srv.handleExamSubmit))
+	mux.HandleFunc("GET /api/groups/{id}", a(srv.handleGroupDetail))
+	mux.HandleFunc("POST /api/groups/{id}/subject", a(srv.handleSetGroupSubject))
+	mux.HandleFunc("POST /api/tests/{id}/library", a(srv.handleSetLibrary))
+	mux.HandleFunc("GET /api/tests/{id}/practice", a(srv.handleGetPractice))
+	mux.HandleFunc("POST /api/tests/{id}/practice", a(srv.handlePracticeSubmit))
 	return srv, mux
 }
 

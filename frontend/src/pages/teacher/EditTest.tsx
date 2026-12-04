@@ -82,7 +82,6 @@ export function EditTest() {
           <Input value={draft.title} onChange={(e) => draft.set({ title: e.target.value })} />
         </Field>
         <div className="flex flex-wrap gap-1.5">
-          <Badge tone="primary">{draft.subject}</Badge>
           <Badge>{isSheet ? `${draft.sheetCount} ta kalit` : `${draft.questions.length} ta ${unit}`}</Badge>
           {isCards && <Badge tone="success">Flesh-kartalar</Badge>}
         </div>

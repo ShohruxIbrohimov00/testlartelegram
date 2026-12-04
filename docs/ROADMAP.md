@@ -11,8 +11,8 @@ Telegram guruhlarida ishlaydigan test platformasi. Asosiy yo'nalish — **testla
 | 3 | Billing global — hamma o'qituvchi bitta tarifda; tariflar talabga mos emas; sinov muddati yo'q | Pul olishning iloji yo'q | 4-etap |
 | 4 | Jonli musobaqa rejimi yo'q (savol-savol, hamma birga, kim nimani tanlagani) | Asosiy "wow" funksiya yo'q | 2-etap |
 | 5 | Guruhda `/test_ishlaylik` orqali o'quvchilar test so'rashi va ovoz berish yo'q | Guruh o'zi faol bo'lmaydi | 2-etap |
-| 6 | Guruh kutubxonasi yo'q: test faqat bir marta "boshlanadi" | O'quvchi istalgan vaqtda mashq qila olmaydi | 2-etap |
-| 7 | Guruhga fan bog'lanmagan (`Group.Subject` bor, lekin tanlash/majburiylik yo'q) | Ovoz berish, statistika fan bo'yicha ishlamaydi | 2-etap |
+| 6 | ~~Guruh kutubxonasi yo'q~~ | ✅ 2-etapda qilindi | 2-etap |
+| 7 | ~~Guruhga fan bog'lanmagan~~ | ✅ 2-etapda qilindi | 2-etap |
 | 8 | Test ID `max+1` — parallel yaratishda to'qnashuv xavfi (hozir lock bilan himoyalangan, lekin shardingga to'sqinlik) | Kengayishda muammo | 3-etap |
 | 9 | Radar 2.5 s'da so'rov yuboradi (polling) | 10 000 kishida keraksiz yuk | 3-etap (SSE/WebSocket) |
 | 10 | AI skaner — faqat demo | Va'da qilingan funksiya ishlamaydi | 4-etap |
@@ -95,23 +95,34 @@ Bir kishi bir marta hisoblanadi, so'rov 30 daqiqa amal qiladi. Chegaraga yetgand
 
 ## Hozirgi holat va keyingi qadam (yangi sessiya shu yerdan boshlaydi)
 
-**Bajarilgan (2026-12-04):** 1-etap — savol turlari. Commit `8313d10`, GitHub `main`ga push qilingan. Serverga (Contabo) hali `deploy.ps1` bilan yuklanmagan.
+**Bajarilgan (2026-12-04):**
+- 1-etap — savol turlari. Commit `8313d10`, GitHub `main`ga push qilingan.
+- 2-etap, 1–2-qadam — guruh fani va guruh kutubxonasi (pastda batafsil).
+- Serverga (Contabo) hali `deploy.ps1` bilan yuklanmagan.
 
-**Keyingi ish: 2-etap**, shu tartibda:
-1. Guruhni fanga bog'lash (`Group.Subject` majburiy, Mini App'da tanlash).
-2. Guruh kutubxonasi: testni guruhga biriktirish, o'quvchi istalgan vaqtda mashq qiladi.
-3. Jonli musobaqa: savol-savol, har savolga taymer, javobdan keyin A/B/C... bo'yicha kim nimani tanlagani, top-5. SSE orqali.
-4. `/test_ishlaylik` + ovoz berish (chegaralar yuqoridagi jadvalda), `chat_member` yangilanishlarini webhookka qo'shish.
+**2-etap, bajarilgan qismi:**
+- *Guruh fani.* Bot yangi guruhga qo'shilsa `Group.Subject` bo'sh. Admin ilovani ochganda `SubjectGate` (AppShell) fanni so'raydi, "Keyinroq" mumkin. `POST /api/groups/{id}/subject` (faqat admin, faqat `subjects` ro'yxatidan). Test fani **server tomonidan guruhlardan olinadi**: fani yo'q guruh yoki turli fanli guruhlar bitta testda — 400. `NewTest`dagi fan tanlash olib tashlandi; `Launch`da birinchi tanlangan guruh fani boshqa fanli guruhlarni bloklaydi.
+- *Guruh kutubxonasi.* `Test.Library`. Mashq ochiq: savolli test, kutubxonada va `finished` yoki `draft` ("Faqat mashq" — rasmiy o'tkazilmaydi). Faol/rejadagi test mashqqa ochilmaydi (javoblar tarqalmasin). Flesh-kartalar kutubxonada — har doim ochiq. Javoblar varag'i kutubxonaga qo'shilmaydi.
+  - API: `POST /api/tests/{id}/library {on}`, `GET/POST /api/tests/{id}/practice`. Mashq natijasi `Practice["testID:studentID"]` (urinishlar, eng yaxshi, oxirgi) — reytingga ta'sir qilmaydi, to'g'ri javoblar darhol qaytadi. O'qituvchi mashq qilsa — yozilmaydi.
+  - Bot: kutubxonaga qo'shilganda guruhga "📚 Mashq qilish" tugmasi, `startapp=practice_<id>`.
+  - UI: `Launch` — "Guruh kutubxonasiga qo'shish" switch va "Faqat mashq" varianti; o'qituvchi `Home` menyusida qo'shish/olish; `GroupDetail` → "Kutubxona" tabi (`GroupLibrary`: kim mashq qilgan, urinishlar, o'rtacha eng yaxshi natija); o'quvchi `Home`da "Guruh kutubxonasi"; `/practice/:id` (`Practice.tsx`, `TestPage`dagi `Runner` `practice` rejimi bilan qayta ishlatiladi).
+  - Demo: `g7` — fani tanlanmagan guruh; 16-test — g1 uchun "Faqat mashq"; 10-test — yakunlangan va kutubxonada.
+
+**Keyingi ish: 2-etap davomi**, shu tartibda:
+1. Jonli musobaqa: savol-savol, har savolga taymer, javobdan keyin A/B/C... bo'yicha kim nimani tanlagani, top-5. SSE orqali.
+2. `/test_ishlaylik` + ovoz berish (chegaralar yuqoridagi jadvalda) — ovozga guruh kutubxonasidagi testlar chiqadi; `chat_member` yangilanishlarini webhookka qo'shish.
 
 **Kod xaritasi:**
 - `backend/questions.go` — savol turlari: `Question`, `NormalizeQuestion` (tekshirish), `Safe()` (javobsiz ko'rinish), `Answer`, `SanitizeAnswer`, `Grade`. Testlari: `questions_test.go`.
 - `backend/handlers.go` — test yaratish (`validateNewTest`), imtihon (`handleGetExam`, `/progress`, `/submit`), natijalar. `ModeCards` — flesh-kartalar.
-- `backend/store.go`, `persist.go` — xotiradagi holat + SQLite (har saqlashda to'liq snapshot — 3-etapda qayta yoziladi).
+- `backend/library.go` — guruh fani (`groupsSubject`, `handleSetGroupSubject`), kutubxona va mashq (`practiceOpen`, `handleGetPractice`, `handlePracticeSubmit`, `groupLibrary`), umumiy `gradeBank`. Testlari: `library_test.go`.
+- `backend/store.go`, `persist.go` — xotiradagi holat + SQLite (har saqlashda to'liq snapshot — 3-etapda qayta yoziladi). Yangi hujjat turi `practice`.
 - `frontend/src/lib/questions.ts` — turlar meta, muharrir tekshiruvi, baholash (backend bilan bir xil).
 - `frontend/src/components/question/` — `QuestionView` (o'quvchi va tahlil), `QuestionEditor` (o'qituvchi), `Match`, `Cloze`, `Passage`, `ChoiceList`, `TextAnswer`, `Flashcards`.
 - `frontend/src/components/ui/` — barcha UI komponentlari (Button, Sheet, Select, Tabs, Badge, Bubble...). Ranglar: `index.css` tokenlari (`--c-pen`, `--c-green`, `--thread-*`).
-- Sahifalar: `pages/teacher/*` (NewTest → EditTest → Launch → Radar/Results), `pages/student/TestPage.tsx`.
+- Sahifalar: `pages/teacher/*` (NewTest → EditTest → Launch → Radar/Results), `pages/student/TestPage.tsx`, `pages/student/Practice.tsx`.
+- `frontend/src/lib/library.ts` — kutubxona qoidalari (backend bilan bir xil). `components/SubjectPicker.tsx` (`SubjectSheet`, `SubjectGate`), `components/GroupLibrary.tsx`.
 
-**Lokal ishga tushirish:** `.claude/launch.json` → `backend` (DEV_AUTH=1, :8080) va `frontend` (:5173). Demo ma'lumotni yangilash: `POST /api/demo/reset` (`X-Role: teacher`). Demo: 14-test — barcha savol turlari, 15 — flesh-kartalar, o'quvchi `s1` (g1 guruhi).
+**Lokal ishga tushirish:** `.claude/launch.json` → `backend` (DEV_AUTH=1, :8080) va `frontend` (:5173). Demo ma'lumotni yangilash: `POST /api/demo/reset` (`X-Role: teacher`). Demo: 14-test — barcha savol turlari, 15 — flesh-kartalar, 16 — kutubxona mashqi, o'quvchi `s1` (g1 guruhi), `g7` — fani tanlanmagan guruh.
 
 **Qoidalar:** foydalanuvchi bilan o'zbekcha, etapma-etap; hamma narsa komponent; mobile-first Telegram Mini App; repo public — sirlar commit qilinmaydi.

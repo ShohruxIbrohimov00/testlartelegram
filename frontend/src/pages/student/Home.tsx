@@ -1,26 +1,35 @@
 import { useNavigate } from "react-router-dom"
-import { BellRing, Clock, FileImage, Layers, ListChecks } from "lucide-react"
+import { BellRing, BookOpen, Clock, FileImage, Layers, ListChecks } from "lucide-react"
 import { Screen } from "@/components/Screen"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
+import { Row, Section } from "@/components/ui/card"
 import { EmptyState } from "@/components/ui/feedback"
+import { libraryHref, libraryOpen } from "@/lib/library"
 import { groupName } from "@/lib/names"
+import type { PracticeStat, Test } from "@/lib/types"
 import { useTests } from "@/store/tests"
 
 export function StudentHome() {
   const navigate = useNavigate()
   const tests = useTests((s) => s.tests)
   // O'zim admin bo'lgan guruh testlari bu yerda emas (ular o'qituvchi bo'limida)
-  const active = tests.filter((t) => t.status === "active" && !t.mine)
+  const active = tests.filter((t) => t.status === "active" && !t.mine && !(t.mode === "cards" && t.library))
+  const library = tests.filter((t) => !t.mine && libraryOpen(t))
+  const practice = useTests((s) => s.practice)
 
   return (
     <Screen title="Testlar" subtitle={active.length ? "Hozir ishlash mumkin bo'lgan testlar" : undefined}>
-      {active.length === 0 ? (
+      {active.length === 0 && library.length === 0 ? (
         <EmptyState
           icon={<BellRing size={24} />}
           title="Hozircha faol test yo'q"
           text="O'qituvchi test boshlaganda guruhingizga xabar keladi. Xabardagi tugmani bossangiz, test shu yerda ochiladi."
         />
+      ) : active.length === 0 ? (
+        <p className="flex items-center gap-2 px-1 text-sm text-hint">
+          <BellRing size={16} /> Hozircha faol test yo'q. Kutubxonadagi testlarni mashq qilib turing.
+        </p>
       ) : (
         <div className="space-y-3">
           {active.map((t) => (
@@ -59,6 +68,44 @@ export function StudentHome() {
           ))}
         </div>
       )}
+
+      {library.length > 0 && <LibraryList tests={library} practice={practice} />}
     </Screen>
+  )
+}
+
+/** Guruh kutubxonasi: istalgan vaqtda mashq, reytingga ta'sir qilmaydi */
+function LibraryList({ tests, practice }: { tests: Test[]; practice: Record<string, PracticeStat> }) {
+  const navigate = useNavigate()
+  // Hali mashq qilinmaganlar tepada
+  const sorted = [...tests].sort((a, b) => Number(!!practice[a.id]) - Number(!!practice[b.id]))
+  return (
+    <Section title="Guruh kutubxonasi" footer="Istalgan vaqtda, istalgancha mashq qiling. Natija reytingga ta'sir qilmaydi.">
+      {sorted.map((t) => {
+        const st = practice[t.id]
+        const cards = t.mode === "cards"
+        return (
+          <Row
+            key={t.id}
+            chevron
+            onClick={() => navigate(libraryHref(t))}
+            leading={
+              <span className="grid h-10 w-10 place-items-center rounded-full bg-pen-soft text-pen">
+                {cards ? <Layers size={18} /> : <BookOpen size={18} />}
+              </span>
+            }
+            title={t.title}
+            subtitle={`${t.subject}${t.groupIds[0] ? ` · ${groupName(t.groupIds[0])}` : ""} · ${t.questions} ta ${cards ? "karta" : "savol"}`}
+            trailing={
+              cards ? undefined : st ? (
+                <span className="tabular font-semibold">{st.best}%</span>
+              ) : (
+                <Badge tone="primary">Yangi</Badge>
+              )
+            }
+          />
+        )
+      })}
+    </Section>
   )
 }

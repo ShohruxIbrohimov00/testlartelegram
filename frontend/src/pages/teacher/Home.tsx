@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { CalendarClock, ClipboardList, Copy, CopyPlus, Eye, Layers, MoreHorizontal, Play, Plus, Radar, Trash2 } from "lucide-react"
+import { BookOpen, CalendarClock, ClipboardList, Copy, CopyPlus, Eye, Layers, MoreHorizontal, Play, Plus, Radar, Trash2 } from "lucide-react"
 import { Screen } from "@/components/Screen"
 import { StatusBadge } from "@/components/StatusBadge"
 import { ConfirmModal } from "@/components/ConfirmModal"
@@ -16,6 +16,7 @@ import { ChipTabs } from "@/components/ui/tabs"
 import { toast } from "@/components/ui/toast"
 import { fmtDateTime } from "@/lib/exam"
 import { openInEditor } from "@/lib/actions"
+import { libraryOnly, practiceOpen } from "@/lib/library"
 import { groupName } from "@/lib/names"
 import type { Test, TestStatus } from "@/lib/types"
 import { useMyGroups, useMyTests, useTestLink } from "@/store/teacherData"
@@ -36,6 +37,7 @@ export function TeacherHome() {
   const groups = useMyGroups()
   const removeTest = useTests((s) => s.removeTest)
   const startNow = useTests((s) => s.startNow)
+  const setLibrary = useTests((s) => s.setLibrary)
   const testLink = useTestLink()
 
   const [filter, setFilter] = useState<Filter>("all")
@@ -55,6 +57,18 @@ export function TeacherHome() {
   const finished = tests.filter((t) => t.status === "finished")
   const avg = Math.round(finished.reduce((s, t) => s + (t.avg ?? 0), 0) / (finished.length || 1))
   const students = groups.reduce((s, g) => s + g.students, 0)
+
+  const toggleLibrary = async (t: Test) => {
+    try {
+      const u = await setLibrary(t.id, !t.library)
+      if (!u.library) toast.success("Kutubxonadan olindi")
+      else if (u.mode === "questions" && !practiceOpen(u))
+        toast.success("Kutubxonaga qo'shildi", "Test yopilgach o'quvchilar mashq qila oladi")
+      else toast.success("Kutubxonaga qo'shildi", "O'quvchilar istalgan vaqtda mashq qila oladi")
+    } catch (e: any) {
+      toast.error("Bo'lmadi", e?.message)
+    }
+  }
 
   const copy = (id: string) => {
     navigator.clipboard?.writeText(testLink(id))
@@ -164,6 +178,12 @@ export function TeacherHome() {
                   onSelect: () => copy(menu.id),
                 },
                 {
+                  label: menu.library ? "Kutubxonadan olish" : "Guruh kutubxonasiga qo'shish",
+                  icon: <BookOpen size={18} />,
+                  hidden: menu.mode === "sheet" || menu.questions === 0,
+                  onSelect: () => toggleLibrary(menu),
+                },
+                {
                   label: "Nusxa olib, qayta ishlatish",
                   icon: <CopyPlus size={18} />,
                   hidden: menu.status === "draft",
@@ -224,7 +244,12 @@ function TestCard({
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
-            <StatusBadge status={t.status} />
+            {libraryOnly(t) ? <Badge tone="primary">Faqat mashq</Badge> : <StatusBadge status={t.status} />}
+            {t.library && !libraryOnly(t) && (
+              <Badge tone="primary">
+                <BookOpen size={12} /> Kutubxonada
+              </Badge>
+            )}
             {t.mode === "sheet" && <Badge>Javoblar varag'i</Badge>}
             {isCards && <Badge tone="success">Flesh-kartalar</Badge>}
           </div>

@@ -43,8 +43,8 @@ export async function initApp(): Promise<void> {
     useBilling.setState({ plans: testsStore.plans })
   }
 
-  // 4. Guruhdagi "Testni boshlash" tugmasi: startapp=test_<id> — darhol testni ochamiz
-  if (tg.startTestId) {
-    window.history.replaceState(null, "", `/test/${encodeURIComponent(tg.startTestId)}`)
+  // 4. Guruhdagi tugma: startapp=test_<id> yoki practice_<id> — darhol shu sahifani ochamiz
+  if (tg.startPath) {
+    window.history.replaceState(null, "", tg.startPath)
   }
 }

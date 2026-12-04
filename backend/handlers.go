@@ -78,7 +78,8 @@ func (s *Server) handleBootstrap(w http.ResponseWriter, r *http.Request) {
 			if sh, ok := s.store.Data.Sheets[t.ID]; ok {
 				sheets[t.ID] = sh
 			}
-		case anyIn(t.GroupIDs, memberIDs) && t.Status != StatusDraft:
+		// Kutubxonaga qo'shilgan qoralama — faqat mashq uchun yaratilgan test
+		case anyIn(t.GroupIDs, memberIDs) && (t.Status != StatusDraft || t.Library):
 			t.Mine = false
 			tests = append(tests, t)
 		}
@@ -101,8 +102,17 @@ func (s *Server) handleBootstrap(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	// Kutubxona mashqlarim: testID -> eng yaxshi natija
+	practice := map[string]*PracticeStat{}
+	for _, t := range tests {
+		if p := s.store.Data.Practice[t.ID+":"+me.StudentID]; p != nil {
+			practice[t.ID] = p
+		}
+	}
+
 	role := RoleStudent
 	resp := map[string]any{
+		"practice": practice,
 		"meId":     me.StudentID,
 		"subjects": subjects,
 		"groups":   groups,
@@ -202,6 +212,7 @@ func (s *Server) handleGroupDetail(w http.ResponseWriter, r *http.Request) {
 		"avg":     avg,
 		"members": memberList,
 		"tests":   gTests,
+		"library": s.store.groupLibrary(id),
 	})
 }
 
@@ -231,6 +242,14 @@ func validateNewTest(t *Test, bank []Question, sheet *SheetInfo, now int64) stri
 	}
 	if len(t.GroupIDs) == 0 {
 		return "Kamida bitta guruh tanlang"
+	}
+	if t.Library {
+		if t.Mode == ModeSheet {
+			return "Javoblar varag'i testini kutubxonaga qo'shib bo'lmaydi"
+		}
+		if len(bank) == 0 {
+			return "Savolsiz testni kutubxonaga qo'shib bo'lmaydi"
+		}
 	}
 	if t.Mode == ModeCards {
 		t.DurationMin = 0 // kartalar vaqt bilan cheklanmaydi
@@ -324,8 +343,16 @@ func (s *Server) handleCreateTest(w http.ResponseWriter, r *http.Request) {
 			req.DraftID = ""
 		}
 	}
+	// Test fani guruhlar fanidan olinadi
+	tGroups := s.groupsByID(t.GroupIDs)
+	subj, msg := groupsSubject(tGroups)
+	if msg != "" {
+		writeErr(w, http.StatusBadRequest, msg)
+		return
+	}
+	t.Subject = subj
 	total := 0
-	for _, g := range s.groupsByID(t.GroupIDs) {
+	for _, g := range tGroups {
 		total += s.members.StudentCount(g)
 	}
 
@@ -374,6 +401,8 @@ func (s *Server) handleCreateTest(w http.ResponseWriter, r *http.Request) {
 	}
 	if t.Status == StatusActive {
 		s.bot.NotifyTestStarted(t)
+	} else if practiceOpen(t) {
+		s.bot.NotifyLibraryAdded(t)
 	}
 	_ = s.store.save()
 	writeJSON(w, http.StatusCreated, t)
@@ -399,6 +428,11 @@ func (s *Server) handleDeleteTest(w http.ResponseWriter, r *http.Request) {
 	for k := range s.store.Data.Sessions {
 		if strings.HasPrefix(k, t.ID+":") {
 			delete(s.store.Data.Sessions, k)
+		}
+	}
+	for k := range s.store.Data.Practice {
+		if strings.HasPrefix(k, t.ID+":") {
+			delete(s.store.Data.Practice, k)
 		}
 	}
 	_ = s.store.save()
@@ -498,7 +532,8 @@ func (s *Server) handleGetExam(w http.ResponseWriter, r *http.Request) {
 	}
 	role := s.roleIn(me, t.GroupIDs)
 	// Flesh-kartalar: sessiya yo'q, hamma narsa brauzerda. O'qituvchi ham ko'ra oladi.
-	if t.Mode == ModeCards && (role == MemberAdmin || (role == MemberMember && t.Status != StatusDraft && t.Status != StatusScheduled)) {
+	cardsOpen := (t.Status != StatusDraft && t.Status != StatusScheduled) || t.Library
+	if t.Mode == ModeCards && (role == MemberAdmin || (role == MemberMember && cardsOpen)) {
 		s.store.mu.RLock()
 		bank := s.store.GetBank(t.ID, t.Questions)
 		s.store.mu.RUnlock()
@@ -710,17 +745,7 @@ func (s *Server) handleExamSubmit(w http.ResponseWriter, r *http.Request) {
 	correct, total := 0, 0
 	var boolAnswers []bool
 	if test.Mode == ModeQuestions {
-		bank := s.store.GetBank(test.ID, test.Questions)
-		total = len(bank)
-		boolAnswers = make([]bool, total)
-		total = 0
-		for i, q := range bank {
-			v, has := answers[q.ID]
-			got, max := Grade(q, v, has), q.Points()
-			correct += got
-			total += max
-			boolAnswers[i] = max > 0 && got == max
-		}
+		correct, total, boolAnswers = gradeBank(s.store.GetBank(test.ID, test.Questions), answers)
 	} else {
 		keys := s.store.Data.Sheets[test.ID].Keys
 		total = len(keys)
@@ -732,10 +757,7 @@ func (s *Server) handleExamSubmit(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	pct := 0
-	if total > 0 {
-		pct = int(math.Round(float64(correct) / float64(total) * 100))
-	}
+	pct := pctOf(correct, total)
 
 	// Sarflangan vaqt: sessiya ochilgandan topshirishgacha, test yopilish vaqtidan oshmaydi (klientga ishonmaymiz)
 	end := now

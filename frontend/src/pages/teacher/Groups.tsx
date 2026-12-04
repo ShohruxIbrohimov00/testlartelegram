@@ -62,9 +62,9 @@ export function TeacherGroups() {
             key={g.id}
             chevron
             onClick={() => navigate(`/teacher/groups/${g.id}`)}
-            leading={<Avatar name={g.subject + " " + g.name} size={40} />}
+            leading={<Avatar name={(g.subject || "?") + " " + g.name} size={40} />}
             title={g.name}
-            subtitle={g.subject}
+            subtitle={g.subject || <span className="font-medium text-warning">Fan tanlanmagan</span>}
             trailing={<span className="tabular text-sm text-hint">{g.students} ta</span>}
           />
         ))}

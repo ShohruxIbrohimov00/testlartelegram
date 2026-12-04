@@ -8,6 +8,7 @@ export type PlanId = "free" | "pro" | "center"
 export interface Group {
   id: string
   name: string
+  /** Guruh fani. Bo'sh — admin hali tanlamagan */
   subject: string
   students: number
   tgChatId?: number
@@ -31,6 +32,18 @@ export interface Test {
   mode: TestMode
   antiCheat: boolean
   mine?: boolean
+  /** Guruh kutubxonasida: o'quvchi istalgan vaqtda mashq qiladi */
+  library?: boolean
+}
+
+/** O'quvchining kutubxona testidagi mashq natijalari */
+export interface PracticeStat {
+  testId: string
+  studentId: string
+  attempts: number
+  best: number
+  last: number
+  lastAt: number
 }
 
 /** Savol turlari. card — flesh-karta (faqat "cards" rejimidagi to'plamda) */
@@ -219,4 +232,6 @@ export interface Bootstrap {
   sheets: Record<string, SheetInfo>
   billing: BillingData
   plans: Plan[]
+  /** Kutubxona mashqlarim: testId -> natija */
+  practice?: Record<string, PracticeStat>
 }

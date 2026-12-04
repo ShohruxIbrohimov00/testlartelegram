@@ -27,8 +27,9 @@ const (
 
 // Group — bot qo'shilgan Telegram guruhi (= kurs)
 type Group struct {
-	ID       string `json:"id"`
-	Name     string `json:"name"`
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	// Guruh fani. Bo'sh — admin hali tanlamagan (test yaratishdan oldin tanlanishi shart)
 	Subject  string `json:"subject"`
 	Students int    `json:"students"`
 	TgChatID int64  `json:"tgChatId,omitempty"`
@@ -54,6 +55,18 @@ type Test struct {
 	Mode        TestMode   `json:"mode"`
 	AntiCheat   bool       `json:"antiCheat"`
 	Mine        bool       `json:"mine,omitempty"`
+	// Guruh kutubxonasida: o'quvchi istalgan vaqtda mashq qiladi (reytingga ta'sir qilmaydi)
+	Library bool `json:"library,omitempty"`
+}
+
+// PracticeStat — o'quvchining kutubxona testidagi mashq natijalari
+type PracticeStat struct {
+	TestID    string `json:"testId"`
+	StudentID string `json:"studentId"`
+	Attempts  int    `json:"attempts"`
+	Best      int    `json:"best"` // eng yaxshi foiz
+	Last      int    `json:"last"` // oxirgi urinish foizi
+	LastAt    int64  `json:"lastAt"`
 }
 
 // EndsAt: test avtomat yopiladigan vaqt (ms), boshlanmagan bo'lsa 0

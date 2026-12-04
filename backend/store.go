@@ -61,8 +61,10 @@ type PersistedState struct {
 	Sheets      map[string]SheetInfo               `json:"sheets"`
 	Results     map[string][]ResultRow             `json:"results"`
 	Sessions    map[string]*ExamSession            `json:"sessions"`
-	Billing     BillingData                        `json:"billing"`
-	TgLogs      []TgLogMessage                     `json:"tgLogs"`
+	// Practice: "testID:studentID" -> kutubxona mashqlari
+	Practice map[string]*PracticeStat `json:"practice,omitempty"`
+	Billing  BillingData              `json:"billing"`
+	TgLogs   []TgLogMessage           `json:"tgLogs"`
 }
 
 type Store struct {
@@ -122,6 +124,9 @@ func (s *Store) ensureMaps() {
 	}
 	if d.Sessions == nil {
 		d.Sessions = map[string]*ExamSession{}
+	}
+	if d.Practice == nil {
+		d.Practice = map[string]*PracticeStat{}
 	}
 	if d.Billing.Plan == "" {
 		d.Billing.Plan = PlanFree

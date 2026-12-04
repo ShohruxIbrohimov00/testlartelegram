@@ -79,6 +79,7 @@ func main() {
 	// Guruh/test bo'yicha ruxsat (admin yoki a'zo) handler ichida tekshiriladi — access.go
 	mux.HandleFunc("GET /api/groups", authed(srv.handleGroups))
 	mux.HandleFunc("GET /api/groups/{id}", authed(srv.handleGroupDetail))
+	mux.HandleFunc("POST /api/groups/{id}/subject", authed(srv.handleSetGroupSubject))
 	mux.HandleFunc("GET /api/students/{id}", authed(srv.handleStudentDetail)) // o'quvchi faqat o'zini ko'radi
 
 	// Testlar (O'qituvchi)
@@ -88,6 +89,11 @@ func main() {
 	mux.HandleFunc("POST /api/tests/{id}/start", authed(srv.handleStartTestNow))
 	mux.HandleFunc("POST /api/tests/{id}/extend", authed(srv.handleExtendTest))
 	mux.HandleFunc("POST /api/tests/{id}/finish", authed(srv.handleFinishTest))
+	mux.HandleFunc("POST /api/tests/{id}/library", authed(srv.handleSetLibrary))
+
+	// Guruh kutubxonasi: mashq (reytingga ta'sir qilmaydi)
+	mux.HandleFunc("GET /api/tests/{id}/practice", authed(srv.handleGetPractice))
+	mux.HandleFunc("POST /api/tests/{id}/practice", authed(srv.handlePracticeSubmit))
 
 	// Jonli Radar va Rentgen Tahlili
 	mux.HandleFunc("GET /api/tests/{id}/radar", authed(srv.handleRadar))

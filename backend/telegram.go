@@ -62,6 +62,23 @@ func (b *BotNotifier) NotifyTestStarted(test Test) {
 	b.recordAndSend(test.GroupIDs, "test_started", text, "🏁 Testni boshlash", b.testLink(test.ID))
 }
 
+// practiceLink: Mini App kutubxona mashqi bilan ochiladi (start_param=practice_<id>)
+func (b *BotNotifier) practiceLink(testID string) string {
+	if b.miniAppLink == "" {
+		return ""
+	}
+	return b.miniAppLink + "?startapp=practice_" + testID
+}
+
+// NotifyLibraryAdded — store.mu ushlab turilganda chaqiriladi
+func (b *BotNotifier) NotifyLibraryAdded(test Test) {
+	text := fmt.Sprintf(
+		"📚 Guruh kutubxonasiga yangi test: %s\n\n❓ %d ta savol · %s\nIstalgan vaqtda mashq qiling — reytingga ta'sir qilmaydi 👇",
+		test.Title, test.Questions, test.Subject,
+	)
+	b.recordAndSend(test.GroupIDs, "library_added", text, "📚 Mashq qilish", b.practiceLink(test.ID))
+}
+
 // NotifyTestFinished — store.mu ushlab turilganda chaqiriladi
 func (b *BotNotifier) NotifyTestFinished(test Test, rows []ResultRow) {
 	var sb strings.Builder
@@ -235,7 +252,8 @@ func (s *Server) upsertGroup(chatID int64, title string) Group {
 			return *g
 		}
 	}
-	g := Group{ID: fmt.Sprintf("g%d", chatID), Name: title, Subject: "Boshqa", TgChatID: chatID}
+	// Fan bo'sh: guruh admini Mini App'da tanlaydi
+	g := Group{ID: fmt.Sprintf("g%d", chatID), Name: title, TgChatID: chatID}
 	s.store.Data.Groups = append(s.store.Data.Groups, g)
 	_ = s.store.save()
 	return g
@@ -285,7 +303,7 @@ func (s *Server) onBotAdded(g Group, addedBy TgUser) {
 		st := s.store.EnsureStudentByTg(addedBy.ID, addedBy.FullName())
 		s.members.Status(g, Identity{StudentID: st.ID, TgID: addedBy.ID})
 	}
-	text := fmt.Sprintf("Salom, %s! 👋\n\nEndi bu guruhda test o'tkazish mumkin:\n• Adminlar — ilovada test yaratadi\n• A'zolar — test chiqqanda tugmani bosib ishlaydi\n\nNatijalar va TOP-3 shu guruhga yuboriladi.", g.Name)
+	text := fmt.Sprintf("Salom, %s! 👋\n\nEndi bu guruhda test o'tkazish mumkin:\n• Adminlar — ilovani ochib, avval guruh fanini tanlaydi, keyin test yaratadi\n• A'zolar — test chiqqanda tugmani bosib ishlaydi\n\nNatijalar va TOP-3 shu guruhga yuboriladi.", g.Name)
 	if err := s.tg.SendMessage(g.TgChatID, text, "📱 Ilovani ochish", s.auth.MiniAppLink); err != nil {
 		log.Printf("[webhook] salom xabari: %v", err)
 	}

@@ -20,6 +20,7 @@ const StudentHome = lazy(() => import("@/pages/student/Home").then((m) => ({ def
 const StudentRating = lazy(() => import("@/pages/student/Rating").then((m) => ({ default: m.StudentRating })))
 const StudentResults = lazy(() => import("@/pages/student/Results").then((m) => ({ default: m.StudentResults })))
 const TestPage = lazy(() => import("@/pages/student/TestPage").then((m) => ({ default: m.TestPage })))
+const PracticePage = lazy(() => import("@/pages/student/Practice").then((m) => ({ default: m.PracticePage })))
 
 function RootRedirect() {
   const role = useSession((s) => s.role)
@@ -32,6 +33,8 @@ export default function App() {
     <Routes>
       {/* Test ishlash: to'liq ekran, yon panelsiz */}
       <Route path="/test/:id" element={<TestPage />} />
+      {/* Guruh kutubxonasidan mashq */}
+      <Route path="/practice/:id" element={<PracticePage />} />
 
       <Route element={<AppShell />}>
         <Route path="/" element={<RootRedirect />} />

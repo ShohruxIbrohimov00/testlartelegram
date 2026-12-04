@@ -39,6 +39,8 @@ func (s *Store) seedInitialData() {
 		{ID: "g4", Name: "Sesh-Pay-Shan 11:00", Subject: "Ingliz tili", Students: 40},
 		{ID: "g5", Name: "Dush-Chor-Jum 18:00", Subject: "Fizika", Students: 44},
 		{ID: "g6", Name: "Sesh-Pay-Shan 15:00", Subject: "Biologiya", Students: 42},
+		// Bot yaqinda qo'shilgan, admin hali fanni tanlamagan
+		{ID: "g7", Name: "Yangi guruh (Shanba 10:00)", Subject: ""},
 	}
 
 	male := []string{"Ali", "Vali", "Sardor", "Javohir", "Bobur", "Jasur", "Aziz", "Otabek", "Sherzod", "Doniyor", "Behruz", "Umid"}
@@ -99,6 +101,12 @@ func (s *Store) seedInitialData() {
 	t14Start := nowMs - 3*60000
 	tests := []Test{
 		{
+			// Faqat kutubxona uchun: rasmiy o'tkazilmagan, o'quvchilar istalgan vaqtda mashq qiladi
+			ID: "16", Title: "Arifmetika: kundalik mashq", Subject: "Matematika",
+			GroupIDs: []string{"g1"}, Questions: 10, DurationMin: 15, Status: StatusDraft, Total: 38,
+			Mode: ModeQuestions, Library: true,
+		},
+		{
 			ID: "15", Title: "Ingliz tili: 12 ta so'z", Subject: "Ingliz tili",
 			GroupIDs: []string{"g1"}, Questions: 12, Status: StatusActive, Total: 38,
 			StartedAt: &t14Start, Mode: ModeCards,
@@ -126,7 +134,7 @@ func (s *Store) seedInitialData() {
 		{
 			ID: "10", Title: "Nyuton qonunlari", Subject: "Fizika",
 			GroupIDs: []string{"g5"}, Questions: 15, DurationMin: 20, Status: StatusFinished,
-			Submitted: 42, Total: 44, Avg: &avg74, Mode: ModeQuestions, AntiCheat: true,
+			Submitted: 42, Total: 44, Avg: &avg74, Mode: ModeQuestions, AntiCheat: true, Library: true,
 			StartedAt: &t10Start, FinishedAt: &t10End,
 		},
 		{
@@ -145,6 +153,7 @@ func (s *Store) seedInitialData() {
 	banks := map[string][]Question{
 		"14": DemoMixedBank(),
 		"15": DemoCards(),
+		"16": BuildArithmetic(10, HashStr("16")),
 		"12": BuildQuadratic(20, 12),
 		"11": BuildArithmetic(25, HashStr("11")),
 		"10": BuildArithmetic(15, HashStr("10")),

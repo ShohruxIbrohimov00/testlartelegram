@@ -40,7 +40,8 @@ export interface Session {
   isMock: boolean
   user: TgUser
   initData: string
-  startTestId: string | null
+  /** Mini App ochilganda o'tiladigan sahifa (start_param dan) */
+  startPath: string | null
   /** Faqat demo rejimda: ?role= parametri (yo'q bo'lsa — saqlangan rol) */
   mockRole: Role | null
 }
@@ -65,10 +66,11 @@ function loadTelegramScript(timeoutMs = 1500): Promise<void> {
     })
 }
 
+/** start_param: test_<id> — test, practice_<id> — kutubxona mashqi. Ochiladigan sahifa manzilini qaytaradi. */
 function parseStartParam(p?: string | null): string | null {
   if (!p) return null
-  const m = /^test_(.+)$/.exec(p)
-  return m ? m[1] : null
+  const m = /^(test|practice)_(.+)$/.exec(p)
+  return m ? `/${m[1]}/${encodeURIComponent(m[2])}` : null
 }
 
 export async function initTelegram(): Promise<Session> {
@@ -85,7 +87,7 @@ export async function initTelegram(): Promise<Session> {
       isMock: false,
       user: wa.initDataUnsafe.user!,
       initData: wa.initData,
-      startTestId: parseStartParam(wa.initDataUnsafe.start_param),
+      startPath: parseStartParam(wa.initDataUnsafe.start_param),
       // Haqiqiy rolni backend (/api/me) aniqlaydi
       mockRole: null,
     }
@@ -102,7 +104,7 @@ export async function initTelegram(): Promise<Session> {
     isMock: true,
     user: { id: 1, first_name: "Shohrux", last_name: "Test", username: "mock" },
     initData: "",
-    startTestId: q.get("test"),
+    startPath: q.get("test") ? `/test/${encodeURIComponent(q.get("test")!)}` : null,
     mockRole: q.get("role") === "teacher" ? "teacher" : q.get("role") === "student" ? "student" : null,
   }
 }

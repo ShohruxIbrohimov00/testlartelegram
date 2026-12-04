@@ -157,16 +157,32 @@ function Exam({ resp }: { resp: ApiExamResponse }) {
     )
   }
 
-  return <Runner resp={resp} onSubmitted={(result, answers) => setSubmitted({ result, answers })} />
+  return (
+    <Runner
+      resp={resp}
+      submit={async (answers, left) => {
+        // Vaqtni server o'zi hisoblaydi — faqat javoblarni yuboramiz
+        const result = await api.submitExam(test.id, { answers, left })
+        setSubmitted({ result, answers })
+      }}
+    />
+  )
 }
 
 /* ======================= Ishlash ======================= */
-function Runner({
+/**
+ * Savollarni ishlash ekrani. Rasmiy test: umumiy taymer, oraliq saqlash, chiqishlarni sanash.
+ * Mashq (practice): vaqt cheklanmaydi, faqat o'tgan vaqt ko'rsatiladi, hech narsa oraliq saqlanmaydi.
+ */
+export function Runner({
   resp,
-  onSubmitted,
+  submit,
+  practice = false,
 }: {
-  resp: ApiExamResponse
-  onSubmitted: (r: api.SubmitResponse, answers: Answers) => void
+  resp: Pick<ApiExamResponse, "test" | "safeBank" | "safeSheet" | "session" | "serverNow" | "endsAt">
+  /** Javoblarni yuborish; seconds — mashqda o'tgan vaqt */
+  submit: (answers: Answers, left: number, seconds: number) => Promise<void>
+  practice?: boolean
 }) {
   const test = resp.test
   const reduce = useReducedMotion()
@@ -201,11 +217,13 @@ function Runner({
   const [zoom, setZoom] = useState(false)
   const [zoomLevel, setZoomLevel] = useState(1)
   const [now, setNow] = useState(Date.now())
+  const [openedAt] = useState(() => Date.now())
   const [submitting, setSubmitting] = useState(false)
 
-  // Test hamma uchun bir vaqtda yopiladi (server belgilaydi)
+  // Test hamma uchun bir vaqtda yopiladi (server belgilaydi). Mashqda vaqt cheklanmaydi.
   const deadline = resp.endsAt || (test.startedAt ?? now) + test.durationMin * 60000
-  const remaining = Math.max(0, Math.ceil((deadline - (now + clockOffset)) / 1000))
+  const remaining = practice ? Infinity : Math.max(0, Math.ceil((deadline - (now + clockOffset)) / 1000))
+  const elapsed = Math.max(0, Math.floor((now - openedAt) / 1000))
 
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 500)
@@ -215,21 +233,21 @@ function Runner({
   // Progress ni saqlash (debounce)
   const progressTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const saveProgress = useCallback(() => {
-    if (doneRef.current) return
+    if (doneRef.current || practice) return
     if (progressTimer.current) clearTimeout(progressTimer.current)
     progressTimer.current = setTimeout(() => {
       api.saveProgress(test.id, answersRef.current, leftRef.current).catch(() => {})
     }, 600)
-  }, [test.id])
+  }, [test.id, practice])
 
   // Telegramdan chiqishni sanash
   useEffect(() => {
     const h = () => {
-      if (document.hidden && !doneRef.current) setLeft((l: number) => l + 1)
+      if (document.hidden && !doneRef.current && !practice) setLeft((l: number) => l + 1)
     }
     document.addEventListener("visibilitychange", h)
     return () => document.removeEventListener("visibilitychange", h)
-  }, [])
+  }, [practice])
 
   // Left o'zgarsa, progress saqlash
   useEffect(() => {
@@ -241,10 +259,8 @@ function Runner({
     doneRef.current = true
     setSubmitting(true)
     try {
-      // Vaqtni server o'zi hisoblaydi — faqat javoblarni yuboramiz
-      const res = await api.submitExam(test.id, { answers: answersRef.current, left: leftRef.current })
+      await submit(answersRef.current, leftRef.current, Math.floor((Date.now() - openedAt) / 1000))
       haptic.success()
-      onSubmitted(res, answersRef.current)
     } catch (e: any) {
       if (e instanceof api.ApiError && e.status === 409) {
         // Allaqachon topshirilgan yoki test yopilgan — holatni serverdan qayta olamiz
@@ -256,7 +272,7 @@ function Runner({
       setSubmitting(false)
       toast.error("Javoblar yuborilmadi", e?.message || "Internetni tekshirib, qayta urinib ko'ring")
     }
-  }, [test.id, onSubmitted])
+  }, [submit, openedAt])
 
   useEffect(() => {
     if (remaining === 0 && !doneRef.current) finish()
@@ -339,17 +355,28 @@ function Runner({
             {answered} / {total} belgilandi
           </p>
         </div>
-        <div
-          role="timer"
-          aria-label={`Qolgan vaqt ${fmtClock(remaining)}`}
-          className={cn(
-            "tabular flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[17px] font-bold transition-colors",
-            low ? "animate-pulse bg-danger text-white" : warnTime ? "bg-warning/15 text-warning" : "bg-card text-ink shadow-card",
-          )}
-        >
-          <Clock size={16} strokeWidth={2.5} />
-          {fmtClock(remaining)}
-        </div>
+        {practice ? (
+          <div
+            role="timer"
+            aria-label={`O'tgan vaqt ${fmtClock(elapsed)}`}
+            className="tabular flex items-center gap-1.5 rounded-full bg-card px-3.5 py-2 text-[17px] font-bold text-hint shadow-card"
+          >
+            <Clock size={16} strokeWidth={2.5} />
+            {fmtClock(elapsed)}
+          </div>
+        ) : (
+          <div
+            role="timer"
+            aria-label={`Qolgan vaqt ${fmtClock(remaining)}`}
+            className={cn(
+              "tabular flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[17px] font-bold transition-colors",
+              low ? "animate-pulse bg-danger text-white" : warnTime ? "bg-warning/15 text-warning" : "bg-card text-ink shadow-card",
+            )}
+          >
+            <Clock size={16} strokeWidth={2.5} />
+            {fmtClock(remaining)}
+          </div>
+        )}
       </div>
       <div className="h-[3px] bg-line">
         <motion.div
@@ -362,7 +389,7 @@ function Runner({
     </header>
   )
 
-  const warn = test.antiCheat && left > 0 && (
+  const warn = !practice && test.antiCheat && left > 0 && (
     <div className="flex items-center gap-2.5 rounded-2xl bg-warning/12 px-4 py-2.5 text-[13px] font-medium leading-snug text-warning">
       <AlertTriangle size={17} className="shrink-0" />
       Testdan {left} marta chiqdingiz. O'qituvchi buni ko'radi.
@@ -373,16 +400,20 @@ function Runner({
     <Sheet
       open={confirm}
       onClose={() => !submitting && setConfirm(false)}
-      title="Testni topshirasizmi?"
+      title={practice ? "Mashqni tekshiramizmi?" : "Testni topshirasizmi?"}
       description={
-        unanswered > 0
-          ? `${unanswered} ta savolga javob belgilanmagan. Topshirgandan keyin javoblarni o'zgartirib bo'lmaydi.`
-          : "Hamma savolga javob berdingiz. Topshirgandan keyin javoblarni o'zgartirib bo'lmaydi."
+        practice
+          ? unanswered > 0
+            ? `${unanswered} ta savolga javob belgilanmagan. To'g'ri javoblar darhol ko'rsatiladi.`
+            : "To'g'ri javoblar darhol ko'rsatiladi. Mashq reytingga ta'sir qilmaydi."
+          : unanswered > 0
+            ? `${unanswered} ta savolga javob belgilanmagan. Topshirgandan keyin javoblarni o'zgartirib bo'lmaydi.`
+            : "Hamma savolga javob berdingiz. Topshirgandan keyin javoblarni o'zgartirib bo'lmaydi."
       }
       footer={
         <>
           <Button size="lg" loading={submitting} onClick={finish}>
-            Topshirish
+            {practice ? "Tekshirish" : "Topshirish"}
           </Button>
           <Button size="lg" variant="quiet" disabled={submitting} onClick={() => setConfirm(false)}>
             Testga qaytish

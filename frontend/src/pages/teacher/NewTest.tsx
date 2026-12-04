@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button"
 import { Callout } from "@/components/ui/feedback"
 import { Field, Input } from "@/components/ui/input"
 import { Progress } from "@/components/ui/progress"
-import { ChipTabs, ChoiceChips } from "@/components/ui/tabs"
+import { ChipTabs } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import { toast } from "@/components/ui/toast"
 import * as api from "@/lib/api"
@@ -20,14 +20,12 @@ import { parseKeys, parseQuiz } from "@/lib/parse"
 import { cn } from "@/lib/utils"
 import { planOf, useBilling } from "@/store/billing"
 import { useDraft } from "@/store/draft"
-import { useTests } from "@/store/tests"
 
 type Tab = "manual" | "ai" | "sheet" | "paste" | "cards"
 
 export function NewTest() {
   const draft = useDraft()
   const [tab, setTab] = useState<Tab>("manual")
-  const subjects = useTests((s) => s.subjects)
 
   return (
     <Screen back="/teacher" title="Yangi test">
@@ -38,9 +36,6 @@ export function NewTest() {
             value={draft.title}
             onChange={(e) => draft.set({ title: e.target.value })}
           />
-        </Field>
-        <Field label="Fan">
-          <ChoiceChips options={subjects} value={draft.subject} onChange={(s) => draft.set({ subject: s })} />
         </Field>
       </div>
 

@@ -20,6 +20,7 @@ import { Sheet } from "@/components/ui/modal"
 import { Tabs } from "@/components/ui/tabs"
 import { Row, Section } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
+import { SubjectGate } from "@/components/SubjectPicker"
 
 interface NavItem {
   to: string
@@ -196,6 +197,8 @@ export function AppShell() {
       )}
 
       <AccountSheet open={account} onClose={() => setAccount(false)} />
+      {/* Fani tanlanmagan guruh bo'lsa — admindan so'raymiz */}
+      {role === "teacher" && <SubjectGate />}
     </div>
   )
 }

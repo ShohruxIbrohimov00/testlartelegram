@@ -1,7 +1,8 @@
 import { useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
-import { CalendarClock, Rocket, Save } from "lucide-react"
+import { BookOpen, CalendarClock, Library, Rocket, Save } from "lucide-react"
 import { Screen } from "@/components/Screen"
+import { SubjectSheet } from "@/components/SubjectPicker"
 import { Avatar } from "@/components/Avatar"
 import { Button } from "@/components/ui/button"
 import { Section } from "@/components/ui/card"
@@ -11,7 +12,7 @@ import { Checkbox, Switch } from "@/components/ui/switch"
 import { ChoiceChips, Tabs } from "@/components/ui/tabs"
 import { toast } from "@/components/ui/toast"
 import { fmtDateTime, hhmm, toLocalInput } from "@/lib/exam"
-import type { Test } from "@/lib/types"
+import type { Group, Test } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { haptic } from "@/lib/telegram"
 import { useDraft } from "@/store/draft"
@@ -35,7 +36,10 @@ export function Launch() {
   const [duration, setDuration] = useState(30)
   const [custom, setCustom] = useState(false)
   const [antiCheat, setAntiCheat] = useState(!isSheet)
-  const [when, setWhen] = useState<"now" | "later">("now")
+  // library — rasmiy o'tkazilmaydi, faqat guruh kutubxonasiga (mashq uchun)
+  const [when, setWhen] = useState<"now" | "later" | "library">("now")
+  const [library, setLibrary] = useState(false)
+  const [pickSubject, setPickSubject] = useState<Group | null>(null)
   const [local, setLocal] = useState(() => toLocalInput(Date.now() + 60 * 60000))
   const [loading, setLoading] = useState<"start" | "draft" | null>(null)
 
@@ -50,11 +54,22 @@ export function Launch() {
       </Screen>
     )
 
-  const toggle = (id: string) => {
-    haptic.select()
-    setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))
-  }
   const chosen = groups.filter((g) => selected.includes(g.id))
+  // Bitta test — bitta fan: birinchi tanlangan guruh fani qolganlarini cheklaydi
+  const subject = chosen[0]?.subject ?? ""
+  const blockedWhy = (g: Group): string | null =>
+    !g.subject ? "Fan tanlanmagan" : subject && g.subject !== subject ? `Boshqa fan: ${g.subject}` : null
+  const toggle = (g: Group) => {
+    if (!g.subject) {
+      setPickSubject(g)
+      return
+    }
+    if (blockedWhy(g) && !selected.includes(g.id)) return
+    haptic.select()
+    setSelected((s) => (s.includes(g.id) ? s.filter((x) => x !== g.id) : [...s, g.id]))
+  }
+  const canLibrary = !isSheet
+  const onlyLibrary = when === "library"
   const totalStudents = chosen.reduce((s, g) => s + g.students, 0)
   const safeDuration = Math.max(5, Math.min(180, Number.isFinite(duration) ? duration : 30))
 
@@ -65,7 +80,8 @@ export function Launch() {
 
   const base = (): Omit<Test, "id"> => ({
     title: draft.title || "Nomsiz test",
-    subject: draft.subject,
+    // Server fanni guruhlardan oladi
+    subject,
     groupIds: selected,
     questions: qCount,
     durationMin: safeDuration,
@@ -74,6 +90,7 @@ export function Launch() {
     total: totalStudents,
     mode: draft.mode,
     antiCheat: isSheet || isCards ? false : antiCheat,
+    library: canLibrary && (onlyLibrary || library),
   })
 
   const payload = () => ({
@@ -100,6 +117,7 @@ export function Launch() {
   }
 
   const start = async () => {
+    if (onlyLibrary) return addToLibrary()
     setLoading("start")
     try {
       const { bank, sheet } = payload()
@@ -121,7 +139,21 @@ export function Launch() {
     }
   }
 
-  const canStart = selected.length > 0 && (when === "now" || laterOk) && !loading
+  // Faqat kutubxonaga: qoralama + library, guruhga "mashq qiling" xabari boradi
+  const addToLibrary = async () => {
+    setLoading("start")
+    try {
+      const { bank, sheet } = payload()
+      await addTest({ ...base(), id: "", library: true } as Test, bank, sheet, draft.draftId ?? undefined)
+      toast.success("Kutubxonaga qo'shildi", "O'quvchilar istalgan vaqtda mashq qila oladi")
+      finishUp("/teacher")
+    } catch (e: any) {
+      toast.error("Kutubxonaga qo'shib bo'lmadi", e?.message)
+      setLoading(null)
+    }
+  }
+
+  const canStart = selected.length > 0 && (when !== "later" || laterOk) && !loading
 
   return (
     <Screen
@@ -142,7 +174,11 @@ export function Launch() {
             <Save size={18} />
           </Button>
           <Button size="lg" className="flex-1" disabled={!canStart} loading={loading === "start"} onClick={start}>
-            {when === "now" ? (
+            {onlyLibrary ? (
+              <>
+                <Library size={19} /> Kutubxonaga qo'shish
+              </>
+            ) : when === "now" ? (
               <>
                 <Rocket size={19} /> {isCards ? "Guruhga yuborish" : "Testni boshlash"}
               </>
@@ -159,8 +195,8 @@ export function Launch() {
         title="Qaysi guruhlarga?"
         footer={
           selected.length
-            ? `${chosen.length} ta guruh, ${totalStudents} ta o'quvchi. Ikki guruhda bo'lgan o'quvchi bir marta hisoblanadi.`
-            : "Kamida bitta guruhni tanlang."
+            ? `${subject} · ${chosen.length} ta guruh, ${totalStudents} ta o'quvchi. Ikki guruhda bo'lgan o'quvchi bir marta hisoblanadi.`
+            : "Kamida bitta guruhni tanlang. Test fani guruh fanidan olinadi."
         }
       >
         {groups.length === 0 ? (
@@ -173,22 +209,27 @@ export function Launch() {
         ) : (
           groups.map((g) => {
             const on = selected.includes(g.id)
+            const why = on ? null : blockedWhy(g)
             return (
               <button
                 key={g.id}
                 type="button"
                 role="checkbox"
                 aria-checked={on}
-                onClick={() => toggle(g.id)}
+                aria-disabled={!!why && !!g.subject}
+                onClick={() => toggle(g)}
                 className={cn(
                   "relative flex w-full items-center gap-3 px-4 py-3 text-left transition-colors active:bg-raised",
+                  why && g.subject && "opacity-45",
                   "[&:not(:last-child)]:after:absolute [&:not(:last-child)]:after:bottom-0 [&:not(:last-child)]:after:left-[52px] [&:not(:last-child)]:after:right-0 [&:not(:last-child)]:after:h-px [&:not(:last-child)]:after:bg-line",
                 )}
               >
                 <Checkbox checked={on} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium">{g.name}</span>
-                  <span className="block text-[13px] text-hint">{g.subject}</span>
+                  <span className={cn("block text-[13px]", !g.subject ? "font-medium text-warning" : "text-hint")}>
+                    {!g.subject ? "Fan tanlanmagan — bosib tanlang" : why ?? g.subject}
+                  </span>
                 </span>
                 <span className="tabular text-sm text-hint">{g.students} ta</span>
               </button>
@@ -205,8 +246,15 @@ export function Launch() {
             items={[
               { value: "now", label: "Hozir" },
               { value: "later", label: "Keyinroq" },
+              ...(canLibrary ? [{ value: "library" as const, label: "Faqat mashq" }] : []),
             ]}
           />
+          {onlyLibrary && (
+            <p className="px-1 text-[13px] leading-snug text-hint">
+              Test rasmiy o'tkazilmaydi: guruh kutubxonasiga qo'shiladi, o'quvchilar istalgan vaqtda mashq qiladi. Reytingga
+              ta'sir qilmaydi.
+            </p>
+          )}
           {when === "later" && (
             <Field
               error={!laterOk ? "Boshlanish vaqti kelajakda bo'lishi kerak." : undefined}
@@ -218,7 +266,18 @@ export function Launch() {
         </div>
       </Section>
 
-      {!isCards && (
+      {canLibrary && !onlyLibrary && (
+        <Section footer="Test yopilgach o'quvchilar uni istalgan vaqtda mashq qila oladi. Mashq natijasi reytingga ta'sir qilmaydi.">
+          <div className="flex items-center justify-between gap-4 px-4 py-3">
+            <span className="flex items-center gap-2.5 font-medium">
+              <BookOpen size={18} className="text-hint" /> Guruh kutubxonasiga qo'shish
+            </span>
+            <Switch checked={library} onChange={setLibrary} label="Guruh kutubxonasiga qo'shish" />
+          </div>
+        </Section>
+      )}
+
+      {!isCards && !onlyLibrary && (
       <Section title="Qancha vaqt?" footer={`Test ${closes} da hamma uchun bir vaqtda yopiladi.`}>
         <div className="space-y-3 p-3">
           <ChoiceChips
@@ -250,7 +309,7 @@ export function Launch() {
       </Section>
       )}
 
-      {!isCards && (
+      {!isCards && !onlyLibrary && (
       <Section
         footer={
           isSheet
@@ -274,24 +333,31 @@ export function Launch() {
             <div className="max-w-[86%] rounded-[18px] rounded-bl-md bg-card px-3.5 pb-2 pt-2.5 text-[15px] leading-snug shadow-sm">
               <p className="text-[13px] font-semibold text-pen">{bot || "TestMarkaz bot"}</p>
               <p className="mt-0.5 font-semibold">
-                {isCards ? `🃏 "${draft.title || "Flesh-kartalar"}": yangi kartalar to'plami` : `🔥 "${draft.title || "Nomsiz test"}" bo'yicha test boshlandi!`}
+                {onlyLibrary
+                  ? `📚 Guruh kutubxonasiga yangi test: ${draft.title || "Nomsiz test"}`
+                  : isCards
+                    ? `🃏 "${draft.title || "Flesh-kartalar"}": yangi kartalar to'plami`
+                    : `🔥 "${draft.title || "Nomsiz test"}" bo'yicha test boshlandi!`}
               </p>
               <p className="mt-1.5">👥 {chosen.length ? chosen.map((g) => g.name).join(", ") : "Guruh tanlanmagan"}</p>
               {when === "later" && laterOk && <p>🗓 Boshlanish: {fmtDateTime(scheduledMs)}</p>}
-              {!isCards && (
+              {!isCards && !onlyLibrary && (
                 <p>
                   ⏳ {safeDuration} daqiqa, {closes} da yopiladi
                 </p>
               )}
+              {onlyLibrary && <p>Istalgan vaqtda mashq qiling — reytingga ta'sir qilmaydi</p>}
               <p>{isCards ? `🃏 ${qCount} ta karta` : `📝 ${qCount} ta savol`}</p>
               <p className="mt-1 text-right text-[11px] text-hint">{hhmm(new Date(startMs || Date.now()))}</p>
             </div>
           </div>
           <div className="ml-10 mt-1 max-w-[86%] rounded-xl bg-card/70 py-2 text-center text-sm font-semibold text-pen backdrop-blur">
-            {isCards ? "Kartalarni ochish" : "Testga kirish"}
+            {onlyLibrary ? "Mashq qilish" : isCards ? "Kartalarni ochish" : "Testga kirish"}
           </div>
         </div>
       </section>
+
+      <SubjectSheet group={pickSubject} open={!!pickSubject} onClose={() => setPickSubject(null)} />
     </Screen>
   )
 }

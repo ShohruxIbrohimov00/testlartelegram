@@ -1,5 +1,5 @@
 import { create } from "zustand"
-import type { Group, Plan, Question, SheetInfo, Student, Test } from "@/lib/types"
+import type { Group, Plan, PracticeStat, Question, SheetInfo, Student, Test } from "@/lib/types"
 import * as api from "@/lib/api"
 import { BOT_USERNAME } from "@/lib/constants"
 
@@ -17,13 +17,17 @@ interface TestsState {
   banks: Record<string, Question[]>
   sheets: Record<string, SheetInfo>
   plans: Plan[]
-  
+  practice: Record<string, PracticeStat>
+
   load: () => Promise<void>
   addTest: (t: Test, bank?: Question[], sheet?: SheetInfo, draftId?: string) => Promise<Test>
   removeTest: (id: string) => Promise<void>
   extendTest: (id: string, minutes: number) => Promise<void>
   startNow: (id: string) => Promise<void>
   finishTest: (id: string) => Promise<void>
+  setLibrary: (id: string, on: boolean) => Promise<Test>
+  setGroupSubject: (id: string, subject: string) => Promise<void>
+  applyPractice: (stat: PracticeStat) => void
   getBank: (id: string) => Question[]
   getSheet: (id: string) => SheetInfo | null
 }
@@ -42,6 +46,7 @@ export const useTests = create<TestsState>((set, get) => ({
   banks: {},
   sheets: {},
   plans: [],
+  practice: {},
 
   load: async () => {
     if (get().loading || get().loaded) return
@@ -63,6 +68,7 @@ export const useTests = create<TestsState>((set, get) => ({
         banks: data.banks ?? {},
         sheets: data.sheets ?? {},
         plans: data.plans ?? [],
+        practice: data.practice ?? {},
       })
     } catch (e) {
       console.error("Bootstrap xatosi:", e)
@@ -101,6 +107,19 @@ export const useTests = create<TestsState>((set, get) => ({
     const updated = await api.finishTestApi(id)
     set((s) => ({ tests: s.tests.map((t) => (t.id === id ? updated : t)) }))
   },
+
+  setLibrary: async (id, on) => {
+    const updated = await api.setLibraryApi(id, on)
+    set((s) => ({ tests: s.tests.map((t) => (t.id === id ? { ...updated, mine: t.mine } : t)) }))
+    return updated
+  },
+
+  setGroupSubject: async (id, subject) => {
+    const g = await api.setGroupSubjectApi(id, subject)
+    set((s) => ({ groups: s.groups.map((x) => (x.id === id ? { ...x, subject: g.subject } : x)) }))
+  },
+
+  applyPractice: (stat) => set((s) => ({ practice: { ...s.practice, [stat.testId]: stat } })),
 
   getBank: (id) => get().banks[id] ?? [],
   getSheet: (id) => get().sheets[id] ?? null,
