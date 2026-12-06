@@ -41,6 +41,8 @@ const (
 const (
 	liveMinSec       = 5
 	liveMaxSec       = 120
+	liveMinReveal    = 3
+	liveMaxReveal    = 30
 	liveAnswerGrace  = 1500 // ms: tarmoq kechikishi
 	liveBroadcastGap = 250 * time.Millisecond
 	liveNamesPerOpt  = 20 // taqsimotda har variant uchun ko'rsatiladigan ismlar
@@ -199,6 +201,17 @@ func NewLiveHub(store *Store, bot *BotNotifier) *LiveHub {
 	return h
 }
 
+// auto: har savoldan keyin o'zi davom etadimi
+func (g *liveGame) auto() bool { return g.test.LiveAuto || g.test.LiveNext }
+
+// revealWait: natija ko'rsatilish vaqti (avto davom etganda)
+func (g *liveGame) revealWait() time.Duration {
+	if g.test.LiveAuto || g.test.LiveRevealSec <= 0 {
+		return g.hub.autoReveal
+	}
+	return time.Duration(g.test.LiveRevealSec) * time.Second
+}
+
 func (h *LiveHub) Close() { close(h.stop) }
 
 // loop: o'zgargan o'yinlar holatini partiya bilan yuboradi (har javobga emas)
@@ -245,10 +258,16 @@ func (h *LiveHub) game(t Test) *liveGame {
 		subs:    map[*liveSub]bool{},
 	}
 	h.games[t.ID] = g
-	if t.LiveAuto {
+	if t.LiveAuto || t.LiveStartAt != nil {
 		// Server qayta ishga tushgan bo'lsa ham o'quvchilar kirib olishga ulgursin
 		start := time.Now().Add(h.autoLobby)
-		if t.StartedAt != nil {
+		if t.LiveStartAt != nil {
+			// O'qituvchi belgilagan soat; o'tib ketgan bo'lsa (server qayta ishga tushgan) — tez orada
+			start = time.UnixMilli(*t.LiveStartAt)
+			if min := time.Now().Add(10 * time.Second); start.Before(min) {
+				start = min
+			}
+		} else if t.StartedAt != nil {
 			if at := time.UnixMilli(*t.StartedAt).Add(h.autoLobby); at.After(time.Now().Add(h.autoLobby / 4)) {
 				start = at
 			} else {
@@ -346,8 +365,8 @@ func (g *liveGame) revealLocked() {
 	}
 	g.phase = LiveReveal
 	g.nextAt = 0
-	if g.test.LiveAuto {
-		i, wait := g.index, g.hub.autoReveal
+	if g.auto() {
+		i, wait := g.index, g.revealWait()
 		g.nextAt = time.Now().Add(wait).UnixMilli()
 		g.timer = time.AfterFunc(wait, func() {
 			g.mu.Lock()
@@ -514,13 +533,11 @@ func (g *liveGame) stateLocked(admin bool) LiveState {
 		Total: len(g.bank), Sec: g.test.LiveSec, ServerNow: time.Now().UnixMilli(),
 		Players: len(g.players), Auto: g.test.LiveAuto,
 	}
-	if g.test.LiveAuto {
-		switch g.phase {
-		case LiveLobby:
-			s.StartsAt = g.startsAt
-		case LiveReveal:
-			s.NextAt = g.nextAt
-		}
+	switch g.phase {
+	case LiveLobby:
+		s.StartsAt = g.startsAt
+	case LiveReveal:
+		s.NextAt = g.nextAt
 	}
 	if g.phase == LiveLobby {
 		for _, id := range g.order {
@@ -586,7 +603,7 @@ func (g *liveGame) meLocked(id string, ranks map[string]int) *LiveMe {
 		if a := p.Answers[g.index]; a != nil {
 			ans := a.A
 			me.Answer = &ans
-			if g.phase == LiveReveal {
+			if g.phase == LiveReveal || g.test.LiveInstant {
 				c := a.Correct
 				me.Correct = &c
 				me.Gain = a.Gain
@@ -632,7 +649,20 @@ func (g *liveGame) broadcastLocked() {
 func validateLive(t *Test, bank []Question) string {
 	if !t.Live {
 		t.LiveSec = 0
+		t.LiveNext, t.LiveInstant, t.LiveRevealSec, t.LiveStartAt = false, false, 0, nil
 		return ""
+	}
+	if t.LiveRevealSec < liveMinReveal || t.LiveRevealSec > liveMaxReveal {
+		t.LiveRevealSec = 6
+	}
+	if t.LiveStartAt != nil {
+		now := time.Now().UnixMilli()
+		if t.Status == StatusActive && *t.LiveStartAt < now+30*1000 {
+			return "Boshlanish vaqti kamida 1 daqiqa keyin bo'lishi kerak"
+		}
+		if *t.LiveStartAt > now+7*24*3600*1000 {
+			return "Boshlanish vaqti ko'pi bilan 7 kun ichida bo'lishi kerak"
+		}
 	}
 	if t.Mode != ModeQuestions {
 		return "Jonli musobaqa faqat savollar bilan ishlaydi"
@@ -728,6 +758,19 @@ func (s *Server) handleLiveStream(w http.ResponseWriter, r *http.Request) {
 		delete(g.subs, sub)
 		g.mu.Unlock()
 	}()
+
+	// ?once=1 — bir martalik holat (SSE o'tmaydigan tunnel/proksilar uchun polling)
+	if r.URL.Query().Get("once") == "1" {
+		select {
+		case b := <-sub.ch:
+			w.Header().Set("Content-Type", "application/json")
+			w.Header().Set("Cache-Control", "no-store")
+			w.Write(b)
+		case <-time.After(3 * time.Second):
+			writeErr(w, http.StatusGatewayTimeout, "Holat olinmadi")
+		}
+		return
+	}
 
 	h := w.Header()
 	h.Set("Content-Type", "text/event-stream")

@@ -11,6 +11,9 @@ interface SessionState {
   isMock: boolean
   /** Kamida bitta guruhda admin — o'qituvchi bo'limi ochiq */
   canTeach: boolean
+  /** Platforma admini: to'lov cheklarini tasdiqlaydi */
+  platformAdmin: boolean
+  setPlatformAdmin: (v: boolean) => void
   role: Role
   studentId: string
   studentName: string
@@ -28,6 +31,8 @@ export const useSession = create<SessionState>()(
     (set) => ({
       isMock: true,
       canTeach: false,
+      platformAdmin: false,
+      setPlatformAdmin: (platformAdmin) => set({ platformAdmin }),
       role: "teacher",
       studentId: "s5",
       studentName: "",
@@ -48,7 +53,7 @@ export const useSession = create<SessionState>()(
     {
       name: "session",
       // isMock har safar qayta aniqlanadi, saqlanmaydi
-      partialize: ({ role, studentId, studentName, emptyDemo }) => ({ role, studentId, studentName, emptyDemo }),
+      partialize: ({ role, canTeach, studentId, studentName, emptyDemo }) => ({ role, canTeach, studentId, studentName, emptyDemo }),
     },
   ),
 )

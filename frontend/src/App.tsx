@@ -7,6 +7,8 @@ import { Spinner } from "@/components/ui/spinner"
 // Sahifalar alohida yuklanadi: o'quvchi o'qituvchi sahifalari kodini yuklamaydi
 const TeacherHome = lazy(() => import("@/pages/teacher/Home").then((m) => ({ default: m.TeacherHome })))
 const TeacherGroups = lazy(() => import("@/pages/teacher/Groups").then((m) => ({ default: m.TeacherGroups })))
+const AdminPayments = lazy(() => import("@/pages/admin/Payments").then((m) => ({ default: m.AdminPayments })))
+const CardsStats = lazy(() => import("@/pages/teacher/CardsStats").then((m) => ({ default: m.CardsStats })))
 const GroupDetail = lazy(() => import("@/pages/teacher/GroupDetail").then((m) => ({ default: m.GroupDetail })))
 const StudentDetail = lazy(() => import("@/pages/teacher/StudentDetail").then((m) => ({ default: m.StudentDetail })))
 const CenterHome = lazy(() => import("@/pages/teacher/Center").then((m) => ({ default: m.CenterHome })))
@@ -47,6 +49,7 @@ export default function App() {
       <Route element={<AppShell />}>
         <Route path="/" element={<RootRedirect />} />
 
+        <Route path="/admin/payments" element={<AdminPayments />} />
         <Route path="/teacher" element={<TeacherHome />} />
         <Route path="/teacher/groups" element={<TeacherGroups />} />
         <Route path="/teacher/groups/:id" element={<GroupDetail />} />
@@ -61,6 +64,7 @@ export default function App() {
         <Route path="/teacher/edit" element={<EditTest />} />
         <Route path="/teacher/launch" element={<Launch />} />
         <Route path="/teacher/radar/:id" element={<Radar />} />
+        <Route path="/teacher/cards/:id" element={<CardsStats />} />
         <Route path="/teacher/live/:id" element={<LiveHost />} />
         <Route path="/teacher/results/:id" element={<TeacherResults />} />
 

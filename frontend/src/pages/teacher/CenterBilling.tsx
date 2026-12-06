@@ -14,7 +14,8 @@ import { haptic, openLink } from "@/lib/telegram"
 import { cn } from "@/lib/utils"
 import { daysLeft, fmtDate, money } from "@/store/billing"
 import { Meter, PickRow } from "@/pages/teacher/Billing"
-import type { CenterBillingView, PayProvider, PlanId } from "@/lib/types"
+import { CardPaySheet } from "@/components/CardPay"
+import type { CenterBillingView, Order, PayProvider, PlanId } from "@/lib/types"
 
 /* ================= /teacher/center/:id/billing — markaz tarifi ================= */
 
@@ -146,6 +147,7 @@ function PlanPicker({ view, onPaid }: { view: CenterBillingView; onPaid: () => v
   const groups = view.centers.filter((c) => ids.includes(c.id)).reduce((s, c) => s + c.groups, 0)
   const [demo, setDemo] = useState<{ id: string; amount: number } | null>(null)
   const [busy, setBusy] = useState<PayProvider | null>(null)
+  const [cardOrder, setCardOrder] = useState<Order | null>(null)
 
   const toggle = (cid: string) => {
     if (picked.includes(cid)) return setPicked(picked.filter((x) => x !== cid))
@@ -167,6 +169,7 @@ function PlanPicker({ view, onPaid }: { view: CenterBillingView; onPaid: () => v
     try {
       const res = await api.centerOrder(view.currentId, plan.id, ids, provider)
       if (provider === "demo") setDemo({ id: res.order.id, amount: res.order.amount })
+      else if (provider === "card") setCardOrder(res.order)
       else {
         openLink(res.payUrl)
         toast.info("To'lov sahifasi ochildi", "To'lagach shu yerga qayting — tarif o'zi yangilanadi")
@@ -177,7 +180,7 @@ function PlanPicker({ view, onPaid }: { view: CenterBillingView; onPaid: () => v
       setBusy(null)
     }
   }
-  const anyProvider = view.providers.payme || view.providers.click || view.demoPay
+  const anyProvider = view.providers.payme || view.providers.click || view.demoPay || !!view.providers.card
 
   return (
     <section className="space-y-3">
@@ -271,6 +274,11 @@ function PlanPicker({ view, onPaid }: { view: CenterBillingView; onPaid: () => v
               {p.label} orqali {renew ? "uzaytirish" : "to'lash"} · {money(plan.price)}
             </Button>
           ))}
+          {view.providers.card && (
+            <Button size="lg" variant={view.providers.payme || view.providers.click ? "secondary" : "primary"} loading={busy === "card"} disabled={!!busy} onClick={() => pay("card")}>
+              Kartaga {renew ? "uzaytirish" : "to'lash"} · {money(plan.price)}
+            </Button>
+          )}
           {view.demoPay && (
             <Button size="lg" variant="quiet" loading={busy === "demo"} disabled={!!busy} onClick={() => pay("demo")}>
               Demo to'lov · {money(plan.price)}
@@ -286,6 +294,7 @@ function PlanPicker({ view, onPaid }: { view: CenterBillingView; onPaid: () => v
         to'lansa, 30 kun davomiga qo'shiladi; tugashiga 3 kun qolganda bot eslatadi.
       </p>
 
+      <CardPaySheet order={cardOrder} card={view.card} onClose={() => setCardOrder(null)} onSent={onPaid} />
       <ConfirmModal
         open={!!demo}
         onClose={() => setDemo(null)}
@@ -310,7 +319,7 @@ function PlanPicker({ view, onPaid }: { view: CenterBillingView; onPaid: () => v
 
 /* ---------------- To'lovlar tarixi ---------------- */
 
-const PROVIDER_NAME: Record<PayProvider, string> = { payme: "Payme", click: "Click", demo: "Demo" }
+const PROVIDER_NAME: Record<PayProvider, string> = { payme: "Payme", click: "Click", demo: "Demo", card: "Karta" }
 
 function History({ view }: { view: CenterBillingView }) {
   if (view.orders.length === 0) return null

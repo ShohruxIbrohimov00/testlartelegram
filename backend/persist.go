@@ -41,6 +41,16 @@ type SQLPersister struct {
 	last map[string]docRow // "kind\x00id" -> oxirgi saqlangan holat
 }
 
+// Backup bazaning izchil nusxasini yozadi (VACUUM INTO: server ishlab turganda ham xavfsiz)
+func (p *SQLPersister) Backup(dst string) error {
+	if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
+		return err
+	}
+	_ = os.Remove(dst)
+	_, err := p.db.Exec("VACUUM INTO ?", dst)
+	return err
+}
+
 func OpenSQL(path string) (*SQLPersister, error) {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return nil, err
@@ -115,6 +125,9 @@ func snapshot(d *PersistedState) (map[string]docRow, error) {
 	}
 	for id, p := range d.Practice {
 		put("practice", id, 0, p)
+	}
+	for id, p := range d.Cards {
+		put("cardstat", id, 0, p)
 	}
 	for id, v := range d.Subscriptions {
 		put("subscription", id, 0, v)
@@ -220,6 +233,7 @@ func (p *SQLPersister) Load(d *PersistedState) error {
 		Results:       map[string][]ResultRow{},
 		Sessions:      map[string]*ExamSession{},
 		Practice:      map[string]*PracticeStat{},
+		Cards:         map[string]*CardStat{},
 		Subscriptions: map[string]*Subscription{},
 		Orders:        map[string]*Order{},
 		Centers:       map[string]*Center{},
@@ -270,6 +284,10 @@ func (p *SQLPersister) Load(d *PersistedState) error {
 			var v PracticeStat
 			uerr = json.Unmarshal(b, &v)
 			d.Practice[id] = &v
+		case "cardstat":
+			var v CardStat
+			uerr = json.Unmarshal(b, &v)
+			d.Cards[id] = &v
 		case "subscription":
 			var v Subscription
 			uerr = json.Unmarshal(b, &v)

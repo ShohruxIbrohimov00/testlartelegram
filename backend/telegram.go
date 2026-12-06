@@ -295,7 +295,7 @@ func (s *Server) handleTelegramWebhook(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusBadRequest, "bad update")
 		return
 	}
-	if m := u.MyChatMember; m != nil && (m.Chat.Type == "group" || m.Chat.Type == "supergroup") {
+	if m := u.MyChatMember; m != nil && (m.Chat.Type == "group" || m.Chat.Type == "supergroup" || m.Chat.Type == "channel") {
 		switch m.NewChatMember.Status {
 		case "member", "administrator":
 			g := s.upsertGroup(m.Chat.ID, m.Chat.Title)
@@ -305,7 +305,7 @@ func (s *Server) handleTelegramWebhook(w http.ResponseWriter, r *http.Request) {
 			s.setGroupInactive(m.Chat.ID)
 		}
 	}
-	if m := u.ChatMember; m != nil && (m.Chat.Type == "group" || m.Chat.Type == "supergroup") {
+	if m := u.ChatMember; m != nil && (m.Chat.Type == "group" || m.Chat.Type == "supergroup" || m.Chat.Type == "channel") {
 		s.onChatMember(m.Chat.ID, m.NewChatMember)
 	}
 	if msg := u.Message; msg != nil {

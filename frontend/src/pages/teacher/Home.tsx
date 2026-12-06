@@ -96,8 +96,8 @@ export function TeacherHome() {
     <Screen
       title="Testlarim"
       actions={
-        <Button size="sm" className="h-10 rounded-full pl-3 pr-4" onClick={() => navigate("/teacher/new")}>
-          <Plus size={18} strokeWidth={2.5} /> Yangi test
+        <Button size="icon" aria-label="Yangi test" onClick={() => navigate("/teacher/new")}>
+          <Plus size={21} strokeWidth={2.5} />
         </Button>
       }
     >
@@ -142,8 +142,8 @@ export function TeacherHome() {
               t={t}
               starting={starting === t.id}
               onOpen={() =>
-                t.mode === "cards" && t.status === "active"
-                  ? navigate(`/test/${t.id}`)
+                t.mode === "cards" && t.status !== "draft" && t.status !== "scheduled"
+                  ? navigate(`/teacher/cards/${t.id}`)
                   : t.live && t.status === "active"
                   ? navigate(`/teacher/live/${t.id}`)
                   : t.status === "active"
@@ -235,7 +235,7 @@ function TestCard({
   const isCards = t.mode === "cards"
   const cta =
     isCards && t.status === "active"
-      ? { label: "Kartalarni ko'rish", icon: <Layers size={16} />, variant: "secondary" as const }
+      ? { label: "Kartalar tahlili", icon: <Layers size={16} />, variant: "secondary" as const }
       : t.live && t.status === "active"
       ? { label: "Musobaqani boshqarish", icon: <Zap size={16} />, variant: "primary" as const }
       : t.status === "active"

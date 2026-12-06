@@ -11,6 +11,7 @@ import { EmptyState, PageSkeleton } from "@/components/ui/feedback"
 import { SearchInput } from "@/components/ui/input"
 import { Select } from "@/components/ui/select"
 import { toast } from "@/components/ui/toast"
+import { useSession } from "@/store/session"
 import * as api from "@/lib/api"
 import type { TestResultsResponse } from "@/lib/api"
 import { fmtClock } from "@/lib/exam"
@@ -99,8 +100,13 @@ export function TeacherResults() {
   const downloadCsv = async () => {
     setCsv(true)
     try {
-      await api.downloadResultsCsv(id)
-      toast.success("Jadval yuklab olindi")
+      if (useSession.getState().isMock) {
+        await api.downloadResultsCsv(id)
+        toast.success("Jadval yuklab olindi")
+      } else {
+        await api.sendResultsCsv(id)
+        toast.success("Jadval botga yuborildi", "Bot bilan chatni oching — fayl o'sha yerda")
+      }
     } catch (e: any) {
       toast.error("Jadvalni yuklab bo'lmadi", e?.message)
     } finally {
@@ -114,7 +120,7 @@ export function TeacherResults() {
       title={test.title}
       subtitle={test.status === "active" ? "Test hali davom etmoqda: bu oraliq natija." : `${test.subject} · ${test.questions} savol`}
       actions={
-        <Button size="icon" variant="secondary" aria-label="CSV jadvalni yuklab olish" loading={csv} onClick={downloadCsv}>
+        <Button size="icon" variant="secondary" aria-label="Jadvalni yuklab olish (botga yuboriladi)" loading={csv} onClick={downloadCsv}>
           <Download size={18} />
         </Button>
       }

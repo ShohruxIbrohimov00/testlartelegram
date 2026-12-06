@@ -1,9 +1,12 @@
 package main
 
 import (
+	"bytes"
 	"encoding/csv"
 	"encoding/json"
 	"fmt"
+	"io"
+	"log"
 	"math"
 	"net/http"
 	"sort"
@@ -516,6 +519,9 @@ func (s *Server) handleStartTestNow(w http.ResponseWriter, r *http.Request) {
 		t.Status = StatusActive
 		t.StartedAt = &nowMs
 		t.ScheduledAt = nil
+		if t.LiveStartAt != nil && *t.LiveStartAt < nowMs+30*1000 {
+			t.LiveStartAt = nil // soat o'tib ketgan: qo'lda boshlanadi
+		}
 		t.ClosesAt = HHMM(time.UnixMilli(t.EndsAt()))
 		s.bot.NotifyTestStarted(*t)
 		_ = s.store.save()
@@ -1048,17 +1054,11 @@ func (s *Server) handleTestResults(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-func (s *Server) handleTestResultsCSV(w http.ResponseWriter, r *http.Request) {
-	test, ok := s.manageTest(w, r)
-	if !ok {
-		return
-	}
+// writeResultsCSV: natijalar jadvali (UTF-8 BOM bilan, Excel ochadi)
+func (s *Server) writeResultsCSV(w io.Writer, test Test) {
 	s.store.mu.RLock()
 	defer s.store.mu.RUnlock()
 	rows := s.store.Data.Results[test.ID]
-
-	w.Header().Set("Content-Type", "text/csv; charset=utf-8")
-	w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=\"natija-%s.csv\"", test.ID))
 	_, _ = w.Write([]byte("\xEF\xBB\xBF"))
 	cw := csv.NewWriter(w)
 	_ = cw.Write([]string{"№", "Ism", "Guruh", "To'g'ri", "Jami", "Foiz", "Vaqt (soniya)", "Chiqib ketgan"})
@@ -1077,6 +1077,39 @@ func (s *Server) handleTestResultsCSV(w http.ResponseWriter, r *http.Request) {
 		})
 	}
 	cw.Flush()
+}
+
+func (s *Server) handleTestResultsCSV(w http.ResponseWriter, r *http.Request) {
+	test, ok := s.manageTest(w, r)
+	if !ok {
+		return
+	}
+	w.Header().Set("Content-Type", "text/csv; charset=utf-8")
+	w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=\"natija-%s.csv\"", test.ID))
+	s.writeResultsCSV(w, test)
+}
+
+// POST /api/tests/{id}/results/send — jadvalni botdan o'qituvchining shaxsiy chatiga yuboradi
+// (Telegram ichki brauzeri faylni yuklab olmaydi: sahifa jadvalga almashib qolardi)
+func (s *Server) handleSendResultsCSV(w http.ResponseWriter, r *http.Request) {
+	test, ok := s.manageTest(w, r)
+	if !ok {
+		return
+	}
+	me := identityFrom(r)
+	if s.tg == nil || me.TgID == 0 {
+		writeErr(w, http.StatusNotImplemented, "Bu rejimda botga yuborib bo'lmaydi")
+		return
+	}
+	var buf bytes.Buffer
+	s.writeResultsCSV(&buf, test)
+	caption := fmt.Sprintf("📊 %s — natijalar jadvali", test.Title)
+	if err := s.tg.SendDocument(me.TgID, fmt.Sprintf("natija-%s.csv", test.ID), buf.Bytes(), caption); err != nil {
+		log.Printf("[results-send] %v", err)
+		writeErr(w, http.StatusBadGateway, "Botga yuborib bo'lmadi. Avval botga /start yozing, keyin qayta urining")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 }
 
 // ===================== Reyting =====================
@@ -1193,39 +1226,91 @@ func (s *Server) handleStudentDetail(w http.ResponseWriter, r *http.Request) {
 // AI skaner hali haqiqiy modelga ulanmagan: faqat demo rejimda namunaviy savollar qaytaradi.
 // Limit — o'qituvchi obunasidan (oyiga Plan.Scans).
 func (s *Server) handleAiScan(w http.ResponseWriter, r *http.Request) {
-	if !s.auth.DevAuth {
-		writeErr(w, http.StatusNotImplemented, "AI skaner hali ulanmagan. Savollarni qo'lda kiriting.")
-		return
-	}
 	me := identityFrom(r)
 	isSample := r.URL.Query().Get("sample") == "true"
-	s.store.mu.Lock()
-	defer s.store.mu.Unlock()
-	now := time.Now().UnixMilli()
-	used := 0
-	if !isSample {
+	if isSample {
+		writeJSON(w, http.StatusOK, map[string]any{"questions": BuildQuadratic(12, 77), "aiUsed": 0})
+		return
+	}
+	// 1. Obuna va limitni tekshiramiz (tarmoq so'rovi paytida lock ushlamaymiz)
+	checkQuota := func() (int, string) {
+		s.store.mu.Lock()
+		defer s.store.mu.Unlock()
+		now := time.Now().UnixMilli()
 		sub := s.store.scanSubLocked(me.StudentID, now)
 		if !sub.Active(now) {
-			writeErr(w, http.StatusForbidden, "AI skaner uchun faol obuna kerak")
-			return
+			return http.StatusForbidden, "AI skaner uchun faol obuna kerak"
 		}
 		p, _ := GetPlan(sub.Plan)
-		month := monthKey(now)
-		if sub.AiUsage[month] >= p.Scans {
-			writeErr(w, http.StatusForbidden, "AI skaner limiti tugagan. Tarifni oshiring.")
+		if sub.AiUsage[monthKey(now)] >= p.Scans {
+			return http.StatusForbidden, "AI skaner limiti tugagan. Tarifni oshiring."
+		}
+		return 0, ""
+	}
+	if code, msg := checkQuota(); code != 0 {
+		writeErr(w, code, msg)
+		return
+	}
+	// 2. Fayllar
+	r.Body = http.MaxBytesReader(w, r.Body, aiScanMaxBytes+(1<<20))
+	if err := r.ParseMultipartForm(8 << 20); err != nil {
+		writeErr(w, http.StatusBadRequest, "Fayllar juda katta (jami 18 MB gacha) yoki noto'g'ri yuborildi")
+		return
+	}
+	var files []scanFile
+	for _, fh := range r.MultipartForm.File["files"] {
+		if len(files) >= aiScanMaxFiles {
+			break
+		}
+		f, err := fh.Open()
+		if err != nil {
+			continue
+		}
+		data, _ := io.ReadAll(f)
+		f.Close()
+		mime := strings.ToLower(http.DetectContentType(data))
+		name := strings.ToLower(fh.Filename)
+		switch {
+		case strings.HasPrefix(mime, "image/jpeg"), strings.HasPrefix(mime, "image/png"), strings.HasPrefix(mime, "image/webp"), strings.HasPrefix(mime, "image/gif"):
+			mime = strings.SplitN(mime, ";", 2)[0]
+		case strings.HasPrefix(mime, "application/pdf"):
+			mime = "application/pdf"
+		case strings.HasSuffix(name, ".docx"):
+			mime = "docx"
+		default:
+			writeErr(w, http.StatusBadRequest, fh.Filename+": faqat rasm (JPG/PNG), PDF yoki DOCX qabul qilinadi")
 			return
 		}
-		if sub.AiUsage == nil {
-			sub.AiUsage = map[string]int{}
-		}
-		sub.AiUsage[month]++
-		used = sub.AiUsage[month]
-		s.store.touch("subscription", sub.Key())
+		files = append(files, scanFile{name: fh.Filename, mime: mime, data: data})
 	}
-	writeJSON(w, http.StatusOK, map[string]any{
-		"questions": BuildQuadratic(12, 77),
-		"aiUsed":    used,
-	})
+	if len(files) == 0 {
+		writeErr(w, http.StatusBadRequest, "Fayl tanlanmagan")
+		return
+	}
+	// 3. AI
+	qs, unknown, err := scanQuestions(r.Context(), files)
+	if err != nil {
+		code := http.StatusBadGateway
+		if strings.Contains(err.Error(), "sozlanmagan") {
+			code = http.StatusNotImplemented
+		}
+		log.Printf("[ai-scan] %v", err)
+		writeErr(w, code, err.Error())
+		return
+	}
+	// 4. Muvaffaqiyatli bo'lsa — limitdan bittasini ayiramiz
+	s.store.mu.Lock()
+	now := time.Now().UnixMilli()
+	sub := s.store.scanSubLocked(me.StudentID, now)
+	if sub.AiUsage == nil {
+		sub.AiUsage = map[string]int{}
+	}
+	month := monthKey(now)
+	sub.AiUsage[month]++
+	used := sub.AiUsage[month]
+	s.store.touch("subscription", sub.Key())
+	s.store.mu.Unlock()
+	writeJSON(w, http.StatusOK, map[string]any{"questions": qs, "aiUsed": used, "keyUnknown": unknown})
 }
 
 // ===================== Demo =====================

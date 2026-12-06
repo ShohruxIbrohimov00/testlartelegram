@@ -38,6 +38,14 @@ export interface Test {
   live?: boolean
   /** Jonli musobaqada har savolga soniya */
   liveSec?: number
+  /** Har savoldan keyin o'zi keyingisiga o'tadi */
+  liveNext?: boolean
+  /** Natija ko'rsatiladigan soniya (avto davom etganda) */
+  liveRevealSec?: number
+  /** O'quvchi javob berishi bilan to'g'ri/noto'g'riligini ko'radi */
+  liveInstant?: boolean
+  /** Aniq vaqtda o'zi boshlanadi (ms) */
+  liveStartAt?: number
   /** Muddatli test: shu vaqtgacha (ms) istalgan paytda boshlanadi, har kimga durationMin daqiqa */
   deadlineAt?: number
   /** Guruh o'zi tanlagan (/test_ishlaylik): o'qituvchisiz, o'zi boshlanadi va davom etadi */
@@ -270,7 +278,7 @@ export interface Subscription {
 }
 
 export type OrderStatus = "pending" | "paid" | "cancelled"
-export type PayProvider = "payme" | "click" | "demo"
+export type PayProvider = "payme" | "click" | "demo" | "card"
 
 export interface Order {
   id: string
@@ -283,6 +291,21 @@ export interface Order {
   createdAt: number
   paidAt?: number
   provider: PayProvider
+  /** Kartaga to'lov: chek yuklangan vaqt va rad sababi */
+  receiptAt?: number
+  rejectNote?: string
+}
+
+/** Kartaga qo'lda to'lov rekvizitlari */
+export interface CardInfo {
+  number: string
+  holder: string
+}
+
+export interface AdminPayment {
+  order: Order
+  ownerName: string
+  planName: string
 }
 
 export interface BillingGroup {
@@ -307,7 +330,8 @@ export interface BillingView {
   usedScans: number
   groups: BillingGroup[]
   orders: Order[]
-  providers: { payme: boolean; click: boolean }
+  providers: { payme: boolean; click: boolean; card?: boolean }
+  card?: CardInfo
   demoPay: boolean
   serverNow: number
   /** AI skaner limiti (shaxsiy obuna, bo'lmasa markaz tarifi) */
@@ -473,7 +497,8 @@ export interface CenterBillingView {
   canPay: boolean
   owner: string
   orders: Order[]
-  providers: { payme: boolean; click: boolean }
+  providers: { payme: boolean; click: boolean; card?: boolean }
+  card?: CardInfo
   demoPay: boolean
   serverNow: number
   currentId: string

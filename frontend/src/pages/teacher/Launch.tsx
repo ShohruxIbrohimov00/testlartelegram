@@ -52,6 +52,11 @@ export function Launch() {
   // Jonli musobaqa: savollar hamma uchun bir vaqtda, har savolga taymer
   const [kind, setKind] = useState<"normal" | "live">("normal")
   const [liveSec, setLiveSec] = useState(20)
+  const [liveNext, setLiveNext] = useState(false)
+  const [liveRevealSec, setLiveRevealSec] = useState(6)
+  const [liveInstant, setLiveInstant] = useState(true)
+  const [liveAtOn, setLiveAtOn] = useState(false)
+  const [liveAtLocal, setLiveAtLocal] = useState(() => toLocalInput(Date.now() + 10 * 60000))
   const [library, setLibrary] = useState(false)
   const [pickSubject, setPickSubject] = useState<Group | null>(null)
   const [local, setLocal] = useState(() => toLocalInput(Date.now() + 60 * 60000))
@@ -94,6 +99,8 @@ export function Launch() {
   const totalStudents = chosen.reduce((s, g) => s + g.students, 0)
   const safeDuration = Math.max(5, Math.min(180, Number.isFinite(duration) ? duration : 30))
 
+  const liveAtMs = new Date(liveAtLocal).getTime()
+  const liveAtOk = !isLive || !liveAtOn || (Number.isFinite(liveAtMs) && liveAtMs > Date.now() + 60000)
   const scheduledMs = new Date(local).getTime()
   const laterOk = Number.isFinite(scheduledMs) && scheduledMs > Date.now()
   const startMs = when === "later" ? scheduledMs : Date.now()
@@ -129,6 +136,10 @@ export function Launch() {
     library: canLibrary && (onlyLibrary || library),
     live: isLive,
     liveSec: isLive ? liveSec : undefined,
+    liveNext: isLive ? liveNext : undefined,
+    liveRevealSec: isLive && liveNext ? liveRevealSec : undefined,
+    liveInstant: isLive ? liveInstant : undefined,
+    liveStartAt: isLive && liveAtOn ? liveAtMs : undefined,
     deadlineAt: useDeadline ? deadlineMs : undefined,
   })
 
@@ -163,16 +174,17 @@ export function Launch() {
       const t: Test = {
         ...base(),
         id: "",
-        status: when === "now" ? "active" : "scheduled",
-        startedAt: when === "now" ? Date.now() : undefined,
-        scheduledAt: when === "later" ? scheduledMs : undefined,
+        status: when === "now" || (isLive && liveAtOn) ? "active" : "scheduled",
+        startedAt: when === "now" || (isLive && liveAtOn) ? Date.now() : undefined,
+        scheduledAt: when === "later" && !(isLive && liveAtOn) ? scheduledMs : undefined,
         closesAt: useDeadline ? undefined : closes,
       } as Test
       const created = await addTest(t, bank, sheet, draft.draftId ?? undefined)
-      if (when === "now" && isLive) toast.success("Musobaqa ochildi", "O'quvchilar kirib turibdi — tayyor bo'lsangiz boshlang")
+      if (isLive && liveAtOn) toast.success("Musobaqa ochildi", `O'quvchilar kirib turadi, ${fmtDateTime(liveAtMs)} da o'zi boshlanadi`)
+      else if (when === "now" && isLive) toast.success("Musobaqa ochildi", "O'quvchilar kirib turibdi — tayyor bo'lsangiz boshlang")
       else if (when === "now") toast.success("Test boshlandi", `${chosen.length} ta guruhga post yuborildi`)
       else toast.success("Test rejalashtirildi", fmtDateTime(scheduledMs))
-      finishUp(when !== "now" ? "/teacher" : isLive ? `/teacher/live/${created.id}` : `/teacher/radar/${created.id}`)
+      finishUp(when !== "now" && !(isLive && liveAtOn) ? "/teacher" : isLive ? `/teacher/live/${created.id}` : `/teacher/radar/${created.id}`)
     } catch (e: any) {
       toast.error("Testni boshlab bo'lmadi", e?.message)
       setLoading(null)
@@ -193,7 +205,7 @@ export function Launch() {
     }
   }
 
-  const canStart = selected.length > 0 && (when !== "later" || laterOk) && badLive < 0 && !deadlineErr && !loading
+  const canStart = selected.length > 0 && (when !== "later" || laterOk || (isLive && liveAtOn)) && liveAtOk && badLive < 0 && !deadlineErr && !loading
 
   return (
     <Screen
@@ -307,6 +319,38 @@ export function Launch() {
                 <ChoiceChips options={LIVE_SECONDS} value={liveSec} onChange={setLiveSec} render={(s) => `${s} soniya`} />
               </Field>
             )}
+            {isLive && (
+              <div className="divide-y divide-line overflow-hidden rounded-2xl bg-raised">
+                <div className="flex items-center justify-between gap-4 px-4 py-3">
+                  <span className="text-[15px] font-medium">Keyingi savolga o'zi o'tsin</span>
+                  <Switch checked={liveNext} onChange={setLiveNext} label="Keyingi savolga o'zi o'tsin" />
+                </div>
+                {liveNext && (
+                  <div className="space-y-2 px-4 py-3">
+                    <p className="text-[13px] text-hint">Natija necha soniya ko'rsatilsin</p>
+                    <ChoiceChips options={[3, 5, 8, 12, 20]} value={liveRevealSec} onChange={setLiveRevealSec} render={(s) => `${s} s`} />
+                  </div>
+                )}
+                <div className="flex items-center justify-between gap-4 px-4 py-3">
+                  <span className="text-[15px] font-medium">To'g'ri/noto'g'ri darrov ko'rinsin</span>
+                  <Switch checked={liveInstant} onChange={setLiveInstant} label="To'g'ri/noto'g'ri darrov ko'rinsin" />
+                </div>
+                <div className="flex items-center justify-between gap-4 px-4 py-3">
+                  <span className="text-[15px] font-medium">Aniq soatda o'zi boshlansin</span>
+                  <Switch checked={liveAtOn} onChange={setLiveAtOn} label="Aniq soatda o'zi boshlansin" />
+                </div>
+                {liveAtOn && (
+                  <div className="px-4 py-3">
+                    <Field
+                      error={!liveAtOk ? "Vaqt kamida 1 daqiqa keyin bo'lishi kerak." : undefined}
+                      hint="Kutish zali hozir ochiladi, o'quvchilar kirib turadi. Vaqti kelganda musobaqa o'zi boshlanadi."
+                    >
+                      <Input type="datetime-local" value={liveAtLocal} onChange={(e) => setLiveAtLocal(e.target.value)} aria-invalid={!liveAtOk} />
+                    </Field>
+                  </div>
+                )}
+              </div>
+            )}
             {badLive >= 0 && (
               <Callout tone="warning" icon={<AlertTriangle size={18} />}>
                 {badLive + 1}-savol jonli musobaqaga mos emas. Musobaqada faqat bitta yoki bir nechta javobli savollar bo'ladi.
@@ -316,6 +360,7 @@ export function Launch() {
         </Section>
       )}
 
+      {!(isLive && liveAtOn) && (
       <Section title="Qachon?">
         <div className="space-y-3 p-3">
           <Tabs
@@ -343,6 +388,7 @@ export function Launch() {
           )}
         </div>
       </Section>
+      )}
 
       {canLibrary && !onlyLibrary && (
         <Section footer="Test yopilgach o'quvchilar uni istalgan vaqtda mashq qila oladi. Mashq natijasi reytingga ta'sir qilmaydi.">
@@ -435,7 +481,7 @@ export function Launch() {
           <div className="flex items-end gap-2">
             <Avatar name={bot || "Bot"} size={32} />
             <div className="max-w-[86%] rounded-[18px] rounded-bl-md bg-card px-3.5 pb-2 pt-2.5 text-[15px] leading-snug shadow-sm">
-              <p className="text-[13px] font-semibold text-pen">{bot || "TestMarkaz bot"}</p>
+              <p className="text-[13px] font-semibold text-pen">{bot || "TestAI bot"}</p>
               <p className="mt-0.5 font-semibold">
                 {onlyLibrary
                   ? `📚 Guruh kutubxonasiga yangi test: ${draft.title || "Nomsiz test"}`

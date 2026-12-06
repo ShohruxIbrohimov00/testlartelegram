@@ -88,7 +88,7 @@ export function LiveRoom() {
             <LiveLobby players={state.players} names={state.joined ?? []} />
             <div className="flex items-center justify-center gap-2 text-sm text-hint">
               <Spinner size={16} />
-              {state.auto ? (
+              {state.startsAt ? (
                 <AutoCountdown at={state.startsAt} offset={offset} label="Musobaqa boshlanishiga" />
               ) : (
                 "O'qituvchi boshlashini kuting. Savollar hammaga birdan chiqadi."
@@ -172,7 +172,13 @@ function QuestionPhase({ id, state, me, offset }: { id: string; state: LiveState
             animate={{ opacity: 1, y: 0 }}
             className="flex items-center justify-center gap-2 rounded-2xl bg-pen-soft px-4 py-3 text-sm font-semibold text-pen"
           >
-            <CheckCircle2 size={17} /> Javobingiz qabul qilindi. Natijani kuting…
+            {me?.correct === undefined || me?.correct === null ? (
+              <><CheckCircle2 size={17} /> Javobingiz qabul qilindi. Natijani kuting…</>
+            ) : me.correct ? (
+              <span className="flex items-center gap-2 text-success"><CheckCircle2 size={17} /> To'g'ri! +{me.gain} ball</span>
+            ) : (
+              <span className="flex items-center gap-2 text-danger"><XCircle size={17} /> Noto'g'ri</span>
+            )}
           </motion.p>
         ) : left <= 0 ? (
           <p className="text-center text-sm font-semibold text-hint">Vaqt tugadi</p>
@@ -222,7 +228,7 @@ function RevealPhase({ state, me, meId, offset }: { state: LiveState; me: LiveMe
       {state.dist && <LiveDistribution options={q.options ?? []} dist={state.dist} correct={state.correct} mine={mine} />}
       <LiveTopList top={state.top ?? []} meId={meId} />
       <p className="text-center text-[13px] text-hint">
-        {state.auto ? (
+        {state.nextAt ? (
           <AutoCountdown
             at={state.nextAt}
             offset={offset}

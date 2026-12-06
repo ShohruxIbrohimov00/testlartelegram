@@ -144,11 +144,12 @@ func (s *Server) handleMe(w http.ResponseWriter, r *http.Request) {
 	sort.Slice(admin, func(i, j int) bool { return admin[i].Name < admin[j].Name })
 	sort.Slice(member, func(i, j int) bool { return member[i].Name < member[j].Name })
 	writeJSON(w, http.StatusOK, map[string]any{
-		"studentId":    id.StudentID,
-		"tgId":         id.TgID,
-		"name":         id.Name,
-		"role":         role, // admin bo'lgan guruhi bo'lsa — o'qituvchi ko'rinishi ochiladi
-		"adminGroups":  admin,
-		"memberGroups": member,
+		"studentId":     id.StudentID,
+		"tgId":          id.TgID,
+		"name":          id.Name,
+		"role":          role, // admin bo'lgan guruhi bo'lsa — o'qituvchi ko'rinishi ochiladi
+		"adminGroups":   admin,
+		"memberGroups":  member,
+		"platformAdmin": isPlatformAdmin(id, s.auth.DevAuth),
 	})
 }

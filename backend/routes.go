@@ -44,6 +44,11 @@ func (s *Server) routes() http.Handler {
 	mux.HandleFunc("GET /api/tests/{id}/radar", authed(s.handleRadar))
 	mux.HandleFunc("GET /api/tests/{id}/results", authed(s.handleTestResults))
 	mux.HandleFunc("GET /api/tests/{id}/results.csv", authed(s.handleTestResultsCSV))
+	mux.HandleFunc("POST /api/tests/{id}/results/send", authed(s.handleSendResultsCSV))
+
+	// Flesh-kartalar: o'rganish tahlili
+	mux.HandleFunc("POST /api/tests/{id}/cards/progress", authed(s.handleCardsProgress))
+	mux.HandleFunc("GET /api/tests/{id}/cards/stats", authed(s.handleCardsStats))
 
 	// Imtihon ishlash (O'quvchi)
 	mux.HandleFunc("GET /api/tests/{id}/exam", authed(s.handleGetExam))
@@ -58,6 +63,12 @@ func (s *Server) routes() http.Handler {
 	mux.HandleFunc("GET /api/billing", admin(s.handleGetBilling))
 	mux.HandleFunc("POST /api/billing/trial", admin(s.handleStartTrial))
 	mux.HandleFunc("POST /api/billing/order", admin(s.handleCreateOrder))
+	// Kartaga qo'lda to'lov: chek yuklash, platforma admini tasdiqlaydi (cardpay.go)
+	mux.HandleFunc("POST /api/billing/orders/{id}/receipt", authed(s.handleOrderReceipt))
+	mux.HandleFunc("GET /api/billing/orders/{id}/receipt", authed(s.handleReceiptImage))
+	mux.HandleFunc("GET /api/admin/payments", s.platformAdmin(s.handleAdminPayments))
+	mux.HandleFunc("POST /api/admin/payments/{id}/approve", s.platformAdmin(s.handleAdminDecide(true)))
+	mux.HandleFunc("POST /api/admin/payments/{id}/reject", s.platformAdmin(s.handleAdminDecide(false)))
 	mux.HandleFunc("POST /api/billing/orders/{id}/demo-pay", s.devOnly(admin(s.handleDemoPay)))
 
 	// To'lov tizimlari serverdan-serverga (auth'siz; imzo/kalit handler ichida tekshiriladi)

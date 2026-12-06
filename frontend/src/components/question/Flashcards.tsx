@@ -16,16 +16,18 @@ export interface FlashCard {
 interface Saved {
   known: string[]
   reverse: boolean
+  /** karta ID -> «Takrorlash» bosilgan marta (o'qituvchi tahlili uchun) */
+  hard: Record<string, number>
 }
 
 const load = (key: string): Saved => {
   try {
     const v = JSON.parse(localStorage.getItem(key) || "null")
-    if (v && Array.isArray(v.known)) return { known: v.known, reverse: !!v.reverse }
+    if (v && Array.isArray(v.known)) return { known: v.known, reverse: !!v.reverse, hard: v.hard && typeof v.hard === "object" ? v.hard : {} }
   } catch {
     /* buzilgan — boshidan */
   }
-  return { known: [], reverse: false }
+  return { known: [], reverse: false, hard: {} }
 }
 
 /**
@@ -35,7 +37,16 @@ const load = (key: string): Saved => {
  *  - o'ngga surish / "Bilaman" — karta o'rganildi
  *  - chapga surish / "Takrorlash" — karta navbatning oxiriroqqa qaytadi
  */
-export function Flashcards({ cards, storageKey }: { cards: FlashCard[]; storageKey: string }) {
+export function Flashcards({
+  cards,
+  storageKey,
+  onProgress,
+}: {
+  cards: FlashCard[]
+  storageKey: string
+  /** Holat o'zgarganda (debounce bilan) — serverga yuborish uchun */
+  onProgress?: (p: { known: string[]; hard: Record<string, number>; open?: boolean }) => void
+}) {
   const reduce = useReducedMotion()
   const [saved, setSaved] = useState<Saved>(() => load(storageKey))
   const [queue, setQueue] = useState<string[]>(() => {
@@ -53,6 +64,20 @@ export function Flashcards({ cards, storageKey }: { cards: FlashCard[]; storageK
     localStorage.setItem(storageKey, JSON.stringify(saved))
   }, [saved, storageKey])
 
+  // Sessiya ochilgani (bir marta)
+  useEffect(() => {
+    onProgress?.({ known: saved.known, hard: saved.hard, open: true })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // Serverga: 1.5 s jim bo'lgach yuboriladi (har bosishda emas)
+  useEffect(() => {
+    if (!onProgress) return
+    const t = setTimeout(() => onProgress({ known: saved.known, hard: saved.hard }), 1500)
+    return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [saved.known, saved.hard])
+
   const cur = queue[0] ? byId.get(queue[0]) : undefined
   const front = cur ? (saved.reverse ? cur.back : cur.front) : ""
   const back = cur ? (saved.reverse ? cur.front : cur.back) : ""
@@ -68,6 +93,7 @@ export function Flashcards({ cards, storageKey }: { cards: FlashCard[]; storageK
       } else {
         haptic.warning()
         setAgain((n) => n + 1)
+        setSaved((s) => ({ ...s, hard: { ...s.hard, [cur.id]: (s.hard[cur.id] ?? 0) + 1 } }))
         // bilinmagan karta 3 ta kartadan keyin qayta chiqadi
         setQueue((q) => {
           const rest = q.slice(1)

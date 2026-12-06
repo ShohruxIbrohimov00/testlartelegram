@@ -148,32 +148,35 @@ function AiPanel() {
   filesRef.current = files
   const [progress, setProgress] = useState<number | null>(null)
 
+  // Haqiqiy skanerlash davomida qadamlar vaqt bo'yicha almashib turadi (server tugatguncha 95% gacha)
   useEffect(() => {
-    if (progress === null) return
-    if (progress >= 100) {
-      // AI skaner yakunlandi — backend'dan savollarni olamiz
-      api
-        .aiScan()
-        .then((res) => {
-          applyScan(res.aiUsed)
-          draft.set({
-            mode: "questions",
-            title: draft.title || filesRef.current[0]?.name.replace(/\.[^.]+$/, "") || "Skanerlangan test",
-            questions: res.questions,
-          })
-          toast.success(`${res.questions.length} ta savol topildi`, "Tekshirib, kerak joyini tuzating")
-          navigate("/teacher/edit")
-        })
-        .catch((e) => {
-          toast.error("Skanerlab bo'lmadi", e?.message)
-          setProgress(null)
-        })
-      return
-    }
-    const t = setTimeout(() => setProgress((p) => (p ?? 0) + 5), 120)
+    if (progress === null || progress >= 95) return
+    const t = setTimeout(() => setProgress((p) => Math.min(95, (p ?? 0) + 1)), 600)
     return () => clearTimeout(t)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [progress])
+
+  const run = (sample: boolean) => {
+    setProgress(0)
+    api
+      .aiScan(filesRef.current, sample)
+      .then((res) => {
+        if (!sample) applyScan(res.aiUsed)
+        draft.set({
+          mode: "questions",
+          title: draft.title || filesRef.current[0]?.name.replace(/\.[^.]+$/, "") || "Skanerlangan test",
+          questions: res.questions,
+        })
+        toast.success(
+          `${res.questions.length} ta savol topildi`,
+          res.keyUnknown ? `${res.keyUnknown} ta savolda javob kaliti topilmadi — to'g'ri javobni tekshiring` : "Tekshirib, kerak joyini tuzating",
+        )
+        navigate("/teacher/edit")
+      })
+      .catch((e) => {
+        toast.error("Skanerlab bo'lmadi", e?.message)
+        setProgress(null)
+      })
+  }
 
   const scanning = progress !== null
 
@@ -182,7 +185,7 @@ function AiPanel() {
       toast.error("AI skaner limiti tugagan", "Tarifni oshiring yoki keyingi oyni kuting")
       return
     }
-    setProgress(0)
+    run(sample)
   }
 
   return (

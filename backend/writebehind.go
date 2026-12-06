@@ -169,6 +169,16 @@ func (s *Store) docLocked(kind, id string) (int64, any) {
 			c := *v
 			return 0, &c
 		}
+	case "cardstat":
+		if v, ok := d.Cards[id]; ok {
+			c := *v
+			c.Known = append([]string(nil), v.Known...)
+			c.Hard = map[string]int{}
+			for k, n := range v.Hard {
+				c.Hard[k] = n
+			}
+			return 0, &c
+		}
 	case "subscription":
 		if v, ok := d.Subscriptions[id]; ok {
 			return 0, v.clone()

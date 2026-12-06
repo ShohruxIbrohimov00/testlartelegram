@@ -71,6 +71,7 @@ function loadTelegramScript(timeoutMs = 1500): Promise<void> {
 function parseStartParam(p?: string | null): string | null {
   if (!p) return null
   if (p === "billing") return "/teacher/billing"
+  if (p === "admin") return "/admin/payments"
   const sch = /^schedule_(.+)$/.exec(p)
   if (sch) return `/teacher/center/${encodeURIComponent(sch[1])}?tab=schedule`
   const m = /^(test|practice)_(.+)$/.exec(p)

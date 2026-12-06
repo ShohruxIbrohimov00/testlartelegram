@@ -15,6 +15,7 @@ import type {
     InviteResult,
     Order,
     PayProvider,
+    AdminPayment,
     ExamSession,
     Group,
     GroupStat,
@@ -107,6 +108,7 @@ import type {
     name: string
     adminGroups: Group[]
     memberGroups: Group[]
+    platformAdmin?: boolean
   }
   export const getMe = () => get<Me>("/me")
   
@@ -265,6 +267,21 @@ import type {
     wrongPct: number[]
   }
   export const getTestResults = (id: string) => get<TestResultsResponse>(`/tests/${id}/results`)
+  /** Telegram ichida fayl yuklab bo'lmaydi (sahifa jadvalga almashadi) — bot shaxsiy chatga yuboradi */
+  export interface CardsStatsResponse {
+    test: Test
+    total: number
+    members: number
+    done: number
+    avgPct: number
+    students: { student: Student; known: number; hard: number; opens: number; lastAt: number }[]
+    notStarted: Student[]
+    cards: { id: string; front: string; known: number; hard: number }[]
+  }
+  export const getCardsStats = (id: string) => get<CardsStatsResponse>(`/tests/${id}/cards/stats`)
+  export const sendCardsProgress = (id: string, body: { known: string[]; hard: Record<string, number>; open?: boolean }) =>
+    post<{ ok: boolean }>(`/tests/${id}/cards/progress`, body)
+  export const sendResultsCsv = (id: string) => post<{ ok: boolean }>(`/tests/${id}/results/send`)
   /** CSV auth sarlavhasi bilan yuklanadi (oddiy havola 401 qaytaradi) */
   export async function downloadResultsCsv(id: string) {
     const res = await fetch(`${API_BASE}/tests/${id}/results.csv`, { headers: authHeaders() })
@@ -293,8 +310,21 @@ import type {
   export interface AiScanResponse {
     questions: Question[]
     aiUsed: number
+    /** Javob kaliti topilmagan savollar soni (AI o'zi taxmin qilgan) */
+    keyUnknown?: number
   }
-  export const aiScan = (sample = false) => post<AiScanResponse>(`/ai/scan${sample ? "?sample=true" : ""}`)
+  export async function aiScan(files: File[], sample = false): Promise<AiScanResponse> {
+    const fd = new FormData()
+    files.forEach((f) => fd.append("files", f))
+    const res = await fetch(`${API_BASE}/ai/scan${sample ? "?sample=true" : ""}`, {
+      method: "POST",
+      headers: authHeaders(), // Content-Type'ni brauzer o'zi qo'yadi (multipart)
+      body: sample ? undefined : fd,
+    })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok) throw new ApiError(res.status, (data as any)?.error || `Xatolik (${res.status})`)
+    return data as AiScanResponse
+  }
   
   // ===== Obuna =====
   export const getBilling = () => get<BillingView>("/billing")
@@ -302,6 +332,24 @@ import type {
   export const createOrder = (plan: PlanId, groupIds: string[], provider: PayProvider) =>
     post<{ order: Order; payUrl: string }>("/billing/order", { plan, groupIds, provider })
   /** Faqat demo rejimda: to'lov tizimisiz to'langan deb belgilaydi */
+  /** Kartaga to'lov: chek rasmini yuklash */
+  export async function uploadReceipt(orderId: string, file: File): Promise<Order> {
+    const fd = new FormData()
+    fd.append("file", file)
+    const res = await fetch(`${API_BASE}/billing/orders/${orderId}/receipt`, { method: "POST", headers: authHeaders(), body: fd })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok) throw new ApiError(res.status, (data as any)?.error || `Xatolik (${res.status})`)
+    return (data as { order: Order }).order
+  }
+  /** Chek rasmi (auth sarlavhasi kerak, shuning uchun blob URL) */
+  export async function receiptUrl(orderId: string): Promise<string> {
+    const res = await fetch(`${API_BASE}/billing/orders/${orderId}/receipt`, { headers: authHeaders() })
+    if (!res.ok) throw new ApiError(res.status, "Chekni ochib bo'lmadi")
+    return URL.createObjectURL(await res.blob())
+  }
+  export const adminPayments = () => get<AdminPayment[]>("/admin/payments")
+  export const adminApprove = (id: string) => post<{ ok: boolean }>(`/admin/payments/${id}/approve`)
+  export const adminReject = (id: string, note: string) => post<{ ok: boolean }>(`/admin/payments/${id}/reject`, { note })
   export const demoPay = (orderId: string) => post<BillingView>(`/billing/orders/${orderId}/demo-pay`)
 
   // ===== O'quv markaz =====
@@ -347,6 +395,23 @@ export const liveAnswer = (id: string, index: number, answer: Answer) =>
  * SSE oqimi. EventSource auth sarlavhasini yubora olmaydi, shuning uchun fetch + ReadableStream.
  * Uzilsa xato bilan tugaydi — qayta ulanishni chaqiruvchi qiladi (useLive).
  */
+/** SSE o'tmasa (masalan, tunnel buferlasa) — holatni oddiy so'rov bilan olish */
+export async function pollLive(
+  id: string,
+  onMessage: (m: { state: LiveState; me?: LiveMe }) => void,
+  signal: AbortSignal,
+): Promise<void> {
+  for (;;) {
+    const res = await fetch(`${API_BASE}/tests/${id}/live/stream?once=1`, { headers: authHeaders(), signal, cache: "no-store" })
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}))
+      throw new ApiError(res.status === 504 ? 0 : res.status, (data as any)?.error || `Xatolik (${res.status})`)
+    }
+    onMessage(await res.json())
+    await new Promise((r) => setTimeout(r, 1000))
+  }
+}
+
 export async function streamLive(
   id: string,
   onMessage: (m: { state: LiveState; me?: LiveMe }) => void,

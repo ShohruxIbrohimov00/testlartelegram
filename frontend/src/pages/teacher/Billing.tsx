@@ -14,7 +14,8 @@ import * as api from "@/lib/api"
 import { cn } from "@/lib/utils"
 import { haptic, openLink } from "@/lib/telegram"
 import { currentPlan, daysLeft, fmtDate, money, planById, useBilling } from "@/store/billing"
-import type { BillingGroup, BillingView, PayProvider, PlanId } from "@/lib/types"
+import { CardPaySheet } from "@/components/CardPay"
+import type { BillingGroup, BillingView, Order, PayProvider, PlanId } from "@/lib/types"
 
 export function Billing() {
   const view = useBilling((s) => s.view)
@@ -180,6 +181,7 @@ function PlanPicker({ view }: { view: BillingView }) {
   const over = picked.length > plan.groups
   const [demo, setDemo] = useState<{ id: string; amount: number } | null>(null)
   const [busy, setBusy] = useState<PayProvider | null>(null)
+  const [cardOrder, setCardOrder] = useState<Order | null>(null)
 
   const toggle = (g: BillingGroup) => {
     if (picked.includes(g.id)) return setPicked(picked.filter((x) => x !== g.id))
@@ -200,6 +202,7 @@ function PlanPicker({ view }: { view: BillingView }) {
     try {
       const res = await api.createOrder(plan.id, ids, provider)
       if (provider === "demo") setDemo({ id: res.order.id, amount: res.order.amount })
+      else if (provider === "card") setCardOrder(res.order)
       else {
         openLink(res.payUrl)
         toast.info("To'lov sahifasi ochildi", "To'lagach shu yerga qayting — obuna o'zi yangilanadi")
@@ -211,7 +214,7 @@ function PlanPicker({ view }: { view: BillingView }) {
     }
   }
 
-  const anyProvider = view.providers.payme || view.providers.click || view.demoPay
+  const anyProvider = view.providers.payme || view.providers.click || view.demoPay || !!view.providers.card
 
   return (
     <section className="space-y-3">
@@ -310,6 +313,11 @@ function PlanPicker({ view }: { view: BillingView }) {
               {p.label} orqali {renew ? "uzaytirish" : "to'lash"} · {money(plan.price)}
             </Button>
           ))}
+          {view.providers.card && (
+            <Button size="lg" variant={view.providers.payme || view.providers.click ? "secondary" : "primary"} loading={busy === "card"} disabled={!!busy} onClick={() => pay("card")}>
+              Kartaga {renew ? "uzaytirish" : "to'lash"} · {money(plan.price)}
+            </Button>
+          )}
           {view.demoPay && (
             <Button size="lg" variant="quiet" loading={busy === "demo"} disabled={!!busy} onClick={() => pay("demo")}>
               Demo to'lov · {money(plan.price)}
@@ -326,6 +334,12 @@ function PlanPicker({ view }: { view: BillingView }) {
           : "To'lov qabul qilinishi bilan obuna 30 kunga yoqiladi. Tugashiga 3 kun qolganda bot eslatadi."}
       </p>
 
+      <CardPaySheet
+        order={cardOrder}
+        card={view.card}
+        onClose={() => setCardOrder(null)}
+        onSent={() => void api.getBilling().then(setView).catch(() => {})}
+      />
       <ConfirmModal
         open={!!demo}
         onClose={() => setDemo(null)}
@@ -383,12 +397,43 @@ export function PickRow({
 
 /* ---------------- To'lovlar tarixi ---------------- */
 
-const PROVIDER_NAME: Record<PayProvider, string> = { payme: "Payme", click: "Click", demo: "Demo" }
+const PROVIDER_NAME: Record<PayProvider, string> = { payme: "Payme", click: "Click", demo: "Demo", card: "Karta" }
 
 function History({ view }: { view: BillingView }) {
   const paid = view.orders.filter((o) => o.status === "paid")
-  if (paid.length === 0) return null
+  const [open, setOpen] = useState<Order | null>(null)
+  const setView = useBilling((s) => s.set)
+  // Kartaga to'lovlar: chek yuklanmagan / tasdiqlanmoqda / rad etilgan
+  const card = view.orders.filter((o) => o.provider === "card" && o.status !== "paid" && (o.status === "pending" || o.receiptAt))
+  if (paid.length === 0 && card.length === 0) return null
   return (
+    <>
+    {card.length > 0 && (
+      <Section title="Kartaga to'lovlar">
+        {card.map((o) => (
+          <Row
+            key={o.id}
+            onClick={o.status === "pending" ? () => setOpen(o) : undefined}
+            chevron={o.status === "pending"}
+            title={`${planById(view, o.plan)?.name ?? o.plan} · ${money(o.amount)}`}
+            subtitle={
+              o.status === "cancelled"
+                ? `Rad etildi${o.rejectNote ? `: ${o.rejectNote}` : ""}`
+                : o.receiptAt
+                  ? "Chek tekshirilmoqda"
+                  : "Chek yuklanmagan — bosing"
+            }
+          />
+        ))}
+        <CardPaySheet
+          order={open}
+          card={view.card}
+          onClose={() => setOpen(null)}
+          onSent={() => void api.getBilling().then(setView).catch(() => {})}
+        />
+      </Section>
+    )}
+    {paid.length > 0 && (
     <Section title="To'lovlar tarixi">
       {paid.map((o) => (
         <Row
@@ -399,6 +444,8 @@ function History({ view }: { view: BillingView }) {
         />
       ))}
     </Section>
+    )}
+    </>
   )
 }
 

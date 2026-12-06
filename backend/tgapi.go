@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"mime/multipart"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -200,10 +201,21 @@ func (m *TgMembership) StudentCount(g Group) int {
 		return len(m.store.GroupMemberIDs(g.ID))
 	}
 	admins, err := m.tg.GetChatAdministrators(g.TgChatID)
+	botIsAdmin := false
 	if err == nil {
 		total -= len(admins)
+		for _, a := range admins {
+			if a.User.IsBot {
+				botIsAdmin = true
+			}
+		}
 	}
-	total-- // botning o'zi (u admin bo'lmasa)
+	if !botIsAdmin {
+		total-- // botning o'zi (u admin bo'lmasa)
+	}
+	if known := len(m.store.GroupMemberIDs(g.ID)); total < known {
+		total = known // ro'yxatda ko'ringan o'quvchilar sonidan kam bo'lmasin
+	}
 	if total < 0 {
 		total = 0
 	}
@@ -339,4 +351,45 @@ func (c *TgClient) UnbanChatMember(chatID, userID int64) error {
 		"user_id":        {strconv.FormatInt(userID, 10)},
 		"only_if_banned": {"true"},
 	}, nil)
+}
+
+func (c *TgClient) SendDocument(chatID int64, filename string, data []byte, caption string) error {
+	return c.sendFile("sendDocument", "document", chatID, filename, data, caption)
+}
+
+func (c *TgClient) SendPhoto(chatID int64, filename string, data []byte, caption string) error {
+	return c.sendFile("sendPhoto", "photo", chatID, filename, data, caption)
+}
+
+// sendFile chatga fayl yuboradi (multipart)
+func (c *TgClient) sendFile(method, field string, chatID int64, filename string, data []byte, caption string) error {
+	if c == nil || c.token == "" {
+		return errors.New("BOT_TOKEN yo'q")
+	}
+	var body bytes.Buffer
+	mw := multipart.NewWriter(&body)
+	_ = mw.WriteField("chat_id", strconv.FormatInt(chatID, 10))
+	if caption != "" {
+		_ = mw.WriteField("caption", caption)
+	}
+	fw, err := mw.CreateFormFile(field, filename)
+	if err != nil {
+		return err
+	}
+	_, _ = fw.Write(data)
+	_ = mw.Close()
+	hc := &http.Client{Timeout: 30 * time.Second}
+	resp, err := hc.Post(fmt.Sprintf("%s/bot%s/%s", c.base, c.token, method), mw.FormDataContentType(), &body)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	var r tgResp
+	if err := json.NewDecoder(resp.Body).Decode(&r); err != nil {
+		return err
+	}
+	if !r.OK {
+		return fmt.Errorf("telegram %s: %s", method, r.Description)
+	}
+	return nil
 }

@@ -156,7 +156,11 @@ function CardsDeck({ resp }: { resp: ApiExamResponse }) {
   const back = mine ? "/teacher" : "/student"
   return (
     <Screen back={back} title={resp.test.title} subtitle={`${resp.test.subject} · ${cards.length} ta flesh-karta`}>
-      <Flashcards cards={cards} storageKey={`cards:${resp.test.id}`} />
+      <Flashcards
+        cards={cards}
+        storageKey={`cards:${resp.test.id}`}
+        onProgress={(p) => void api.sendCardsProgress(resp.test.id, p).catch(() => {})}
+      />
     </Screen>
   )
 }

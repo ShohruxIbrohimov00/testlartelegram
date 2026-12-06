@@ -157,6 +157,7 @@ type CenterBillingView struct {
 	Owner       string                `json:"owner"`
 	Orders      []Order               `json:"orders"`
 	Providers   map[string]bool       `json:"providers"`
+	Card        *CardInfo             `json:"card,omitempty"`
 	DemoPay     bool                  `json:"demoPay"`
 	ServerNow   int64                 `json:"serverNow"`
 	CurrentID   string                `json:"currentId"` // sahifa ochilgan markaz
@@ -170,7 +171,8 @@ func (s *Server) centerBillingViewLocked(c *Center, role CenterRole) CenterBilli
 	v := CenterBillingView{Plans: CenterPlans, Centers: []CenterBillingCenter{}, Orders: []Order{},
 		CanPay: role == CenterOwner, Owner: s.nameLocked(c.OwnerID), CurrentID: c.ID, ServerNow: now,
 		DemoPay:   s.auth.DevAuth && role == CenterOwner,
-		Providers: map[string]bool{"payme": s.pay.Payme(), "click": s.pay.Click()}}
+		Providers: map[string]bool{"payme": s.pay.Payme(), "click": s.pay.Click(), "card": cardEnabled()},
+		Card:      cardInfo()}
 	sub := st.Data.Subscriptions[subKey(c.OwnerID, true)]
 	if sub != nil {
 		v.Sub = sub.clone()

@@ -171,6 +171,11 @@ type Order struct {
 	PaymeReason  *int   `json:"paymeReason,omitempty"`
 	// Click
 	ClickTrans int64 `json:"clickTrans,omitempty"`
+	// Kartaga qo'lda to'lov (provider "card"): chek rasmi yuklangan vaqt, fayl kengaytmasi, rad sababi
+	ReceiptAt   int64  `json:"receiptAt,omitempty"`
+	ReceiptExt  string `json:"receiptExt,omitempty"`
+	ReceiptHash string `json:"receiptHash,omitempty"` // bir chek ikki marta ishlatilmasin
+	RejectNote  string `json:"rejectNote,omitempty"`
 }
 
 // monthKey: Uzbekiston vaqti bo'yicha oy
@@ -391,6 +396,7 @@ type BillingView struct {
 	Groups    []BillingGroup  `json:"groups"`
 	Orders    []Order         `json:"orders"`
 	Providers map[string]bool `json:"providers"`
+	Card      *CardInfo       `json:"card,omitempty"` // kartaga qo'lda to'lov rekvizitlari
 	DemoPay   bool            `json:"demoPay"`
 	ServerNow int64           `json:"serverNow"`
 	// AI skaner qaysi obunadan: shaxsiy, bo'lmasa markaz tarifi (center_billing.go)
@@ -404,7 +410,8 @@ func (s *Server) billingView(me Identity, adminGroups []Group) BillingView {
 	st := s.store
 	v := BillingView{
 		Plans: Plans, Trial: TrialPlan, ServerNow: now, DemoPay: s.auth.DevAuth,
-		Providers: map[string]bool{"payme": s.pay.Payme(), "click": s.pay.Click()},
+		Providers: map[string]bool{"payme": s.pay.Payme(), "click": s.pay.Click(), "card": cardEnabled()},
+		Card:      cardInfo(),
 		Groups:    []BillingGroup{}, Orders: []Order{},
 	}
 	if sub := st.Data.Subscriptions[me.StudentID]; sub != nil {
@@ -528,6 +535,8 @@ func (s *Server) handleCreateOrder(w http.ResponseWriter, r *http.Request) {
 		ok = s.pay.Click()
 	case "demo":
 		ok = s.auth.DevAuth
+	case "card":
+		ok = cardEnabled()
 	default:
 		ok = false
 	}
@@ -585,6 +594,8 @@ func (s *Server) providerOK(p string) bool {
 		return s.pay.Click()
 	case "demo":
 		return s.auth.DevAuth
+	case "card":
+		return cardEnabled()
 	}
 	return false
 }

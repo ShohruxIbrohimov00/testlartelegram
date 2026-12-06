@@ -101,9 +101,9 @@ export function LiveHost() {
         <>
           <LiveLobby players={state.players} names={state.joined ?? []} />
           <p className="px-4 text-center text-sm text-hint">
-            {state.auto ? (
+            {state.startsAt ? (
               <>
-                Guruh bu testni o'zi tanladi (/test_ishlaylik). Musobaqa o'zi boshlanadi va davom etadi —{" "}
+                {state.auto ? "Guruh bu testni o'zi tanladi (/test_ishlaylik). " : ""}Musobaqa o'zi boshlanadi —{" "}
                 <AutoCountdown at={state.startsAt} offset={offset} label="boshlanishiga" />. Xohlasangiz, hozir boshlang.
               </>
             ) : (

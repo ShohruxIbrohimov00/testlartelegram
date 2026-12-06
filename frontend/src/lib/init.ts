@@ -20,12 +20,15 @@ export async function initApp(): Promise<void> {
   // 2. Rollarni FAQAT server aniqlaydi: guruh admini = o'qituvchi, a'zo = o'quvchi
   const me = await api.getMe()
   const canTeach = me.adminGroups.length > 0
+  // Oldin admin bo'lmagan, endi admin bo'lgan bo'lsa — saqlangan "student" rolini yangilaymiz
+  const becameTeacher = canTeach && !session.canTeach
   session.setCanTeach(canTeach)
+  session.setPlatformAdmin(!!me.platformAdmin)
   if (me.studentId) session.setStudentId(me.studentId)
   if (!tg.isMock) {
     // Telegram'da: admin bo'lsa o'qituvchi ko'rinishidan boshlaymiz (keyin almashtirsa — saqlanadi)
     if (!canTeach) session.setRole("student")
-    else if (!localStorage.getItem("session")) session.setRole("teacher")
+    else if (becameTeacher || !localStorage.getItem("session")) session.setRole("teacher")
   } else if (!canTeach) {
     session.setRole("student")
   }

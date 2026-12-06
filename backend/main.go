@@ -52,13 +52,15 @@ func main() {
 		}
 	}
 	if auth.BotUsername == "" {
-		auth.BotUsername = "@TestMarkazBot" // demo
+		auth.BotUsername = "@TestAI_exambot" // demo
 	}
 	if !auth.DevAuth {
 		members = NewTgMembership(tg, store)
 	}
 	bot := NewBotNotifier(store, tg, auth.MiniAppLink)
 	StartScheduler(store, bot)
+
+	StartBackups(store, dbPathOrDefault())
 
 	srv := &Server{
 		live:    NewLiveHub(store, bot),

@@ -40,6 +40,8 @@ type PersistedState struct {
 	Sessions    map[string]*ExamSession            `json:"sessions"`
 	// Practice: "testID:studentID" -> kutubxona mashqlari
 	Practice map[string]*PracticeStat `json:"practice,omitempty"`
+	// Cards: "testID:studentID" -> flesh-kartalar o'rganish holati
+	Cards map[string]*CardStat `json:"cards,omitempty"`
 	// 4-etap: obunalar (o'qituvchi ID -> obuna) va to'lov buyurtmalari
 	Subscriptions map[string]*Subscription `json:"subscriptions,omitempty"`
 	Orders        map[string]*Order        `json:"orders,omitempty"`
@@ -119,6 +121,9 @@ func (s *Store) ensureMaps() {
 	}
 	if d.Practice == nil {
 		d.Practice = map[string]*PracticeStat{}
+	}
+	if d.Cards == nil {
+		d.Cards = map[string]*CardStat{}
 	}
 	if d.Subscriptions == nil {
 		d.Subscriptions = map[string]*Subscription{}

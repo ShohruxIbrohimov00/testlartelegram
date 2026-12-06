@@ -64,6 +64,13 @@ type Test struct {
 	// Jonli musobaqa: savollar hamma uchun bir vaqtda, har savolga LiveSec soniya
 	Live    bool `json:"live,omitempty"`
 	LiveSec int  `json:"liveSec,omitempty"`
+	// Jonli musobaqa sozlamalari: har savoldan keyin o'zi davom etadi (LiveNext), natija ko'rsatilish
+	// vaqti (LiveRevealSec), o'quvchi javob berishi bilan to'g'ri/noto'g'riligini ko'radi (LiveInstant),
+	// aniq vaqtda o'zi boshlanadi (LiveStartAt, ms)
+	LiveNext      bool   `json:"liveNext,omitempty"`
+	LiveRevealSec int    `json:"liveRevealSec,omitempty"`
+	LiveInstant   bool   `json:"liveInstant,omitempty"`
+	LiveStartAt   *int64 `json:"liveStartAt,omitempty"`
 	// Muddatli test: o'quvchi shu vaqtgacha istalgan paytda boshlaydi, har kimga DurationMin daqiqa
 	DeadlineAt *int64 `json:"deadlineAt,omitempty"`
 	// Muddatdan oldingi eslatma yuborilgan
@@ -72,6 +79,16 @@ type Test struct {
 	LiveAuto bool `json:"liveAuto,omitempty"`
 	// Obunaning oylik test limitidan hisoblangan (bir marta)
 	Charged bool `json:"charged,omitempty"`
+}
+
+// CardStat — o'quvchining flesh-kartalardagi o'rganish holati (o'qituvchi tahlili uchun)
+type CardStat struct {
+	TestID    string         `json:"testId"`
+	StudentID string         `json:"studentId"`
+	Known     []string       `json:"known"`          // o'rganilgan karta ID lari
+	Hard      map[string]int `json:"hard,omitempty"` // karta ID -> "takrorlash" bosilgan marta
+	Opens     int            `json:"opens"`          // nechta sessiya
+	LastAt    int64          `json:"lastAt"`
 }
 
 // PracticeStat — o'quvchining kutubxona testidagi mashq natijalari
