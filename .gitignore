@@ -22,3 +22,8 @@ Thumbs.db
 # Deploy build
 build/
 build.tar.gz
+
+# Loyiha ildizidan ishga tushirish (run-local.sh)
+/testmarkaz
+/data/
+/logs/

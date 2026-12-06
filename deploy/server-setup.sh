@@ -36,7 +36,7 @@ if [ ! -f "$APP_DIR/.env" ]; then
 BOT_TOKEN=
 # Telegram webhook so'rovlarini tekshirish uchun maxfiy kalit (avtomat yaratildi)
 WEBHOOK_SECRET=$SECRET
-# Mini App havolasi, masalan: https://t.me/TestMarkazBot/app
+# Mini App havolasi, masalan: https://t.me/TestAI_exambot/app
 MINIAPP_LINK=
 PORT=8080
 DB_PATH=$APP_DIR/data/testmarkaz.db
@@ -61,7 +61,7 @@ echo "DOMAIN=$DOMAIN" > "$APP_DIR/domain"
 echo "==> systemd xizmati"
 cat > /etc/systemd/system/testmarkaz.service <<EOF
 [Unit]
-Description=TestMarkaz backend
+Description=TestAI backend
 After=network-online.target
 Wants=network-online.target
 

@@ -1,4 +1,4 @@
-# TestMarkaz — mahsulot rejasi
+# TestAI — mahsulot rejasi
 
 Telegram guruhlarida ishlaydigan test platformasi. Asosiy yo'nalish — **testlar**: turli savol turlari, jonli musobaqa, guruh kutubxonasi.
 
