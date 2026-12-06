@@ -156,10 +156,8 @@ func (s *Server) handleOrderReceipt(w http.ResponseWriter, r *http.Request) {
 		}
 		for id := range adminTgIDs() {
 			id := id
-			go func() {
-				_ = s.tg.SendPhoto(id, "chek"+ext, data, caption)
-				_ = s.tg.SendMessage(id, "Tekshirib tasdiqlang 👇", "✅ To'lovlarni ochish", link)
-			}()
+			s.tg.Queue(id, PrioHigh, "sendPhoto", func() error { return s.tg.SendPhoto(id, "chek"+ext, data, caption) })
+			s.tg.Post(id, PrioHigh, "Tekshirib tasdiqlang 👇", "✅ To'lovlarni ochish", link)
 		}
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"order": oc})

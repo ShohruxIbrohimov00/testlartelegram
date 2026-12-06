@@ -20,16 +20,56 @@ type TgClient struct {
 	token string
 	base  string // testlarda almashtiriladi
 	http  *http.Client
+	out   *Outbox // yuboriladigan xabarlar navbati (outbox.go)
 }
 
 func NewTgClient(token string) *TgClient {
-	return &TgClient{token: token, base: "https://api.telegram.org", http: &http.Client{Timeout: 8 * time.Second}}
+	c := &TgClient{token: token, base: "https://api.telegram.org", http: &http.Client{Timeout: 8 * time.Second}}
+	c.out = NewOutbox(DefaultOutboxLimits())
+	return c
 }
 
 type tgResp struct {
 	OK          bool            `json:"ok"`
 	Result      json.RawMessage `json:"result"`
 	Description string          `json:"description"`
+	ErrorCode   int             `json:"error_code"`
+	Parameters  struct {
+		RetryAfter int `json:"retry_after"`
+	} `json:"parameters"`
+}
+
+// TgError — Telegram rad etgan so'rov (navbat qayta urinish yoki tashlashni shu bo'yicha hal qiladi)
+type TgError struct {
+	Method     string
+	Code       int // 400, 403, 429, 5xx
+	Desc       string
+	RetryAfter int // soniya (429 da)
+}
+
+func (e *TgError) Error() string { return fmt.Sprintf("telegram %s: %s", e.Method, e.Desc) }
+
+// decodeResp: Telegram javobini o'qiydi, xato bo'lsa — *TgError
+func decodeResp(method string, resp *http.Response, out any) error {
+	defer resp.Body.Close()
+	var r tgResp
+	if err := json.NewDecoder(resp.Body).Decode(&r); err != nil {
+		if resp.StatusCode >= 500 || resp.StatusCode == http.StatusTooManyRequests {
+			return &TgError{Method: method, Code: resp.StatusCode, Desc: resp.Status}
+		}
+		return err
+	}
+	if !r.OK {
+		code := r.ErrorCode
+		if code == 0 {
+			code = resp.StatusCode
+		}
+		return &TgError{Method: method, Code: code, Desc: r.Description, RetryAfter: r.Parameters.RetryAfter}
+	}
+	if out != nil {
+		return json.Unmarshal(r.Result, out)
+	}
+	return nil
 }
 
 func (c *TgClient) call(method string, params url.Values, out any) error {
@@ -40,18 +80,7 @@ func (c *TgClient) call(method string, params url.Values, out any) error {
 	if err != nil {
 		return err
 	}
-	defer resp.Body.Close()
-	var r tgResp
-	if err := json.NewDecoder(resp.Body).Decode(&r); err != nil {
-		return err
-	}
-	if !r.OK {
-		return fmt.Errorf("telegram %s: %s", method, r.Description)
-	}
-	if out != nil {
-		return json.Unmarshal(r.Result, out)
-	}
-	return nil
+	return decodeResp(method, resp, out)
 }
 
 type TgChatMember struct {
@@ -87,8 +116,9 @@ func (c *TgClient) GetChatMemberCount(chatID int64) (int, error) {
 	return n, err
 }
 
-// SendMessage guruhga xabar yuboradi. Guruhlarda web_app tugmasi ishlamaydi,
-// shuning uchun Mini App'ni t.me/<bot>/<app>?startapp=... havolasi (url tugma) ochadi.
+// SendMessage xabarni darhol yuboradi (navbatsiz). Odatda Post (navbat orqali) yoki
+// Do(chat, PrioHigh, ...) ishlatiladi — tezlik chegarasi va qayta urinish shunda bo'ladi.
+// Guruhlarda web_app tugmasi ishlamaydi, shuning uchun Mini App'ni t.me/<bot>/<app>?startapp=... havolasi (url tugma) ochadi.
 func (c *TgClient) SendMessage(chatID int64, text, buttonText, buttonURL string) error {
 	payload := map[string]any{"chat_id": chatID, "text": text}
 	if buttonURL != "" {
@@ -96,18 +126,39 @@ func (c *TgClient) SendMessage(chatID int64, text, buttonText, buttonURL string)
 			"inline_keyboard": [][]map[string]string{{{"text": buttonText, "url": buttonURL}}},
 		}
 	}
-	body, _ := json.Marshal(payload)
-	resp, err := c.http.Post(fmt.Sprintf("%s/bot%s/sendMessage", c.base, c.token), "application/json", bytes.NewReader(body))
-	if err != nil {
-		return err
+	return c.callJSON("sendMessage", payload, nil)
+}
+
+// Post: xabar navbatga qo'yiladi (javob kutilmaydi). Xato bo'lsa — logga yoziladi.
+func (c *TgClient) Post(chatID int64, prio Prio, text, buttonText, buttonURL string) {
+	if c == nil || chatID == 0 {
+		return
 	}
-	defer resp.Body.Close()
-	var r tgResp
-	_ = json.NewDecoder(resp.Body).Decode(&r)
-	if !r.OK {
-		return fmt.Errorf("sendMessage: %s", r.Description)
+	c.Queue(chatID, prio, "sendMessage", func() error { return c.SendMessage(chatID, text, buttonText, buttonURL) })
+}
+
+// Queue: ixtiyoriy amal (sendPhoto va h.k.) navbatga qo'yiladi, javob kutilmaydi.
+// Bitta chatga qo'yilgan amallar qo'yilgan tartibda bajariladi.
+func (c *TgClient) Queue(chatID int64, prio Prio, what string, fn func() error) {
+	if c == nil || chatID == 0 {
+		return
 	}
-	return nil
+	c.out.Enqueue(chatID, prio, what, fn)
+}
+
+// Do: amal navbat orqali (tezlik chegarasi, qayta urinish) bajariladi va natijasi kutiladi
+func (c *TgClient) Do(chatID int64, prio Prio, what string, fn func() error) error {
+	if c == nil {
+		return errors.New("BOT_TOKEN yo'q")
+	}
+	return c.out.Do(chatID, prio, what, fn)
+}
+
+// Close: navbatdagi xabarlar yuborilishini timeout gacha kutadi (server to'xtaganda)
+func (c *TgClient) Close(timeout time.Duration) {
+	if c != nil && c.out != nil {
+		c.out.Close(timeout)
+	}
 }
 
 // ===================== A'zolik (kim admin, kim o'quvchi) =====================
@@ -307,18 +358,7 @@ func (c *TgClient) callJSON(method string, payload any, out any) error {
 	if err != nil {
 		return err
 	}
-	defer resp.Body.Close()
-	var r tgResp
-	if err := json.NewDecoder(resp.Body).Decode(&r); err != nil {
-		return err
-	}
-	if !r.OK {
-		return fmt.Errorf("telegram %s: %s", method, r.Description)
-	}
-	if out != nil {
-		return json.Unmarshal(r.Result, out)
-	}
-	return nil
+	return decodeResp(method, resp, out)
 }
 
 // ===================== 5-etap: markaz o'quvchilarini boshqarish =====================
@@ -385,13 +425,5 @@ func (c *TgClient) sendFile(method, field string, chatID int64, filename string,
 	if err != nil {
 		return err
 	}
-	defer resp.Body.Close()
-	var r tgResp
-	if err := json.NewDecoder(resp.Body).Decode(&r); err != nil {
-		return err
-	}
-	if !r.OK {
-		return fmt.Errorf("telegram %s: %s", method, r.Description)
-	}
-	return nil
+	return decodeResp(method, resp, nil)
 }

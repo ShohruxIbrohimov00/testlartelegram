@@ -162,12 +162,7 @@ func (b *BotNotifier) recordAndSend(groupIDs []string, msgType, text, btnText, b
 	for _, gid := range groupIDs {
 		for _, g := range b.store.Data.Groups {
 			if g.ID == gid && g.TgChatID != 0 && !g.Inactive {
-				chatID := g.TgChatID
-				go func() {
-					if err := b.tg.SendMessage(chatID, text, btnText, btnURL); err != nil {
-						log.Printf("[Telegram] %v", err)
-					}
-				}()
+				b.tg.Post(g.TgChatID, PrioNormal, text, btnText, btnURL)
 			}
 		}
 	}
@@ -185,11 +180,7 @@ func (b *BotNotifier) SendPrivate(tgID int64, msgType, text, btnText, btnURL str
 	if b.tg == nil || tgID == 0 {
 		return
 	}
-	go func() {
-		if err := b.tg.SendMessage(tgID, text, btnText, btnURL); err != nil {
-			log.Printf("[Telegram] %v", err)
-		}
-	}()
+	b.tg.Post(tgID, PrioNormal, text, btnText, btnURL)
 }
 
 // ===================== Scheduler =====================
@@ -329,11 +320,9 @@ func (s *Server) handleTelegramWebhook(w http.ResponseWriter, r *http.Request) {
 		case msg.Chat.Type == "private" && isCommand(msg.Text, "stop"):
 			go s.onParentStop(msg.Chat.ID)
 		case msg.Chat.Type == "private" && strings.HasPrefix(msg.Text, "/start") && s.tg != nil:
-			go func() {
-				_ = s.tg.SendMessage(msg.Chat.ID,
-					"Salom! 👋\n\nMeni kursingiz Telegram guruhiga qo'shing (admin qilib).\n• Guruh adminlari — test yaratadi\n• Guruh a'zolari — test ishlaydi, /test_ishlaylik bilan o'zlari musobaqa so'raydi\n\nTestlar guruhga tugma bilan yuboriladi.",
-					"📱 Ilovani ochish", s.auth.MiniAppLink)
-			}()
+			s.tg.Post(msg.Chat.ID, PrioHigh,
+				"Salom! 👋\n\nMeni kursingiz Telegram guruhiga qo'shing (admin qilib).\n• Guruh adminlari — test yaratadi\n• Guruh a'zolari — test ishlaydi, /test_ishlaylik bilan o'zlari musobaqa so'raydi\n\nTestlar guruhga tugma bilan yuboriladi.",
+				"📱 Ilovani ochish", s.auth.MiniAppLink)
 		}
 	}
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
@@ -406,7 +395,5 @@ func (s *Server) onBotAdded(g Group, addedBy TgUser) {
 		s.members.Status(g, Identity{StudentID: st.ID, TgID: addedBy.ID})
 	}
 	text := fmt.Sprintf("Salom, %s! 👋\n\nEndi bu guruhda test o'tkazish mumkin:\n• Adminlar — ilovani ochib, avval guruh fanini tanlaydi, keyin test yaratadi\n• A'zolar — test chiqqanda tugmani bosib ishlaydi\n• /test_ishlaylik — yetarli a'zo so'rasa, kutubxonadagi testlardan ovoz berib, jonli musobaqa o'tkaziladi\n\nNatijalar va TOP-3 shu guruhga yuboriladi.", g.Name)
-	if err := s.tg.SendMessage(g.TgChatID, text, "📱 Ilovani ochish", s.auth.MiniAppLink); err != nil {
-		log.Printf("[webhook] salom xabari: %v", err)
-	}
+	s.tg.Post(g.TgChatID, PrioHigh, text, "📱 Ilovani ochish", s.auth.MiniAppLink)
 }

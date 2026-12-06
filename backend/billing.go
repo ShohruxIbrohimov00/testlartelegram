@@ -667,8 +667,7 @@ func (b *BotNotifier) NotifyOwner(tgID int64, msgType, text string) {
 	if b.tg == nil || tgID == 0 {
 		return
 	}
-	link := b.billingLink()
-	go func() { _ = b.tg.SendMessage(tgID, text, "💳 Obuna", link) }()
+	b.tg.Post(tgID, PrioNormal, text, "💳 Obuna", b.billingLink())
 }
 
 func (b *BotNotifier) NotifyPaid(o Order, sub Subscription) {

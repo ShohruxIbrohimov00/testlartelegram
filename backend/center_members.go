@@ -151,7 +151,9 @@ func (s *Server) handleCenterInvite(w http.ResponseWriter, r *http.Request) {
 	}
 	sent := false
 	if n > 0 && target.TgID != 0 && s.tg != nil {
-		sent = s.tg.SendMessage(target.TgID, text, "", "") == nil // o'quvchi botni ishga tushirmagan bo'lsa — xato
+		sent = s.tg.Do(target.TgID, PrioHigh, "sendMessage", func() error {
+			return s.tg.SendMessage(target.TgID, text, "", "")
+		}) == nil // o'quvchi botni ishga tushirmagan bo'lsa — xato
 	}
 	if n > 0 {
 		who := label

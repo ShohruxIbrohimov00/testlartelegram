@@ -183,10 +183,10 @@ func (s *Server) onParentStart(chatID int64, from *TgUser, code string) {
 		return
 	}
 	if msg != "" {
-		_ = s.tg.SendMessage(chatID, msg, "", "")
+		s.tg.Post(chatID, PrioHigh, msg, "", "")
 		return
 	}
-	_ = s.tg.SendMessage(chatID, fmt.Sprintf(
+	s.tg.Post(chatID, PrioHigh, fmt.Sprintf(
 		"✅ Siz %s ning ota-onasi sifatida ulandingiz.\n\nEndi:\n• Har test yakunlanganda farzandingiz natijasi keladi\n• Har yakshanba kuni haftalik hisobot yuboriladi\n\nUzish uchun: /stop", name), "", "")
 }
 
@@ -206,10 +206,10 @@ func (s *Server) onParentStop(chatID int64) {
 		return
 	}
 	if n == 0 {
-		_ = s.tg.SendMessage(chatID, "Sizga ulangan hisobot yo'q.", "", "")
+		s.tg.Post(chatID, PrioHigh, "Sizga ulangan hisobot yo'q.", "", "")
 		return
 	}
-	_ = s.tg.SendMessage(chatID, "Hisobotlar o'chirildi. Qayta ulash uchun farzandingizdan yangi havola so'rang.", "", "")
+	s.tg.Post(chatID, PrioHigh, "Hisobotlar o'chirildi. Qayta ulash uchun farzandingizdan yangi havola so'rang.", "", "")
 }
 
 // dm: ota-onaga shaxsiy xabar (TgLogs'ni to'ldirmaydi: bu maxfiy)
@@ -217,12 +217,9 @@ func (b *BotNotifier) dm(tgID int64, text string) {
 	if b.tg == nil || tgID == 0 {
 		return
 	}
-	go func() {
-		if err := b.tg.SendMessage(tgID, text, "", ""); err != nil {
-			// ota-ona botni bloklagan bo'lishi mumkin
-			_ = err
-		}
-	}()
+	// ommaviy (har test/hafta oxirida ko'p ota-onaga) — navbatda eng past muhimlik.
+	// Ota-ona botni bloklagan bo'lsa (403) — qayta urinilmaydi, logga yoziladi.
+	b.tg.Post(tgID, PrioBulk, text, "", "")
 }
 
 func pctLabel(pct int) string {

@@ -90,4 +90,6 @@ func main() {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	_ = httpSrv.Shutdown(ctx)
+	// Navbatdagi xabarlar (e'lonlar, hisobotlar) yo'qolmasin — yuborib ulgurishga harakat
+	tg.Close(5 * time.Second)
 }
