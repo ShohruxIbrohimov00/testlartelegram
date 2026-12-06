@@ -25,7 +25,11 @@ set -a; . ./.env; set +a
 setsid nohup ./testmarkaz > "$LOGS/backend.log" 2>&1 < /dev/null &
 # 2. Frontend + /api proksi (8081)
 DIST=$ROOT/frontend/dist setsid nohup /root/tm-serve/tmserve > "$LOGS/serve.log" 2>&1 < /dev/null &
-sleep 3
+# Backend katta bazani bir necha soniya yuklaydi — 30 s gacha kutamiz
+for _ in $(seq 1 30); do
+  curl -fs -o /dev/null localhost:8081/api/health && break
+  sleep 1
+done
 curl -fs -o /dev/null localhost:8081/api/health || { echo "Backend javob bermadi, qarang: $LOGS/backend.log"; exit 1; }
 
 # 3. Tunnel (http2: bu tarmoqda QUIC tez-tez uziladi)
