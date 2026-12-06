@@ -171,6 +171,21 @@ import type {
     }
   }
   export const getStudentDetail = (id: string) => get<StudentDetail>(`/students/${id}`)
+
+  // ===== Ota-onalar: natija va haftalik hisobot botdan keladi =====
+  export interface ParentItem {
+    tg: number
+    name: string
+    linkedAt: number
+  }
+  export interface ParentView {
+    /** t.me/<bot>?start=p_<kod>; bo'sh — havola hali yaratilmagan */
+    link: string
+    parents: ParentItem[]
+  }
+  export const getParents = (id: string) => get<ParentView>(`/students/${id}/parents`)
+  export const parentInvite = (id: string, rotate = false) => post<ParentView>(`/students/${id}/parent-invite`, { rotate })
+  export const removeParent = (id: string, tg: number) => del<ParentView>(`/students/${id}/parents/${tg}`)
   
   // ===== Tests =====
   export const getTests = () => get<Test[]>("/tests")

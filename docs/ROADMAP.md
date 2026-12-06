@@ -206,6 +206,20 @@ Hali o'lchanmagan: 10 000 kishilik **jonli musobaqa** (SSE, har 250 ms'da hammag
 - Frontend: `pages/teacher/CenterBilling.tsx` (`/teacher/center/:id/billing`: joriy tarif — guruhlar/testlar/AI hisoblagichlari, tarif va filial tanlash, Payme/Click/demo, tarix; adminga — faqat ko'rish); markaz sahifasida "Markaz tarifi" qatori (ega/admin), guruhlar ro'yxatida "tarifdan tashqari". `Billing.tsx` `Meter`, `PickRow` eksport qilindi.
 - Demo: `c1`da markaz tarifi yo'q — sahifada demo to'lov bilan sinash mumkin.
 
+**Tezkor tuzatishlar (2026-12-06).**
+- Anti-cheat aralashtirish endi har o'quvchiga alohida (urug' — o'quvchi ID'si; oldin hamma uchun bir xil edi).
+- `GET /api/demo/telegram-logs` — faqat `DEV_AUTH` (productionda barcha guruh va shaxsiy xabarlar ochiq edi).
+- Test ID qayta ishlatilmaydi: `PersistedState.LastTestID` (persist turi `meta`). Test o'chirilganda kartalar statistikasi ham o'chadi.
+- Telegram `getChatMember` xato bersa — oxirgi ma'lum rol (`Store.KnownStatus`), "guruhda emassiz" emas.
+- Natijalar CSV'dagi "Guruh" — testning o'quvchi a'zo bo'lgan guruh(lar)i.
+- Testlar: `quickfix_test.go`.
+
+**Ota-onalarga hisobot (bajarildi).**
+- O'quvchi ("Natijalarim") yoki guruh admini (o'quvchi sahifasi) havola oladi: `t.me/<bot>?start=p_<kod>`. Ota-ona bosib botni ochsa — ulanadi, `/stop` — uziladi. Ko'pi bilan 4 ota-ona; o'quvchi o'zini ulay olmaydi; "Yangi havola" eskisini bekor qiladi (ulanganlar qoladi).
+- Test yakunlanganda: ball, guruhdagi o'rin, guruh o'rtachasi yoki "topshirmadi". Yakshanba 19:00 (Toshkent) — haftalik hisobot (o'tgan hafta bilan solishtirish), bir marta (`ParentLink.LastWeek`).
+- Shaxsiy xabarlar `TgLogs`ga yozilmaydi.
+- API: `POST /api/students/{id}/parent-invite {rotate}`, `GET /api/students/{id}/parents`, `DELETE /api/students/{id}/parents/{tg}`. Kod: `parent.go`, testlar `parent_test.go`. Frontend: `components/ParentsSection.tsx`.
+
 **Keyingi ish:**
 1. 5-etap asosiy rejasi bajarildi. Qolgan ixtiyoriy ishlar: kanallarni markazga ulash (qo'shish/chiqarish), o'quvchiga ilovada dars jadvali, superguruh mavzulari (topics) — har fan uchun.
 2. Ixtiyoriy: 10 000 kishilik jonli musobaqa yuklama testi.

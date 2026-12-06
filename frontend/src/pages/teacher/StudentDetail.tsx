@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react"
 import { useParams } from "react-router-dom"
 import { AlertTriangle } from "lucide-react"
 import { Avatar } from "@/components/Avatar"
+import { ParentsSection } from "@/components/ParentsSection"
 import { Rich } from "@/components/Rich"
 import { Screen } from "@/components/Screen"
 import { TrendBars } from "@/components/TrendBars"
@@ -172,6 +173,8 @@ export function StudentDetail() {
           </Section>
         </>
       )}
+
+      <ParentsSection studentId={student.id} studentName={student.name} />
     </Screen>
   )
 }

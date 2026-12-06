@@ -477,6 +477,11 @@ func (s *Server) handleDeleteTest(w http.ResponseWriter, r *http.Request) {
 			delete(s.store.Data.Practice, k)
 		}
 	}
+	for k := range s.store.Data.Cards {
+		if strings.HasPrefix(k, t.ID+":") {
+			delete(s.store.Data.Cards, k)
+		}
+	}
 	_ = s.store.save()
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 }
@@ -1062,14 +1067,22 @@ func (s *Server) writeResultsCSV(w io.Writer, test Test) {
 	_, _ = w.Write([]byte("\xEF\xBB\xBF"))
 	cw := csv.NewWriter(w)
 	_ = cw.Write([]string{"№", "Ism", "Guruh", "To'g'ri", "Jami", "Foiz", "Vaqt (soniya)", "Chiqib ketgan"})
+	// Guruh — testning o'quvchi a'zo bo'lgan guruh(lar)i (Student.GroupID — faqat birinchi guruhi, ko'p guruhlida noto'g'ri)
+	gNames := map[string]string{}
+	for _, g := range s.store.Data.Groups {
+		gNames[g.ID] = g.Name
+	}
 	for i, row := range rows {
-		gName := row.Student.GroupID
-		for _, g := range s.store.Data.Groups {
-			if g.ID == row.Student.GroupID {
-				gName = g.Name
-				break
+		var names []string
+		for _, gid := range test.GroupIDs {
+			if s.store.Data.Memberships[row.Student.ID][gid] == MemberMember {
+				names = append(names, gNames[gid])
 			}
 		}
+		if len(names) == 0 && len(test.GroupIDs) == 1 {
+			names = append(names, gNames[test.GroupIDs[0]])
+		}
+		gName := strings.Join(names, ", ")
 		_ = cw.Write([]string{
 			strconv.Itoa(i + 1), row.Student.Name, gName,
 			strconv.Itoa(row.Correct), strconv.Itoa(row.Total), strconv.Itoa(row.Pct),

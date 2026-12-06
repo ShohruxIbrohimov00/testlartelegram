@@ -7,6 +7,7 @@ import (
 	"os"
 	"sort"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 )
@@ -40,6 +41,10 @@ type PersistedState struct {
 	Sessions    map[string]*ExamSession            `json:"sessions"`
 	// Practice: "testID:studentID" -> kutubxona mashqlari
 	Practice map[string]*PracticeStat `json:"practice,omitempty"`
+	// Parents: "parentTg:studentID" -> ota-ona ulanishi
+	Parents map[string]*ParentLink `json:"parents,omitempty"`
+	// ParentInvites: studentID -> ulash kodi
+	ParentInvites map[string]*ParentInvite `json:"parentInvites,omitempty"`
 	// Cards: "testID:studentID" -> flesh-kartalar o'rganish holati
 	Cards map[string]*CardStat `json:"cards,omitempty"`
 	// 4-etap: obunalar (o'qituvchi ID -> obuna) va to'lov buyurtmalari
@@ -47,7 +52,10 @@ type PersistedState struct {
 	Orders        map[string]*Order        `json:"orders,omitempty"`
 	// 5-etap: o'quv markazlar (center.go)
 	Centers map[string]*Center `json:"centers,omitempty"`
-	TgLogs  []TgLogMessage     `json:"tgLogs"`
+	// LastTestID: berilgan eng katta test ID'si. O'chirilgan testning ID'si qayta berilmasin —
+	// aks holda guruhdagi eski "Testni boshlash" tugmasi yangi testni ochib qoladi.
+	LastTestID int            `json:"lastTestId,omitempty"`
+	TgLogs     []TgLogMessage `json:"tgLogs"`
 }
 
 type Store struct {
@@ -122,6 +130,12 @@ func (s *Store) ensureMaps() {
 	if d.Practice == nil {
 		d.Practice = map[string]*PracticeStat{}
 	}
+	if d.ParentInvites == nil {
+		d.ParentInvites = map[string]*ParentInvite{}
+	}
+	if d.Parents == nil {
+		d.Parents = map[string]*ParentLink{}
+	}
 	if d.Cards == nil {
 		d.Cards = map[string]*CardStat{}
 	}
@@ -151,14 +165,25 @@ func (s *Store) ensureMaps() {
 	}
 }
 
-// nextTestIDLocked: yangi test ID'si (eng katta raqamli ID + 1). store.mu ushlab turilganda.
+// nextTestIDLocked: yangi test ID'si — hech qachon qayta ishlatilmaydi (LastTestID saqlanadi).
+// store.mu ushlab turilganda; chaqiruvchi keyin save() qiladi.
 func (s *Store) nextTestIDLocked() string {
-	maxID := 0
-	for _, x := range s.Data.Tests {
-		if n, err := strconv.Atoi(x.ID); err == nil && n > maxID {
+	maxID := s.Data.LastTestID
+	bump := func(id string) {
+		if n, err := strconv.Atoi(id); err == nil && n > maxID {
 			maxID = n
 		}
 	}
+	for _, x := range s.Data.Tests {
+		bump(x.ID)
+	}
+	if s.Data.LastTestID == 0 {
+		// Eski baza (hisoblagichsiz): o'chirilgan testlardan qolgan yozuvlar ham hisobga olinsin
+		for k := range s.Data.Cards {
+			bump(strings.SplitN(k, ":", 2)[0])
+		}
+	}
+	s.Data.LastTestID = maxID + 1
 	return strconv.Itoa(maxID + 1)
 }
 
@@ -187,6 +212,16 @@ func (s *Store) RecordMembership(studentID, groupID string, st MemberStatus) {
 		}
 	}
 	s.touch("membership", studentID)
+}
+
+// KnownStatus: oxirgi tekshirilgan rol (Telegram'dan), noma'lum bo'lsa MemberNone (lock oladi)
+func (s *Store) KnownStatus(studentID, groupID string) MemberStatus {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if st, ok := s.Data.Memberships[studentID][groupID]; ok {
+		return st
+	}
+	return MemberNone
 }
 
 // GroupIDsOf foydalanuvchi shu rol bilan ma'lum bo'lgan guruhlar (lock oladi)

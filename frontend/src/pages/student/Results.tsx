@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { History } from "lucide-react"
+import { ParentsSection } from "@/components/ParentsSection"
 import { Screen } from "@/components/Screen"
 import { TrendBars } from "@/components/TrendBars"
 import { Row, Section, StatStrip } from "@/components/ui/card"
@@ -13,6 +14,7 @@ import { useSession } from "@/store/session"
 export function StudentResults() {
   const navigate = useNavigate()
   const meId = useSession((s) => s.studentId)
+  const myName = useSession((s) => s.studentName)
   const [history, setHistory] = useState<HistoryItem[] | null>(null)
 
   useEffect(() => {
@@ -38,6 +40,7 @@ export function StudentResults() {
           text="Birinchi testingizni topshirganingizdan keyin natijalar shu yerda yig'iladi."
           action={<button className="text-sm font-semibold text-pen" onClick={() => navigate("/student")}>Faol testlarni ko'rish</button>}
         />
+        <ParentsSection studentId={meId} studentName={myName} self />
       </Screen>
     )
 
@@ -89,6 +92,8 @@ export function StudentResults() {
           )
         })}
       </Section>
+
+      <ParentsSection studentId={meId} studentName={myName} self />
     </Screen>
   )
 }

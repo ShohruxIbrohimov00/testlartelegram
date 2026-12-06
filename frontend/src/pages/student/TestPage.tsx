@@ -232,9 +232,12 @@ export function Runner({
   const sheetInfo: SafeSheetInfo | null = resp.safeSheet ?? null
   const sheetImageUrl = resp.safeSheet?.imageUrl ?? ""
 
+  // Aralashtirish har o'quvchiga o'ziniki (yonidagidan ko'chirib bo'lmasin), lekin qayta ochganda o'zgarmaydi
+  const meId = useTests((s) => s.meId)
+  const seedOwner = resp.session?.studentId || meId
   const items = useMemo<ExamItem[]>(
-    () => (test.mode === "questions" ? buildExam(safeBank, hashStr("me:" + test.id), test.antiCheat) : []),
-    [safeBank, test.id, test.antiCheat, test.mode],
+    () => (test.mode === "questions" ? buildExam(safeBank, hashStr(seedOwner + ":" + test.id), test.antiCheat) : []),
+    [safeBank, seedOwner, test.id, test.antiCheat, test.mode],
   )
 
   const total = test.mode === "questions" ? items.length : (sheetInfo?.count ?? test.questions)

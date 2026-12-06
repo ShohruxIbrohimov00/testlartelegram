@@ -169,7 +169,9 @@ func (m *TgMembership) Status(g Group, id Identity) MemberStatus {
 	cm, err := m.tg.GetChatMember(g.TgChatID, id.TgID)
 	if err != nil {
 		log.Printf("[membership] %v", err)
-		return MemberNone // xatoni keshlamaymiz
+		// Telegram vaqtincha javob bermadi: o'quvchiga "guruhda emassiz" demaymiz — oxirgi tekshirilgan
+		// rol ishlatiladi. Xato keshlanmaydi, keyingi so'rovda qayta tekshiriladi.
+		return m.store.KnownStatus(id.StudentID, g.ID)
 	}
 	st := MemberNone
 	switch cm.Status {

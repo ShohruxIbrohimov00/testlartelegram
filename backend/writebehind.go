@@ -169,6 +169,16 @@ func (s *Store) docLocked(kind, id string) (int64, any) {
 			c := *v
 			return 0, &c
 		}
+	case "parentinv":
+		if v, ok := d.ParentInvites[id]; ok {
+			c := *v
+			return 0, &c
+		}
+	case "parent":
+		if v, ok := d.Parents[id]; ok {
+			c := *v
+			return 0, &c
+		}
 	case "cardstat":
 		if v, ok := d.Cards[id]; ok {
 			c := *v

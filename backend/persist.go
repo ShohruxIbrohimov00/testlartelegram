@@ -126,6 +126,12 @@ func snapshot(d *PersistedState) (map[string]docRow, error) {
 	for id, p := range d.Practice {
 		put("practice", id, 0, p)
 	}
+	for id, p := range d.ParentInvites {
+		put("parentinv", id, 0, p)
+	}
+	for id, p := range d.Parents {
+		put("parent", id, 0, p)
+	}
 	for id, p := range d.Cards {
 		put("cardstat", id, 0, p)
 	}
@@ -137,6 +143,9 @@ func snapshot(d *PersistedState) (map[string]docRow, error) {
 	}
 	for id, v := range d.Centers {
 		put("center", id, 0, v)
+	}
+	if d.LastTestID > 0 {
+		put("meta", "lastTestID", 0, d.LastTestID)
 	}
 	for i, l := range d.TgLogs {
 		put("tglog", l.ID, negNum(l.ID, i), l)
@@ -234,6 +243,8 @@ func (p *SQLPersister) Load(d *PersistedState) error {
 		Sessions:      map[string]*ExamSession{},
 		Practice:      map[string]*PracticeStat{},
 		Cards:         map[string]*CardStat{},
+		Parents:       map[string]*ParentLink{},
+		ParentInvites: map[string]*ParentInvite{},
 		Subscriptions: map[string]*Subscription{},
 		Orders:        map[string]*Order{},
 		Centers:       map[string]*Center{},
@@ -284,6 +295,14 @@ func (p *SQLPersister) Load(d *PersistedState) error {
 			var v PracticeStat
 			uerr = json.Unmarshal(b, &v)
 			d.Practice[id] = &v
+		case "parentinv":
+			var v ParentInvite
+			uerr = json.Unmarshal(b, &v)
+			d.ParentInvites[id] = &v
+		case "parent":
+			var v ParentLink
+			uerr = json.Unmarshal(b, &v)
+			d.Parents[id] = &v
 		case "cardstat":
 			var v CardStat
 			uerr = json.Unmarshal(b, &v)
@@ -300,6 +319,10 @@ func (p *SQLPersister) Load(d *PersistedState) error {
 			var v Center
 			uerr = json.Unmarshal(b, &v)
 			d.Centers[id] = &v
+		case "meta":
+			if id == "lastTestID" {
+				uerr = json.Unmarshal(b, &d.LastTestID)
+			}
 		case "tglog":
 			var v TgLogMessage
 			uerr = json.Unmarshal(b, &v)

@@ -138,6 +138,7 @@ func (b *BotNotifier) NotifyTestFinished(test Test, rows []ResultRow) {
 		sb.WriteString(fmt.Sprintf("\nJami topshirdi: %d/%d o'quvchi.", len(rows), test.Total))
 	}
 	b.recordAndSend(test.GroupIDs, "test_finished_rating", sb.String(), "📊 Natijam va xatolarim", b.testLink(test.ID))
+	b.NotifyParentsTestFinished(test, rows)
 }
 
 func (b *BotNotifier) recordAndSend(groupIDs []string, msgType, text, btnText, btnURL string) {
@@ -234,6 +235,9 @@ func StartScheduler(store *Store, bot *BotNotifier) {
 			if store.checkLessonsLocked(bot, time.UnixMilli(nowMs)) {
 				changed = true
 			}
+			if store.checkParentReportsLocked(bot, time.UnixMilli(nowMs)) {
+				changed = true
+			}
 			if changed {
 				_ = store.save()
 			}
@@ -318,6 +322,12 @@ func (s *Server) handleTelegramWebhook(w http.ResponseWriter, r *http.Request) {
 			s.migrateGroup(msg.Chat.ID, msg.MigrateToChatID)
 		case msg.NewChatTitle != "":
 			s.upsertGroup(msg.Chat.ID, msg.NewChatTitle)
+		case msg.Chat.Type == "private" && strings.HasPrefix(msg.Text, "/start "+parentCodePrefix):
+			code := strings.TrimPrefix(strings.TrimSpace(strings.TrimPrefix(msg.Text, "/start")), parentCodePrefix)
+			from := msg.From
+			go s.onParentStart(msg.Chat.ID, from, code)
+		case msg.Chat.Type == "private" && isCommand(msg.Text, "stop"):
+			go s.onParentStop(msg.Chat.ID)
 		case msg.Chat.Type == "private" && strings.HasPrefix(msg.Text, "/start") && s.tg != nil:
 			go func() {
 				_ = s.tg.SendMessage(msg.Chat.ID,

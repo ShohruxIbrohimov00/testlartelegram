@@ -141,6 +141,21 @@ type Student struct {
 	TgID    int64  `json:"tgId,omitempty"`
 }
 
+// ParentInvite — o'quvchiga ota-onani ulash havolasining maxfiy kodi (Student ichida emas: reyting qatorlarida ko'rinib qolmasin)
+type ParentInvite struct {
+	StudentID string `json:"studentId"`
+	Code      string `json:"code"`
+}
+
+// ParentLink — ota-onaning Telegram'i o'quvchiga ulangan: natija va haftalik hisobot yuboriladi
+type ParentLink struct {
+	ParentTg   int64  `json:"parentTg"`
+	StudentID  string `json:"studentId"`
+	ParentName string `json:"parentName"`
+	LinkedAt   int64  `json:"linkedAt"`
+	LastWeek   string `json:"lastWeek,omitempty"` // oxirgi yuborilgan haftalik hisobot kaliti (2026-W49)
+}
+
 type ResultRow struct {
 	Student Student `json:"student"`
 	Correct int     `json:"correct"`

@@ -20,6 +20,9 @@ func (s *Server) routes() http.Handler {
 	mux.HandleFunc("GET /api/groups", authed(s.handleGroups))
 	mux.HandleFunc("GET /api/groups/{id}", authed(s.handleGroupDetail))
 	mux.HandleFunc("POST /api/groups/{id}/subject", authed(s.handleSetGroupSubject))
+	mux.HandleFunc("POST /api/students/{id}/parent-invite", authed(s.handleParentInvite))
+	mux.HandleFunc("GET /api/students/{id}/parents", authed(s.handleParents))
+	mux.HandleFunc("DELETE /api/students/{id}/parents/{tg}", authed(s.handleParentRemove))
 	mux.HandleFunc("GET /api/students/{id}", authed(s.handleStudentDetail)) // o'quvchi faqat o'zini ko'radi
 
 	// Testlar (O'qituvchi)
@@ -96,7 +99,7 @@ func (s *Server) routes() http.Handler {
 	mux.HandleFunc("POST /api/centers/{id}/billing/order", authed(s.handleCenterOrder))
 
 	// Demo & Telegram Webhook
-	mux.HandleFunc("GET /api/demo/telegram-logs", admin(s.handleDemoLogs))
+	mux.HandleFunc("GET /api/demo/telegram-logs", s.devOnly(admin(s.handleDemoLogs))) // barcha guruh va shaxsiy xabarlar — faqat lokal
 	mux.HandleFunc("POST /api/demo/ask", s.devOnly(authed(s.handleDemoAsk)))
 	mux.HandleFunc("POST /api/demo/reset", s.devOnly(admin(s.handleDemoReset)))
 	mux.HandleFunc("POST /api/telegram/webhook", s.webhookAuth(s.handleTelegramWebhook))
