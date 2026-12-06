@@ -10,6 +10,7 @@ import { libraryHref, libraryOpen } from "@/lib/library"
 import { groupName } from "@/lib/names"
 import type { PracticeStat, Test } from "@/lib/types"
 import { useTests } from "@/store/tests"
+import { knownCount } from "@/components/question/Flashcards"
 
 export function StudentHome() {
   const navigate = useNavigate()
@@ -104,7 +105,9 @@ function LibraryList({ tests, practice }: { tests: Test[]; practice: Record<stri
             title={t.title}
             subtitle={`${t.subject}${t.groupIds[0] ? ` · ${groupName(t.groupIds[0])}` : ""} · ${t.questions} ta ${cards ? "karta" : "savol"}`}
             trailing={
-              cards ? undefined : st ? (
+              cards ? (
+                <CardsProgress id={t.id} total={t.questions} />
+              ) : st ? (
                 <span className="tabular font-semibold">{st.best}%</span>
               ) : (
                 <Badge tone="primary">Yangi</Badge>
@@ -114,5 +117,17 @@ function LibraryList({ tests, practice }: { tests: Test[]; practice: Record<stri
         )
       })}
     </Section>
+  )
+}
+
+/** Flesh-kartalar: shu qurilmada nechta karta o'rganilgan */
+function CardsProgress({ id, total }: { id: string; total: number }) {
+  const n = Math.min(knownCount(`cards:${id}`), total)
+  if (n === 0) return <Badge tone="primary">Yangi</Badge>
+  if (n >= total) return <Badge tone="success">✓ O'rganildi</Badge>
+  return (
+    <span className="tabular font-semibold">
+      {n}/{total}
+    </span>
   )
 }

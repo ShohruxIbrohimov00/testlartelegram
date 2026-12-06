@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import {
-  AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, Clock, Hourglass,
+  AlertTriangle, Check, CheckCircle2, ChevronLeft, ChevronRight, Clock, Flag, Hourglass,
   Lock, Maximize2, Minus, Plus, SearchX,
 } from "lucide-react"
 import { AnswerArea, QuestionPrompt, ReviewCard, TypeBadge } from "@/components/question/QuestionView"
@@ -356,6 +356,34 @@ export function Runner({
     [cur, items.length],
   )
 
+  // Bitta javobli savolga birinchi marta javob berilsa — qisqa pauzadan keyin keyingi savolga.
+  // Javobni o'zgartirish yoki bekor qilishda o'tilmaydi; o'quvchi bu orada boshqa savolga o'tsa — bekor.
+  const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => () => {
+    if (advanceTimer.current) clearTimeout(advanceTimer.current)
+  }, [])
+  useEffect(() => {
+    if (advanceTimer.current) clearTimeout(advanceTimer.current)
+  }, [cur])
+  const answerAndAdvance = useCallback(
+    (key: string, a: Answer | undefined) => {
+      const first = answersRef.current[key] === undefined
+      setAnswer(key, a)
+      if (advanceTimer.current) clearTimeout(advanceTimer.current)
+      if (first && a !== undefined && cur < items.length - 1) {
+        advanceTimer.current = setTimeout(() => go(cur + 1), 420)
+      }
+    },
+    [setAnswer, go, cur, items.length],
+  )
+
+  // Joriy savol raqami har doim ko'rinib tursin
+  const mapRef = useRef<HTMLDivElement | null>(null)
+  useEffect(() => {
+    const el = mapRef.current?.querySelector<HTMLElement>(`[data-i="${cur}"]`)
+    el?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", inline: "center", block: "nearest" })
+  }, [cur, reduce])
+
   // Klaviatura
   useEffect(() => {
     if (test.mode !== "questions") return
@@ -371,7 +399,10 @@ export function Runner({
         const it = items[cur]
         if (pos < 0 || !it || pos >= it.order.length) return
         const orig = it.order[pos]
-        if (it.q.type === "single") choose(it.q.id, orig)
+        if (it.q.type === "single") {
+          haptic.select()
+          answerAndAdvance(it.q.id, answersRef.current[it.q.id]?.c === orig ? undefined : { c: orig })
+        }
         else if (it.q.type === "multi") {
           haptic.select()
           const m = answersRef.current[it.q.id]?.m ?? []
@@ -382,7 +413,7 @@ export function Runner({
     }
     window.addEventListener("keydown", h)
     return () => window.removeEventListener("keydown", h)
-  }, [test.mode, items, cur, confirm, choose, setAnswer, go])
+  }, [test.mode, items, cur, confirm, answerAndAdvance, setAnswer, go])
 
   const answered =
     test.mode === "questions" ? items.filter((it) => isAnswered(it.q, answers[it.q.id])).length : Object.keys(answers).length
@@ -390,15 +421,31 @@ export function Runner({
   const low = remaining < 60
   const warnTime = remaining < 300
 
+  const allDone = total > 0 && answered >= total
   const header = (
     <header className="sticky top-0 z-30 bg-paper/85 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-[640px] items-center gap-3 px-4 py-2.5">
+      <div className="mx-auto flex max-w-[640px] items-center gap-2 px-4 pb-2 pt-2.5">
         <div className="min-w-0 flex-1">
           <p className="truncate text-[15px] font-semibold leading-tight">{test.title}</p>
           <p className="tabular text-[13px] text-hint">
-            {answered} / {total} belgilandi
+            {answered} / {total} javob berildi
           </p>
         </div>
+        {test.mode === "questions" && (
+          <button
+            type="button"
+            onClick={() => {
+              haptic.tap()
+              setConfirm(true)
+            }}
+            className={cn(
+              "flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold transition-colors active:scale-95",
+              allDone ? "bg-pen text-primary-fg shadow-float" : "text-hint hover:bg-card",
+            )}
+          >
+            <Flag size={14} strokeWidth={2.5} /> Yakunlash
+          </button>
+        )}
         {practice ? (
           <div
             role="timer"
@@ -422,13 +469,15 @@ export function Runner({
           </div>
         )}
       </div>
-      <div className="h-[3px] bg-line">
-        <motion.div
-          className="h-full bg-pen"
+      <div className="mx-auto max-w-[640px] px-4 pb-2">
+        <div className="h-1.5 overflow-hidden rounded-full bg-line">
+          <motion.div
+            className="h-full rounded-full bg-pen"
           initial={false}
-          animate={{ width: `${total ? (answered / total) * 100 : 0}%` }}
-          transition={{ type: "spring", stiffness: 140, damping: 24 }}
-        />
+            animate={{ width: `${total ? (answered / total) * 100 : 0}%` }}
+            transition={{ type: "spring", stiffness: 140, damping: 24 }}
+          />
+        </div>
       </div>
     </header>
   )
@@ -581,7 +630,7 @@ export function Runner({
         {warn}
 
         {/* Savollar xaritasi — varaqdagi raqamlar */}
-        <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 py-1">
+        <div ref={mapRef} className="no-scrollbar -mx-4 flex snap-x gap-1.5 overflow-x-auto scroll-smooth px-4 py-1">
           {items.map((it, i) => {
             const [got, all] = answeredParts(it.q, answers[it.q.id])
             const done = got > 0 && got >= all
@@ -592,16 +641,17 @@ export function Runner({
                 type="button"
                 aria-label={`${i + 1}-savol${done ? ", javob berilgan" : part ? `, ${got}/${all} qismi` : ""}`}
                 aria-current={i === cur}
+                data-i={i}
                 onClick={() => {
                   haptic.select()
                   go(i)
                 }}
                 className={cn(
-                  "tabular grid h-9 min-w-9 shrink-0 place-items-center rounded-full px-1 text-sm font-semibold transition",
+                  "tabular relative grid h-9 min-w-9 shrink-0 snap-center place-items-center rounded-full px-1 text-sm font-semibold transition-all duration-200 active:scale-90",
                   i === cur
-                    ? "bg-ink text-paper"
+                    ? "scale-105 bg-ink text-paper shadow-float"
                     : done
-                      ? "bg-pen-soft text-pen"
+                      ? "bg-pen text-primary-fg"
                       : part
                         ? "bg-card text-pen shadow-card ring-2 ring-inset ring-pen/35"
                         : "bg-card text-hint shadow-card",
@@ -623,15 +673,22 @@ export function Runner({
               // chiqib ketayotgan savolga tasodifan bosilmasin
               exit={reduce ? { opacity: 0, pointerEvents: "none" } : { opacity: 0, x: dir * -28, pointerEvents: "none" }}
               transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              className="space-y-5"
+              className="space-y-4"
             >
-              <div className="space-y-2 px-1">
+              <div className="space-y-3 rounded-[26px] bg-card p-5 shadow-card">
                 <p className="tabular flex flex-wrap items-center gap-2 text-[13px] font-semibold text-hint">
-                  {cur + 1}-savol, {items.length} tadan
+                  <span className="grid h-7 min-w-7 place-items-center rounded-full bg-pen-soft px-2 text-[13px] font-bold text-pen">
+                    {cur + 1}
+                  </span>
+                  <span>{items.length} tadan</span>
                   <TypeBadge type={item.q.type} />
                   {item.q.points > 1 && <span className="font-medium">· {item.q.points} ball</span>}
                 </p>
-                <QuestionPrompt q={item.q} className={wide ? "text-[18px]" : undefined} />
+                {item.q.type === "cloze" ? (
+                  <p className="text-[15px] font-medium text-hint">Bo'sh joylarni to'ldiring</p>
+                ) : (
+                  <QuestionPrompt q={item.q} className={wide ? "text-[18px]" : undefined} />
+                )}
               </div>
               <div className={cn(wide && "grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start lg:gap-6")}>
                 {wide && <PassageText text={item.q.passage ?? ""} wide />}
@@ -639,7 +696,7 @@ export function Runner({
                   q={item.q}
                   order={item.order}
                   value={answers[item.q.id]}
-                  onChange={(a) => setAnswer(item.q.id, a)}
+                  onChange={(a) => (item.q.type === "single" ? answerAndAdvance(item.q.id, a) : setAnswer(item.q.id, a))}
                 />
               </div>
             </motion.section>
@@ -660,17 +717,12 @@ export function Runner({
           </Button>
           {isLast ? (
             <Button size="lg" className="flex-1" onClick={() => setConfirm(true)}>
-              Yakunlash
+              <Check size={20} /> {practice ? "Tekshirish" : "Topshirish"}
             </Button>
           ) : (
-            <>
-              <Button size="lg" variant="quiet" className="flex-1" onClick={() => setConfirm(true)}>
-                Yakunlash
-              </Button>
-              <Button size="lg" className="flex-1" onClick={() => go(cur + 1)}>
-                Keyingi <ChevronRight size={20} />
-              </Button>
-            </>
+            <Button size="lg" className="flex-1" onClick={() => go(cur + 1)}>
+              {item && isAnswered(item.q, answers[item.q.id]) ? "Keyingi" : "O'tkazib yuborish"} <ChevronRight size={20} />
+            </Button>
           )}
         </div>
       </div>

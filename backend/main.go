@@ -35,6 +35,14 @@ func main() {
 	if dbPath == "" {
 		dbPath = "data/testmarkaz.db"
 	}
+	// Namunaviy testlarni kutubxonaga qo'shish (server to'xtagan holda): testmarkaz seed-samples [guruhID]
+	if len(os.Args) > 1 && os.Args[1] == "seed-samples" {
+		if err := runSeedSamples(dbPath, os.Args[2:]); err != nil {
+			log.Fatalf("Namunalar: %v", err)
+		}
+		return
+	}
+
 	store, err := NewStore(dbPath, auth.DevAuth, "data/db.json")
 	if err != nil {
 		log.Fatalf("Baza: %v", err)

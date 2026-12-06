@@ -1,3 +1,5 @@
+import { Check } from "lucide-react"
+import { motion } from "motion/react"
 import { Bubble, type BubbleState } from "@/components/ui/bubble"
 import { Rich } from "@/components/Rich"
 import { LETTERS } from "@/lib/exam"
@@ -46,6 +48,16 @@ export function ChoiceList({
               {options[orig] ?? ""}
             </Rich>
             {review && on && <span className="shrink-0 text-xs font-medium text-hint">siz</span>}
+            {!review && on && !sm && (
+              <motion.span
+                initial={{ scale: 0.5, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ type: "spring", stiffness: 520, damping: 26 }}
+                className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-pen text-primary-fg"
+              >
+                <Check size={14} strokeWidth={3} />
+              </motion.span>
+            )}
           </>
         )
         if (review)
@@ -72,9 +84,13 @@ export function ChoiceList({
               onToggle?.(orig)
             }}
             className={cn(
-              "flex w-full items-center gap-3 border-2 bg-card text-left transition-[border-color,transform,background-color] active:scale-[0.985]",
-              sm ? "rounded-2xl p-2.5 pr-3" : "rounded-[22px] p-3.5 pr-4 shadow-card",
-              on ? "border-pen bg-pen-soft/40" : sm ? "border-line hover:border-hint/25" : "border-transparent hover:border-hint/20",
+              "flex w-full items-center gap-3 border-2 bg-card text-left transition-[border-color,transform,background-color,box-shadow] duration-200 active:scale-[0.98]",
+              sm ? "rounded-2xl p-2.5 pr-3" : "min-h-[64px] rounded-[22px] p-3.5 pr-4 shadow-card",
+              on
+                ? "border-pen bg-pen-soft/40 shadow-float"
+                : sm
+                  ? "border-line hover:border-hint/25"
+                  : "border-transparent hover:-translate-y-px hover:border-hint/20",
             )}
           >
             {body}

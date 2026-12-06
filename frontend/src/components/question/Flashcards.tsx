@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useTransform, type PanInfo } from "motion/react"
 import { Check, RotateCcw, Shuffle, Repeat2, X, PartyPopper } from "lucide-react"
 import { Rich } from "@/components/Rich"
@@ -30,9 +30,14 @@ const load = (key: string): Saved => {
   return { known: [], reverse: false, hard: {} }
 }
 
+/** Shu qurilmada o'rganilgan kartalar soni (kutubxona ro'yxati uchun) */
+export function knownCount(storageKey: string): number {
+  return load(storageKey).known.length
+}
+
 /**
- * Flesh-kartalar. Hammasi brauzerda: serverga hech qanday so'rov yuborilmaydi,
- * natija shu qurilmada (localStorage) saqlanadi.
+ * Flesh-kartalar. O'rganish holati shu qurilmada (localStorage) saqlanadi va
+ * o'qituvchi tahlili uchun serverga yuboriladi (onProgress).
  *  - bosish yoki "Bo'sh joy" — aylantirish
  *  - o'ngga surish / "Bilaman" — karta o'rganildi
  *  - chapga surish / "Takrorlash" — karta navbatning oxiriroqqa qaytadi
@@ -70,13 +75,39 @@ export function Flashcards({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Serverga: 1.5 s jim bo'lgach yuboriladi (har bosishda emas)
+  // Serverga: 1.5 s jim bo'lgach yuboriladi (har bosishda emas). Orqaga qaytilsa yoki ilova
+  // yopilsa — kutib turgan holat darhol yuboriladi (aks holda oxirgi kartalar o'qituvchiga yetmasdi).
+  const pending = useRef<{ known: string[]; hard: Record<string, number> } | null>(null)
+  const sendRef = useRef(onProgress)
+  sendRef.current = onProgress
+  const flush = useCallback(() => {
+    const p = pending.current
+    pending.current = null
+    if (p) sendRef.current?.(p)
+  }, [])
+  const first = useRef(true)
   useEffect(() => {
-    if (!onProgress) return
-    const t = setTimeout(() => onProgress({ known: saved.known, hard: saved.hard }), 1500)
+    if (first.current) {
+      first.current = false // ochilish alohida yuborilgan
+      return
+    }
+    if (!sendRef.current) return
+    pending.current = { known: saved.known, hard: saved.hard }
+    const t = setTimeout(flush, 1500)
     return () => clearTimeout(t)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [saved.known, saved.hard])
+  }, [saved.known, saved.hard, flush])
+  useEffect(() => {
+    const onHide = () => {
+      if (document.visibilityState === "hidden") flush()
+    }
+    document.addEventListener("visibilitychange", onHide)
+    window.addEventListener("pagehide", flush)
+    return () => {
+      document.removeEventListener("visibilitychange", onHide)
+      window.removeEventListener("pagehide", flush)
+      flush() // sahifadan chiqildi
+    }
+  }, [flush])
 
   const cur = queue[0] ? byId.get(queue[0]) : undefined
   const front = cur ? (saved.reverse ? cur.back : cur.front) : ""

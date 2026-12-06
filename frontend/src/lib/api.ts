@@ -294,8 +294,9 @@ import type {
     cards: { id: string; front: string; known: number; hard: number }[]
   }
   export const getCardsStats = (id: string) => get<CardsStatsResponse>(`/tests/${id}/cards/stats`)
+  /** keepalive: sahifa yopilayotganda ham so'rov yetib boradi */
   export const sendCardsProgress = (id: string, body: { known: string[]; hard: Record<string, number>; open?: boolean }) =>
-    post<{ ok: boolean }>(`/tests/${id}/cards/progress`, body)
+    request<{ ok: boolean }>(`/tests/${id}/cards/progress`, { method: "POST", body: JSON.stringify(body), keepalive: true })
   export const sendResultsCsv = (id: string) => post<{ ok: boolean }>(`/tests/${id}/results/send`)
   /** CSV auth sarlavhasi bilan yuklanadi (oddiy havola 401 qaytaradi) */
   export async function downloadResultsCsv(id: string) {
