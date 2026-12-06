@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { BookOpen, CalendarClock, Zap, ClipboardList, Copy, CopyPlus, Eye, Layers, MoreHorizontal, Play, Plus, Radar, Trash2 } from "lucide-react"
+import { BookOpen, CalendarClock, ChevronRight, Zap, ClipboardList, Copy, CopyPlus, Eye, Layers, MoreHorizontal, Play, Plus, Radar, Sparkles, Trash2 } from "lucide-react"
 import { Screen } from "@/components/Screen"
 import { StatusBadge } from "@/components/StatusBadge"
 import { ConfirmModal } from "@/components/ConfirmModal"
@@ -13,16 +13,18 @@ import { StatStrip } from "@/components/ui/card"
 import { EmptyState } from "@/components/ui/feedback"
 import { Progress } from "@/components/ui/progress"
 import { ChipTabs } from "@/components/ui/tabs"
+import { SearchInput } from "@/components/ui/input"
 import { toast } from "@/components/ui/toast"
 import { closesText, fmtDateTime } from "@/lib/exam"
 import { openInEditor } from "@/lib/actions"
 import { libraryOnly, practiceOpen } from "@/lib/library"
 import { groupName } from "@/lib/names"
 import type { Test, TestStatus } from "@/lib/types"
+import { cn } from "@/lib/utils"
 import { useMyGroups, useMyTests, useTestLink } from "@/store/teacherData"
 import { useTests } from "@/store/tests"
 
-type Filter = "all" | TestStatus
+type Filter = "all" | TestStatus | "library"
 
 const DEL_TEXT: Record<TestStatus, string> = {
   active: "Test hozir ishlanmoqda. O'chirsangiz, o'quvchilar javoblari ham yo'qoladi.",
@@ -41,6 +43,8 @@ export function TeacherHome() {
   const testLink = useTestLink()
 
   const [filter, setFilter] = useState<Filter>("all")
+  const [group, setGroup] = useState("all")
+  const [query, setQuery] = useState("")
   const [del, setDel] = useState<Test | null>(null)
   const [menu, setMenu] = useState<Test | null>(null)
   const [starting, setStarting] = useState<string | null>(null)
@@ -53,7 +57,12 @@ export function TeacherHome() {
       </Screen>
     )
 
-  const count = (s: TestStatus) => tests.filter((t) => t.status === s).length
+  // Guruh tanlangan bo'lsa — hamma hisob va ro'yxat shu guruh bo'yicha
+  const inGroup = group === "all" ? tests : tests.filter((t) => t.groupIds.includes(group))
+  // Faqat kutubxona uchun yaratilganlar "Qoralama" emas — alohida "Kutubxona" bo'limida
+  const statusOf = (t: Test): Filter => (libraryOnly(t) ? "library" : t.status)
+  const count = (s: TestStatus) => inGroup.filter((t) => statusOf(t) === s).length
+  const libCount = inGroup.filter((t) => t.library).length
   const finished = tests.filter((t) => t.status === "finished")
   const avg = Math.round(finished.reduce((s, t) => s + (t.avg ?? 0), 0) / (finished.length || 1))
   const students = groups.reduce((s, g) => s + g.students, 0)
@@ -90,7 +99,12 @@ export function TeacherHome() {
     }
   }
 
-  const shown = tests.filter((t) => filter === "all" || t.status === filter)
+  const q = query.trim().toLowerCase()
+  const shown = inGroup.filter(
+    (t) =>
+      (filter === "all" || (filter === "library" ? t.library : statusOf(t) === filter)) &&
+      (!q || t.title.toLowerCase().includes(q) || t.subject.toLowerCase().includes(q)),
+  )
 
   return (
     <Screen
@@ -101,6 +115,21 @@ export function TeacherHome() {
         </Button>
       }
     >
+      <button
+        type="button"
+        onClick={() => navigate("/teacher/new")}
+        className="group flex w-full items-center gap-3.5 rounded-card bg-pen p-4 text-left text-primary-fg shadow-float transition-transform active:scale-[0.985]"
+      >
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/15">
+          <Sparkles size={22} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[17px] font-semibold leading-tight">Yangi test yaratish</span>
+          <span className="block text-[13px] opacity-80">Rasm, PDF yoki matndan — bir daqiqada</span>
+        </span>
+        <ChevronRight size={20} className="shrink-0 opacity-80 transition-transform group-hover:translate-x-0.5" />
+      </button>
+
       <StatStrip
         items={[
           { label: "Faol", value: count("active"), tone: count("active") ? "green" : undefined },
@@ -122,19 +151,33 @@ export function TeacherHome() {
         />
       ) : (
         <div className="space-y-3">
+          {groups.length > 1 && (
+            <ChipTabs
+              value={group}
+              onChange={setGroup}
+              items={[
+                { value: "all", label: "Barcha guruhlar" },
+                ...groups.map((g) => ({ value: g.id, label: g.name, count: tests.filter((t) => t.groupIds.includes(g.id)).length })),
+              ]}
+            />
+          )}
+          {tests.length > 6 && <SearchInput value={query} onChange={setQuery} placeholder="Test nomi yoki fan" />}
           <ChipTabs
             value={filter}
             onChange={setFilter}
             items={[
-              { value: "all", label: "Hammasi", count: tests.length },
+              { value: "all", label: "Hammasi", count: inGroup.length },
               { value: "active", label: "Faol", count: count("active") },
               { value: "scheduled", label: "Rejada", count: count("scheduled") },
               { value: "finished", label: "Yakunlangan", count: count("finished") },
               { value: "draft", label: "Qoralama", count: count("draft") },
+              { value: "library", label: "Kutubxona", count: libCount },
             ].filter((x) => x.value === "all" || x.count > 0) as { value: Filter; label: string; count: number }[]}
           />
 
-          {shown.length === 0 && <p className="py-8 text-center text-sm text-hint">Bu bo'limda test yo'q.</p>}
+          {shown.length === 0 && (
+            <p className="py-8 text-center text-sm text-hint">{q ? `«${query.trim()}» bo'yicha test topilmadi.` : "Bu bo'limda test yo'q."}</p>
+          )}
 
           {shown.map((t) => (
             <TestCard
@@ -246,8 +289,27 @@ function TestCard({
           ? { label: "Davom ettirish", variant: "secondary" as const }
           : null
 
+  const accent =
+    t.status === "active"
+      ? "before:bg-success"
+      : t.status === "scheduled"
+        ? "before:bg-pen"
+        : t.library
+          ? "before:bg-pen/40"
+          : t.status === "finished"
+            ? "before:bg-hint/30"
+            : "before:bg-transparent"
+  const clickable = !!cta
   return (
-    <article className="rounded-card bg-card p-4 shadow-card">
+    <article
+      onClick={clickable ? onOpen : undefined}
+      className={cn(
+        "relative overflow-hidden rounded-card bg-card p-4 pl-5 shadow-card transition-[transform,box-shadow] duration-200",
+        "before:absolute before:inset-y-3 before:left-0 before:w-1 before:rounded-r-full",
+        accent,
+        clickable && "cursor-pointer hover:shadow-float active:scale-[0.99]",
+      )}
+    >
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
@@ -278,7 +340,10 @@ function TestCard({
         <button
           type="button"
           aria-label="Boshqa amallar"
-          onClick={onMenu}
+          onClick={(e) => {
+            e.stopPropagation()
+            onMenu()
+          }}
           className="-mr-1.5 -mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-full text-hint transition hover:bg-raised active:bg-raised"
         >
           <MoreHorizontal size={20} />
@@ -313,12 +378,27 @@ function TestCard({
       {(cta || t.status === "scheduled") && (
         <div className="mt-4">
           {t.status === "scheduled" ? (
-            <Button className="w-full" variant="secondary" loading={starting} onClick={onStart}>
+            <Button
+              className="w-full"
+              variant="secondary"
+              loading={starting}
+              onClick={(e) => {
+                e.stopPropagation()
+                onStart()
+              }}
+            >
               <Play size={16} /> Hozir boshlash
             </Button>
           ) : (
             cta && (
-              <Button className="w-full" variant={cta.variant} onClick={onOpen}>
+              <Button
+                className="w-full"
+                variant={cta.variant}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onOpen()
+                }}
+              >
                 {cta.icon} {cta.label}
               </Button>
             )

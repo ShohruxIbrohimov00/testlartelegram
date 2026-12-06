@@ -3,6 +3,7 @@ package main
 import (
 	"net/http"
 	"sort"
+	"sync"
 )
 
 // Ruxsatlar modeli:
@@ -33,8 +34,20 @@ func (s *Server) candidateGroups(id Identity) []Group {
 // myGroups foydalanuvchi admin va a'zo bo'lgan guruhlar
 func (s *Server) myGroups(id Identity) (admin, member []Group) {
 	admin, member = []Group{}, []Group{}
-	for _, g := range s.candidateGroups(id) {
-		switch s.members.Status(g, id) {
+	gs := s.candidateGroups(id)
+	// Har guruh Telegram'dan alohida tekshirilishi mumkin — parallel (10 ta guruh 10 baravar kutmasin)
+	sts := make([]MemberStatus, len(gs))
+	var wg sync.WaitGroup
+	for i, g := range gs {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			sts[i] = s.members.Status(g, id)
+		}()
+	}
+	wg.Wait()
+	for i, g := range gs {
+		switch sts[i] {
 		case MemberAdmin:
 			admin = append(admin, g)
 		case MemberMember:

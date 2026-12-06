@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 )
@@ -72,13 +73,21 @@ func decodeResp(method string, resp *http.Response, out any) error {
 	return nil
 }
 
+// hideToken: tarmoq xatosi matnida so'rov manzili (bot tokeni bilan) bo'ladi — logga token tushmasin
+func (c *TgClient) hideToken(err error) error {
+	if err == nil || c.token == "" || !strings.Contains(err.Error(), c.token) {
+		return err
+	}
+	return errors.New(strings.ReplaceAll(err.Error(), c.token, "<TOKEN>"))
+}
+
 func (c *TgClient) call(method string, params url.Values, out any) error {
 	if c == nil || c.token == "" {
 		return errors.New("BOT_TOKEN yo'q")
 	}
 	resp, err := c.http.PostForm(fmt.Sprintf("%s/bot%s/%s", c.base, c.token, method), params)
 	if err != nil {
-		return err
+		return c.hideToken(err)
 	}
 	return decodeResp(method, resp, out)
 }
@@ -185,9 +194,10 @@ type TgMembership struct {
 	tg    *TgClient
 	store *Store
 
-	mu     sync.Mutex
-	status map[string]cachedStatus
-	counts map[int64]cachedCount
+	mu       sync.Mutex
+	status   map[string]cachedStatus
+	counts   map[int64]cachedCount
+	inflight map[string]bool // fonda yangilanayotgan kalitlar
 }
 
 type cachedStatus struct {
@@ -201,8 +211,13 @@ type cachedCount struct {
 
 const membershipTTL = 2 * time.Minute
 
+// membershipStale: kesh muddati o'tgach ham shuncha vaqt eski qiymat darhol qaytariladi va fonda
+// yangilanadi (Telegram sekin javob berganda sahifa kutib qolmasin). Kimdir guruhdan chiqsa yoki
+// roli o'zgarsa, webhook (chat_member) keshni darhol tozalaydi (Forget) — keyingi so'rov sinxron.
+const membershipStale = 30 * time.Minute
+
 func NewTgMembership(tg *TgClient, store *Store) *TgMembership {
-	return &TgMembership{tg: tg, store: store, status: map[string]cachedStatus{}, counts: map[int64]cachedCount{}}
+	return &TgMembership{tg: tg, store: store, status: map[string]cachedStatus{}, counts: map[int64]cachedCount{}, inflight: map[string]bool{}}
 }
 
 func (m *TgMembership) Status(g Group, id Identity) MemberStatus {
@@ -210,13 +225,30 @@ func (m *TgMembership) Status(g Group, id Identity) MemberStatus {
 		return MemberNone
 	}
 	key := fmt.Sprintf("%d:%d", g.TgChatID, id.TgID)
+	now := time.Now()
 	m.mu.Lock()
-	if c, ok := m.status[key]; ok && time.Now().Before(c.exp) {
+	if c, ok := m.status[key]; ok && now.Before(c.exp) {
+		m.mu.Unlock()
+		return c.s
+	} else if ok && now.Before(c.exp.Add(membershipStale)) {
+		if !m.inflight[key] {
+			m.inflight[key] = true
+			go func() {
+				m.check(g, id, key)
+				m.mu.Lock()
+				delete(m.inflight, key)
+				m.mu.Unlock()
+			}()
+		}
 		m.mu.Unlock()
 		return c.s
 	}
 	m.mu.Unlock()
+	return m.check(g, id, key)
+}
 
+// check: Telegram'dan rolni so'raydi va keshga yozadi
+func (m *TgMembership) check(g Group, id Identity, key string) MemberStatus {
 	cm, err := m.tg.GetChatMember(g.TgChatID, id.TgID)
 	if err != nil {
 		log.Printf("[membership] %v", err)
@@ -356,7 +388,7 @@ func (c *TgClient) callJSON(method string, payload any, out any) error {
 	body, _ := json.Marshal(payload)
 	resp, err := c.http.Post(fmt.Sprintf("%s/bot%s/%s", c.base, c.token, method), "application/json", bytes.NewReader(body))
 	if err != nil {
-		return err
+		return c.hideToken(err)
 	}
 	return decodeResp(method, resp, out)
 }
@@ -423,7 +455,7 @@ func (c *TgClient) sendFile(method, field string, chatID int64, filename string,
 	hc := &http.Client{Timeout: 30 * time.Second}
 	resp, err := hc.Post(fmt.Sprintf("%s/bot%s/%s", c.base, c.token, method), mw.FormDataContentType(), &body)
 	if err != nil {
-		return err
+		return c.hideToken(err)
 	}
 	return decodeResp(method, resp, nil)
 }

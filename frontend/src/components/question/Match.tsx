@@ -22,20 +22,124 @@ function curve(a: Pt, b: Pt) {
  * Ikki usul: (1) chapni, keyin o'ngni bosish; (2) nuqtadan sudrab olib borish.
  * values[i] — i-chap element ulangan o'ng elementning ekrandagi o'rni (-1 — ulanmagan).
  */
-export function Match({
-  lefts,
-  rights,
-  values,
-  onChange,
-  review,
-}: {
+type MatchProps = {
   lefts: string[]
   rights: string[]
   values: number[]
   onChange?: (next: number[]) => void
   /** tahlil: har chap element uchun to'g'ri o'ng o'rin va natija */
   review?: { correct: number[]; parts: boolean[] }
-}) {
+}
+
+/** Shundan uzun element bo'lsa — iplar o'rniga ro'yxat ko'rinishi (tor ekranda ikki ustun sig'maydi) */
+const LONG_MATCH_TEXT = 60
+
+export function Match(props: MatchProps) {
+  const long = [...props.lefts, ...props.rights].some((t) => t.length > LONG_MATCH_TEXT)
+  return long ? <ListMatch {...props} /> : <ThreadMatch {...props} />
+}
+
+/**
+ * Uzun matnli moslashtirish: o'ng ustun harflar bilan tepada, har chap element ostida
+ * harf tugmalari. Bitta harf bitta elementga (boshqasidan olib qo'yiladi).
+ */
+function ListMatch({ lefts, rights, values, onChange, review }: MatchProps) {
+  const val = (i: number) => values[i] ?? -1
+  const done = lefts.filter((_, i) => val(i) >= 0).length
+  const pick = (i: number, k: number) => {
+    if (review) return
+    haptic.select()
+    const next = lefts.map((_, j) => val(j))
+    if (next[i] === k) next[i] = -1
+    else {
+      for (let j = 0; j < next.length; j++) if (next[j] === k) next[j] = -1
+      next[i] = k
+    }
+    onChange?.(next)
+  }
+  return (
+    <div className="space-y-4">
+      <div className="space-y-2 rounded-[22px] bg-raised p-3">
+        <p className="px-1 text-[12px] font-semibold uppercase tracking-[0.06em] text-hint">Javob variantlari</p>
+        {rights.map((t, k) => {
+          const used = lefts.some((_, i) => val(i) === k)
+          return (
+            <div key={k} className={cn("flex items-start gap-2.5 rounded-2xl bg-card px-3 py-2.5 shadow-card transition-opacity", used && !review && "opacity-55")}>
+              <span className="tabular mt-0.5 grid h-6 min-w-6 shrink-0 place-items-center rounded-full bg-ink text-[12px] font-bold text-paper">
+                {LETTERS[k]}
+              </span>
+              <Rich className="min-w-0 flex-1 text-[15px] leading-snug [overflow-wrap:anywhere]">{t}</Rich>
+            </div>
+          )
+        })}
+      </div>
+
+      {!review && (
+        <p className="flex items-center justify-between px-1 text-[13px] text-hint">
+          <span>Har bir band uchun mos harfni tanlang</span>
+          <span className="tabular font-semibold">
+            {done}/{lefts.length}
+          </span>
+        </p>
+      )}
+
+      <div className="space-y-2.5">
+        {lefts.map((t, i) => {
+          const v = val(i)
+          const ok = review?.parts[i]
+          return (
+            <div
+              key={i}
+              className={cn(
+                "space-y-3 rounded-[22px] border-2 bg-card p-3.5 shadow-card transition-colors",
+                review ? (ok ? "border-success/50" : "border-danger/45") : v >= 0 ? "border-pen/60" : "border-transparent",
+              )}
+            >
+              <div className="flex items-start gap-2.5">
+                <span className="tabular mt-0.5 grid h-6 min-w-6 shrink-0 place-items-center rounded-full bg-raised text-[12px] font-bold text-hint">
+                  {i + 1}
+                </span>
+                <Rich className="min-w-0 flex-1 text-[15px] font-medium leading-snug [overflow-wrap:anywhere]">{t}</Rich>
+              </div>
+              <div className="flex flex-wrap gap-1.5 pl-8" role="radiogroup" aria-label={`${i + 1}-band uchun javob`}>
+                {rights.map((_, k) => {
+                  const on = v === k
+                  const right = review && review.correct[i] === k
+                  return (
+                    <button
+                      key={k}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      disabled={!!review}
+                      onClick={() => pick(i, k)}
+                      className={cn(
+                        "tabular h-10 min-w-10 rounded-full border-2 px-2 text-[15px] font-bold transition-all duration-150 active:scale-90 disabled:cursor-default",
+                        review
+                          ? right
+                            ? "border-success bg-success text-white"
+                            : on
+                              ? "border-danger text-danger line-through"
+                              : "border-line text-hint/50"
+                          : on
+                            ? "border-pen bg-pen text-primary-fg shadow-float"
+                            : "border-line text-hint hover:border-hint/40",
+                      )}
+                    >
+                      {LETTERS[k]}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+function ThreadMatch({ lefts, rights, values, onChange, review }: MatchProps) {
   const reduce = useReducedMotion()
   const box = useRef<HTMLDivElement>(null)
   const lRefs = useRef<(HTMLElement | null)[]>([])

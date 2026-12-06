@@ -7,6 +7,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"time"
 )
 
 // fakeTelegram: user_id bo'yicha getChatMember statusini qaytaradi
@@ -102,4 +103,51 @@ func TestWebhookTracksBotGroups(t *testing.T) {
 	if !store.Data.Groups[0].Inactive {
 		t.Fatal("bot chiqarilganda guruh faolsizlanmadi")
 	}
+}
+
+// Tarmoq xatosi logiga bot tokeni tushmasin
+func TestTgErrorHidesToken(t *testing.T) {
+	c := NewTgClient("123456:SECRET-token")
+	c.base = "http://127.0.0.1:1" // ulanib bo'lmaydi
+	err := c.call("getMe", nil, nil)
+	if err == nil || strings.Contains(err.Error(), "SECRET") {
+		t.Fatalf("token yashirilmadi: %v", err)
+	}
+}
+
+// Kesh muddati o'tgach eski rol darhol qaytariladi, Telegram fonda so'raladi
+func TestMembershipServesStaleAndRefreshes(t *testing.T) {
+	var calls int32
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		atomic.AddInt32(&calls, 1)
+		time.Sleep(300 * time.Millisecond) // sekin Telegram
+		_, _ = w.Write([]byte(`{"ok":true,"result":{"status":"member","user":{"id":5}}}`))
+	}))
+	defer ts.Close()
+	store := mustStore(t, false)
+	tg := NewTgClient("T")
+	tg.base = ts.URL
+	m := NewTgMembership(tg, store)
+	g := Group{ID: "g", TgChatID: -100}
+	id := Identity{StudentID: "s", TgID: 5}
+	key := "-100:5"
+	m.status[key] = cachedStatus{MemberAdmin, time.Now().Add(-time.Minute)} // eskirgan
+	start := time.Now()
+	if st := m.Status(g, id); st != MemberAdmin {
+		t.Fatalf("eski qiymat kutilgan, %v", st)
+	}
+	if d := time.Since(start); d > 100*time.Millisecond {
+		t.Fatalf("eski qiymat kutib qaytdi: %v", d)
+	}
+	deadline := time.Now().Add(3 * time.Second)
+	for time.Now().Before(deadline) {
+		m.mu.Lock()
+		c := m.status[key]
+		m.mu.Unlock()
+		if c.s == MemberMember {
+			return
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	t.Fatalf("fonda yangilanmadi (so'rovlar: %d)", atomic.LoadInt32(&calls))
 }
