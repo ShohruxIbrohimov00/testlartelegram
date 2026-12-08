@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react"
 import { Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom"
-import { Building2, Check, CreditCard, Link2, SearchX, Unlink, UserPlus, Users } from "lucide-react"
+import { Building2, Check, CreditCard, Link2, Plus, RefreshCw, SearchX, Unlink, UserCog, UserPlus, Users } from "lucide-react"
 import { Avatar } from "@/components/Avatar"
 import { InviteSheet } from "@/components/center/MemberActions"
+import { OverviewTab } from "@/components/center/Overview"
 import { ScheduleTab } from "@/components/center/Schedule"
 import { Screen } from "@/components/Screen"
 import { ActionSheet } from "@/components/ui/action-sheet"
@@ -15,7 +16,7 @@ import { Sheet } from "@/components/ui/modal"
 import { ChoiceChips, Tabs } from "@/components/ui/tabs"
 import { toast } from "@/components/ui/toast"
 import * as api from "@/lib/api"
-import { haptic } from "@/lib/telegram"
+import { addBotToGroupLink, haptic, openTgLink } from "@/lib/telegram"
 import { cn } from "@/lib/utils"
 import { useTests } from "@/store/tests"
 import type { CenterBrief, CenterGroupView, CenterRole, CenterView, GroupOption, StaffMember } from "@/lib/types"
@@ -26,12 +27,19 @@ const ROLE_LABEL: Record<CenterRole, string> = { owner: "Ega", admin: "Admin", t
 
 export function CenterHome() {
   const navigate = useNavigate()
-  const [data, setData] = useState<{ centers: CenterBrief[]; staffCandidates: GroupOption[] } | null>(null)
+  const [data, setData] = useState<Awaited<ReturnType<typeof api.getCenters>> | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => {
+  const load = useCallback(() => {
     api.getCenters().then(setData).catch((e) => setError(e?.message || "Xatolik"))
   }, [])
+  useEffect(load, [load])
+  // Foydalanuvchi botni guruhga qo'shib qaytganda ro'yxat yangilansin
+  useEffect(() => {
+    const onVis = () => document.visibilityState === "visible" && load()
+    document.addEventListener("visibilitychange", onVis)
+    return () => document.removeEventListener("visibilitychange", onVis)
+  }, [load])
 
   if (error)
     return (
@@ -67,7 +75,12 @@ export function CenterHome() {
           ))}
         </Section>
       )}
-      <CreateCenter candidates={data.staffCandidates} onCreated={(c) => navigate(`/teacher/center/${c.id}`)} />
+      <CreateCenter
+        candidates={data.staffCandidates}
+        ineligible={data.ineligible ?? []}
+        onRefresh={load}
+        onCreated={(c) => navigate(`/teacher/center/${c.id}`)}
+      />
     </Screen>
   )
 }
@@ -81,13 +94,24 @@ function CenterIcon() {
 }
 
 const STEPS = [
-  "Xodimlar uchun alohida Telegram guruh oching (o'quvchilarsiz).",
-  "Botni shu guruhga qo'shing va admin qiling. O'qituvchilarni guruhga taklif qiling.",
-  "Shu yerda guruhni tanlab, markazni oching.",
-  "O'qituvchilar ilovada o'z sinf guruhlarini markazga ulaydi.",
+  "Telegram'da xodimlar uchun yangi guruh oching (o'quvchilarsiz, masalan «Markaz xodimlari»).",
+  "Pastdagi «Botni guruhga qo'shish» tugmasi bilan botni shu guruhga admin qilib qo'shing.",
+  "Ilovaga qayting — guruh ro'yxatda chiqadi. Nom yozib, markazni oching.",
+  "O'qituvchilarni xodimlar guruhiga taklif qiling — ular o'z sinf guruhlarini markazga ulaydi.",
 ]
 
-function CreateCenter({ candidates, onCreated }: { candidates: GroupOption[]; onCreated: (c: CenterBrief) => void }) {
+function CreateCenter({
+  candidates,
+  ineligible,
+  onRefresh,
+  onCreated,
+}: {
+  candidates: GroupOption[]
+  ineligible: (GroupOption & { reason: string })[]
+  onRefresh: () => void
+  onCreated: (c: CenterBrief) => void
+}) {
+  const bot = useTests((s) => s.botUsername)
   const [name, setName] = useState("")
   const [groupId, setGroupId] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -125,7 +149,18 @@ function CreateCenter({ candidates, onCreated }: { candidates: GroupOption[]; on
             <PickRow key={g.id} on={groupId === g.id} onClick={() => setGroupId(g.id)} title={g.name} />
           ))
         )}
+        {ineligible.map((g) => (
+          <Row key={g.id} className="opacity-60" title={g.name} subtitle={g.reason} />
+        ))}
       </Section>
+      <div className="grid grid-cols-[1fr_auto] gap-2">
+        <Button variant="secondary" onClick={() => openTgLink(addBotToGroupLink(bot))}>
+          <Plus size={18} /> Botni guruhga qo'shish
+        </Button>
+        <Button variant="secondary" aria-label="Yangilash" onClick={onRefresh}>
+          <RefreshCw size={18} />
+        </Button>
+      </div>
 
       <Button
         size="lg"
@@ -173,7 +208,7 @@ function PickRow({ on, title, subtitle, onClick }: { on: boolean; title: string;
 
 /* ================= /teacher/center/:id ================= */
 
-type Tab = "groups" | "students" | "schedule" | "staff"
+type Tab = "overview" | "groups" | "students" | "schedule" | "staff"
 
 export function CenterDetail() {
   const { id = "" } = useParams()
@@ -181,7 +216,7 @@ export function CenterDetail() {
   const [view, setView] = useState<CenterView | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [params] = useSearchParams()
-  const [tab, setTab] = useState<Tab>(params.get("tab") === "schedule" ? "schedule" : "groups")
+  const [tab, setTab] = useState<Tab | null>((params.get("tab") as Tab) || null)
 
   const load = useCallback(() => {
     api.getCenter(id).then(setView).catch((e) => setError(e?.message || "Xatolik"))
@@ -209,11 +244,13 @@ export function CenterDetail() {
   const manager = view.role === "owner" || view.role === "admin"
   const studentCount = view.students?.length ?? view.groups.reduce((s, g) => s + g.students, 0)
   const tabs: { value: Tab; label: string }[] = [
+    ...(manager ? [{ value: "overview" as Tab, label: "Umumiy" }] : []),
     { value: "groups", label: "Guruhlar" },
     ...(manager ? [{ value: "students" as Tab, label: "O'quvchilar" }] : []),
     { value: "schedule", label: "Jadval" },
     { value: "staff", label: "Xodimlar" },
   ]
+  const cur: Tab = tab && tabs.some((t) => t.value === tab) ? tab : tabs[0].value
 
   return (
     <Screen back="/teacher" title={view.center.name} subtitle={`O'quv markaz · siz: ${ROLE_LABEL[view.role].toLowerCase()}`}>
@@ -225,11 +262,12 @@ export function CenterDetail() {
         ]}
       />
       {manager && <PlanRow view={view} onClick={() => navigate(`/teacher/center/${view.center.id}/billing`)} />}
-      <Tabs value={tab} onChange={setTab} items={tabs} />
-      {tab === "groups" && <GroupsTab view={view} onChanged={load} />}
-      {tab === "students" && manager && <StudentsTab view={view} />}
-      {tab === "schedule" && <ScheduleTab centerId={view.center.id} />}
-      {tab === "staff" && <StaffTab view={view} onChanged={load} />}
+      <Tabs value={cur} onChange={setTab} items={tabs} />
+      {cur === "overview" && <OverviewTab view={view} />}
+      {cur === "groups" && <GroupsTab view={view} onChanged={load} />}
+      {cur === "students" && manager && <StudentsTab view={view} />}
+      {cur === "schedule" && <ScheduleTab centerId={view.center.id} />}
+      {cur === "staff" && <StaffTab view={view} onChanged={load} />}
     </Screen>
   )
 }
@@ -273,6 +311,7 @@ function GroupsTab({ view, onChanged }: { view: CenterView; onChanged: () => voi
   const myGroups = useTests((s) => s.groups)
   const [linkOpen, setLinkOpen] = useState(false)
   const [menu, setMenu] = useState<CenterGroupView | null>(null)
+  const [teacherFor, setTeacherFor] = useState<CenterGroupView | null>(null)
   const manager = view.role === "owner" || view.role === "admin"
 
   const unlink = async (g: CenterGroupView) => {
@@ -334,6 +373,12 @@ function GroupsTab({ view, onChanged }: { view: CenterView; onChanged: () => voi
             onSelect: () => menu && navigate(`/teacher/groups/${menu.group.id}`),
           },
           {
+            label: "O'qituvchini almashtirish",
+            icon: <UserCog size={18} />,
+            hidden: !manager,
+            onSelect: () => setTeacherFor(menu),
+          },
+          {
             label: "Markazdan ajratish",
             icon: <Unlink size={18} />,
             danger: true,
@@ -342,7 +387,64 @@ function GroupsTab({ view, onChanged }: { view: CenterView; onChanged: () => voi
           },
         ]}
       />
+      <TeacherSheet view={view} group={teacherFor} onClose={() => setTeacherFor(null)} onChanged={onChanged} />
     </div>
+  )
+}
+
+function TeacherSheet({
+  view,
+  group,
+  onClose,
+  onChanged,
+}: {
+  view: CenterView
+  group: CenterGroupView | null
+  onClose: () => void
+  onChanged: () => void
+}) {
+  const [pick, setPick] = useState("")
+  const [busy, setBusy] = useState(false)
+  useEffect(() => setPick(group?.teacherId ?? ""), [group])
+  const save = async () => {
+    if (!group) return
+    setBusy(true)
+    try {
+      await api.setGroupTeacher(view.center.id, group.group.id, pick)
+      haptic.success()
+      toast.success("O'qituvchi almashtirildi", group.group.name)
+      onChanged()
+      onClose()
+    } catch (e) {
+      toast.error("Saqlab bo'lmadi", (e as Error)?.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <Sheet
+      open={!!group}
+      onClose={() => !busy && onClose()}
+      title="Guruh o'qituvchisi"
+      description={`«${group?.group.name ?? ""}» guruhi qaysi xodimga biriktirilsin?`}
+      footer={
+        <Button size="lg" disabled={!pick || pick === group?.teacherId} loading={busy} onClick={save}>
+          Saqlash
+        </Button>
+      }
+    >
+      <Section>
+        {view.staff.map((st) => (
+          <PickRow
+            key={st.student.id}
+            on={pick === st.student.id}
+            onClick={() => setPick(st.student.id)}
+            title={st.student.name}
+            subtitle={[ROLE_LABEL[st.role], st.subject].filter(Boolean).join(" · ")}
+          />
+        ))}
+      </Section>
+    </Sheet>
   )
 }
 
@@ -359,6 +461,7 @@ function LinkSheet({
   options: GroupOption[]
   onLinked: () => void
 }) {
+  const bot = useTests((s) => s.botUsername)
   const [pick, setPick] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   return (
@@ -396,9 +499,14 @@ function LinkSheet({
       }
     >
       {options.length === 0 ? (
-        <p className="pb-4 text-sm text-hint">
-          Ulash uchun guruh yo'q. Botni sinf guruhingizga qo'shing va admin qiling — guruh shu yerda paydo bo'ladi.
-        </p>
+        <div className="space-y-3 pb-4">
+          <p className="text-sm text-hint">
+            Ulash uchun guruh yo'q. Botni sinf guruhingizga admin qilib qo'shing — guruh shu yerda paydo bo'ladi.
+          </p>
+          <Button variant="secondary" onClick={() => openTgLink(addBotToGroupLink(bot))}>
+            <Plus size={18} /> Botni guruhga qo'shish
+          </Button>
+        </div>
       ) : (
         <div className="-mx-4 overflow-hidden">
           {options.map((g) => (

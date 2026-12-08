@@ -12,6 +12,8 @@ export interface Group {
   subject: string
   students: number
   tgChatId?: number
+  /** /test_ishlaylik chegarasi: 0 — avtomatik, 1..100 — foiz, -1 — faqat admin */
+  askPct?: number
 }
 
 export interface Test {
@@ -468,6 +470,34 @@ export interface CenterView {
   subjects: string[]
   /** markaz tarifi (hech olinmagan bo'lsa — yo'q) */
   plan?: CenterPlanBrief
+}
+
+export interface TeacherStat {
+  student: Student
+  role: CenterRole
+  subject?: string
+  groups: number
+  students: number
+  /** oxirgi 30 kunda yakunlangan testlar */
+  tests30: number
+  avg?: number
+  /** oxirgi 30 kundagi testlarda qatnashish, % */
+  participation?: number
+}
+
+export interface RiskStudent {
+  student: Student
+  groups: string[]
+  avg?: number
+  missed: number
+  reason: string
+}
+
+export interface CenterOverview {
+  teachers: TeacherStat[]
+  risk: RiskStudent[]
+  active: number
+  week: { tests: number; avg?: number; prevAvg?: number; results: number }
 }
 
 export interface CenterPlanBrief {

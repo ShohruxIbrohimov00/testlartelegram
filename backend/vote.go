@@ -47,6 +47,24 @@ func askThreshold(n int) int {
 	}
 }
 
+// groupAskNeed: guruh sozlamasini hisobga olgan chegara. 0 — o'quvchilar so'rovi o'chirilgan.
+func groupAskNeed(pct, n int) int {
+	switch {
+	case pct < 0:
+		return 0
+	case pct == 0:
+		return askThreshold(n)
+	}
+	if pct > 100 {
+		pct = 100
+	}
+	need := (n*pct + 99) / 100
+	if need < 1 {
+		need = 1
+	}
+	return need
+}
+
 type groupAsks struct {
 	who    map[string]int64 // studentID -> so'ragan vaqt (ms)
 	voting bool
@@ -145,6 +163,9 @@ func (s *Server) askTest(g Group, id Identity, name string) string {
 	if role == MemberNone {
 		return ""
 	}
+	if g.AskPct < 0 && role != MemberAdmin {
+		return reply("🔒 Bu guruhda musobaqani faqat admin boshlaydi.")
+	}
 	if t, ok := s.activeLiveIn(g.ID); ok {
 		text := fmt.Sprintf("⚡ Hozir \"%s\" musobaqasi ketyapti — qo'shiling!", t.Title)
 		s.say(g, "ask_reply", text, "⚡ Musobaqaga kirish", s.bot.testLink(t.ID))
@@ -160,7 +181,7 @@ func (s *Server) askTest(g Group, id Identity, name string) string {
 	if noSub {
 		return reply("💳 Guruh obunasi tugagan — musobaqa boshlab bo'lmaydi.\nGuruh admini obunani uzaytirsa, /test_ishlaylik yana ishlaydi.")
 	}
-	need := askThreshold(s.members.StudentCount(g))
+	need := groupAskNeed(g.AskPct, s.members.StudentCount(g))
 
 	b := s.asks
 	b.mu.Lock()

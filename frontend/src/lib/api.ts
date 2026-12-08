@@ -4,6 +4,7 @@ import type {
     Bootstrap,
     BillingView,
     CenterBrief,
+    CenterOverview,
     CenterStudentDetail,
     CenterView,
     CenterBillingView,
@@ -139,6 +140,7 @@ import type {
     avgBest: number
   }
   export const getGroupDetail = (id: string) => get<GroupDetail>(`/groups/${id}`)
+  export const setGroupSettings = (id: string, body: { askPct: number }) => post<Group>(`/groups/${id}/settings`, body)
   export const setGroupSubjectApi = (id: string, subject: string) => post<Group>(`/groups/${id}/subject`, { subject })
   
   // ===== Students =====
@@ -369,7 +371,13 @@ import type {
   export const demoPay = (orderId: string) => post<BillingView>(`/billing/orders/${orderId}/demo-pay`)
 
   // ===== O'quv markaz =====
-  export const getCenters = () => get<{ centers: CenterBrief[]; staffCandidates: GroupOption[] }>("/centers")
+  export const getCenters = () =>
+    get<{ centers: CenterBrief[]; staffCandidates: GroupOption[]; ineligible?: (GroupOption & { reason: string })[] }>("/centers")
+  export const getCenterOverview = (id: string) => get<CenterOverview>(`/centers/${id}/overview`)
+  export const setGroupTeacher = (id: string, gid: string, teacherId: string) =>
+    post<{ ok: boolean }>(`/centers/${id}/groups/${gid}/teacher`, { teacherId })
+  export const announceCenter = (id: string, body: { text: string; groupIds: string[]; parents: boolean; staff: boolean }) =>
+    post<{ groups: number; parents: number }>(`/centers/${id}/announce`, body)
   export const createCenter = (groupId: string, name: string) => post<CenterBrief>("/centers", { groupId, name })
   export const getCenter = (id: string) => get<CenterView>(`/centers/${id}`)
   export const linkCenterGroup = (id: string, groupId: string) => post<{ ok: boolean }>(`/centers/${id}/groups`, { groupId })

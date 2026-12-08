@@ -224,14 +224,23 @@ func (s *Server) handleListCenters(w http.ResponseWriter, r *http.Request) {
 	}
 	admin, _ := s.myGroups(me)
 	cands := []StaffCandidate{}
+	// Ineligible: admin bo'lgan, lekin xodimlar guruhi bo'la olmaydigan guruhlar — sababi bilan
+	type ineligible struct {
+		ID     string `json:"id"`
+		Name   string `json:"name"`
+		Reason string `json:"reason"`
+	}
+	bad := []ineligible{}
 	s.store.mu.RLock()
 	for _, g := range admin {
-		if s.staffCandidateLocked(g.ID) == "" {
+		if why := s.staffCandidateLocked(g.ID); why == "" {
 			cands = append(cands, StaffCandidate{ID: g.ID, Name: g.Name})
+		} else {
+			bad = append(bad, ineligible{g.ID, g.Name, why})
 		}
 	}
 	s.store.mu.RUnlock()
-	writeJSON(w, http.StatusOK, map[string]any{"centers": out, "staffCandidates": cands})
+	writeJSON(w, http.StatusOK, map[string]any{"centers": out, "staffCandidates": cands, "ineligible": bad})
 }
 
 // staffCandidateLocked: guruhni xodimlar guruhi qilish mumkinmi (bo'sh — mumkin)

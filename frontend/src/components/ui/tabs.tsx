@@ -23,8 +23,17 @@ export function Tabs<T extends string>({
   className?: string
 }) {
   const id = useId()
+  // 5+ tab telefonga sig'maydi — nomlar qirqilmasin, gorizontal suriladi
+  const scroll = items.length > 4
   return (
-    <div role="tablist" className={cn("flex rounded-2xl bg-line p-1", className)}>
+    <div
+      role="tablist"
+      className={cn(
+        "flex rounded-2xl bg-line p-1",
+        scroll && "overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+        className,
+      )}
+    >
       {items.map((it) => {
         const on = value === it.value
         return (
@@ -33,12 +42,14 @@ export function Tabs<T extends string>({
             type="button"
             role="tab"
             aria-selected={on}
-            onClick={() => {
+            onClick={(e) => {
               if (!on) haptic.select()
               onChange(it.value)
+              if (scroll) e.currentTarget.scrollIntoView({ inline: "nearest", block: "nearest", behavior: "smooth" })
             }}
             className={cn(
-              "relative flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-sm font-semibold transition-colors",
+              "relative flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-sm font-semibold transition-colors",
+              scroll ? "shrink-0 grow px-3.5" : "min-w-0 flex-1",
               on ? "text-ink" : "text-hint",
             )}
           >

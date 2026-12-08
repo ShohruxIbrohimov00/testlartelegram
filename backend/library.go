@@ -78,6 +78,40 @@ func (s *Server) handleSetGroupSubject(w http.ResponseWriter, r *http.Request) {
 	writeErr(w, http.StatusNotFound, "Guruh topilmadi")
 }
 
+// POST /api/groups/{id}/settings {askPct} — guruh sozlamalari (faqat admin).
+// askPct: 0 — avtomatik, 1..100 — foiz, -1 — o'quvchilar so'rovi o'chirilgan.
+func (s *Server) handleGroupSettings(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	gs := s.groupsByID([]string{id})
+	if len(gs) == 0 {
+		writeErr(w, http.StatusNotFound, "Guruh topilmadi")
+		return
+	}
+	if s.members.Status(gs[0], identityFrom(r)) != MemberAdmin {
+		writeErr(w, http.StatusForbidden, "Guruh sozlamalarini faqat guruh adminlari o'zgartiradi")
+		return
+	}
+	var req struct {
+		AskPct *int `json:"askPct"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.AskPct == nil || *req.AskPct < -1 || *req.AskPct > 100 {
+		writeErr(w, http.StatusBadRequest, "Foiz 1–100 oralig'ida bo'lishi kerak")
+		return
+	}
+	s.store.mu.Lock()
+	defer s.store.mu.Unlock()
+	for i := range s.store.Data.Groups {
+		g := &s.store.Data.Groups[i]
+		if g.ID == id {
+			g.AskPct = *req.AskPct
+			_ = s.store.save()
+			writeJSON(w, http.StatusOK, *g)
+			return
+		}
+	}
+	writeErr(w, http.StatusNotFound, "Guruh topilmadi")
+}
+
 // practiceOpen: test kutubxonada va hozir mashq qilish mumkin.
 // Rasmiy o'tkazilayotgan (faol/rejadagi) test mashqqa ochilmaydi — javoblar oldindan tarqalmasin.
 func practiceOpen(t Test) bool {

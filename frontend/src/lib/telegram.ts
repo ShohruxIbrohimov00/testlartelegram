@@ -17,6 +17,7 @@ interface TgWebApp {
   setBackgroundColor?: (c: string) => void
   disableVerticalSwipes?: () => void
   openLink?: (url: string) => void
+  openTelegramLink?: (url: string) => void
   onEvent?: (e: string, cb: () => void) => void
   BackButton?: {
     show: () => void
@@ -145,4 +146,17 @@ export function openLink(url: string) {
   const wa = window.Telegram?.WebApp
   if (wa?.openLink && wa.initData) wa.openLink(url)
   else window.open(url, "_blank", "noopener")
+}
+
+/** t.me havolasi: Telegram ichida — shu ilovada, demo'da — yangi oynada */
+export function openTgLink(url: string) {
+  const wa = window.Telegram?.WebApp
+  if (wa?.openTelegramLink && wa.initData) wa.openTelegramLink(url)
+  else window.open(url, "_blank", "noopener")
+}
+
+/** Botni guruhga admin qilib qo'shish havolasi (kerakli huquqlar bilan) */
+export function addBotToGroupLink(botUsername: string) {
+  const u = botUsername.replace(/^@/, "")
+  return `https://t.me/${u}?startgroup=testai&admin=change_info+delete_messages+restrict_members+invite_users+pin_messages+manage_topics`
 }

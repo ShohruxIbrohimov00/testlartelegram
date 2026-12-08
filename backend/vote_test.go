@@ -19,6 +19,17 @@ func TestAskThreshold(t *testing.T) {
 	}
 }
 
+func TestGroupAskNeed(t *testing.T) {
+	cases := []struct{ pct, n, want int }{
+		{0, 20, 8}, {-1, 20, 0}, {10, 20, 2}, {15, 20, 3}, {100, 20, 20}, {50, 0, 1}, {1, 5, 1}, {150, 4, 4},
+	}
+	for _, c := range cases {
+		if got := groupAskNeed(c.pct, c.n); got != c.want {
+			t.Errorf("pct=%d N=%d: kutilgan %d, chiqdi %d", c.pct, c.n, c.want, got)
+		}
+	}
+}
+
 func TestIsCommandAndWinner(t *testing.T) {
 	for text, want := range map[string]bool{
 		"/test_ishlaylik": true, "/test_ishlaylik@TestBot": true, "/Test_Ishlaylik iltimos": true,

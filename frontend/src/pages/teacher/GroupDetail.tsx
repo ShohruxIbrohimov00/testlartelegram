@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
-import { BookOpen, SearchX, Users } from "lucide-react"
+import { BookOpen, SearchX, Swords, Users } from "lucide-react"
+import { AskSettingsSheet, askLabel } from "@/components/AskSettings"
 import { Avatar } from "@/components/Avatar"
 import { Screen } from "@/components/Screen"
 import { GroupLibrary } from "@/components/GroupLibrary"
@@ -23,6 +24,7 @@ export function GroupDetail() {
   const [detail, setDetail] = useState<api.GroupDetail | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [subjectOpen, setSubjectOpen] = useState(false)
+  const [askOpen, setAskOpen] = useState(false)
   // Fan o'zgarsa — store yangilanadi, sahifani qayta yuklash shart emas
   const storeSubject = useTests((s) => s.groups.find((g) => g.id === id)?.subject)
 
@@ -72,6 +74,16 @@ export function GroupDetail() {
           { label: "Testlar", value: gTests.length },
         ]}
       />
+
+      <Section>
+        <Row
+          onClick={() => setAskOpen(true)}
+          leading={<Swords size={20} className="text-pen" />}
+          title="/test_ishlaylik chegarasi"
+          subtitle={askLabel(group.askPct ?? 0, group.students || members.length)}
+          chevron
+        />
+      </Section>
 
       <Tabs
         value={tab}
@@ -130,6 +142,15 @@ export function GroupDetail() {
           ))}
         </Section>
       )}
+
+      <AskSettingsSheet
+        groupId={group.id}
+        students={group.students || members.length}
+        value={group.askPct ?? 0}
+        open={askOpen}
+        onClose={() => setAskOpen(false)}
+        onSaved={(askPct) => setDetail({ ...detail, group: { ...group, askPct } })}
+      />
 
       <SubjectSheet
         group={{ ...group, subject }}

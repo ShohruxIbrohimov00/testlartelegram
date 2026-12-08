@@ -39,6 +39,9 @@ type Group struct {
 	TrialUsed bool `json:"trialUsed,omitempty"`
 	// O'quv markaz xodimlari guruhi (sinf guruhi emas: test chiqarilmaydi) — center.go
 	Staff bool `json:"staff,omitempty"`
+	// /test_ishlaylik chegarasi: 0 — avtomatik (askThreshold jadvali), 1..100 — o'quvchilarning
+	// shu foizi so'rasa ovoz berish boshlanadi, -1 — o'quvchilar so'rovi o'chirilgan (faqat admin)
+	AskPct int `json:"askPct,omitempty"`
 }
 
 type Test struct {

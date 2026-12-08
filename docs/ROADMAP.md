@@ -220,6 +220,19 @@ Hali o'lchanmagan: 10 000 kishilik **jonli musobaqa** (SSE, har 250 ms'da hammag
 - Shaxsiy xabarlar `TgLogs`ga yozilmaydi.
 - API: `POST /api/students/{id}/parent-invite {rotate}`, `GET /api/students/{id}/parents`, `DELETE /api/students/{id}/parents/{tg}`. Kod: `parent.go`, testlar `parent_test.go`. Frontend: `components/ParentsSection.tsx`.
 
+**Katta yangilanish rejasi (2026-12-08, foydalanuvchi tasdiqlagan tartib):**
+1. ✅ Markaz egasi imkoniyatlari + `/test_ishlaylik` chegarasini o'qituvchi tanlaydi.
+2. Gamifikatsiya: ketma-ket kunlar, ko'p nishonlar, guruhlar o'rtasida musobaqa.
+3. Markaz CRM: davomat, o'quvchidan oylik to'lov (qo'lda kiritiladi), qarzdorlik, o'quvchi va ota-onaga eslatma.
+4. Imtihon formatlari (asliga o'xshash interfeys): DTM, Milliy sertifikat (Rasch), IELTS, CEFR Multilevel.
+5. O'sish mexanizmlari: referal, ulashiladigan natijalar va h.k.
+
+**1-qadam (bajarildi).**
+- `Group.AskPct`: 0 — avtomatik jadval, 1..100 — foiz, -1 — faqat admin boshlaydi (`groupAskNeed`, `vote.go`). `POST /api/groups/{id}/settings {askPct}` (faqat admin). Frontend: `GroupDetail` → "/test_ishlaylik chegarasi" (`components/AskSettings.tsx`).
+- Markaz ochish: ilovada "Botni guruhga qo'shish" (`addBotToGroupLink` — `startgroup` + admin huquqlari), "Yangilash", ilovaga qaytganda ro'yxat yangilanadi; xodimlar guruhi bo'la olmaydigan guruhlar sababi bilan (`GET /api/centers` → `ineligible`). Sabab: odatda yagona guruhda testlar bo'ladi — markaz uchun alohida testsiz guruh kerak.
+- `center_admin.go`: `GET /api/centers/{id}/overview` (ega/admin) — haftalik dinamika, ochiq testlar, o'qituvchilar (guruh, o'quvchi, 30 kunlik test, o'rtacha, qatnashish %), "E'tibor talab qiladi" (oxirgi 3 testdan 2 tasini topshirmagan yoki o'rtacha < 50%); `POST /api/centers/{id}/groups/{gid}/teacher` — guruh o'qituvchisini almashtirish; `POST /api/centers/{id}/announce {text, groupIds, parents, staff}` — e'lon guruhlarga, ota-onalarga (PrioBulk), xodimlar guruhiga. Testlar: `center_admin_test.go`.
+- Frontend: markazda "Umumiy" tab (ega/admin uchun birinchi) — `components/center/Overview.tsx` (`OverviewTab`, `AnnounceSheet`); guruh menyusida "O'qituvchini almashtirish". `Tabs` 5+ bo'lsa suriladi.
+
 **Keyingi ish:**
 1. 5-etap asosiy rejasi bajarildi. Qolgan ixtiyoriy ishlar: kanallarni markazga ulash (qo'shish/chiqarish), o'quvchiga ilovada dars jadvali, superguruh mavzulari (topics) — har fan uchun.
 2. Ixtiyoriy: 10 000 kishilik jonli musobaqa yuklama testi.
