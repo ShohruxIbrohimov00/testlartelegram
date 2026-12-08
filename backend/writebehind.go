@@ -180,6 +180,10 @@ func (s *Store) docLocked(kind, id string) (int64, any) {
 		if v, ok := d.Refs[id]; ok {
 			return 0, v.clone()
 		}
+	case "challenge":
+		if v, ok := d.Challenges[id]; ok {
+			return 0, v.clone()
+		}
 	case "calib":
 		if v, ok := d.Calib[id]; ok {
 			c := *v

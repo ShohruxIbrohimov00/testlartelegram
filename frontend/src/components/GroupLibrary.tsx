@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { BookOpen, Layers, Plus, Trash2 } from "lucide-react"
+import { BookOpen, Layers, Plus, Swords, Trash2 } from "lucide-react"
 import { ActionSheet } from "@/components/ui/action-sheet"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -7,6 +7,7 @@ import { Row, Section } from "@/components/ui/card"
 import { EmptyState } from "@/components/ui/feedback"
 import { Sheet } from "@/components/ui/modal"
 import { toast } from "@/components/ui/toast"
+import * as api from "@/lib/api"
 import type { LibraryItem } from "@/lib/api"
 import { libraryOnly, libraryOpen } from "@/lib/library"
 import type { Test } from "@/lib/types"
@@ -38,6 +39,23 @@ export function GroupLibrary({
     try {
       await setLibrary(t.id, on)
       toast.success(on ? "Kutubxonaga qo'shildi" : "Kutubxonadan olindi")
+      onChanged()
+    } catch (e: any) {
+      toast.error("Bo'lmadi", e?.message)
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const toggleShare = async (t: Test, on: boolean) => {
+    setBusy(t.id)
+    try {
+      const u = await api.setShareable(t.id, on)
+      useTests.setState((s) => ({ tests: s.tests.map((x) => (x.id === u.id ? { ...x, shareable: u.shareable } : x)) }))
+      toast.success(
+        on ? "Chaqiruvga ochildi" : "Chaqiruv yopildi",
+        on ? "O'quvchilar mashqdan keyin do'stlarini chaqira oladi — guruhdan tashqaridagilar ham" : undefined,
+      )
       onChanged()
     } catch (e: any) {
       toast.error("Bo'lmadi", e?.message)
@@ -80,7 +98,9 @@ export function GroupLibrary({
                 }
                 title={t.title}
                 subtitle={
-                  !open
+                  t.shareable && open
+                    ? `⚔️ Chaqiruvga ochiq${students > 0 ? ` · ${students} o'quvchi` : ""}`
+                    : !open
                     ? "Test yopilgach mashqqa ochiladi"
                     : students > 0
                       ? `${students} o'quvchi · ${attempts} marta`
@@ -108,6 +128,15 @@ export function GroupLibrary({
         actions={
           menu
             ? [
+                ...(menu.mode === "questions"
+                  ? [
+                      {
+                        label: menu.shareable ? "Chaqiruvni yopish" : "Do'stlarga chaqiruvga ochish",
+                        icon: <Swords size={18} />,
+                        onSelect: () => toggleShare(menu, !menu.shareable),
+                      },
+                    ]
+                  : []),
                 {
                   label: "Kutubxonadan olish",
                   icon: <Trash2 size={18} />,

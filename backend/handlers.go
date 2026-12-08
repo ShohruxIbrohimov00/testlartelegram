@@ -1384,6 +1384,7 @@ func (s *Server) handleDemoReset(w http.ResponseWriter, r *http.Request) {
 	s.store.Data.Calib = map[string]*ExamCalib{}
 	s.store.demoExamsLocked()
 	s.store.Data.Refs = map[string]*RefAccount{}
+	s.store.Data.Challenges = map[string]*Challenge{}
 	s.store.demoGrowthLocked()
 	_ = s.store.save()
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})

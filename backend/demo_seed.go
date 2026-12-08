@@ -133,7 +133,7 @@ func (s *Store) seedInitialData() {
 			// Faqat kutubxona uchun: rasmiy o'tkazilmagan, o'quvchilar istalgan vaqtda mashq qiladi
 			ID: "16", Title: "Arifmetika: kundalik mashq", Subject: "Matematika",
 			GroupIDs: []string{"g1"}, Questions: 10, DurationMin: 15, Status: StatusDraft, Total: 38,
-			Mode: ModeQuestions, Library: true,
+			Mode: ModeQuestions, Library: true, Shareable: true,
 		},
 		{
 			ID: "15", Title: "Ingliz tili: 12 ta so'z", Subject: "Ingliz tili",

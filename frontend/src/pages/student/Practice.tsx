@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { celebrate } from "@/components/game/Celebrate"
 import { useNavigate, useParams } from "react-router-dom"
-import { BookOpen, Lock, RotateCcw, SearchX, Trophy } from "lucide-react"
+import { BookOpen, Lock, RotateCcw, SearchX, Send, Swords, Trophy } from "lucide-react"
 import { ReviewCard } from "@/components/question/QuestionView"
 import { ScoreRing } from "@/components/ScoreRing"
 import { StateScreen } from "@/components/StateScreen"
@@ -12,6 +12,8 @@ import { Spinner } from "@/components/ui/spinner"
 import * as api from "@/lib/api"
 import { fmtClock } from "@/lib/exam"
 import { toSafe } from "@/lib/questions"
+import { haptic, shareToChat } from "@/lib/telegram"
+import { toast } from "@/components/ui/toast"
 import { useTests } from "@/store/tests"
 import { Runner } from "./TestPage"
 
@@ -77,6 +79,8 @@ export function PracticePage() {
   if (result)
     return (
       <PracticeResult
+        testId={id}
+        shareable={!!resp.test.shareable && !mine}
         title={resp.test.title}
         result={result}
         home={home}
@@ -108,11 +112,15 @@ export function PracticePage() {
 }
 
 function PracticeResult({
+  testId,
+  shareable,
   title,
   result,
   home,
   onRetry,
 }: {
+  testId: string
+  shareable: boolean
   title: string
   result: api.PracticeResult
   home: string
@@ -151,6 +159,8 @@ function PracticeResult({
           <p className="mt-3 text-[13px] text-hint">Mashq reytingga ta'sir qilmaydi.</p>
         </section>
 
+        {shareable && <ChallengeButton testId={testId} title={title} />}
+
         <section className="space-y-3">
           <h2 className="px-1 text-[13px] font-semibold text-hint">Javoblar tahlili</h2>
           {result.bank.map((q, i) => (
@@ -170,5 +180,40 @@ function PracticeResult({
         </div>
       </div>
     </div>
+  )
+}
+
+/** Do'stni chaqirish: guruhdan tashqaridagi do'st ham shu testni ishlaydi va natijalar bellashadi */
+function ChallengeButton({ testId, title }: { testId: string; title: string }) {
+  const [busy, setBusy] = useState(false)
+  const go = async () => {
+    setBusy(true)
+    try {
+      const c = await api.createChallenge(testId)
+      haptic.success()
+      if (c.link) shareToChat(c.link, `Men «${title}»da ${c.pct}% oldim! Meni yenga olasanmi? ⚔️`)
+      else toast.success("Chaqiruv tayyor", `Kod: ${c.code}`)
+    } catch (e: any) {
+      toast.error("Chaqiruv yaratilmadi", e?.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <button
+      type="button"
+      onClick={go}
+      disabled={busy}
+      className="flex w-full items-center gap-3 rounded-card bg-gradient-to-r from-rose-500 to-orange-500 p-4 text-left text-white shadow-card transition-transform active:scale-[0.985] disabled:opacity-70"
+    >
+      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/20">
+        {busy ? <Spinner size={20} /> : <Swords size={22} />}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[16px] font-bold leading-tight">Do'stni chaqirish</span>
+        <span className="block text-[13px] opacity-90">Guruhda bo'lmasa ham ishlay oladi — kim kuchli?</span>
+      </span>
+      <Send size={18} className="shrink-0 opacity-90" />
+    </button>
   )
 }

@@ -1,4 +1,5 @@
 import type {
+  ChallengeView,
   ClaimResult,
   ReferralView,
     Answer,
@@ -399,6 +400,17 @@ import type {
     const url = (data as { url: string }).url
     return url.startsWith("http") ? url : `${window.location.origin}${url}`
   }
+
+  // ===== Chaqiruv =====
+  export const setShareable = (id: string, on: boolean) => post<Test>(`/tests/${id}/shareable`, { on })
+  export const createChallenge = (testId: string) =>
+    post<{ code: string; link: string; pct: number; title: string }>(`/tests/${testId}/challenge`, {})
+  export const getChallenge = (code: string) => get<ChallengeView>(`/challenges/${encodeURIComponent(code)}`)
+  export interface ChallengeResult extends PracticeResult {
+    challenge: ChallengeView
+  }
+  export const submitChallenge = (code: string, answers: Answers, seconds: number) =>
+    post<ChallengeResult>(`/challenges/${encodeURIComponent(code)}`, { answers, seconds })
 
   // ===== Obuna =====
   export const getBilling = () => get<BillingView>("/billing")

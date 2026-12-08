@@ -63,10 +63,12 @@ type PersistedState struct {
 	// Rasch kalibrlash (exam.go): test -> savollar qiyinligi
 	Calib map[string]*ExamCalib `json:"calib,omitempty"`
 	// Taklif (growth.go): foydalanuvchi -> kod, kim taklif qilgan, bonus kunlar, do'st havolalari
-	Refs           map[string]*RefAccount `json:"refs,omitempty"`
-	LeagueDone     string                 `json:"leagueDone,omitempty"`
-	GameBackfilled bool                   `json:"gameBackfilled,omitempty"`
-	TgLogs         []TgLogMessage         `json:"tgLogs"`
+	Refs map[string]*RefAccount `json:"refs,omitempty"`
+	// Chaqiruvlar (challenge.go): kod -> chaqiruv
+	Challenges     map[string]*Challenge `json:"challenges,omitempty"`
+	LeagueDone     string                `json:"leagueDone,omitempty"`
+	GameBackfilled bool                  `json:"gameBackfilled,omitempty"`
+	TgLogs         []TgLogMessage        `json:"tgLogs"`
 }
 
 type Store struct {
@@ -187,6 +189,9 @@ func (s *Store) ensureMaps() {
 	}
 	if d.Refs == nil {
 		d.Refs = map[string]*RefAccount{}
+	}
+	if d.Challenges == nil {
+		d.Challenges = map[string]*Challenge{}
 	}
 	if d.Memberships == nil {
 		// Migratsiya: eski GroupID + ExtraGroups -> Memberships

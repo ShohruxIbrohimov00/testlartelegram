@@ -400,7 +400,7 @@ func (s *Store) seedSamplesLocked(groupID string, now int64) ([]string, error) {
 		if have[set.Title] {
 			continue
 		}
-		t := Test{Title: set.Title, GroupIDs: []string{groupID}, Mode: set.Mode, DurationMin: set.Duration, Status: StatusDraft, Library: true}
+		t := Test{Title: set.Title, GroupIDs: []string{groupID}, Mode: set.Mode, DurationMin: set.Duration, Status: StatusDraft, Library: true, Shareable: true}
 		bank := append([]Question(nil), set.Bank...)
 		if msg := validateNewTest(&t, bank, nil, now); msg != "" {
 			return added, fmt.Errorf("%s: %s", set.Title, msg)

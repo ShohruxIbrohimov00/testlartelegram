@@ -32,6 +32,7 @@ const LiveRoom = lazy(() => import("@/pages/student/LiveRoom").then((m) => ({ de
 const LiveHost = lazy(() => import("@/pages/teacher/LiveHost").then((m) => ({ default: m.LiveHost })))
 const Achievements = lazy(() => import("@/pages/student/Achievements").then((m) => ({ default: m.Achievements })))
 const LeaguePage = lazy(() => import("@/pages/League").then((m) => ({ default: m.LeaguePage })))
+const ChallengePage = lazy(() => import("@/pages/Challenge").then((m) => ({ default: m.ChallengePage })))
 const Invite = lazy(() => import("@/pages/Invite").then((m) => ({ default: m.Invite })))
 const Join = lazy(() => import("@/pages/Join").then((m) => ({ default: m.Join })))
 const PracticePage = lazy(() => import("@/pages/student/Practice").then((m) => ({ default: m.PracticePage })))
@@ -49,6 +50,7 @@ export default function App() {
       <Route path="/test/:id" element={<TestPage />} />
       {/* Guruh kutubxonasidan mashq */}
       <Route path="/practice/:id" element={<PracticePage />} />
+      <Route path="/challenge/:code" element={<ChallengePage />} />
       {/* Jonli musobaqa (o'quvchi) */}
       <Route path="/live/:id" element={<LiveRoom />} />
 

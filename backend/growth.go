@@ -754,6 +754,23 @@ func (st *Store) demoGrowthLocked() {
 		s.Earned = append(s.Earned, RefReward{At: now - int64(5-i*3)*day, XP: friendInviterXP, From: from, Reason: "friend"})
 	}
 	st.touch("ref", "s5")
+	// Chaqiruv: s5 "Arifmetika" mashqini do'stlariga yuborgan
+	if st.Data.Practice["16:s5"] == nil {
+		st.Data.Practice["16:s5"] = &PracticeStat{TestID: "16", StudentID: "s5", Attempts: 2, Best: 80, Last: 80, LastAt: now - day}
+		st.touch("practice", "16:s5")
+	}
+	ch := &Challenge{Code: "demo2026", TestID: "16", By: "s5", ByPct: 80, CreatedAt: now - 3*day}
+	for i, p := range []struct {
+		name     string
+		pct, sec int
+	}{{"Aziz (do'stim)", 90, 410}, {"Sevara", 70, 520}, {"Bekzod", 60, 300}, {"Nodira", 50, 610}} {
+		id := fmt.Sprintf("demo-ch-%d", i+1)
+		st.Data.Students = append(st.Data.Students, Student{ID: id, Name: p.name})
+		ch.Tries = append(ch.Tries, ChallengeTry{StudentID: id, Name: p.name, Pct: p.pct, Seconds: p.sec, Attempts: 1, At: now - int64(i+1)*3600000})
+	}
+	sortTries(ch.Tries)
+	st.Data.Challenges[ch.Code] = ch
+	st.touch("challenge", ch.Code)
 	g := st.gamerLocked("s5")
 	g.C["friends"] = 2
 	g.Badges["friends_1"] = now - 5*day

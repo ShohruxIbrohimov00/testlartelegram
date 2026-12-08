@@ -89,6 +89,8 @@ type Test struct {
 	Format   ExamFormat    `json:"format,omitempty"`
 	Sections []ExamSection `json:"sections,omitempty"`
 	Booklet  []string      `json:"booklet,omitempty"`
+	// Chaqiruvga ochiq (challenge.go): o'quvchilar guruhdan tashqaridagi do'stlariga yubora oladi
+	Shareable bool `json:"shareable,omitempty"`
 }
 
 // CardStat — o'quvchining flesh-kartalardagi o'rganish holati (o'qituvchi tahlili uchun)

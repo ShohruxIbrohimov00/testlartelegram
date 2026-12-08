@@ -72,6 +72,10 @@ func (s *Server) routes() http.Handler {
 	mux.HandleFunc("POST /api/referral/redeem", authed(s.handleReferralRedeem))
 	mux.HandleFunc("POST /api/groups/{id}/friend-link", authed(s.handleFriendLink))
 	mux.HandleFunc("POST /api/share/image", authed(s.handleShareImage))
+	mux.HandleFunc("POST /api/tests/{id}/shareable", authed(s.handleSetShareable))
+	mux.HandleFunc("POST /api/tests/{id}/challenge", authed(s.handleCreateChallenge))
+	mux.HandleFunc("GET /api/challenges/{code}", authed(s.handleGetChallenge))
+	mux.HandleFunc("POST /api/challenges/{code}", authed(s.handleSubmitChallenge))
 	mux.HandleFunc("POST /api/tests/{id}/progress", authed(s.handleExamProgress))
 	mux.HandleFunc("POST /api/tests/{id}/submit", authed(s.handleExamSubmit))
 

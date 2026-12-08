@@ -59,6 +59,8 @@ export interface Test {
   sections?: ExamSection[]
   /** Savollar kitobchasi sahifalari (rasm URL) */
   booklet?: string[]
+  /** Chaqiruvga ochiq: o'quvchilar guruhdan tashqaridagi do'stlariga yubora oladi */
+  shareable?: boolean
 }
 
 /* ===== Imtihon formatlari ===== */
@@ -1000,4 +1002,28 @@ export interface ClaimResult {
   reason?: string
   trialDays: number
   groupLink: string
+}
+
+// ===== Chaqiruv =====
+export interface ChallengeTry {
+  studentId: string
+  name: string
+  pct: number
+  seconds: number
+  attempts: number
+  at: number
+}
+export interface ChallengeView {
+  code: string
+  test: Test
+  byName: string
+  byPct: number
+  mine: boolean
+  open: boolean
+  tries: ChallengeTry[]
+  me?: ChallengeTry
+  myRank?: number
+  safeBank?: SafeQuestion[]
+  serverNow: number
+  link?: string
 }
