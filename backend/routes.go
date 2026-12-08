@@ -64,6 +64,8 @@ func (s *Server) routes() http.Handler {
 	mux.HandleFunc("GET /api/tests/{id}/essays/{sid}", authed(s.handleExamEssays))
 	mux.HandleFunc("POST /api/tests/{id}/exam-grade", authed(s.handleExamGrade))
 	mux.HandleFunc("GET /api/exam/templates", authed(s.handleExamTemplates))
+	mux.HandleFunc("GET /api/catalog", authed(s.handleCatalog))
+	mux.HandleFunc("GET /api/catalog/{id}", authed(s.handleCatalogItem))
 	mux.HandleFunc("POST /api/media", authed(s.handleUploadMedia))
 	mux.HandleFunc("GET /api/media/{name}", s.handleGetMedia)
 	// O'sish (growth.go): taklif, do'stni guruhga chaqirish, natijani ulashish

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { Link, useNavigate } from "react-router-dom"
-import { ClipboardPaste, FileImage, FileText, Layers, PencilRuler, ScanLine, Sparkles, UploadCloud, X } from "lucide-react"
+import { ChevronRight, ClipboardPaste, FileImage, FileText, Layers, Library, PencilRuler, ScanLine, Sparkles, UploadCloud, X } from "lucide-react"
 import { TypePicker } from "@/components/question/QuestionEditor"
 import { emptyQuestion, newId } from "@/lib/questions"
 import type { ExamFormat, Question } from "@/lib/types"
@@ -30,7 +30,7 @@ export function NewTest() {
   const [tab, setTab] = useState<Tab>("manual")
   // Oddiy test yaratilayotganda oldingi imtihon formati qolib ketmasin
   useEffect(() => {
-    if (draft.format) draft.set({ format: null, sections: [], booklet: [], examMinutes: 0 })
+    if (draft.format || draft.origin) draft.set({ format: null, sections: [], booklet: [], examMinutes: 0, origin: null })
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
@@ -44,6 +44,21 @@ export function NewTest() {
           />
         </Field>
       </div>
+
+      <button
+        type="button"
+        onClick={() => navigate("/teacher/catalog")}
+        className="group flex w-full items-center gap-3.5 rounded-card bg-gradient-to-r from-amber-500 to-orange-600 p-4 text-left text-white shadow-card transition-transform active:scale-[0.985]"
+      >
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/20">
+          <Library size={22} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[17px] font-semibold leading-tight">Tayyor testlar</span>
+          <span className="block text-[13px] opacity-90">DTM, sertifikat, IELTS, CEFR va maktab fanlari — bir bosishda</span>
+        </span>
+        <ChevronRight size={20} className="shrink-0 opacity-90 transition-transform group-hover:translate-x-0.5" />
+      </button>
 
       <div className="space-y-2">
         <h2 className="px-1 text-[13px] font-semibold text-hint">Imtihon formatida (asliga o'xshash)</h2>

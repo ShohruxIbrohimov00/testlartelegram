@@ -214,7 +214,7 @@ export function Launch() {
 
   return (
     <Screen
-      back={exam ? `/teacher/exam/${exam}` : "/teacher/edit"}
+      back={draft.origin || (exam ? `/teacher/exam/${exam}` : "/teacher/edit")}
       title="Boshlash"
       subtitle={`${draft.title || "Nomsiz test"} · ${qCount} ta ${isCards ? "karta" : "savol"}`}
       bottom={

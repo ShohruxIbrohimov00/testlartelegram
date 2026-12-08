@@ -1,0 +1,525 @@
+{
+ "id": "cefr-multilevel-1",
+ "category": "cefr",
+ "subject": "Ingliz tili",
+ "level": "B1–C1",
+ "minutes": 120,
+ "format": "cefr",
+ "title": "CEFR Multilevel Mock 1: Reading, Writing, Speaking",
+ "desc": "Multilevel tuzilmasi: Reading 5 qism (35 savol), Writing (xat va insho — o'qituvchi baholaydi), Speaking savollari. Ball 0–75, daraja B1 / B2 / C1. Listening — o'z audiongiz bilan qo'shasiz.",
+ "sections": [
+  {
+   "id": "r1",
+   "title": "Reading Part 1 (gap filling)",
+   "skill": "reading",
+   "count": 6,
+   "minutes": 10,
+   "passage": "Dear Aziza,\n\nThanks for your message! I'm so glad you're coming to visit next month. The best way to get here from the airport is by (1) ____ — it's fast and the station is only five minutes from my flat. Remember to buy a travel (2) ____ at the airport, because it's much cheaper than paying for each journey.\n\nThe weather has been quite cold, so bring a warm (3) ____ and comfortable shoes, as we'll do a lot of walking. On Saturday my sister is having a birthday (4) ____ and she has invited you too. I hope you don't mind — there will be lots of music and food!\n\nOn Sunday we could visit the old city (5) ____ , which has a great collection of paintings. It's closed on Mondays, so Sunday is our only (6) ____ .\n\nSee you soon,\nMalika",
+   "intro": "Questions 1–6. Read the letter and fill each gap with ONE WORD."
+  },
+  {
+   "id": "r2",
+   "title": "Reading Part 2 (matching)",
+   "skill": "reading",
+   "count": 8,
+   "minutes": 12,
+   "passage": "Four people describe how they learn languages.\n\nA — Bekzod: I'm an engineer, so I need English mainly for reading technical documents. I don't have time for classes, so I use an app for fifteen minutes every morning on the bus. My speaking is still weak, but I can understand most texts in my field.\n\nB — Laylo: I studied French at university, but I only became fluent when I spent a year working in Lyon. Living with a French family forced me to speak every day. Now I'm learning Korean, and I miss that kind of immersion — online lessons are useful, but not the same.\n\nC — Timur: I've always loved films and series, and I learned most of my English by watching them with subtitles. At first I used Uzbek subtitles, then English ones, and now I don't need them at all. Grammar was never my strong point, and I still make mistakes when I write.\n\nD — Nodira: For me, a good teacher makes all the difference. I go to evening classes twice a week and do all the homework, even when I'm tired. I also have a speaking partner from Canada; we talk online every Sunday and help each other — she is learning Russian.",
+   "intro": "Questions 7–14. Read the texts A–D and choose the correct person for each question."
+  },
+  {
+   "id": "r3",
+   "title": "Reading Part 3 (headings)",
+   "skill": "reading",
+   "count": 6,
+   "minutes": 10,
+   "passage": "A. Many cities are now trying to reduce the number of cars in their centres. Some have introduced charges for driving into busy areas, while others have closed entire streets to traffic.\n\nB. The results have often been positive. In several European cities, air quality improved noticeably within months, and the number of road accidents fell.\n\nC. Not everyone is happy, however. Shop owners sometimes complain that fewer customers visit when parking becomes difficult, and people who live outside the centre may find their journeys longer.\n\nD. For such schemes to work, good alternatives are essential. Cities that invested in frequent buses, safe cycle lanes and wide pavements saw far more people change their habits.\n\nE. Technology is also changing the picture. Electric scooters and bike-sharing apps make short trips easier, although they have created new problems, such as scooters left on pavements.\n\nF. In the end, experts say, the aim is not to ban cars completely but to give people a real choice about how they travel.",
+   "intro": "Questions 15–20. Choose the correct heading (1–8) for each paragraph. There are two extra headings."
+  },
+  {
+   "id": "r4",
+   "title": "Reading Part 4 (multiple choice, T/F/NG)",
+   "skill": "reading",
+   "count": 9,
+   "minutes": 15,
+   "passage": "The Four-Day Week\n\nIn recent years, a growing number of companies have experimented with a four-day working week, in which employees work around thirty-two hours instead of forty, without any reduction in pay. The largest trial so far took place in the United Kingdom in 2022, when about sixty organisations, ranging from small offices to a fish-and-chip shop, took part for six months.\n\nThe results attracted wide attention. Most participating companies reported that productivity stayed the same or even rose slightly, while employees said they felt less stressed and slept better. The number of staff who left their jobs fell considerably compared with the previous year, which saved companies the cost of recruiting and training new workers. At the end of the trial, the great majority of organisations decided to continue with the shorter week.\n\nSupporters argue that these findings show that long hours are not the same as hard work. When people know they have less time, they waste less of it, for example by cutting unnecessary meetings. A rested workforce, they say, also makes fewer mistakes.\n\nCritics, however, urge caution. The companies that took part chose to do so, which means they were probably the kind of organisations most likely to succeed. It is much harder to see how a hospital, a school or a factory running twenty-four hours a day could simply close for an extra day. In such workplaces, a shorter week would require hiring more staff, which would increase costs. Some economists also point out that six months is a short period, and that the initial enthusiasm of employees might fade over time.\n\nDespite these doubts, interest in the idea continues to grow, and several governments are now considering their own trials.",
+   "intro": "Questions 21–29. Choose the correct answer. For statements, choose TRUE, FALSE or NOT GIVEN."
+  },
+  {
+   "id": "r5",
+   "title": "Reading Part 5 (completion)",
+   "skill": "reading",
+   "count": 6,
+   "minutes": 13,
+   "passage": "The Aral Sea was once the fourth-largest lake in the world, covering about 68,000 square kilometres. From the 1960s, large amounts of water from the Amu Darya and Syr Darya rivers were taken to irrigate cotton fields, and the rivers carried less and less water to the sea. By the 2000s the sea had split into several smaller parts, and much of the former seabed had become a desert, now called the Aralkum.\n\nThe consequences were serious. Fishing, once an important industry in towns such as Muynak, almost disappeared, and ships were left lying in the sand far from the water. Winds carried salt and dust from the dry seabed over large distances, affecting the health of local people and damaging farmland.\n\nIn recent years, efforts have been made to reduce the damage. In the northern part of the sea, a dam was completed in 2005, and water levels there rose significantly, allowing fish to return. In the south, where the sea is unlikely to recover, millions of saxaul trees and other plants are being planted on the former seabed. Their roots help to hold the soil and reduce dust storms.",
+   "intro": "Questions 30–35. Complete the sentences with ONE WORD from the text."
+  },
+  {
+   "id": "w1",
+   "title": "Writing Task 1 (letters)",
+   "skill": "writing",
+   "count": 2,
+   "minutes": 25
+  },
+  {
+   "id": "w2",
+   "title": "Writing Task 2 (essay)",
+   "skill": "writing",
+   "count": 1,
+   "minutes": 35
+  },
+  {
+   "id": "sp",
+   "title": "Speaking",
+   "skill": "speaking",
+   "count": 0,
+   "intro": "**Part 1.1** — Answer the questions (30 seconds each)\n- What do you usually do at the weekend?\n- What kind of music do you like?\n- Tell me about your favourite place in your city.\n\n**Part 1.2** — Compare the two pictures (teacher shows): *a city park* and *a shopping centre*. Where would you prefer to spend your free time? Why?\n\n**Part 2** — Talk for up to 2 minutes (1 minute to prepare)\nDescribe a person who has influenced you. Say who this person is, how you know them, and why they are important to you.\n\n**Part 3** — Argument\n\"Social media does more harm than good.\" Give arguments FOR and AGAINST this statement."
+  }
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "type": "text",
+   "text": "Gap (1): The best way to get here from the airport is by ____ .",
+   "accept": [
+    "train",
+    "metro",
+    "underground"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q2",
+   "type": "text",
+   "text": "Gap (2): Remember to buy a travel ____ at the airport.",
+   "accept": [
+    "card",
+    "pass",
+    "ticket"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q3",
+   "type": "text",
+   "text": "Gap (3): Bring a warm ____ .",
+   "accept": [
+    "coat",
+    "jacket",
+    "jumper",
+    "sweater"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q4",
+   "type": "text",
+   "text": "Gap (4): My sister is having a birthday ____ .",
+   "accept": [
+    "party"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q5",
+   "type": "text",
+   "text": "Gap (5): We could visit the old city ____ , which has a great collection of paintings.",
+   "accept": [
+    "museum",
+    "gallery"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q6",
+   "type": "text",
+   "text": "Gap (6): It's closed on Mondays, so Sunday is our only ____ .",
+   "accept": [
+    "chance",
+    "opportunity"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "text": "Which person learned a language mainly through entertainment?",
+   "options": [
+    "A — Bekzod",
+    "B — Laylo",
+    "C — Timur",
+    "D — Nodira"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "text": "Which person needs a language mostly for their job?",
+   "options": [
+    "A — Bekzod",
+    "B — Laylo",
+    "C — Timur",
+    "D — Nodira"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "text": "Which person improved after living abroad?",
+   "options": [
+    "A — Bekzod",
+    "B — Laylo",
+    "C — Timur",
+    "D — Nodira"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q10",
+   "type": "single",
+   "text": "Which person helps someone else learn a language?",
+   "options": [
+    "A — Bekzod",
+    "B — Laylo",
+    "C — Timur",
+    "D — Nodira"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q11",
+   "type": "single",
+   "text": "Which person admits that their writing is not accurate?",
+   "options": [
+    "A — Bekzod",
+    "B — Laylo",
+    "C — Timur",
+    "D — Nodira"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q12",
+   "type": "single",
+   "text": "Which person studies on the way to work?",
+   "options": [
+    "A — Bekzod",
+    "B — Laylo",
+    "C — Timur",
+    "D — Nodira"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q13",
+   "type": "single",
+   "text": "Which person feels that online learning is not enough?",
+   "options": [
+    "A — Bekzod",
+    "B — Laylo",
+    "C — Timur",
+    "D — Nodira"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q14",
+   "type": "single",
+   "text": "Which person attends regular classes?",
+   "options": [
+    "A — Bekzod",
+    "B — Laylo",
+    "C — Timur",
+    "D — Nodira"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q15",
+   "type": "single",
+   "text": "Choose the best heading for paragraph A.",
+   "options": [
+    "1. Criticism from some groups",
+    "2. The importance of other transport options",
+    "3. Different ways to limit traffic",
+    "4. New tools, new difficulties",
+    "5. Benefits that appeared quickly",
+    "6. Choice rather than prohibition",
+    "7. The history of the motor car",
+    "8. Rising fuel prices"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q16",
+   "type": "single",
+   "text": "Choose the best heading for paragraph B.",
+   "options": [
+    "1. Criticism from some groups",
+    "2. The importance of other transport options",
+    "3. Different ways to limit traffic",
+    "4. New tools, new difficulties",
+    "5. Benefits that appeared quickly",
+    "6. Choice rather than prohibition",
+    "7. The history of the motor car",
+    "8. Rising fuel prices"
+   ],
+   "correct": 4
+  },
+  {
+   "id": "q17",
+   "type": "single",
+   "text": "Choose the best heading for paragraph C.",
+   "options": [
+    "1. Criticism from some groups",
+    "2. The importance of other transport options",
+    "3. Different ways to limit traffic",
+    "4. New tools, new difficulties",
+    "5. Benefits that appeared quickly",
+    "6. Choice rather than prohibition",
+    "7. The history of the motor car",
+    "8. Rising fuel prices"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q18",
+   "type": "single",
+   "text": "Choose the best heading for paragraph D.",
+   "options": [
+    "1. Criticism from some groups",
+    "2. The importance of other transport options",
+    "3. Different ways to limit traffic",
+    "4. New tools, new difficulties",
+    "5. Benefits that appeared quickly",
+    "6. Choice rather than prohibition",
+    "7. The history of the motor car",
+    "8. Rising fuel prices"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q19",
+   "type": "single",
+   "text": "Choose the best heading for paragraph E.",
+   "options": [
+    "1. Criticism from some groups",
+    "2. The importance of other transport options",
+    "3. Different ways to limit traffic",
+    "4. New tools, new difficulties",
+    "5. Benefits that appeared quickly",
+    "6. Choice rather than prohibition",
+    "7. The history of the motor car",
+    "8. Rising fuel prices"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q20",
+   "type": "single",
+   "text": "Choose the best heading for paragraph F.",
+   "options": [
+    "1. Criticism from some groups",
+    "2. The importance of other transport options",
+    "3. Different ways to limit traffic",
+    "4. New tools, new difficulties",
+    "5. Benefits that appeared quickly",
+    "6. Choice rather than prohibition",
+    "7. The history of the motor car",
+    "8. Rising fuel prices"
+   ],
+   "correct": 5
+  },
+  {
+   "id": "q21",
+   "type": "single",
+   "text": "In the UK trial, employees",
+   "options": [
+    "received less money.",
+    "worked fewer hours for the same pay.",
+    "worked forty hours in four days.",
+    "worked only in offices."
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q22",
+   "type": "single",
+   "text": "What happened to the number of staff leaving their jobs?",
+   "options": [
+    "It increased.",
+    "It was not measured.",
+    "It fell considerably.",
+    "It stayed the same."
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q23",
+   "type": "single",
+   "text": "According to supporters, people with less time",
+   "options": [
+    "feel more stressed.",
+    "need more meetings.",
+    "make more mistakes.",
+    "waste less of it."
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q24",
+   "type": "single",
+   "text": "Why do critics say the results may not be reliable?",
+   "options": [
+    "Employees were paid less.",
+    "The companies chose to take part.",
+    "The trial was too large.",
+    "Only hospitals took part."
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q25",
+   "type": "single",
+   "text": "A fish-and-chip shop took part in the trial.",
+   "options": [
+    "TRUE",
+    "FALSE",
+    "NOT GIVEN"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q26",
+   "type": "single",
+   "text": "Productivity fell in most participating companies.",
+   "options": [
+    "TRUE",
+    "FALSE",
+    "NOT GIVEN"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q27",
+   "type": "single",
+   "text": "All organisations returned to a five-day week after the trial.",
+   "options": [
+    "TRUE",
+    "FALSE",
+    "NOT GIVEN"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q28",
+   "type": "single",
+   "text": "The trial was organised by the British government.",
+   "options": [
+    "TRUE",
+    "FALSE",
+    "NOT GIVEN"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q29",
+   "type": "single",
+   "text": "Several governments are considering their own trials.",
+   "options": [
+    "TRUE",
+    "FALSE",
+    "NOT GIVEN"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q30",
+   "type": "text",
+   "text": "Water from the rivers was mainly used to grow ____ .",
+   "accept": [
+    "cotton"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q31",
+   "type": "text",
+   "text": "The dry former seabed is now called the ____ .",
+   "accept": [
+    "aralkum"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q32",
+   "type": "text",
+   "text": "In Muynak, ____ was once an important industry.",
+   "accept": [
+    "fishing"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q33",
+   "type": "text",
+   "text": "Winds carry salt and ____ from the dry seabed.",
+   "accept": [
+    "dust"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q34",
+   "type": "text",
+   "text": "A ____ in the northern part helped water levels rise.",
+   "accept": [
+    "dam"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q35",
+   "type": "text",
+   "text": "____ trees are planted to hold the soil.",
+   "accept": [
+    "saxaul"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "w36",
+   "type": "essay",
+   "text": "WRITING TASK 1.1 (informal letter)\n\nYour friend has written to you: *\"I'm thinking of joining a gym, but I'm not sure. You go to one, right? Is it worth it?\"*\n\nWrite a letter to your friend. Give your opinion and advice.\n\nWrite about 50 words.",
+   "words": 50,
+   "correct": -1
+  },
+  {
+   "id": "w37",
+   "type": "essay",
+   "text": "WRITING TASK 1.2 (formal letter)\n\nYou recently joined a sports centre, but you are not satisfied with the service (opening hours, equipment, staff).\n\nWrite a letter to the manager. Explain the problems and say what you would like the centre to do.\n\nWrite about 120–150 words.",
+   "words": 120,
+   "correct": -1
+  },
+  {
+   "id": "w38",
+   "type": "essay",
+   "text": "WRITING TASK 2 (essay)\n\nSome people say that children should start learning a foreign language at primary school, while others believe it is better to wait until secondary school.\n\nDiscuss both views and give your own opinion.\n\nWrite 180–200 words.",
+   "words": 180,
+   "correct": -1
+  }
+ ]
+}

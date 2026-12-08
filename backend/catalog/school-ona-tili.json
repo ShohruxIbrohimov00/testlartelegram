@@ -1,0 +1,193 @@
+{
+ "id": "school-ona-tili",
+ "category": "school",
+ "subject": "Ona tili",
+ "level": "5–9-sinf",
+ "minutes": 30,
+ "title": "Ona tili: so'z turkumlari va imlo",
+ "desc": "Fonetika, so'z tarkibi, so'z turkumlari, gap bo'laklari va imlo qoidalari.",
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "text": "O'zbek alifbosida nechta unli harf bor?",
+   "options": [
+    "5",
+    "8",
+    "9",
+    "6"
+   ],
+   "correct": 3,
+   "explain": "a, e, i, o, u, o'."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "text": "Qaysi so'z ot turkumiga kiradi?",
+   "options": [
+    "Tez",
+    "Chiroyli",
+    "Yugurmoq",
+    "Kitob"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "text": "Qaysi so'z qo'shma so'z?",
+   "options": [
+    "Belbog'",
+    "Kitobxon",
+    "Ishchi",
+    "Daraxtzor"
+   ],
+   "correct": 0,
+   "explain": "Belbog' = bel + bog' (ikki o'zakdan); qolganlari — qo'shimcha bilan yasalgan."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "text": "Sifat qaysi so'roqqa javob beradi?",
+   "options": [
+    "Kim? Nima?",
+    "Qanday? Qanaqa?",
+    "Nima qildi?",
+    "Qachon?"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "text": "Qaysi so'z fe'l?",
+   "options": [
+    "O'qidi",
+    "O'qituvchi",
+    "O'qishli",
+    "O'quv"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "text": "Gapning bosh bo'laklari:",
+   "options": [
+    "Ega va to'ldiruvchi",
+    "Aniqlovchi va hol",
+    "Ega va kesim",
+    "To'ldiruvchi va hol"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "text": "\"Men ertaga maktabga boraman\" gapidagi \"ertaga\" qaysi gap bo'lagi?",
+   "options": [
+    "Aniqlovchi",
+    "Hol",
+    "Ega",
+    "To'ldiruvchi"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "text": "Ma'nodosh (sinonim) so'zlar juftligi:",
+   "options": [
+    "Chiroyli — go'zal",
+    "Issiq — sovuq",
+    "Kun — tun",
+    "Katta — kichik"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "text": "Zid ma'noli (antonim) so'zlar juftligi:",
+   "options": [
+    "Do'st — oshna",
+    "Ulkan — katta",
+    "Yuz — bet",
+    "Baland — past"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q10",
+   "type": "single",
+   "text": "To'g'ri yozilgan so'zni toping.",
+   "options": [
+    "Ma'rifat",
+    "Marifat",
+    "Maʼrifot",
+    "Mar'ifat"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q11",
+   "type": "single",
+   "text": "Qaysi qatorda olmosh berilgan?",
+   "options": [
+    "Uy, maktab",
+    "Men, sen, u",
+    "Besh, o'n",
+    "Tez, sekin"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q12",
+   "type": "single",
+   "text": "Son turkumiga oid so'z:",
+   "options": [
+    "Birinchilik",
+    "Yettinchi",
+    "Birlik",
+    "Ko'plik"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q13",
+   "type": "single",
+   "text": "\"Kitoblar\" so'zidagi \"-lar\" qanday qo'shimcha?",
+   "options": [
+    "Ko'plik qo'shimchasi",
+    "Kelishik qo'shimchasi",
+    "Egalik qo'shimchasi",
+    "So'z yasovchi"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q14",
+   "type": "single",
+   "text": "Qaysi kelishik qo'shimchasi \"-ning\"?",
+   "options": [
+    "Chiqish",
+    "Jo'nalish",
+    "Tushum",
+    "Qaratqich"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q15",
+   "type": "single",
+   "text": "Undov belgisi qanday gapdan keyin qo'yiladi?",
+   "options": [
+    "Har qanday gapdan",
+    "So'roq gapdan",
+    "Darak gapdan",
+    "His-hayajon gapdan"
+   ],
+   "correct": 3
+  }
+ ]
+}

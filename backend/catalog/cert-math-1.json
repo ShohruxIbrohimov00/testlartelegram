@@ -1,0 +1,574 @@
+{
+ "id": "cert-math-1",
+ "category": "cert",
+ "subject": "Matematika",
+ "level": "A+ … C daraja",
+ "minutes": 150,
+ "format": "cert",
+ "title": "Milliy sertifikat: Matematika (sinov varianti)",
+ "desc": "Rasmiy tuzilma: 35 ta yopiq (1 ball) va 10 ta ochiq (javob yoziladi, 2 ball) savol. Ball Rasch modeli bilan hisoblanadi (0–75), daraja A+ … C.",
+ "sections": [
+  {
+   "id": "s1",
+   "title": "Yopiq savollar (1–35)",
+   "skill": "block",
+   "count": 35,
+   "weight": 1
+  },
+  {
+   "id": "s2",
+   "title": "Ochiq savollar (36–45)",
+   "skill": "block",
+   "count": 10,
+   "weight": 2
+  }
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "text": "Hisoblang: (1/2 + 1/3) : 5/6",
+   "options": [
+    "5/6",
+    "1/2",
+    "25/36",
+    "1"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "text": "a = 3, b = −2 bo'lsa, a² − 2ab + b² ning qiymati:",
+   "options": [
+    "1",
+    "25",
+    "5",
+    "13"
+   ],
+   "correct": 1,
+   "explain": "(a − b)² = 25."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "text": "Sonlarni o'sish tartibida joylashtiring: √5; 2,3; 9/4",
+   "options": [
+    "9/4; √5; 2,3",
+    "√5; 9/4; 2,3",
+    "2,3; √5; 9/4",
+    "9/4; 2,3; √5"
+   ],
+   "correct": 1,
+   "explain": "√5 ≈ 2,236 < 9/4 = 2,25 < 2,3."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "text": "Tenglamani yeching: (x − 1)/3 = (x + 3)/5",
+   "options": [
+    "9",
+    "3",
+    "−7",
+    "7"
+   ],
+   "correct": 3,
+   "explain": "5x − 5 = 3x + 9."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "text": "x² + px + 12 = 0 tenglamaning bir ildizi 3 ga teng. p = ?",
+   "options": [
+    "−7",
+    "7",
+    "−4",
+    "4"
+   ],
+   "correct": 0,
+   "explain": "Ikkinchi ildiz 4, p = −(3 + 4)."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "text": "Tengsizlikni yeching: (x − 2)(x + 5) ≤ 0",
+   "options": [
+    "−2 ≤ x ≤ 5",
+    "x ≥ 2",
+    "−5 ≤ x ≤ 2",
+    "x ≤ −5 yoki x ≥ 2"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "text": "Ifodani soddalashtiring: (a² − 9)/(a + 3)",
+   "options": [
+    "a² − 3",
+    "1/(a − 3)",
+    "a + 3",
+    "a − 3"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "text": "Hisoblang: 8^(2/3)",
+   "options": [
+    "4",
+    "2",
+    "16/3",
+    "6"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "text": "log₂ 12 − log₂ 3 = ?",
+   "options": [
+    "4",
+    "2",
+    "3",
+    "log₂ 9"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q10",
+   "type": "single",
+   "text": "Tenglamani yeching: 3^(x+1) = 27",
+   "options": [
+    "3",
+    "2",
+    "4",
+    "1"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q11",
+   "type": "single",
+   "text": "Funksiyaning eng kichik qiymati: y = x² − 4x + 7",
+   "options": [
+    "4",
+    "7",
+    "2",
+    "3"
+   ],
+   "correct": 3,
+   "explain": "(x − 2)² + 3."
+  },
+  {
+   "id": "q12",
+   "type": "single",
+   "text": "y = 2x + 1 va y = −x + 7 to'g'ri chiziqlarning kesishish nuqtasi:",
+   "options": [
+    "(1; 3)",
+    "(2; 5)",
+    "(2; 3)",
+    "(3; 4)"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q13",
+   "type": "single",
+   "text": "Arifmetik progressiyada a₃ = 8, a₇ = 20. a₁ = ?",
+   "options": [
+    "3",
+    "2",
+    "1",
+    "4"
+   ],
+   "correct": 1,
+   "explain": "4d = 12, d = 3, a₁ = 8 − 6."
+  },
+  {
+   "id": "q14",
+   "type": "single",
+   "text": "Geometrik progressiyada b₁ = 3, q = 2. Dastlabki 5 hadi yig'indisi:",
+   "options": [
+    "48",
+    "96",
+    "93",
+    "45"
+   ],
+   "correct": 2,
+   "explain": "3(2⁵ − 1) = 93."
+  },
+  {
+   "id": "q15",
+   "type": "single",
+   "text": "Cheksiz kamayuvchi geometrik progressiya: 8, 4, 2, ... yig'indisi:",
+   "options": [
+    "15",
+    "16",
+    "12",
+    "14"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q16",
+   "type": "single",
+   "text": "sin α = 3/5 va α — o'tkir burchak. cos α = ?",
+   "options": [
+    "1/5",
+    "5/3",
+    "3/4",
+    "4/5"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q17",
+   "type": "single",
+   "text": "sin 2α ni ifodalang:",
+   "options": [
+    "sin α + cos α",
+    "2 sin α cos α",
+    "2 sin α",
+    "sin² α − cos² α"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q18",
+   "type": "single",
+   "text": "Tenglamani yeching: 2 sin x = 1, x ∈ [0; π/2]",
+   "options": [
+    "π/2",
+    "π/3",
+    "π/6",
+    "π/4"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q19",
+   "type": "single",
+   "text": "f(x) = x³ − 3x funksiyaning kritik nuqtalari:",
+   "options": [
+    "±1",
+    "±√3",
+    "0",
+    "±3"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q20",
+   "type": "single",
+   "text": "f(x) = (2x − 1)⁵ hosilasi:",
+   "options": [
+    "5(2x − 1)⁴",
+    "10(2x − 1)⁴",
+    "(2x − 1)⁴",
+    "10x⁴"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q21",
+   "type": "single",
+   "text": "y = x² ning x₀ = 3 nuqtadagi urinmasi burchak koeffitsiyenti:",
+   "options": [
+    "3",
+    "6",
+    "9",
+    "2"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q22",
+   "type": "single",
+   "text": "∫₀² 3x² dx = ?",
+   "options": [
+    "4",
+    "8",
+    "12",
+    "6"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q23",
+   "type": "single",
+   "text": "Uchburchakda AB = 5, AC = 8, ∠A = 60°. BC = ?",
+   "options": [
+    "√89",
+    "√39",
+    "7",
+    "6"
+   ],
+   "correct": 2,
+   "explain": "BC² = 25 + 64 − 2·5·8·½ = 49."
+  },
+  {
+   "id": "q24",
+   "type": "single",
+   "text": "Aylanaga ichki chizilgan burchak 35°. U tiralgan yoy:",
+   "options": [
+    "17,5°",
+    "70°",
+    "35°",
+    "145°"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q25",
+   "type": "single",
+   "text": "Trapetsiya asoslari 6 va 10, balandligi 5. Yuzi:",
+   "options": [
+    "60",
+    "40",
+    "80",
+    "30"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q26",
+   "type": "single",
+   "text": "Muntazam uchburchak tomoni 6. Unga tashqi chizilgan aylana radiusi:",
+   "options": [
+    "2√3",
+    "6√3",
+    "3√3",
+    "3"
+   ],
+   "correct": 0,
+   "explain": "R = a/√3."
+  },
+  {
+   "id": "q27",
+   "type": "single",
+   "text": "Konus radiusi 3, balandligi 4. Yasovchisi:",
+   "options": [
+    "7",
+    "12",
+    "√7",
+    "5"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q28",
+   "type": "single",
+   "text": "Shar radiusi 3. Hajmi:",
+   "options": [
+    "108π",
+    "36π",
+    "12π",
+    "27π"
+   ],
+   "correct": 1,
+   "explain": "V = 4πr³/3."
+  },
+  {
+   "id": "q29",
+   "type": "single",
+   "text": "To'g'ri burchakli parallelepiped o'lchamlari 2, 3, 6. Diagonali:",
+   "options": [
+    "11",
+    "√41",
+    "8",
+    "7"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q30",
+   "type": "single",
+   "text": "Vektorlar a(1; k) va b(2; −4) perpendikulyar. k = ?",
+   "options": [
+    "1/2",
+    "−1/2",
+    "−2",
+    "2"
+   ],
+   "correct": 0,
+   "explain": "2 − 4k = 0."
+  },
+  {
+   "id": "q31",
+   "type": "single",
+   "text": "Tanga 3 marta tashlandi. Kamida bir marta gerb tushish ehtimoli:",
+   "options": [
+    "1/2",
+    "3/8",
+    "7/8",
+    "3/4"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q32",
+   "type": "single",
+   "text": "6 kishidan 2 kishilik guruhni necha usulda tanlash mumkin?",
+   "options": [
+    "36",
+    "15",
+    "30",
+    "12"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q33",
+   "type": "single",
+   "text": "5, 7, 7, 9, 12 sonlar to'plamining medianasi:",
+   "options": [
+    "9",
+    "8",
+    "7",
+    "8,5"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q34",
+   "type": "single",
+   "text": "Ifodani hisoblang: √(3 + 2√2) − √2",
+   "options": [
+    "3",
+    "√2",
+    "1",
+    "2"
+   ],
+   "correct": 2,
+   "explain": "√(3 + 2√2) = 1 + √2."
+  },
+  {
+   "id": "q35",
+   "type": "single",
+   "text": "|2x − 3| < 5 tengsizlikning butun yechimlari soni:",
+   "options": [
+    "6",
+    "3",
+    "5",
+    "4"
+   ],
+   "correct": 3,
+   "explain": "−1 < x < 4: butun yechimlar 0, 1, 2, 3."
+  },
+  {
+   "id": "q36",
+   "type": "text",
+   "text": "Hisoblang: 2⁻² + 4⁻¹ + (1/2)⁰",
+   "accept": [
+    "1,5",
+    "1.5",
+    "3/2"
+   ],
+   "hint": "Javobni son bilan yozing (masalan: 1,5)",
+   "correct": -1,
+   "explain": "1/4 + 1/4 + 1 = 1,5."
+  },
+  {
+   "id": "q37",
+   "type": "text",
+   "text": "Tenglamani yeching: √(x + 6) = x. Ildizni yozing.",
+   "accept": [
+    "3"
+   ],
+   "hint": "Javobni son bilan yozing",
+   "correct": -1,
+   "explain": "x + 6 = x², x = 3 (x = −2 chet ildiz)."
+  },
+  {
+   "id": "q38",
+   "type": "text",
+   "text": "x² − 10x + 21 = 0 tenglamaning katta ildizini toping.",
+   "accept": [
+    "7"
+   ],
+   "hint": "Javobni son bilan yozing",
+   "correct": -1
+  },
+  {
+   "id": "q39",
+   "type": "text",
+   "text": "log₅ 125 + log₂ 1/8 qiymatini toping.",
+   "accept": [
+    "0"
+   ],
+   "hint": "Javobni son bilan yozing",
+   "correct": -1,
+   "explain": "3 + (−3) = 0."
+  },
+  {
+   "id": "q40",
+   "type": "text",
+   "text": "Arifmetik progressiyada a₁ = 5, d = 4. Dastlabki 20 ta hadi yig'indisini toping.",
+   "accept": [
+    "860"
+   ],
+   "hint": "Javobni son bilan yozing",
+   "correct": -1,
+   "explain": "S = (2·5 + 19·4)·20/2 = 860."
+  },
+  {
+   "id": "q41",
+   "type": "text",
+   "text": "f(x) = x³ − 12x funksiyaning [0; 3] kesmadagi eng kichik qiymatini toping.",
+   "accept": [
+    "-16",
+    "−16"
+   ],
+   "hint": "Javobni son bilan yozing",
+   "correct": -1,
+   "explain": "f'(x) = 0 → x = 2, f(2) = 8 − 24 = −16."
+  },
+  {
+   "id": "q42",
+   "type": "text",
+   "text": "y = x² va y = 4 chiziqlar bilan chegaralangan figura yuzini toping. Javobni oddiy kasr ko'rinishida yozing.",
+   "accept": [
+    "32/3",
+    "10 2/3"
+   ],
+   "hint": "Kasr ko'rinishida yozing (masalan: 7/3)",
+   "correct": -1,
+   "explain": "∫₋₂² (4 − x²) dx = 32/3."
+  },
+  {
+   "id": "q43",
+   "type": "text",
+   "text": "To'g'ri burchakli uchburchakning gipotenuzasi 13, bir kateti 5. Uning yuzini toping.",
+   "accept": [
+    "30"
+   ],
+   "hint": "Javobni son bilan yozing",
+   "correct": -1,
+   "explain": "Ikkinchi katet 12, S = 5·12/2."
+  },
+  {
+   "id": "q44",
+   "type": "text",
+   "text": "Doiraga ichki chizilgan kvadratning tomoni 4√2. Doira radiusini toping.",
+   "accept": [
+    "4"
+   ],
+   "hint": "Javobni son bilan yozing",
+   "correct": -1,
+   "explain": "Kvadrat diagonali 8 = 2R."
+  },
+  {
+   "id": "q45",
+   "type": "text",
+   "text": "1 dan 100 gacha bo'lgan sonlar orasida 3 ga ham, 5 ga ham bo'linadiganlari nechta?",
+   "accept": [
+    "6"
+   ],
+   "hint": "Javobni son bilan yozing",
+   "correct": -1,
+   "explain": "15 ga karralilar: 15, 30, ..., 90."
+  }
+ ]
+}

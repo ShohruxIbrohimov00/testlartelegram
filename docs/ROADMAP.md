@@ -283,8 +283,13 @@ Hali o'lchanmagan: 10 000 kishilik **jonli musobaqa** (SSE, har 250 ms'da hammag
 - Do'st (guruhsiz ham) `GET/POST /api/challenges/{code}`: savollar javobsiz, topshirgach to'g'ri javoblar, jadval, XP (mashq kabi). Javobda test guruhlari yo'q. Egasiga birinchi urinishda bot xabari. Test yoki chaqiruv yopilsa — 409.
 - Frontend: `pages/Challenge.tsx` (`/challenge/:code`, `startapp=ch_KOD`; kirish, Runner, natija va jadval, "boshqa do'stni chaqirish", o'qituvchiga tavsiya), mashq natijasida "Do'stni chaqirish", guruh kutubxonasi menyusida "Do'stlarga chaqiruvga ochish". Demo — `demo2026` kodi.
 
+**Tayyor testlar katalogi (bajarildi).** Kod: `backend/catalog.go`, testlar `backend/catalog/*.json` (bitta fayl — bitta test, `go:embed`), `catalog_test.go` har testni test yaratish qoidalari bilan tekshiradi.
+- Bo'limlar: DTM (to'liq 90 savollik variant), Milliy sertifikat (matematika, 35+10), IELTS Academic (3 Reading passage, Writing 1–2, Speaking), CEFR Multilevel (Reading 5 qism, Writing, Speaking), maktab fanlari (8 ta, 15 tadan). Savollar TestAI tuzgan (asl imtihon materiallari ko'chirilmagan). Listening — audio yo'q, o'qituvchi o'zi qo'shadi.
+- API: `GET /api/catalog` (savollarsiz), `GET /api/catalog/{id}` (to'liq) — faqat guruh adminlari. Frontend: `pages/teacher/Catalog.tsx` (`/teacher/catalog`), kirish — bosh sahifa va "Yangi test". Olingan test qoralamaga tushadi: imtihon — `/teacher/launch`, oddiy test — `/teacher/edit`. `DraftData.origin` — Launch'dagi "orqaga".
+- Yangi test qo'shish: JSON fayl qo'shib qayta build qilish kifoya.
+
 **Keyingi ish:**
-0. Keyingi g'oyalar: o'qituvchilar uchun ochiq profil sahifasi, viloyatlar bo'yicha haftalik reyting kanali.
+0. Katalogni kengaytirish (har yo'nalishdan 2–3 variant, IELTS/CEFR Listening audio bilan). Keyingi g'oyalar: o'qituvchilar uchun ochiq profil sahifasi, viloyatlar bo'yicha haftalik reyting kanali.
 1. 5-etap asosiy rejasi bajarildi. Qolgan ixtiyoriy ishlar: kanallarni markazga ulash (qo'shish/chiqarish), o'quvchiga ilovada dars jadvali, superguruh mavzulari (topics) — har fan uchun.
 2. Ixtiyoriy: 10 000 kishilik jonli musobaqa yuklama testi.
 

@@ -1027,3 +1027,20 @@ export interface ChallengeView {
   serverNow: number
   link?: string
 }
+
+// ===== Tayyor testlar katalogi =====
+export type CatalogCategory = "dtm" | "cert" | "ielts" | "cefr" | "school"
+export interface CatalogItem {
+  id: string
+  category: CatalogCategory
+  subject: string
+  title: string
+  desc: string
+  level?: string
+  minutes: number
+  format?: ExamFormat
+  sections?: ExamSection[]
+  count: number
+  preview?: string[]
+  questions?: Question[]
+}

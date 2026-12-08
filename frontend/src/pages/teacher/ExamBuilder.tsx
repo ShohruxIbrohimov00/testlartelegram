@@ -159,6 +159,7 @@ export function ExamBuilder() {
       booklet: b.booklet,
       examMinutes: timed && sumMinutes ? sumMinutes : b.minutes,
       draftId: null,
+      origin: null,
     })
     navigate("/teacher/launch")
   }

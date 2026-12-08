@@ -1,0 +1,192 @@
+{
+ "id": "school-chemistry",
+ "category": "school",
+ "subject": "Kimyo",
+ "level": "7–9-sinf",
+ "minutes": 30,
+ "title": "Kimyo: modda tuzilishi va reaksiyalar",
+ "desc": "Kimyoviy elementlar, valentlik, molyar massa, kislota-asos va reaksiya turlari.",
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "text": "Suvning kimyoviy formulasi:",
+   "options": [
+    "OH",
+    "HO₂",
+    "H₂O₂",
+    "H₂O"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "text": "Natriyning kimyoviy belgisi:",
+   "options": [
+    "N",
+    "S",
+    "Na",
+    "Nt"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "text": "Kislorodning tartib raqami:",
+   "options": [
+    "6",
+    "16",
+    "8",
+    "12"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "text": "H₂SO₄ qanday modda?",
+   "options": [
+    "Kislota",
+    "Asos",
+    "Oksid",
+    "Tuz"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "text": "NaOH ning sinfi:",
+   "options": [
+    "Oksid",
+    "Asos (ishqor)",
+    "Kislota",
+    "Tuz"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "text": "CO₂ ning molyar massasi (C = 12, O = 16):",
+   "options": [
+    "32 g/mol",
+    "28 g/mol",
+    "40 g/mol",
+    "44 g/mol"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "text": "Osh tuzining formulasi:",
+   "options": [
+    "NaCl",
+    "KCl",
+    "NaNO₃",
+    "CaCl₂"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "text": "Lakmus kislotali muhitda qanday rangga kiradi?",
+   "options": [
+    "Yashil",
+    "Qizil",
+    "Rangsiz",
+    "Ko'k"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "text": "Zn + 2HCl → ZnCl₂ + H₂ reaksiyasining turi:",
+   "options": [
+    "Birikish",
+    "O'rin olish",
+    "Parchalanish",
+    "Almashinish"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q10",
+   "type": "single",
+   "text": "Atom yadrosi tarkibiga kiradi:",
+   "options": [
+    "Faqat elektronlar",
+    "Protonlar va neytronlar",
+    "Elektronlar va neytronlar",
+    "Elektronlar va protonlar"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q11",
+   "type": "single",
+   "text": "Davriy sistemada eng faol metallar qaysi guruhda joylashgan?",
+   "options": [
+    "IV A guruh",
+    "VII A guruh",
+    "VIII A guruh",
+    "I A guruh (ishqoriy metallar)"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q12",
+   "type": "single",
+   "text": "Inert (nodir) gaz:",
+   "options": [
+    "Kislorod",
+    "Azot",
+    "Vodorod",
+    "Neon"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q13",
+   "type": "single",
+   "text": "pH = 7 bo'lgan eritma muhiti:",
+   "options": [
+    "Kuchli kislotali",
+    "Kislotali",
+    "Ishqoriy",
+    "Neytral"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q14",
+   "type": "single",
+   "text": "2H₂ + O₂ → 2H₂O reaksiyasida 4 g vodorod to'liq yonsa, necha gramm suv hosil bo'ladi?",
+   "options": [
+    "4 g",
+    "18 g",
+    "32 g",
+    "36 g"
+   ],
+   "correct": 3,
+   "explain": "4 g H₂ = 2 mol → 2 mol H₂O = 36 g."
+  },
+  {
+   "id": "q15",
+   "type": "single",
+   "text": "Metan formulasi:",
+   "options": [
+    "CO",
+    "C₂H₄",
+    "CH₄",
+    "C₂H₆"
+   ],
+   "correct": 2
+  }
+ ]
+}

@@ -1,0 +1,192 @@
+{
+ "id": "school-physics",
+ "category": "school",
+ "subject": "Fizika",
+ "level": "7–9-sinf",
+ "minutes": 30,
+ "title": "Fizika: mexanika va elektr asoslari",
+ "desc": "Tezlik, Nyuton qonunlari, ish va quvvat, bosim, Om qonuni. Formulalarga asoslangan 15 ta savol.",
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "text": "Avtomobil 2 soatda 150 km yo'l bosdi. Uning o'rtacha tezligi:",
+   "options": [
+    "300 km/soat",
+    "150 km/soat",
+    "50 km/soat",
+    "75 km/soat"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "text": "Kuchning SI tizimidagi birligi:",
+   "options": [
+    "Paskal",
+    "Vatt",
+    "Joul",
+    "Nyuton"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "text": "Massasi 2 kg jismga 10 N kuch ta'sir qilmoqda. Tezlanish qancha?",
+   "options": [
+    "5 m/s²",
+    "0,2 m/s²",
+    "12 m/s²",
+    "20 m/s²"
+   ],
+   "correct": 0,
+   "explain": "a = F/m = 10/2 = 5 m/s²."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "text": "Nyutonning uchinchi qonuni nima haqida?",
+   "options": [
+    "Tezlanish kuchga proporsional",
+    "Ta'sir aksta'sirga teng va qarama-qarshi",
+    "Butun olam tortishishi",
+    "Inersiya"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "text": "1 kg massali jismning Yerdagi og'irligi taxminan (g = 10 m/s²):",
+   "options": [
+    "10 N",
+    "0,1 N",
+    "1 N",
+    "100 N"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "text": "Bosim formulasi:",
+   "options": [
+    "p = F/S",
+    "p = F·S",
+    "p = F·v",
+    "p = m/V"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "text": "Zichlikni hisoblash formulasi:",
+   "options": [
+    "ρ = m·V",
+    "ρ = F/S",
+    "ρ = V/m",
+    "ρ = m/V"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "text": "50 N kuch bilan jism 4 m siljitildi (kuch harakat yo'nalishida). Bajarilgan ish:",
+   "options": [
+    "54 J",
+    "46 J",
+    "200 J",
+    "12,5 J"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "text": "Quvvatning birligi:",
+   "options": [
+    "Vatt",
+    "Om",
+    "Nyuton",
+    "Joul"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q10",
+   "type": "single",
+   "text": "Om qonuni bo'yicha tok kuchi:",
+   "options": [
+    "I = U/R",
+    "I = U·R",
+    "I = R/U",
+    "I = U + R"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q11",
+   "type": "single",
+   "text": "Qarshiligi 10 Om bo'lgan o'tkazgichga 20 V kuchlanish berildi. Tok kuchi:",
+   "options": [
+    "0,5 A",
+    "30 A",
+    "200 A",
+    "2 A"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q12",
+   "type": "single",
+   "text": "Ketma-ket ulangan 4 Om va 6 Om rezistorlarning umumiy qarshiligi:",
+   "options": [
+    "24 Om",
+    "10 Om",
+    "2,4 Om",
+    "2 Om"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q13",
+   "type": "single",
+   "text": "Suvning qaynash harorati (normal atmosfera bosimida):",
+   "options": [
+    "100 °C",
+    "120 °C",
+    "80 °C",
+    "90 °C"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q14",
+   "type": "single",
+   "text": "Tovush qaysi muhitda tarqalmaydi?",
+   "options": [
+    "Havoda",
+    "Vakuumda",
+    "Po'latda",
+    "Suvda"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q15",
+   "type": "single",
+   "text": "Kinetik energiya formulasi:",
+   "options": [
+    "E = mv²/2",
+    "E = mv",
+    "E = mgh",
+    "E = Fs"
+   ],
+   "correct": 0
+  }
+ ]
+}

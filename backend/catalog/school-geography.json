@@ -1,0 +1,192 @@
+{
+ "id": "school-geography",
+ "category": "school",
+ "subject": "Geografiya",
+ "level": "6–9-sinf",
+ "minutes": 25,
+ "title": "Geografiya: O'zbekiston va dunyo",
+ "desc": "O'zbekiston tabiati, daryolar va viloyatlar, materiklar va okeanlar.",
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "text": "O'zbekistonning eng baland nuqtasi joylashgan tog' tizimi:",
+   "options": [
+    "Chotqol",
+    "Turkiston",
+    "Hisor",
+    "Zarafshon"
+   ],
+   "correct": 2,
+   "explain": "Hazrati Sulton cho'qqisi (4643 m) — Hisor tizmasida."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "text": "O'zbekistondagi eng uzun daryo:",
+   "options": [
+    "Amudaryo",
+    "Chirchiq",
+    "Sirdaryo",
+    "Zarafshon"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "text": "O'zbekistonda nechta viloyat bor (Qoraqalpog'iston Respublikasi va Toshkent shahridan tashqari)?",
+   "options": [
+    "14",
+    "12",
+    "13",
+    "10"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "text": "Qizilqum cho'li qaysi daryolar oralig'ida joylashgan?",
+   "options": [
+    "Zarafshon va Qashqadaryo",
+    "Volga va Ural",
+    "Amudaryo va Sirdaryo",
+    "Chu va Ili"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "text": "Dunyodagi eng katta okean:",
+   "options": [
+    "Tinch",
+    "Shimoliy Muz",
+    "Hind",
+    "Atlantika"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "text": "Eng katta materik:",
+   "options": [
+    "Afrika",
+    "Shimoliy Amerika",
+    "Yevrosiyo",
+    "Antarktida"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "text": "Ekvator Yerni qanday yarimsharlarga ajratadi?",
+   "options": [
+    "G'arbiy va Sharqiy",
+    "Shimoliy va Janubiy",
+    "Quruqlik va suv",
+    "Issiq va sovuq"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "text": "Farg'ona vodiysida joylashmagan viloyat:",
+   "options": [
+    "Farg'ona",
+    "Jizzax",
+    "Andijon",
+    "Namangan"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "text": "Orol dengizi qaysi davlatlar hududida joylashgan?",
+   "options": [
+    "Qozog'iston va Rossiya",
+    "O'zbekiston va Qozog'iston",
+    "O'zbekiston va Turkmaniston",
+    "Tojikiston va Qirg'iziston"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q10",
+   "type": "single",
+   "text": "Masshtab 1:100 000 bo'lsa, xaritadagi 1 sm joyda necha km?",
+   "options": [
+    "10 km",
+    "100 km",
+    "0,1 km",
+    "1 km"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q11",
+   "type": "single",
+   "text": "Dunyodagi eng uzun daryo (ko'pchilik manbalarga ko'ra):",
+   "options": [
+    "Yanszi",
+    "Missisipi",
+    "Nil",
+    "Amazonka"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q12",
+   "type": "single",
+   "text": "O'zbekistonning poytaxti:",
+   "options": [
+    "Samarqand",
+    "Buxoro",
+    "Toshkent",
+    "Namangan"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q13",
+   "type": "single",
+   "text": "O'zbekiston qanday davlat hisoblanadi (dengizga chiqish nuqtai nazaridan)?",
+   "options": [
+    "Yarimorol davlat",
+    "Dengizga chiqa oladigan",
+    "Orol davlat",
+    "Ikki karra quruqlik bilan o'ralgan"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q14",
+   "type": "single",
+   "text": "Atmosferaning Yerga eng yaqin qatlami:",
+   "options": [
+    "Troposfera",
+    "Termosfera",
+    "Mezosfera",
+    "Stratosfera"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q15",
+   "type": "single",
+   "text": "Zarafshon daryosi bo'yida joylashgan qadimiy shahar:",
+   "options": [
+    "Xiva",
+    "Samarqand",
+    "Nukus",
+    "Termiz"
+   ],
+   "correct": 1
+  }
+ ]
+}

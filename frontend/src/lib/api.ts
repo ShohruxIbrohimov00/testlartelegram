@@ -1,4 +1,5 @@
 import type {
+  CatalogItem,
   ChallengeView,
   ClaimResult,
   ReferralView,
@@ -400,6 +401,10 @@ import type {
     const url = (data as { url: string }).url
     return url.startsWith("http") ? url : `${window.location.origin}${url}`
   }
+
+  // ===== Tayyor testlar katalogi =====
+  export const getCatalog = () => get<CatalogItem[]>("/catalog")
+  export const getCatalogItem = (id: string) => get<CatalogItem>(`/catalog/${encodeURIComponent(id)}`)
 
   // ===== Chaqiruv =====
   export const setShareable = (id: string, on: boolean) => post<Test>(`/tests/${id}/shareable`, { on })

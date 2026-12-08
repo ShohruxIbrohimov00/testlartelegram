@@ -1,0 +1,201 @@
+{
+ "id": "school-math-algebra",
+ "category": "school",
+ "subject": "Matematika",
+ "level": "8–9-sinf",
+ "minutes": 30,
+ "title": "Algebra: tenglamalar va funksiyalar",
+ "desc": "Chiziqli va kvadrat tenglamalar, tengsizliklar, daraja, ildiz va chiziqli funksiya. Har savolga izoh bor.",
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "text": "3x − 7 = 11 tenglamani yeching.",
+   "options": [
+    "−6",
+    "6",
+    "18/3 + 1",
+    "4"
+   ],
+   "correct": 1,
+   "explain": "3x = 18, x = 6."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "text": "x² − 5x + 6 = 0 tenglamaning ildizlari yig'indisini toping.",
+   "options": [
+    "5",
+    "−6",
+    "−5",
+    "6"
+   ],
+   "correct": 0,
+   "explain": "Viyet teoremasi: x₁ + x₂ = 5."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "text": "x² − 9 = 0 tenglamaning musbat ildizi:",
+   "options": [
+    "81",
+    "4,5",
+    "3",
+    "9"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "text": "2x + 5 > 13 tengsizlikning yechimi:",
+   "options": [
+    "x > 4",
+    "x > 9",
+    "x ≥ 4",
+    "x < 4"
+   ],
+   "correct": 0,
+   "explain": "2x > 8, x > 4."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "text": "2⁵ · 2³ ifodaning qiymati:",
+   "options": [
+    "64",
+    "256",
+    "128",
+    "2¹⁵"
+   ],
+   "correct": 1,
+   "explain": "2⁵·2³ = 2⁸ = 256."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "text": "√50 ni soddalashtiring.",
+   "options": [
+    "5√2",
+    "25√2",
+    "10√5",
+    "2√5"
+   ],
+   "correct": 0,
+   "explain": "√50 = √(25·2) = 5√2."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "text": "y = 2x − 3 funksiya grafigi Oy o'qini qaysi nuqtada kesadi?",
+   "options": [
+    "(0; −3)",
+    "(−3; 0)",
+    "(1,5; 0)",
+    "(0; 3)"
+   ],
+   "correct": 0,
+   "explain": "x = 0 da y = −3."
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "text": "y = −4x + 1 to'g'ri chiziqning burchak koeffitsiyenti:",
+   "options": [
+    "4",
+    "−1/4",
+    "−4",
+    "1"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "text": "(a + b)² ifoda nimaga teng?",
+   "options": [
+    "a² + 2ab + b²",
+    "2a + 2b",
+    "a² − 2ab + b²",
+    "a² + b²"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q10",
+   "type": "single",
+   "text": "x² − 16 ni ko'paytuvchilarga ajrating.",
+   "options": [
+    "(x − 4)²",
+    "(x − 8)(x + 2)",
+    "(x − 4)(x + 4)",
+    "(x + 4)²"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q11",
+   "type": "single",
+   "text": "Kvadrat tenglama x² + 4x + 4 = 0 ning diskriminanti:",
+   "options": [
+    "32",
+    "−16",
+    "8",
+    "0"
+   ],
+   "correct": 3,
+   "explain": "D = 16 − 16 = 0, bitta ildiz x = −2."
+  },
+  {
+   "id": "q12",
+   "type": "single",
+   "text": "Tenglamalar sistemasini yeching: x + y = 7, x − y = 1.",
+   "options": [
+    "(5; 2)",
+    "(6; 1)",
+    "(3; 4)",
+    "(4; 3)"
+   ],
+   "correct": 3,
+   "explain": "Qo'shsak 2x = 8, x = 4, y = 3."
+  },
+  {
+   "id": "q13",
+   "type": "single",
+   "text": "0,25 sonini kasr ko'rinishida yozing.",
+   "options": [
+    "1/25",
+    "1/4",
+    "2/5",
+    "5/2"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q14",
+   "type": "single",
+   "text": "Arifmetik progressiya: 3, 7, 11, ... . 10-hadini toping.",
+   "options": [
+    "37",
+    "43",
+    "39",
+    "40"
+   ],
+   "correct": 2,
+   "explain": "a₁₀ = 3 + 9·4 = 39."
+  },
+  {
+   "id": "q15",
+   "type": "single",
+   "text": "Agar f(x) = x² − 2x bo'lsa, f(3) = ?",
+   "options": [
+    "9",
+    "−3",
+    "3",
+    "15"
+   ],
+   "correct": 2,
+   "explain": "9 − 6 = 3."
+  }
+ ]
+}

@@ -1,0 +1,1141 @@
+{
+ "id": "dtm-mat-fiz-1",
+ "category": "dtm",
+ "subject": "Matematika",
+ "level": "Abituriyent",
+ "minutes": 180,
+ "format": "dtm",
+ "title": "DTM sinov varianti: Matematika + Fizika (1-variant)",
+ "desc": "To'liq DTM formati: 3 ta majburiy fan (10 tadan) va 2 ta mutaxassislik fani (30 tadan), jami 90 savol, 189 ball. Ball vaznlari rasmiy tizimga mos.",
+ "sections": [
+  {
+   "id": "s1",
+   "title": "Ona tili va adabiyoti (majburiy)",
+   "skill": "block",
+   "count": 10,
+   "weight": 1.1
+  },
+  {
+   "id": "s2",
+   "title": "Matematika (majburiy)",
+   "skill": "block",
+   "count": 10,
+   "weight": 1.1
+  },
+  {
+   "id": "s3",
+   "title": "O'zbekiston tarixi (majburiy)",
+   "skill": "block",
+   "count": 10,
+   "weight": 1.1
+  },
+  {
+   "id": "s4",
+   "title": "Matematika (1-mutaxassislik)",
+   "skill": "block",
+   "count": 30,
+   "weight": 3.1
+  },
+  {
+   "id": "s5",
+   "title": "Fizika (2-mutaxassislik)",
+   "skill": "block",
+   "count": 30,
+   "weight": 2.1
+  }
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "text": "Qaysi qatorda faqat jarangli undoshlar berilgan?",
+   "options": [
+    "p, t, k, s",
+    "f, d, k, z",
+    "b, t, g, s",
+    "b, d, g, z"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "text": "\"Tog'\" so'zining oxirida qanday tovush eshitiladi?",
+   "options": [
+    "[g']",
+    "[k]",
+    "[q]",
+    "[g]"
+   ],
+   "correct": 2,
+   "explain": "So'z oxirida jarangli g' jarangsizlanib q tarzida talaffuz qilinadi; yozuvda g' saqlanadi."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "text": "Qaysi so'z ko'chma ma'noda qo'llangan?",
+   "options": [
+    "Temir qoziq",
+    "Temir eshik",
+    "Temir intizom",
+    "Temir panjara"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "text": "Qaysi gapda ega ishtirok etmagan (shaxsi noma'lum gap)?",
+   "options": [
+    "Biz kutubxonaga bordik.",
+    "Ukam kitob o'qiyapti.",
+    "Bahor keldi.",
+    "Bu yerda chekish man etiladi."
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "text": "\"Alpomish\" dostoni qaysi janrga mansub?",
+   "options": [
+    "Tarixiy roman",
+    "Qahramonlik dostoni",
+    "Romantik doston",
+    "Lirik she'r"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "text": "\"O'tkan kunlar\" romanining muallifi:",
+   "options": [
+    "G'afur G'ulom",
+    "Abdulla Qodiriy",
+    "Cho'lpon",
+    "Oybek"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "text": "Alisher Navoiyning \"Xamsa\"siga nechta doston kiradi?",
+   "options": [
+    "3",
+    "4",
+    "5",
+    "7"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "text": "Qaysi qatorda qo'shma gap berilgan?",
+   "options": [
+    "Qor yog'di, yerlar oqardi.",
+    "Bolalar o'ynab, kulib yurishdi.",
+    "Men kitobni o'qib chiqdim.",
+    "Tez va aniq javob berdi."
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "text": "Qaysi so'zda ikkita yasovchi qo'shimcha bor?",
+   "options": [
+    "Ishchi",
+    "Ishchanlik",
+    "Ishla",
+    "Ishsiz"
+   ],
+   "correct": 1,
+   "explain": "ish + chan + lik."
+  },
+  {
+   "id": "q10",
+   "type": "single",
+   "text": "\"Kecha\" so'zi qaysi so'z turkumiga kiradi (\"Kecha yomg'ir yog'di\" gapida)?",
+   "options": [
+    "Sifat",
+    "Ravish",
+    "Olmosh",
+    "Ot"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q11",
+   "type": "single",
+   "text": "Hisoblang: 2,5 · 0,4 + 1,2 : 0,3",
+   "options": [
+    "6",
+    "5",
+    "1,4",
+    "4,2"
+   ],
+   "correct": 1,
+   "explain": "1 + 4 = 5."
+  },
+  {
+   "id": "q12",
+   "type": "single",
+   "text": "Sonning 30 % i 45 ga teng. Sonni toping.",
+   "options": [
+    "13,5",
+    "135",
+    "150",
+    "180"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q13",
+   "type": "single",
+   "text": "Tenglamani yeching: 5(x − 2) = 3x + 4",
+   "options": [
+    "7",
+    "−7",
+    "1",
+    "3"
+   ],
+   "correct": 0,
+   "explain": "5x − 10 = 3x + 4 → 2x = 14."
+  },
+  {
+   "id": "q14",
+   "type": "single",
+   "text": "Kvadratning perimetri 36 sm. Uning yuzi:",
+   "options": [
+    "81 sm²",
+    "144 sm²",
+    "36 sm²",
+    "72 sm²"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q15",
+   "type": "single",
+   "text": "12 va 18 sonlarining EKUKi:",
+   "options": [
+    "36",
+    "216",
+    "6",
+    "72"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q16",
+   "type": "single",
+   "text": "Ifodani soddalashtiring: (x + 3)² − x²",
+   "options": [
+    "9",
+    "6x",
+    "6x + 9",
+    "x² + 9"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q17",
+   "type": "single",
+   "text": "Uchburchak burchaklari 2 : 3 : 4 nisbatda. Eng katta burchak:",
+   "options": [
+    "100°",
+    "80°",
+    "60°",
+    "90°"
+   ],
+   "correct": 1,
+   "explain": "9 qism = 180°, 1 qism = 20°."
+  },
+  {
+   "id": "q18",
+   "type": "single",
+   "text": "log₂ 32 = ?",
+   "options": [
+    "6",
+    "5",
+    "16",
+    "4"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q19",
+   "type": "single",
+   "text": "Doiraning radiusi 5 sm. Uning yuzi (π ≈ 3,14):",
+   "options": [
+    "31,4 sm²",
+    "78,5 sm²",
+    "25 sm²",
+    "15,7 sm²"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q20",
+   "type": "single",
+   "text": "Mahsulot narxi 20 % ga oshirilgach 240 ming so'm bo'ldi. Dastlabki narx:",
+   "options": [
+    "200 ming",
+    "288 ming",
+    "192 ming",
+    "220 ming"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q21",
+   "type": "single",
+   "text": "Ahamoniylar davlatining asoschisi:",
+   "options": [
+    "Doro I",
+    "Kir II",
+    "Iskandar",
+    "Kserks"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q22",
+   "type": "single",
+   "text": "Iskandar Zulqarnayn qo'shinlariga qarshi Sug'diyonada qo'zg'olon ko'targan sarkarda:",
+   "options": [
+    "Shiroq",
+    "To'maris",
+    "Spitamen",
+    "Muqanna"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q23",
+   "type": "single",
+   "text": "To'maris malika qaysi qabilalarga boshchilik qilgan?",
+   "options": [
+    "Baqtriyaliklar",
+    "Massagetlar",
+    "Sug'dlar",
+    "Xorazmiylar"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q24",
+   "type": "single",
+   "text": "Arab xalifaligiga qarshi \"oq kiyimlilar\" qo'zg'oloni rahbari:",
+   "options": [
+    "Muqanna",
+    "Jaloliddin",
+    "Temur Malik",
+    "Spitamen"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q25",
+   "type": "single",
+   "text": "Amir Temur qaysi yili Movarounnahr hukmdori deb e'lon qilingan?",
+   "options": [
+    "1395",
+    "1402",
+    "1336",
+    "1370"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q26",
+   "type": "single",
+   "text": "Ulug'bek \"Ziji jadidi Ko'ragoniy\" asarida nechta yulduz joylashuvini aniqlagan?",
+   "options": [
+    "500",
+    "365",
+    "1018",
+    "2000"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q27",
+   "type": "single",
+   "text": "Buxoro amirligida mang'itlar sulolasining hukmronligi qaysi asrda boshlangan?",
+   "options": [
+    "XV",
+    "XVI",
+    "XIX",
+    "XVIII"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q28",
+   "type": "single",
+   "text": "Turkiston general-gubernatorligi qaysi yili tashkil etilgan?",
+   "options": [
+    "1876",
+    "1917",
+    "1867",
+    "1865"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q29",
+   "type": "single",
+   "text": "Jadidchilik harakatining asosiy maqsadi:",
+   "options": [
+    "Ma'rifat va yangi usul maktablari orqali jamiyatni isloh qilish",
+    "Savdo yo'llarini yopish",
+    "Hududiy bosqinchilik",
+    "Diniy urushlar"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q30",
+   "type": "single",
+   "text": "O'zbekiston SSR qaysi yili tashkil etilgan?",
+   "options": [
+    "1917",
+    "1941",
+    "1936",
+    "1924"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q31",
+   "type": "single",
+   "text": "Tenglamani yeching: x² − 7x + 10 = 0. Ildizlar ko'paytmasi:",
+   "options": [
+    "10",
+    "−10",
+    "−7",
+    "7"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q32",
+   "type": "single",
+   "text": "Tengsizlikni yeching: x² − 4 < 0",
+   "options": [
+    "x < −2",
+    "−2 < x < 2",
+    "x > 2",
+    "x < 2"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q33",
+   "type": "single",
+   "text": "Funksiyaning aniqlanish sohasini toping: y = √(x − 3)",
+   "options": [
+    "x ≤ 3",
+    "x ≥ 3",
+    "x > 3",
+    "x ≠ 3"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q34",
+   "type": "single",
+   "text": "f(x) = 3x² − 2x hosilasini toping.",
+   "options": [
+    "3x²",
+    "6x",
+    "3x − 2",
+    "6x − 2"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q35",
+   "type": "single",
+   "text": "f(x) = x³ funksiyaning x = 2 nuqtadagi hosilasi:",
+   "options": [
+    "8",
+    "6",
+    "12",
+    "4"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q36",
+   "type": "single",
+   "text": "∫ 2x dx = ?",
+   "options": [
+    "2",
+    "x² + C",
+    "2x² + C",
+    "x + C"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q37",
+   "type": "single",
+   "text": "sin 30° + cos 60° = ?",
+   "options": [
+    "√3/2",
+    "√3",
+    "1/2",
+    "1"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q38",
+   "type": "single",
+   "text": "tg 45° = ?",
+   "options": [
+    "0",
+    "1/√3",
+    "1",
+    "√3"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q39",
+   "type": "single",
+   "text": "Geometrik progressiya: 2, 6, 18, ... . 5-hadi:",
+   "options": [
+    "162",
+    "486",
+    "54",
+    "108"
+   ],
+   "correct": 0,
+   "explain": "b₅ = 2·3⁴ = 162."
+  },
+  {
+   "id": "q40",
+   "type": "single",
+   "text": "Arifmetik progressiyaning dastlabki 10 ta hadi yig'indisi: a₁ = 2, d = 3.",
+   "options": [
+    "165",
+    "155",
+    "145",
+    "150"
+   ],
+   "correct": 1,
+   "explain": "S = (2·2 + 9·3)·10/2 = 155."
+  },
+  {
+   "id": "q41",
+   "type": "single",
+   "text": "2ˣ = 64 tenglamani yeching.",
+   "options": [
+    "6",
+    "5",
+    "32",
+    "8"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q42",
+   "type": "single",
+   "text": "log₃ 81 − log₃ 9 = ?",
+   "options": [
+    "4",
+    "2",
+    "3",
+    "9"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q43",
+   "type": "single",
+   "text": "Tenglamani yeching: |x − 3| = 5",
+   "options": [
+    "8",
+    "−2",
+    "8 va −2",
+    "3 va 5"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q44",
+   "type": "single",
+   "text": "Ifoda qiymati: (2³)² : 2⁴",
+   "options": [
+    "16",
+    "4",
+    "2",
+    "8"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q45",
+   "type": "single",
+   "text": "To'g'ri burchakli uchburchakda katetlar 6 va 8. Gipotenuza:",
+   "options": [
+    "14",
+    "12",
+    "10",
+    "√28"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q46",
+   "type": "single",
+   "text": "Teng yonli uchburchakda asosga yopishgan burchak 70°. Uchidagi burchak:",
+   "options": [
+    "40°",
+    "110°",
+    "70°",
+    "20°"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q47",
+   "type": "single",
+   "text": "Kubning qirrasi 3 sm. Uning hajmi:",
+   "options": [
+    "18 sm³",
+    "54 sm³",
+    "9 sm³",
+    "27 sm³"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q48",
+   "type": "single",
+   "text": "Silindr radiusi 2, balandligi 5. Hajmi:",
+   "options": [
+    "25π",
+    "10π",
+    "20π",
+    "40π"
+   ],
+   "correct": 2,
+   "explain": "V = πr²h = π·4·5."
+  },
+  {
+   "id": "q49",
+   "type": "single",
+   "text": "Rombning diagonallari 10 va 24. Uning tomoni:",
+   "options": [
+    "12",
+    "13",
+    "17",
+    "15"
+   ],
+   "correct": 1,
+   "explain": "Yarim diagonallar 5 va 12 → tomon 13."
+  },
+  {
+   "id": "q50",
+   "type": "single",
+   "text": "Muntazam oltiburchakning har bir ichki burchagi:",
+   "options": [
+    "108°",
+    "120°",
+    "150°",
+    "135°"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q51",
+   "type": "single",
+   "text": "A(1; 2) va B(4; 6) nuqtalar orasidagi masofa:",
+   "options": [
+    "5",
+    "25",
+    "√7",
+    "7"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q52",
+   "type": "single",
+   "text": "Vektorlar a(2; 3) va b(4; −1) ning skalyar ko'paytmasi:",
+   "options": [
+    "5",
+    "8",
+    "11",
+    "−3"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q53",
+   "type": "single",
+   "text": "Ehtimollik: o'yin kubi tashlanganda juft son tushishi ehtimoli:",
+   "options": [
+    "1/3",
+    "2/3",
+    "1/2",
+    "1/6"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q54",
+   "type": "single",
+   "text": "5! = ?",
+   "options": [
+    "25",
+    "720",
+    "120",
+    "60"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q55",
+   "type": "single",
+   "text": "Sinfda 12 o'g'il va 18 qiz bor. Tasodifiy tanlangan o'quvchining qiz bo'lish ehtimoli:",
+   "options": [
+    "1/2",
+    "3/5",
+    "2/5",
+    "2/3"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q56",
+   "type": "single",
+   "text": "lim (x→2) (x² − 4)/(x − 2) = ?",
+   "options": [
+    "2",
+    "0",
+    "mavjud emas",
+    "4"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q57",
+   "type": "single",
+   "text": "y = x² − 6x + 5 parabolaning uchi abssissasi:",
+   "options": [
+    "5",
+    "6",
+    "−3",
+    "3"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q58",
+   "type": "single",
+   "text": "Tenglamalar sistemasi: 2x + y = 7, x − y = 2. x · y = ?",
+   "options": [
+    "5",
+    "3",
+    "6",
+    "2"
+   ],
+   "correct": 1,
+   "explain": "x = 3, y = 1."
+  },
+  {
+   "id": "q59",
+   "type": "single",
+   "text": "cos² α + sin² α = ?",
+   "options": [
+    "2",
+    "sin 2α",
+    "0",
+    "1"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q60",
+   "type": "single",
+   "text": "Uchburchakning ikki tomoni 7 va 10. Uchinchi tomon butun son bo'lsa, eng katta qiymati:",
+   "options": [
+    "3",
+    "16",
+    "17",
+    "15"
+   ],
+   "correct": 1,
+   "explain": "Tomon < 17."
+  },
+  {
+   "id": "q61",
+   "type": "single",
+   "text": "Jism 20 m/s tezlik bilan yuqoriga otildi. U qancha balandlikka ko'tariladi? (g = 10 m/s²)",
+   "options": [
+    "40 m",
+    "200 m",
+    "10 m",
+    "20 m"
+   ],
+   "correct": 3,
+   "explain": "h = v²/2g = 400/20."
+  },
+  {
+   "id": "q62",
+   "type": "single",
+   "text": "Erkin tushayotgan jism 3 s da qancha yo'l bosadi? (v₀ = 0, g = 10 m/s²)",
+   "options": [
+    "45 m",
+    "30 m",
+    "90 m",
+    "15 m"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q63",
+   "type": "single",
+   "text": "Aylana bo'ylab tekis harakatda markazga intilma tezlanish formulasi:",
+   "options": [
+    "a = v²/R",
+    "a = v/R",
+    "a = R/v²",
+    "a = v·R"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q64",
+   "type": "single",
+   "text": "Bikrligi 200 N/m prujina 5 sm cho'zildi. Elastiklik kuchi:",
+   "options": [
+    "1000 N",
+    "10 N",
+    "40 N",
+    "100 N"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q65",
+   "type": "single",
+   "text": "Ishqalanish koeffitsiyenti 0,2, jism og'irligi 50 N. Sirpanish ishqalanish kuchi:",
+   "options": [
+    "25 N",
+    "10 N",
+    "250 N",
+    "5 N"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q66",
+   "type": "single",
+   "text": "Impuls formulasi:",
+   "options": [
+    "p = m·v",
+    "p = m/v",
+    "p = F/t",
+    "p = m·a"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q67",
+   "type": "single",
+   "text": "2 kg jism 3 m/s tezlik bilan harakatlanmoqda. Kinetik energiyasi:",
+   "options": [
+    "3 J",
+    "18 J",
+    "6 J",
+    "9 J"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q68",
+   "type": "single",
+   "text": "Arximed kuchi nimaga bog'liq?",
+   "options": [
+    "Jism shakliga",
+    "Suyuqlik zichligi va botgan qism hajmiga",
+    "Idish chuqurligiga",
+    "Jism massasiga"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q69",
+   "type": "single",
+   "text": "Suv ostida 10 m chuqurlikdagi gidrostatik bosim (ρ = 1000 kg/m³, g = 10):",
+   "options": [
+    "10 kPa",
+    "1 kPa",
+    "100 kPa",
+    "1000 kPa"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q70",
+   "type": "single",
+   "text": "Ideal gaz izotermik jarayonida qaysi kattalik o'zgarmaydi?",
+   "options": [
+    "Hajm",
+    "Zichlik",
+    "Harorat",
+    "Bosim"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q71",
+   "type": "single",
+   "text": "Absolyut nol harorat Selsiy shkalasida:",
+   "options": [
+    "−100 °C",
+    "−273 °C",
+    "0 °C",
+    "−373 °C"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q72",
+   "type": "single",
+   "text": "Termodinamikaning birinchi qonuni:",
+   "options": [
+    "A = Fs",
+    "Q = ΔU + A",
+    "pV = const",
+    "Q = cmΔt"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q73",
+   "type": "single",
+   "text": "1 kg suvni 10 °C ga isitish uchun kerakli issiqlik (c = 4200 J/(kg·°C)):",
+   "options": [
+    "420 kJ",
+    "4200 J",
+    "420 J",
+    "42 kJ"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q74",
+   "type": "single",
+   "text": "Ikki nuqtaviy zaryad orasidagi masofa 2 marta oshirilsa, ta'sir kuchi:",
+   "options": [
+    "o'zgarmaydi",
+    "2 marta ortadi",
+    "4 marta kamayadi",
+    "2 marta kamayadi"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q75",
+   "type": "single",
+   "text": "Parallel ulangan ikki 6 Om rezistorning umumiy qarshiligi:",
+   "options": [
+    "12 Om",
+    "36 Om",
+    "6 Om",
+    "3 Om"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q76",
+   "type": "single",
+   "text": "Tok kuchi 2 A, kuchlanish 220 V. Quvvat:",
+   "options": [
+    "222 Vt",
+    "4,4 kVt",
+    "110 Vt",
+    "440 Vt"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q77",
+   "type": "single",
+   "text": "Elektr sig'imining birligi:",
+   "options": [
+    "Veber",
+    "Farad",
+    "Tesla",
+    "Genri"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q78",
+   "type": "single",
+   "text": "Magnit induksiyasining birligi:",
+   "options": [
+    "Genri",
+    "Farad",
+    "Tesla",
+    "Veber"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q79",
+   "type": "single",
+   "text": "Elektromagnit induksiya hodisasini kashf etgan olim:",
+   "options": [
+    "Kulon",
+    "Om",
+    "Amper",
+    "Faradey"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q80",
+   "type": "single",
+   "text": "Transformator nima uchun ishlatiladi?",
+   "options": [
+    "Tokni to'g'rilash",
+    "Zaryad to'plash",
+    "O'zgaruvchan tok kuchlanishini o'zgartirish",
+    "O'zgarmas tokni kuchaytirish"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q81",
+   "type": "single",
+   "text": "Yorug'likning vakuumdagi tezligi:",
+   "options": [
+    "3·10⁸ m/s",
+    "300 000 m/s",
+    "3·10⁶ m/s",
+    "340 m/s"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q82",
+   "type": "single",
+   "text": "Yassi ko'zguda tasvir qanday bo'ladi?",
+   "options": [
+    "Mavhum, to'g'ri, teng kattalikda",
+    "Mavhum, kichraygan",
+    "Haqiqiy, kattalashgan",
+    "Haqiqiy, teskari"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q83",
+   "type": "single",
+   "text": "Linzaning optik kuchi 4 dptr. Fokus masofasi:",
+   "options": [
+    "0,25 m",
+    "4 m",
+    "2,5 m",
+    "0,4 m"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q84",
+   "type": "single",
+   "text": "Tebranish davri 0,5 s. Chastota:",
+   "options": [
+    "5 Hz",
+    "0,5 Hz",
+    "50 Hz",
+    "2 Hz"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q85",
+   "type": "single",
+   "text": "Matematik mayatnik davri nimaga bog'liq emas?",
+   "options": [
+    "Ip uzunligiga",
+    "Erkin tushish tezlanishiga",
+    "Yuk massasiga",
+    "Hech biriga bog'liq emas"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q86",
+   "type": "single",
+   "text": "Tovush to'lqini qanday to'lqin (havoda)?",
+   "options": [
+    "Bo'ylama",
+    "Elektromagnit",
+    "Sirt to'lqini",
+    "Ko'ndalang"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q87",
+   "type": "single",
+   "text": "Fotoeffekt hodisasini nazariy tushuntirgan olim:",
+   "options": [
+    "Eynshteyn",
+    "Rezerford",
+    "Nyuton",
+    "Bor"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q88",
+   "type": "single",
+   "text": "Atom yadrosining planetar modelini taklif qilgan olim:",
+   "options": [
+    "Mendeleyev",
+    "Dalton",
+    "Tomson",
+    "Rezerford"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q89",
+   "type": "single",
+   "text": "Alfa zarra nima?",
+   "options": [
+    "Elektron",
+    "Proton",
+    "Geliy atomi yadrosi",
+    "Neytron"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q90",
+   "type": "single",
+   "text": "Radioaktiv izotopning yarim yemirilish davri 2 kun. 6 kundan keyin necha qismi qoladi?",
+   "options": [
+    "1/3",
+    "1/6",
+    "1/4",
+    "1/8"
+   ],
+   "correct": 3
+  }
+ ]
+}

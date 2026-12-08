@@ -32,6 +32,7 @@ const LiveRoom = lazy(() => import("@/pages/student/LiveRoom").then((m) => ({ de
 const LiveHost = lazy(() => import("@/pages/teacher/LiveHost").then((m) => ({ default: m.LiveHost })))
 const Achievements = lazy(() => import("@/pages/student/Achievements").then((m) => ({ default: m.Achievements })))
 const LeaguePage = lazy(() => import("@/pages/League").then((m) => ({ default: m.LeaguePage })))
+const CatalogPage = lazy(() => import("@/pages/teacher/Catalog").then((m) => ({ default: m.CatalogPage })))
 const ChallengePage = lazy(() => import("@/pages/Challenge").then((m) => ({ default: m.ChallengePage })))
 const Invite = lazy(() => import("@/pages/Invite").then((m) => ({ default: m.Invite })))
 const Join = lazy(() => import("@/pages/Join").then((m) => ({ default: m.Join })))
@@ -70,6 +71,7 @@ export default function App() {
         <Route path="/teacher/center/:id/attendance/:lid/:date" element={<AttendanceSheet />} />
         <Route path="/teacher/rating" element={<TeacherRating />} />
         <Route path="/teacher/new" element={<NewTest />} />
+        <Route path="/teacher/catalog" element={<CatalogPage />} />
         <Route path="/teacher/edit" element={<EditTest />} />
         <Route path="/teacher/exam/:format" element={<ExamBuilder />} />
         <Route path="/teacher/launch" element={<Launch />} />

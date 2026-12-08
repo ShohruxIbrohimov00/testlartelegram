@@ -1,0 +1,553 @@
+{
+ "id": "ielts-academic-1",
+ "category": "ielts",
+ "subject": "Ingliz tili",
+ "level": "Band 5.0–7.5",
+ "minutes": 120,
+ "format": "ielts",
+ "title": "IELTS Academic Mock 1: Reading, Writing, Speaking",
+ "desc": "Asl IELTS tuzilmasi: 3 ta Reading passage (40 savol, 60 daqiqa, band jadvali bilan), Writing Task 1 va 2 (o'qituvchi 0–9 baholaydi), Speaking savollari. Listening — o'z audiongiz bilan qo'shasiz.",
+ "sections": [
+  {
+   "id": "r1",
+   "title": "Reading Passage 1",
+   "skill": "reading",
+   "count": 13,
+   "minutes": 20,
+   "passage": "The Journey of Paper\n\nFor most of human history, writing was done on materials that were either expensive or awkward to carry. Clay tablets were heavy and fragile, papyrus from the Nile delta cracked when it was folded, and parchment, made from animal skin, required a great deal of time and skill to prepare. The invention of paper changed this situation completely, although the change took more than a thousand years to spread across the world.\n\nAccording to Chinese court records, an official named Cai Lun presented a new writing material to the emperor in the year 105 CE. He had made it from the inner bark of mulberry trees, old fishing nets, hemp and rags, which were soaked, beaten into a pulp and spread on a screen to dry. Archaeologists have since found fragments of paper in China that are older than Cai Lun's report, so it is likely that he improved an existing technique rather than inventing it. Nevertheless, his method produced a sheet that was light, cheap and smooth enough for a brush, and its use grew quickly within China.\n\nFor several centuries the technique remained largely a Chinese secret. It reached Korea and Japan by the seventh century, but the countries to the west continued to rely on older materials. A widely repeated story claims that paper-making arrived in Central Asia after the Battle of Talas in 751, when Chinese prisoners who knew the craft were taken to Samarkand. Historians now treat this account with some caution, since paper may already have been travelling west along trade routes. What is certain is that Samarkand soon became famous for its paper, which was praised for its whiteness and strength.\n\nFrom Samarkand the craft moved to Baghdad, where the first paper mill of the Islamic world was established at the end of the eighth century. The government in Baghdad quickly realised that paper offered an advantage: once ink had soaked into it, writing could not easily be scraped off and replaced, which made official documents harder to forge. Paper therefore became the preferred material for administration, and its availability encouraged a remarkable growth in book production, libraries and scholarship.\n\nEurope was slow to adopt the new material. Paper was made in Spain in the eleventh century and in Italy by the late thirteenth century, but many Europeans regarded it as less durable than parchment. Some rulers even banned its use for legal documents. It was only after the invention of the printing press in the fifteenth century that demand for paper rose sharply, because printers needed a material that was both inexpensive and available in large quantities.\n\nFor centuries, European paper was made from linen and cotton rags. As literacy increased, rag merchants could not keep up with demand, and paper makers searched for alternatives. In the nineteenth century, machines were developed that could turn wood pulp into paper, making it cheap enough for daily newspapers. Ironically, much of this wood-pulp paper contained acids that cause it to turn yellow and crumble, and libraries today spend large sums trying to preserve books from this period, while far older rag paper often survives in excellent condition.",
+   "intro": "Questions 1–13. Questions marked TRUE / FALSE / NOT GIVEN: choose TRUE if the statement agrees with the information, FALSE if it contradicts the information, NOT GIVEN if there is no information on this. For gap-fill questions, write ONE WORD ONLY from the passage."
+  },
+  {
+   "id": "r2",
+   "title": "Reading Passage 2",
+   "skill": "reading",
+   "count": 13,
+   "minutes": 20,
+   "passage": "Bees on the Rooftops\n\nA. Twenty years ago, the idea of keeping bees in the middle of a large city would have struck most people as strange, even dangerous. Today, beehives can be found on the roofs of hotels, office towers and museums in cities from London to Tokyo. Supporters describe urban beekeeping as a simple way to reconnect city dwellers with nature, while critics warn that the trend may be doing more harm than good.\n\nB. The movement grew largely out of public concern about the decline of honeybees. In the early 2000s, beekeepers in North America and Europe reported unusually high losses of colonies, a phenomenon that became known as colony collapse disorder. News coverage encouraged many people to believe that keeping more hives would help to save bees. City authorities, keen to appear environmentally friendly, began to relax rules that had previously prohibited beekeeping in residential areas.\n\nC. Surprisingly, city bees often do well. Urban areas are frequently warmer than the surrounding countryside, which extends the season during which plants flower. Parks, gardens, street trees and balconies provide a great variety of flowers, and city bees are exposed to fewer agricultural pesticides than bees living near large farms. Several studies have found that hives in cities produce as much honey as rural hives, and sometimes more.\n\nD. However, ecologists point out that the honeybee is not the species most in need of protection. Honeybees are managed by humans, rather like farm animals, and their total numbers worldwide have actually risen over recent decades. The real concern is the fate of hundreds of species of wild bees, most of which live alone rather than in colonies. These wild species pollinate many plants that honeybees ignore, and some of them are genuinely threatened.\n\nE. The difficulty is that honeybees and wild bees compete for the same food. A single strong hive may contain fifty thousand workers, which can collect a large share of the pollen and nectar available within a few kilometres. Research carried out in Paris suggested that, as the number of hives in the city rose, the number of wild pollinators visiting flowers fell. Although this does not prove that one caused the other, many scientists believe that some cities now have more hives than their green spaces can support.\n\nF. For this reason, some conservation organisations now recommend a different approach. Rather than installing new hives, they suggest that companies and individuals plant more flowering plants, leave areas of grass uncut, and provide nesting places for wild bees, such as bundles of hollow stems or patches of bare soil. These measures benefit all pollinators, including honeybees, and cost very little.\n\nG. Urban beekeeping is unlikely to disappear, and it continues to play a useful role in education. Many schools use hives to teach children about biology and food production. What is changing is the message: experts increasingly argue that the best way to help bees in the city is to feed them, not to add to their number.",
+   "intro": "Questions 14–26. Questions 14–19: choose the correct heading for each paragraph from the list of headings (i–viii). Questions 20–22: choose the correct answer. Questions 23–26: write ONE WORD ONLY from the passage."
+  },
+  {
+   "id": "r3",
+   "title": "Reading Passage 3",
+   "skill": "reading",
+   "count": 14,
+   "minutes": 20,
+   "passage": "Why We Sleep on It\n\nPeople have long believed that a good night's sleep helps them to think more clearly, and the advice to 'sleep on' a difficult decision appears in many languages. Over the past three decades, laboratory research has given this folk wisdom a scientific basis. Sleep, it now appears, is not simply a period of rest for the brain but an active state in which newly acquired memories are processed, strengthened and reorganised.\n\nThe modern study of sleep and memory began with experiments in which volunteers learned lists of words or pairs of pictures and were tested after an interval that either did or did not include sleep. Again and again, those who had slept remembered more. Early researchers assumed that sleep merely protected memories from interference, because a sleeping person is not exposed to new information that might overwrite what was learned. This explanation, however, could not account for a striking finding: in some tasks, performance after sleep was better than it had been at the end of training, which suggested that something was being added rather than simply preserved.\n\nRecordings of brain activity provided a clue. Sleep is divided into several stages that follow one another in cycles of roughly ninety minutes. During deep, slow-wave sleep, which dominates the early part of the night, the hippocampus — a structure that plays a central role in forming new memories — replays patterns of activity that occurred during learning. These replays are coordinated with brief bursts of activity in the cortex known as sleep spindles. Many researchers now believe that this coordination allows information to be gradually transferred from the hippocampus, which stores memories temporarily, to the cortex, where they can be kept for the long term.\n\nRapid eye movement (REM) sleep, which becomes longer towards morning, appears to play a different role. Studies suggest that it is particularly important for emotional memories and for finding connections between pieces of information. In one well-known experiment, participants were given a mathematical task that contained a hidden shortcut. Those who slept between two sessions were more than twice as likely to discover the shortcut as those who remained awake for the same period. The researchers concluded that sleep had helped participants to restructure what they had learned, leading to insight.\n\nThese findings have practical consequences. Students who stay up all night before an examination may remember some information the next day, but research indicates that they retain much less in the long term than students who study over several days and sleep normally. Shift workers and people with sleep disorders may also be at a disadvantage when learning new skills. Some scientists are even exploring whether memory can be improved during sleep, for example by playing quiet sounds that were associated with learning, a technique known as targeted memory reactivation.\n\nIt would be a mistake, however, to conclude that more sleep always produces better memory. The relationship is complex, and individuals differ considerably in how much sleep they need. Moreover, much of the evidence comes from laboratory tasks that may not reflect the way people learn in everyday life. What is clear is that sleep is not wasted time. Rather than being a pause in the brain's work, it appears to be an essential part of how we learn.",
+   "intro": "Questions 27–40. Questions marked TRUE / FALSE / NOT GIVEN: choose TRUE if the statement agrees with the information, FALSE if it contradicts the information, NOT GIVEN if there is no information on this. For gap-fill questions, write ONE WORD ONLY from the passage."
+  },
+  {
+   "id": "w1",
+   "title": "Writing Task 1",
+   "skill": "writing",
+   "count": 1,
+   "minutes": 20
+  },
+  {
+   "id": "w2",
+   "title": "Writing Task 2",
+   "skill": "writing",
+   "count": 1,
+   "minutes": 40
+  },
+  {
+   "id": "sp",
+   "title": "Speaking",
+   "skill": "speaking",
+   "count": 0,
+   "intro": "**Part 1 (4–5 minutes)** — Introduction and interview\n- Do you work or are you a student?\n- What do you like most about your hometown?\n- How often do you use public transport? Why?\n- Do you prefer reading paper books or e-books?\n\n**Part 2 (3–4 minutes)** — Cue card (1 minute to prepare, speak for 1–2 minutes)\nDescribe a skill you learned that took a long time to master. You should say:\n- what the skill was\n- when and how you learned it\n- what difficulties you faced\nand explain how you feel about this skill now.\n\n**Part 3 (4–5 minutes)** — Discussion\n- Which skills do you think young people should learn at school?\n- Is it better to learn a skill from a teacher or from the internet?\n- Will technology make some skills unnecessary in the future?"
+  }
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "text": "Parchment was easier to prepare than paper.",
+   "options": [
+    "TRUE",
+    "FALSE",
+    "NOT GIVEN"
+   ],
+   "correct": 1,
+   "explain": "Parchment 'required a great deal of time and skill to prepare'."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "text": "Cai Lun was probably not the first person to make paper.",
+   "options": [
+    "TRUE",
+    "FALSE",
+    "NOT GIVEN"
+   ],
+   "correct": 0,
+   "explain": "Older fragments were found; he likely improved an existing technique."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "text": "The emperor rewarded Cai Lun with a high position.",
+   "options": [
+    "TRUE",
+    "FALSE",
+    "NOT GIVEN"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "text": "Paper-making had reached Korea by the seventh century.",
+   "options": [
+    "TRUE",
+    "FALSE",
+    "NOT GIVEN"
+   ],
+   "correct": 0,
+   "explain": "'It reached Korea and Japan by the seventh century'."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "text": "All historians agree that paper reached Samarkand because of the Battle of Talas.",
+   "options": [
+    "TRUE",
+    "FALSE",
+    "NOT GIVEN"
+   ],
+   "correct": 1,
+   "explain": "Historians treat this account with some caution."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "text": "Samarkand paper was exported to China.",
+   "options": [
+    "TRUE",
+    "FALSE",
+    "NOT GIVEN"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "text": "According to the passage, why did the government in Baghdad prefer paper?",
+   "options": [
+    "It could be produced in every city.",
+    "It lasted longer than papyrus.",
+    "It was cheaper than parchment.",
+    "Documents written on it were difficult to alter."
+   ],
+   "correct": 3,
+   "explain": "'writing could not easily be scraped off and replaced'."
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "text": "What was the main reason for the rapid increase in European demand for paper?",
+   "options": [
+    "the printing press",
+    "the growth of libraries",
+    "newspaper machines",
+    "Spanish laws"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "text": "Why did some European rulers ban paper for legal documents?",
+   "options": [
+    "It came from the Islamic world.",
+    "It was too expensive.",
+    "It was considered less durable than parchment.",
+    "It could not hold ink."
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q10",
+   "type": "text",
+   "text": "Cai Lun's paper was smooth enough to write on with a ____ .",
+   "accept": [
+    "brush"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q11",
+   "type": "text",
+   "text": "Nineteenth-century machines made paper from wood ____ .",
+   "accept": [
+    "pulp"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q12",
+   "type": "text",
+   "text": "Rag merchants could not meet the demand because ____ was increasing.",
+   "accept": [
+    "literacy"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q13",
+   "type": "text",
+   "text": "Wood-pulp paper becomes yellow and weak because it contains ____ .",
+   "accept": [
+    "acids"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q14",
+   "type": "single",
+   "text": "Choose the correct heading for paragraph B.",
+   "options": [
+    "i. A warmer and more varied environment",
+    "ii. The real risk is to other species",
+    "iii. Competition for limited resources",
+    "iv. Why beekeeping arrived in cities",
+    "v. Cheaper ways to support pollinators",
+    "vi. The high price of city honey",
+    "vii. A changing message",
+    "viii. Rules against keeping animals"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q15",
+   "type": "single",
+   "text": "Choose the correct heading for paragraph C.",
+   "options": [
+    "i. A warmer and more varied environment",
+    "ii. The real risk is to other species",
+    "iii. Competition for limited resources",
+    "iv. Why beekeeping arrived in cities",
+    "v. Cheaper ways to support pollinators",
+    "vi. The high price of city honey",
+    "vii. A changing message",
+    "viii. Rules against keeping animals"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q16",
+   "type": "single",
+   "text": "Choose the correct heading for paragraph D.",
+   "options": [
+    "i. A warmer and more varied environment",
+    "ii. The real risk is to other species",
+    "iii. Competition for limited resources",
+    "iv. Why beekeeping arrived in cities",
+    "v. Cheaper ways to support pollinators",
+    "vi. The high price of city honey",
+    "vii. A changing message",
+    "viii. Rules against keeping animals"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q17",
+   "type": "single",
+   "text": "Choose the correct heading for paragraph E.",
+   "options": [
+    "i. A warmer and more varied environment",
+    "ii. The real risk is to other species",
+    "iii. Competition for limited resources",
+    "iv. Why beekeeping arrived in cities",
+    "v. Cheaper ways to support pollinators",
+    "vi. The high price of city honey",
+    "vii. A changing message",
+    "viii. Rules against keeping animals"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q18",
+   "type": "single",
+   "text": "Choose the correct heading for paragraph F.",
+   "options": [
+    "i. A warmer and more varied environment",
+    "ii. The real risk is to other species",
+    "iii. Competition for limited resources",
+    "iv. Why beekeeping arrived in cities",
+    "v. Cheaper ways to support pollinators",
+    "vi. The high price of city honey",
+    "vii. A changing message",
+    "viii. Rules against keeping animals"
+   ],
+   "correct": 4
+  },
+  {
+   "id": "q19",
+   "type": "single",
+   "text": "Choose the correct heading for paragraph G.",
+   "options": [
+    "i. A warmer and more varied environment",
+    "ii. The real risk is to other species",
+    "iii. Competition for limited resources",
+    "iv. Why beekeeping arrived in cities",
+    "v. Cheaper ways to support pollinators",
+    "vi. The high price of city honey",
+    "vii. A changing message",
+    "viii. Rules against keeping animals"
+   ],
+   "correct": 6
+  },
+  {
+   "id": "q20",
+   "type": "single",
+   "text": "What do critics say about urban beekeeping (paragraph A)?",
+   "options": [
+    "It is popular only in Europe.",
+    "It is too expensive for cities.",
+    "It produces poor-quality honey.",
+    "It may cause more problems than it solves."
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q21",
+   "type": "single",
+   "text": "According to the passage, honeybee numbers worldwide have",
+   "options": [
+    "increased in recent decades.",
+    "fallen sharply.",
+    "remained unchanged.",
+    "never been measured."
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q22",
+   "type": "single",
+   "text": "The research in Paris showed that",
+   "options": [
+    "wild bees attacked honeybees.",
+    "city hives produced less honey.",
+    "more hives were linked with fewer wild pollinators.",
+    "honeybees avoided city parks."
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q23",
+   "type": "text",
+   "text": "Most species of wild bees live ____ rather than in colonies.",
+   "accept": [
+    "alone"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q24",
+   "type": "text",
+   "text": "A strong hive may contain about fifty thousand ____ .",
+   "accept": [
+    "workers"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q25",
+   "type": "text",
+   "text": "To provide nesting places, people can leave patches of bare ____ .",
+   "accept": [
+    "soil"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q26",
+   "type": "text",
+   "text": "Many schools keep hives to teach children about biology and food ____ .",
+   "accept": [
+    "production"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q27",
+   "type": "single",
+   "text": "What did early researchers believe about sleep and memory?",
+   "options": [
+    "Sleep created new memories.",
+    "Sleep had no effect on memory.",
+    "Sleep weakened unimportant memories.",
+    "Sleep protected memories from interference."
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q28",
+   "type": "single",
+   "text": "Which finding could the early explanation NOT account for?",
+   "options": [
+    "People forgot words after sleep.",
+    "Sleeping people received new information.",
+    "Some people performed better after sleep than at the end of training.",
+    "Memory was the same with or without sleep."
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q29",
+   "type": "single",
+   "text": "According to the passage, the hippocampus",
+   "options": [
+    "is active only during REM sleep.",
+    "stores memories temporarily.",
+    "produces sleep spindles.",
+    "stores memories permanently."
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q30",
+   "type": "single",
+   "text": "The experiment with the mathematical task showed that sleep",
+   "options": [
+    "made people more emotional.",
+    "helped people discover a hidden shortcut.",
+    "improved calculation speed.",
+    "had no measurable effect."
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q31",
+   "type": "single",
+   "text": "What is the writer's main purpose in the final paragraph?",
+   "options": [
+    "To recommend more sleep for everyone.",
+    "To describe a new experiment.",
+    "To criticise laboratory research.",
+    "To add a note of caution to the findings."
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q32",
+   "type": "single",
+   "text": "The advice to 'sleep on' a decision exists in only one language.",
+   "options": [
+    "TRUE",
+    "FALSE",
+    "NOT GIVEN"
+   ],
+   "correct": 1,
+   "explain": "It 'appears in many languages'."
+  },
+  {
+   "id": "q33",
+   "type": "single",
+   "text": "Sleep cycles last approximately ninety minutes.",
+   "options": [
+    "TRUE",
+    "FALSE",
+    "NOT GIVEN"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q34",
+   "type": "single",
+   "text": "Deep slow-wave sleep is most common towards the morning.",
+   "options": [
+    "TRUE",
+    "FALSE",
+    "NOT GIVEN"
+   ],
+   "correct": 1,
+   "explain": "It dominates the early part of the night; REM becomes longer towards morning."
+  },
+  {
+   "id": "q35",
+   "type": "single",
+   "text": "Students who study all night score lower on next-day examinations.",
+   "options": [
+    "TRUE",
+    "FALSE",
+    "NOT GIVEN"
+   ],
+   "correct": 2,
+   "explain": "The passage only discusses long-term retention."
+  },
+  {
+   "id": "q36",
+   "type": "single",
+   "text": "Targeted memory reactivation is already used in schools.",
+   "options": [
+    "TRUE",
+    "FALSE",
+    "NOT GIVEN"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q37",
+   "type": "text",
+   "text": "Brief bursts of activity in the cortex during sleep are called sleep ____ .",
+   "accept": [
+    "spindles"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q38",
+   "type": "text",
+   "text": "REM sleep seems especially important for ____ memories.",
+   "accept": [
+    "emotional"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q39",
+   "type": "text",
+   "text": "People with sleep disorders and ____ workers may find it harder to learn new skills.",
+   "accept": [
+    "shift"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q40",
+   "type": "text",
+   "text": "Individuals differ in the amount of ____ they need.",
+   "accept": [
+    "sleep"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "w41",
+   "type": "essay",
+   "text": "WRITING TASK 1 (about 20 minutes)\n\nThe table below shows the percentage of households in a country that owned different devices in 2005, 2015 and 2025.\n\n**Household ownership of devices (2005 → 2015 → 2025):**\n\n- **Desktop computer:** 48% → 41% → 22%\n- **Laptop:** 12% → 55% → 68%\n- **Smartphone:** 3% → 62% → 94%\n- **Tablet:** 0% → 28% → 35%\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.\n\nWrite at least 150 words.",
+   "words": 150,
+   "correct": -1
+  },
+  {
+   "id": "w42",
+   "type": "essay",
+   "text": "WRITING TASK 2 (about 40 minutes)\n\nSome people believe that universities should focus on providing graduates with the skills needed for the workplace. Others think that the main purpose of a university is to give access to knowledge for its own sake.\n\nDiscuss both views and give your own opinion.\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words.",
+   "words": 250,
+   "correct": -1
+  }
+ ]
+}

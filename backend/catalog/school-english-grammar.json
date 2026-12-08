@@ -1,0 +1,191 @@
+{
+ "id": "school-english-grammar",
+ "category": "school",
+ "subject": "Ingliz tili",
+ "level": "A2–B1",
+ "minutes": 25,
+ "title": "English Grammar: tenses and basics (A2–B1)",
+ "desc": "Present/Past/Future zamonlar, artikllar, predloglar, modal fe'llar va savol tuzish.",
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "text": "She ___ to school every day.",
+   "options": [
+    "go",
+    "gone",
+    "going",
+    "goes"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "text": "They ___ football yesterday.",
+   "options": [
+    "play",
+    "playing",
+    "played",
+    "plays"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "text": "I ___ a letter now.",
+   "options": [
+    "writes",
+    "am writing",
+    "write",
+    "wrote"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "text": "___ you ever been to London?",
+   "options": [
+    "Have",
+    "Are",
+    "Did",
+    "Do"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "text": "He is ___ honest man.",
+   "options": [
+    "an",
+    "a",
+    "the",
+    "—"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "text": "The book is ___ the table.",
+   "options": [
+    "to",
+    "in",
+    "on",
+    "at"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "text": "We ___ to the cinema tomorrow.",
+   "options": [
+    "goes",
+    "have gone",
+    "went",
+    "are going"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "text": "You ___ smoke here. It's forbidden.",
+   "options": [
+    "don't must",
+    "mustn't be",
+    "mustn't",
+    "not must"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "text": "This is the ___ film I have ever seen.",
+   "options": [
+    "good",
+    "most good",
+    "better",
+    "best"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q10",
+   "type": "single",
+   "text": "If it rains, we ___ at home.",
+   "options": [
+    "stays",
+    "would stay",
+    "will stay",
+    "stayed"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q11",
+   "type": "single",
+   "text": "My brother is taller ___ me.",
+   "options": [
+    "that",
+    "than",
+    "then",
+    "as"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q12",
+   "type": "single",
+   "text": "There ___ some milk in the fridge.",
+   "options": [
+    "is",
+    "were",
+    "be",
+    "are"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q13",
+   "type": "single",
+   "text": "I was reading when the phone ___.",
+   "options": [
+    "rang",
+    "has rung",
+    "rings",
+    "was ringing"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q14",
+   "type": "single",
+   "text": "How ___ apples do you need?",
+   "options": [
+    "lot",
+    "much",
+    "more",
+    "many"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q15",
+   "type": "single",
+   "text": "The letter ___ by Tom yesterday.",
+   "options": [
+    "wrote",
+    "has written",
+    "is written",
+    "was written"
+   ],
+   "correct": 3
+  }
+ ]
+}

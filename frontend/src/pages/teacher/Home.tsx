@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { InviteBanner } from "@/components/growth/InviteBanner"
 import { useNavigate } from "react-router-dom"
-import { BookOpen, CalendarClock, ChevronRight, Zap, ClipboardList, Copy, CopyPlus, Eye, Layers, MoreHorizontal, Play, Plus, Radar, Sparkles, Trash2 } from "lucide-react"
+import { BookOpen, CalendarClock, ChevronRight, ClipboardList, Copy, CopyPlus, Eye, Layers, Library, MoreHorizontal, Play, Plus, Radar, Sparkles, Trash2, Zap } from "lucide-react"
 import { Screen } from "@/components/Screen"
 import { StatusBadge } from "@/components/StatusBadge"
 import { ConfirmModal } from "@/components/ConfirmModal"
@@ -129,6 +129,20 @@ export function TeacherHome() {
           <span className="block text-[13px] opacity-80">Rasm, PDF yoki matndan — bir daqiqada</span>
         </span>
         <ChevronRight size={20} className="shrink-0 opacity-80 transition-transform group-hover:translate-x-0.5" />
+      </button>
+      <button
+        type="button"
+        onClick={() => navigate("/teacher/catalog")}
+        className="group flex w-full items-center gap-3.5 rounded-card bg-gradient-to-r from-amber-500 to-orange-600 p-4 text-left text-white shadow-card transition-transform active:scale-[0.985]"
+      >
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/20">
+          <Library size={22} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[17px] font-semibold leading-tight">Tayyor testlar</span>
+          <span className="block text-[13px] opacity-90">DTM, sertifikat, IELTS, CEFR va maktab fanlari — bir bosishda</span>
+        </span>
+        <ChevronRight size={20} className="shrink-0 opacity-90 transition-transform group-hover:translate-x-0.5" />
       </button>
 
       <StatStrip

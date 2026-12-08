@@ -16,6 +16,8 @@ export interface DraftData {
   sections: ExamSection[]
   booklet: string[]
   examMinutes: number
+  /** Launch'dagi "orqaga" manzili (masalan, katalogdan olingan test) */
+  origin: string | null
 }
 
 const initial: DraftData = {
@@ -31,6 +33,7 @@ const initial: DraftData = {
   sections: [],
   booklet: [],
   examMinutes: 0,
+  origin: null,
 }
 
 interface DraftState extends DraftData {

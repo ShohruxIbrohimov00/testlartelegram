@@ -1,0 +1,192 @@
+{
+ "id": "school-history-uz",
+ "category": "school",
+ "subject": "Tarix",
+ "level": "7–11-sinf",
+ "minutes": 30,
+ "title": "O'zbekiston tarixi: asosiy sanalar va shaxslar",
+ "desc": "Qadimgi davlatlar, Amir Temur davri, mustaqillik yillari. Sana va shaxslarga oid 15 ta savol.",
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "text": "O'zbekiston Respublikasi davlat mustaqilligi qachon e'lon qilingan?",
+   "options": [
+    "1990-yil 20-iyun",
+    "1991-yil 31-avgust",
+    "1991-yil 1-sentabr",
+    "1992-yil 8-dekabr"
+   ],
+   "correct": 1,
+   "explain": "Oliy Kengash 1991-yil 31-avgustda mustaqillikni e'lon qildi; 1-sentabr — Mustaqillik kuni."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "text": "O'zbekiston Respublikasi Konstitutsiyasi qachon qabul qilingan?",
+   "options": [
+    "1991-yil 31-avgust",
+    "1992-yil 8-dekabr",
+    "1993-yil 1-sentabr",
+    "1990-yil 24-mart"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "text": "Amir Temur qaysi yili tug'ilgan?",
+   "options": [
+    "1405",
+    "1336",
+    "1370",
+    "1227"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "text": "Amir Temur davlatining poytaxti:",
+   "options": [
+    "Shahrisabz",
+    "Buxoro",
+    "Hirot",
+    "Samarqand"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "text": "\"Temur tuzuklari\" asari qanday mavzuda?",
+   "options": [
+    "Tibbiyot",
+    "Astronomiya",
+    "She'riyat",
+    "Davlatni boshqarish va harbiy ish"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "text": "Mirzo Ulug'bek rasadxonasi qaysi shaharda qurilgan?",
+   "options": [
+    "Xivada",
+    "Buxoroda",
+    "Termizda",
+    "Samarqandda"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "text": "\"Boburnoma\" muallifi:",
+   "options": [
+    "Abdulla Qodiriy",
+    "Mirzo Ulug'bek",
+    "Zahiriddin Muhammad Bobur",
+    "Alisher Navoiy"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "text": "Buyuk Ipak yo'li qaysi mintaqalarni bog'lagan?",
+   "options": [
+    "Hindiston va Avstraliya",
+    "Xitoy va O'rta yer dengizi mamlakatlari",
+    "Afrika va Amerika",
+    "Yevropa va Amerika"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "text": "Muhammad al-Xorazmiy qaysi fan rivojiga katta hissa qo'shgan?",
+   "options": [
+    "Matematika (algebra)",
+    "Tibbiyot",
+    "Tarix",
+    "Musiqa"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q10",
+   "type": "single",
+   "text": "Abu Ali ibn Sinoning mashhur tibbiy asari:",
+   "options": [
+    "\"Ziji jadidi Ko'ragoniy\"",
+    "\"Devonu lug'otit turk\"",
+    "\"Qutadg'u bilig\"",
+    "\"Tib qonunlari\""
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q11",
+   "type": "single",
+   "text": "Chingizxon qo'shinlari Movarounnahrga qaysi asrda bostirib kirgan?",
+   "options": [
+    "X asr",
+    "XI asr",
+    "XV asr",
+    "XIII asr"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q12",
+   "type": "single",
+   "text": "Jaloliddin Manguberdi qaysi davlat hukmdori edi?",
+   "options": [
+    "Temuriylar",
+    "Xorazmshohlar",
+    "Somoniylar",
+    "Qoraxoniylar"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q13",
+   "type": "single",
+   "text": "Somoniylar davlatining poytaxti:",
+   "options": [
+    "Samarqand",
+    "Urganch",
+    "Buxoro",
+    "Termiz"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q14",
+   "type": "single",
+   "text": "Toshkent zilzilasi qaysi yili sodir bo'lgan?",
+   "options": [
+    "1956",
+    "1986",
+    "1966",
+    "1976"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q15",
+   "type": "single",
+   "text": "O'zbekiston BMTga qaysi yili a'zo bo'lgan?",
+   "options": [
+    "1995",
+    "2000",
+    "1992",
+    "1991"
+   ],
+   "correct": 2
+  }
+ ]
+}

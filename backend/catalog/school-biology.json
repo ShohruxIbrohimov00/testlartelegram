@@ -1,0 +1,191 @@
+{
+ "id": "school-biology",
+ "category": "school",
+ "subject": "Biologiya",
+ "level": "7–9-sinf",
+ "minutes": 30,
+ "title": "Biologiya: hujayra va odam organizmi",
+ "desc": "Hujayra tuzilishi, fotosintez, irsiyat asoslari, odam a'zolar tizimlari.",
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "text": "Hujayraning \"energiya stansiyasi\" deb ataladigan organoidi:",
+   "options": [
+    "Yadro",
+    "Ribosoma",
+    "Golji apparati",
+    "Mitoxondriya"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "text": "Fotosintez o'simlik hujayrasining qaysi organoidida boradi?",
+   "options": [
+    "Mitoxondriyada",
+    "Xloroplastda",
+    "Yadroda",
+    "Vakuolada"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "text": "Irsiy axborot saqlanadigan molekula:",
+   "options": [
+    "DNK",
+    "Glyukoza",
+    "Kraxmal",
+    "ATF"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "text": "Odamda nechta juft xromosoma bor?",
+   "options": [
+    "23",
+    "48",
+    "46",
+    "22"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "text": "Qonda kislorod tashuvchi hujayralar:",
+   "options": [
+    "Trombotsitlar",
+    "Leykotsitlar",
+    "Eritrotsitlar",
+    "Limfotsitlar"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "text": "Yurakning chap qorinchasidan qon qaysi tomirga chiqadi?",
+   "options": [
+    "O'pka arteriyasiga",
+    "Kovak venaga",
+    "Aortaga",
+    "O'pka venasiga"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "text": "Fotosintez natijasida atmosferaga ajraladigan gaz:",
+   "options": [
+    "Vodorod",
+    "Azot",
+    "Karbonat angidrid",
+    "Kislorod"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "text": "Odam organizmidagi eng katta bez:",
+   "options": [
+    "Qalqonsimon bez",
+    "Oshqozon osti bezi",
+    "Buyrak usti bezi",
+    "Jigar"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "text": "Ovqat hazm qilish qaysi a'zoda boshlanadi?",
+   "options": [
+    "Qizilo'ngachda",
+    "Ingichka ichakda",
+    "Oshqozonda",
+    "Og'iz bo'shlig'ida"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q10",
+   "type": "single",
+   "text": "Viruslarning o'ziga xos xususiyati:",
+   "options": [
+    "Fotosintez qiladi",
+    "Mustaqil nafas oladi",
+    "Faqat tirik hujayra ichida ko'payadi",
+    "Hujayra tuzilishiga ega"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q11",
+   "type": "single",
+   "text": "Asab tizimining asosiy hujayrasi:",
+   "options": [
+    "Nefron",
+    "Neyron",
+    "Miotsit",
+    "Alveola"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q12",
+   "type": "single",
+   "text": "Buyrakning tuzilish va funksional birligi:",
+   "options": [
+    "Alveola",
+    "Nefron",
+    "Neyron",
+    "Villus"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q13",
+   "type": "single",
+   "text": "Mendelning birinchi qonuni:",
+   "options": [
+    "Ajralish qonuni",
+    "Birinchi avlod duragaylarining bir xilligi",
+    "Mustaqil irsiylanish",
+    "Birikkan irsiylanish"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q14",
+   "type": "single",
+   "text": "Odam skeletidagi eng uzun suyak:",
+   "options": [
+    "Son suyagi",
+    "Umurtqa",
+    "Yelka suyagi",
+    "Katta boldir suyagi"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q15",
+   "type": "single",
+   "text": "Insulin gormoni qayerda ishlab chiqariladi?",
+   "options": [
+    "Oshqozon osti bezida",
+    "Qalqonsimon bezda",
+    "Jigarda",
+    "Gipofizda"
+   ],
+   "correct": 0
+  }
+ ]
+}
