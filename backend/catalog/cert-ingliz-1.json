@@ -1,0 +1,552 @@
+{
+ "id": "cert-ingliz-1",
+ "category": "cert",
+ "subject": "Ingliz tili",
+ "level": "A2–B2",
+ "minutes": 90,
+ "format": "cert",
+ "title": "Ingliz tili: sertifikat formatidagi mashq (grammatika, lug'at, o'qish)",
+ "desc": "Grammatika va lug'at (20), o'qish matni (15) va javob yoziladigan ochiq savollar (10). Rasch bilan 0–75 ball. Eslatma: rasmiy chet tili sertifikati — CEFR Multilevel imtihoni, u katalogda alohida bor.",
+ "sections": [
+  {
+   "id": "s1",
+   "title": "Grammar and Vocabulary (1–20)",
+   "skill": "block",
+   "count": 20,
+   "weight": 1
+  },
+  {
+   "id": "s2",
+   "title": "Reading (21–35)",
+   "skill": "reading",
+   "count": 15,
+   "weight": 1,
+   "passage": "Learning by Teaching\n\nTeachers have long noticed that they understand a subject better after explaining it to others. Psychologists call this the 'protégé effect'. In several experiments, students who were told that they would later have to teach material to classmates learned it more thoroughly than students who expected only to take a test, even when neither group actually did any teaching.\n\nResearchers believe that preparing to teach changes the way people study. Instead of simply memorising facts, they organise information, look for the main ideas and think about questions that others might ask. Actually explaining the material brings further benefits, because gaps in understanding quickly become obvious when a learner cannot answer a question.\n\nSome schools have built on this idea through peer tutoring programmes, in which older pupils help younger ones with reading or mathematics. Studies show that both groups usually benefit: the younger pupils receive individual attention, and the tutors gain confidence and a deeper understanding of basic concepts. However, programmes work best when tutors receive some training and when sessions are regular rather than occasional.\n\nThe effect is not limited to schools. Many professionals say that writing a blog, giving a presentation or training a new colleague has improved their own knowledge. Even explaining an idea to an imaginary listener, or to a toy, can help — a technique some computer programmers use when they explain their code, line by line, to a rubber duck on their desk.",
+   "intro": "Read the text and answer questions 21–35. For statements choose TRUE, FALSE or NOT GIVEN."
+  },
+  {
+   "id": "s3",
+   "title": "Open questions (36–45)",
+   "skill": "block",
+   "count": 10,
+   "weight": 2,
+   "intro": "Write ONE WORD for each answer."
+  }
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "text": "By the time we arrived, the film ___ .",
+   "options": [
+    "has already started",
+    "already started",
+    "was already start",
+    "had already started"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "text": "I'd rather you ___ smoke in the house.",
+   "options": [
+    "didn't",
+    "won't",
+    "don't",
+    "not"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "text": "If I ___ more time, I would learn Japanese.",
+   "options": [
+    "will have",
+    "had",
+    "would have",
+    "have"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "text": "She suggested ___ to the museum.",
+   "options": [
+    "to go",
+    "went",
+    "go",
+    "going"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "text": "He is used to ___ up early.",
+   "options": [
+    "got",
+    "be getting",
+    "get",
+    "getting"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "text": "The report ___ by Friday.",
+   "options": [
+    "must to be finished",
+    "must finish",
+    "must be finished",
+    "must finishing"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "text": "Neither the teacher nor the students ___ ready.",
+   "options": [
+    "were",
+    "is being",
+    "has",
+    "was"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "text": "This is the house ___ I was born.",
+   "options": [
+    "where",
+    "what",
+    "which",
+    "who"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "text": "I wish I ___ to the party last night.",
+   "options": [
+    "have gone",
+    "had gone",
+    "went",
+    "would go"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q10",
+   "type": "single",
+   "text": "You ___ have told me earlier! Now it's too late.",
+   "options": [
+    "will",
+    "can",
+    "must",
+    "should"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q11",
+   "type": "single",
+   "text": "He asked me where ___ .",
+   "options": [
+    "I lived",
+    "do I live",
+    "I am live",
+    "did I live"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q12",
+   "type": "single",
+   "text": "Hardly ___ the house when it started to rain.",
+   "options": [
+    "I had left",
+    "did I leave",
+    "had I left",
+    "I left"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q13",
+   "type": "single",
+   "text": "Choose the word closest in meaning to 'reluctant'.",
+   "options": [
+    "eager",
+    "careful",
+    "angry",
+    "unwilling"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q14",
+   "type": "single",
+   "text": "Choose the opposite of 'scarce'.",
+   "options": [
+    "small",
+    "rare",
+    "plentiful",
+    "expensive"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q15",
+   "type": "single",
+   "text": "She has a lot of experience ___ teaching children.",
+   "options": [
+    "on",
+    "in",
+    "at",
+    "for"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q16",
+   "type": "single",
+   "text": "We need to ___ a decision before Monday.",
+   "options": [
+    "make",
+    "get",
+    "take on",
+    "do"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q17",
+   "type": "single",
+   "text": "The meeting was ___ off because the manager was ill.",
+   "options": [
+    "taken",
+    "put",
+    "called",
+    "given"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q18",
+   "type": "single",
+   "text": "He apologised ___ being late.",
+   "options": [
+    "about",
+    "for",
+    "of",
+    "to"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q19",
+   "type": "single",
+   "text": "Which sentence is correct?",
+   "options": [
+    "She has lived here since 2015.",
+    "She lives here since 2015.",
+    "She is living here since 2015.",
+    "She lived here since 2015."
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q20",
+   "type": "single",
+   "text": "'It's raining cats and dogs' means it is raining ___ .",
+   "options": [
+    "very heavily",
+    "lightly",
+    "with animals outside",
+    "only at night"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q21",
+   "type": "single",
+   "text": "What is the 'protégé effect'?",
+   "options": [
+    "Understanding material better by teaching it",
+    "Learning faster with a private teacher",
+    "Remembering facts for a test",
+    "Copying a successful classmate"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q22",
+   "type": "single",
+   "text": "In the experiments, students who expected to teach",
+   "options": [
+    "did worse in tests.",
+    "refused to teach.",
+    "spent less time studying.",
+    "learned the material more thoroughly."
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q23",
+   "type": "single",
+   "text": "Preparing to teach makes students",
+   "options": [
+    "work alone.",
+    "avoid difficult questions.",
+    "organise information and find main ideas.",
+    "memorise more facts."
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q24",
+   "type": "single",
+   "text": "Why does explaining help, according to paragraph 2?",
+   "options": [
+    "It impresses teachers.",
+    "It shows gaps in understanding.",
+    "It is enjoyable.",
+    "It takes less time."
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q25",
+   "type": "single",
+   "text": "Peer tutoring programmes work best when",
+   "options": [
+    "sessions are occasional.",
+    "tutors are adults.",
+    "tutors are trained and sessions are regular.",
+    "only mathematics is taught."
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q26",
+   "type": "single",
+   "text": "The rubber duck example shows that",
+   "options": [
+    "code should be short.",
+    "programmers like toys.",
+    "ducks improve concentration.",
+    "explaining to an imaginary listener can help."
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q27",
+   "type": "single",
+   "text": "In some experiments, neither group actually taught anyone.",
+   "options": [
+    "TRUE",
+    "FALSE",
+    "NOT GIVEN"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q28",
+   "type": "single",
+   "text": "Peer tutoring helps only the younger pupils.",
+   "options": [
+    "TRUE",
+    "FALSE",
+    "NOT GIVEN"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q29",
+   "type": "single",
+   "text": "Peer tutoring programmes are compulsory in most countries.",
+   "options": [
+    "TRUE",
+    "FALSE",
+    "NOT GIVEN"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q30",
+   "type": "single",
+   "text": "Tutors usually become more confident.",
+   "options": [
+    "TRUE",
+    "FALSE",
+    "NOT GIVEN"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q31",
+   "type": "single",
+   "text": "The protégé effect has been observed only in schools.",
+   "options": [
+    "TRUE",
+    "FALSE",
+    "NOT GIVEN"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q32",
+   "type": "single",
+   "text": "Writing a blog can improve a person's knowledge.",
+   "options": [
+    "TRUE",
+    "FALSE",
+    "NOT GIVEN"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q33",
+   "type": "single",
+   "text": "Most programmers keep a rubber duck on their desk.",
+   "options": [
+    "TRUE",
+    "FALSE",
+    "NOT GIVEN"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q34",
+   "type": "single",
+   "text": "The word 'thoroughly' in paragraph 1 is closest in meaning to:",
+   "options": [
+    "happily",
+    "completely",
+    "quickly",
+    "partly"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q35",
+   "type": "single",
+   "text": "The best title for the passage is:",
+   "options": [
+    "Why Tests Are Useful",
+    "The History of Schools",
+    "How to Write Code",
+    "Teaching as a Way of Learning"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q36",
+   "type": "text",
+   "text": "Write the past participle of 'write'.",
+   "accept": [
+    "written"
+   ],
+   "hint": "Write ONE WORD",
+   "correct": -1
+  },
+  {
+   "id": "q37",
+   "type": "text",
+   "text": "Write the comparative form of 'bad'.",
+   "accept": [
+    "worse"
+   ],
+   "hint": "Write ONE WORD",
+   "correct": -1
+  },
+  {
+   "id": "q38",
+   "type": "text",
+   "text": "Complete: She is interested ___ art. (one word)",
+   "accept": [
+    "in"
+   ],
+   "hint": "Write ONE WORD",
+   "correct": -1
+  },
+  {
+   "id": "q39",
+   "type": "text",
+   "text": "Write the noun form of 'decide'.",
+   "accept": [
+    "decision"
+   ],
+   "hint": "Write ONE WORD",
+   "correct": -1
+  },
+  {
+   "id": "q40",
+   "type": "text",
+   "text": "Write the plural of 'child'.",
+   "accept": [
+    "children"
+   ],
+   "hint": "Write ONE WORD",
+   "correct": -1
+  },
+  {
+   "id": "q41",
+   "type": "text",
+   "text": "Complete: If it ___ (rain) tomorrow, we will stay at home.",
+   "accept": [
+    "rains"
+   ],
+   "hint": "Write ONE WORD",
+   "correct": -1
+  },
+  {
+   "id": "q42",
+   "type": "text",
+   "text": "Write the opposite of 'ancient'.",
+   "accept": [
+    "modern",
+    "new"
+   ],
+   "hint": "Write ONE WORD",
+   "correct": -1
+  },
+  {
+   "id": "q43",
+   "type": "text",
+   "text": "Complete with a preposition: I'm looking forward ___ seeing you.",
+   "accept": [
+    "to"
+   ],
+   "hint": "Write ONE WORD",
+   "correct": -1
+  },
+  {
+   "id": "q44",
+   "type": "text",
+   "text": "Write the adverb form of 'careful'.",
+   "accept": [
+    "carefully"
+   ],
+   "hint": "Write ONE WORD",
+   "correct": -1
+  },
+  {
+   "id": "q45",
+   "type": "text",
+   "text": "Complete: This is the ___ (good) day of my life.",
+   "accept": [
+    "best"
+   ],
+   "hint": "Write ONE WORD",
+   "correct": -1
+  }
+ ]
+}

@@ -1,0 +1,555 @@
+{
+ "id": "cert-biologiya-1",
+ "category": "cert",
+ "subject": "Biologiya",
+ "level": "A+ … C daraja",
+ "minutes": 150,
+ "format": "cert",
+ "title": "Milliy sertifikat: Biologiya (sinov varianti)",
+ "desc": "Sitologiya, genetika (masalalar bilan), evolyutsiya, ekologiya, botanika, zoologiya va odam anatomiyasi: 35 ta yopiq va 10 ta ochiq savol. Rasch modeli bilan 0–75 ball.",
+ "sections": [
+  {
+   "id": "s1",
+   "title": "Yopiq savollar (1–35)",
+   "skill": "block",
+   "count": 35,
+   "weight": 1
+  },
+  {
+   "id": "s2",
+   "title": "Ochiq savollar (36–45)",
+   "skill": "block",
+   "count": 10,
+   "weight": 2
+  }
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "text": "Hujayra nazariyasi asoschilari:",
+   "options": [
+    "Mendel va Morgan",
+    "Darvin va Uolles",
+    "Paster va Kox",
+    "Shleyden va Shvann"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "text": "O'simlik hujayrasida bo'lib, hayvon hujayrasida bo'lmaydigan organoid:",
+   "options": [
+    "Golji apparati",
+    "Mitoxondriya",
+    "Ribosoma",
+    "Plastidalar"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "text": "Lizosomaning vazifasi:",
+   "options": [
+    "Oqsil sintezi",
+    "Fotosintez",
+    "Energiya to'plash",
+    "Moddalarni hujayra ichida parchalash"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "text": "ATF qayerda asosan sintezlanadi?",
+   "options": [
+    "Mitoxondriyada",
+    "Lizosomada",
+    "Ribosomada",
+    "Yadroda"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "text": "Interfazaning S-davrida nima sodir bo'ladi?",
+   "options": [
+    "Yadro qobig'i yo'qoladi",
+    "Xromosomalar qutblarga tarqaladi",
+    "Hujayra bo'linadi",
+    "DNK replikatsiyasi"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "text": "Mitozning qaysi fazasida xromosomalar ekvator tekisligida joylashadi?",
+   "options": [
+    "Metafaza",
+    "Profaza",
+    "Anafaza",
+    "Telofaza"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "text": "Krossingover meyozning qaysi bosqichida sodir bo'ladi?",
+   "options": [
+    "I anafazada",
+    "I profazada",
+    "II metafazada",
+    "II telofazada"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "text": "Genetik kodning bir aminokislotani kodlovchi birligi:",
+   "options": [
+    "Triplet (kodon)",
+    "Nukleotid",
+    "Gen",
+    "Xromosoma"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "text": "Transkripsiya — bu",
+   "options": [
+    "DNK asosida RNK sintezi",
+    "DNK ikki hissalanishi",
+    "RNK asosida oqsil sintezi",
+    "Oqsil parchalanishi"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q10",
+   "type": "single",
+   "text": "Translyatsiya qayerda boradi?",
+   "options": [
+    "Lizosomada",
+    "Yadroda",
+    "Ribosomalarda",
+    "Hujayra membranasida"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q11",
+   "type": "single",
+   "text": "DNK fragmentida A = 20 % bo'lsa, G necha foiz?",
+   "options": [
+    "60 %",
+    "40 %",
+    "20 %",
+    "30 %"
+   ],
+   "correct": 3,
+   "explain": "A = T = 20 %, G = C = (100 − 40)/2 = 30 %."
+  },
+  {
+   "id": "q12",
+   "type": "single",
+   "text": "AaBb × aabb tahliliy chatishtirishda (mustaqil irsiylanish) fenotiplar nisbati:",
+   "options": [
+    "9:3:3:1",
+    "3:1",
+    "1:1:1:1",
+    "1:2:1"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q13",
+   "type": "single",
+   "text": "Chala dominantlikda Aa × Aa chatishtirishda fenotiplar nisbati:",
+   "options": [
+    "3:1",
+    "1:2:1",
+    "1:1",
+    "9:3:3:1"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q14",
+   "type": "single",
+   "text": "Odamda daltonizm geni qayerda joylashgan?",
+   "options": [
+    "X xromosomada",
+    "Autosomada",
+    "21-xromosomada",
+    "Y xromosomada"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q15",
+   "type": "single",
+   "text": "Daun sindromi sababi:",
+   "options": [
+    "Y xromosoma ortiqchaligi",
+    "Gen mutatsiyasi",
+    "X xromosoma yetishmasligi",
+    "21-juft xromosoma trisomiyasi"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q16",
+   "type": "single",
+   "text": "Modifikatsion o'zgaruvchanlik:",
+   "options": [
+    "Irsiylanmaydi, muhit ta'sirida yuzaga keladi",
+    "Irsiylanadi",
+    "Faqat mutatsiya natijasida",
+    "Faqat duragaylashda"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q17",
+   "type": "single",
+   "text": "Sun'iy tanlashning natijasi:",
+   "options": [
+    "Populyatsiya to'lqinlari",
+    "Hayvon zotlari va o'simlik navlari",
+    "Yangi turlar tabiatda",
+    "Mutatsiyalar"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q18",
+   "type": "single",
+   "text": "Turning mezoni bo'lmagan belgi:",
+   "options": [
+    "Ekologik",
+    "Morfologik",
+    "Hayvonning yoshi",
+    "Genetik"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q19",
+   "type": "single",
+   "text": "Aromorfozga misol:",
+   "options": [
+    "Kaktus tikanlari",
+    "Qo'ng'izning rangi",
+    "Ko'r sichqonning ko'zlari yo'qolishi",
+    "Issiqqonlilikning paydo bo'lishi"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q20",
+   "type": "single",
+   "text": "Biosferani o'rganish ta'limotini yaratgan olim:",
+   "options": [
+    "Haeckel",
+    "Darvin",
+    "Lamark",
+    "Vernadskiy"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q21",
+   "type": "single",
+   "text": "Raqobat qaysi munosabat turiga kiradi?",
+   "options": [
+    "Antropogen omil",
+    "Abiotik omil",
+    "Biotik munosabat",
+    "Simbioz"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q22",
+   "type": "single",
+   "text": "Nitrifikatsiya qiluvchi bakteriyalar qaysi turdagi oziqlanadi?",
+   "options": [
+    "Parazit",
+    "Saprofit",
+    "Geterotrof",
+    "Xemosintetik avtotrof"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q23",
+   "type": "single",
+   "text": "Moxlarda hayot siklida qaysi nasl ustun?",
+   "options": [
+    "Gametofit",
+    "Ikkalasi teng",
+    "Sporofit",
+    "Hech qaysi"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q24",
+   "type": "single",
+   "text": "Qirqquloqlar qanday ko'payadi?",
+   "options": [
+    "Faqat vegetativ",
+    "Piyozbosh bilan",
+    "Urug' bilan",
+    "Sporalar bilan"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q25",
+   "type": "single",
+   "text": "Ochiq urug'li o'simlik:",
+   "options": [
+    "Olma",
+    "Bug'doy",
+    "Lola",
+    "Qarag'ay"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q26",
+   "type": "single",
+   "text": "Ikki pallali o'simlikda barg tomirlanishi odatda:",
+   "options": [
+    "Yoysimon",
+    "Tomirsiz",
+    "To'rsimon",
+    "Parallel"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q27",
+   "type": "single",
+   "text": "Ichakbo'shliqlilarga mansub hayvon:",
+   "options": [
+    "Shilliqqurt",
+    "Gidra",
+    "Qisqichbaqa",
+    "Yomg'ir chuvalchangi"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q28",
+   "type": "single",
+   "text": "Hasharotlarning nechta juft oyog'i bor?",
+   "options": [
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q29",
+   "type": "single",
+   "text": "Baliqlar yuragi nechta kamerali?",
+   "options": [
+    "2",
+    "3",
+    "4",
+    "1"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q30",
+   "type": "single",
+   "text": "Sudralib yuruvchilardan qaysi birida yurak to'rt kamerali (to'liq to'siqli)?",
+   "options": [
+    "Toshbaqa",
+    "Timsoh",
+    "Kaltakesak",
+    "Ilon"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q31",
+   "type": "single",
+   "text": "Odam qonida normal qand miqdorini pasaytiruvchi gormon:",
+   "options": [
+    "Insulin",
+    "Tiroksin",
+    "Glyukagon",
+    "Adrenalin"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q32",
+   "type": "single",
+   "text": "O't suyuqligi qayerda hosil bo'ladi?",
+   "options": [
+    "O't pufagida",
+    "Oshqozonda",
+    "Jigarda",
+    "Oshqozon osti bezida"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q33",
+   "type": "single",
+   "text": "Siydik hosil bo'lishining birinchi bosqichi (birlamchi siydik) qayerda?",
+   "options": [
+    "Siydik yo'lida",
+    "Siydik pufagida",
+    "Buyrak jomida",
+    "Nefron kapsulasida (filtratsiya)"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q34",
+   "type": "single",
+   "text": "Eshitish retseptorlari qayerda joylashgan?",
+   "options": [
+    "O'rta quloqda",
+    "Eshituv nayida",
+    "Ichki quloq chig'anog'ida",
+    "Tashqi quloqda"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q35",
+   "type": "single",
+   "text": "Faol immunitet hosil qilish uchun yuboriladi:",
+   "options": [
+    "Zardob (tayyor antitelalar)",
+    "Vitamin",
+    "Antibiotik",
+    "Vaksina"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q36",
+   "type": "text",
+   "text": "Odam somatik hujayrasida nechta xromosoma bor?",
+   "accept": [
+    "46"
+   ],
+   "hint": "Son bilan yozing",
+   "correct": -1
+  },
+  {
+   "id": "q37",
+   "type": "text",
+   "text": "Fotosintez jarayonida yorug'lik energiyasini yutuvchi yashil pigment nomini yozing.",
+   "accept": [
+    "xlorofill",
+    "chlorophyll"
+   ],
+   "hint": "Bitta so'z bilan yozing",
+   "correct": -1
+  },
+  {
+   "id": "q38",
+   "type": "text",
+   "text": "DNKdagi A-T juftligida nechta vodorod bog' bor?",
+   "accept": [
+    "2"
+   ],
+   "hint": "Son bilan yozing",
+   "correct": -1
+  },
+  {
+   "id": "q39",
+   "type": "text",
+   "text": "Oqsillar nechta xil aminokislotadan tuziladi (asosiy)?",
+   "accept": [
+    "20"
+   ],
+   "hint": "Son bilan yozing",
+   "correct": -1
+  },
+  {
+   "id": "q40",
+   "type": "text",
+   "text": "Aa × aa chatishtirishda retsessiv fenotipli avlod ulushi necha foiz?",
+   "accept": [
+    "50",
+    "50%"
+   ],
+   "hint": "Son bilan yozing",
+   "correct": -1
+  },
+  {
+   "id": "q41",
+   "type": "text",
+   "text": "Hujayraning \"energiya stansiyasi\" — organoid nomini yozing.",
+   "accept": [
+    "mitoxondriya",
+    "mitoxondriyalar"
+   ],
+   "hint": "Bitta so'z bilan yozing",
+   "correct": -1
+  },
+  {
+   "id": "q42",
+   "type": "text",
+   "text": "Ekologik piramidada har bir keyingi bosqichga energiyaning necha foizi o'tadi?",
+   "accept": [
+    "10",
+    "10%"
+   ],
+   "hint": "Son bilan yozing",
+   "correct": -1
+  },
+  {
+   "id": "q43",
+   "type": "text",
+   "text": "Qonning ivishida ishtirok etuvchi qon plastinkalari nomini yozing.",
+   "accept": [
+    "trombotsitlar",
+    "trombotsit"
+   ],
+   "hint": "Bitta so'z bilan yozing",
+   "correct": -1
+  },
+  {
+   "id": "q44",
+   "type": "text",
+   "text": "Evolyutsion ta'limot asoschisi — ingliz olimining familiyasini yozing.",
+   "accept": [
+    "darvin",
+    "darwin"
+   ],
+   "hint": "Bitta so'z bilan yozing",
+   "correct": -1
+  },
+  {
+   "id": "q45",
+   "type": "text",
+   "text": "Mitozdan keyin bitta ona hujayradan nechta qiz hujayra hosil bo'ladi?",
+   "accept": [
+    "2"
+   ],
+   "hint": "Son bilan yozing",
+   "correct": -1
+  }
+ ]
+}

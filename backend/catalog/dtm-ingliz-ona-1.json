@@ -1,0 +1,1130 @@
+{
+ "id": "dtm-ingliz-ona-1",
+ "category": "dtm",
+ "subject": "Ingliz tili",
+ "level": "Abituriyent",
+ "minutes": 180,
+ "format": "dtm",
+ "title": "DTM sinov varianti: Ingliz tili + Ona tili (filologiya yo'nalishi)",
+ "desc": "To'liq DTM formati: 3 ta majburiy fan (10 tadan) va Ingliz tili, Ona tili va adabiyot (30 tadan) — jami 90 savol, 189 ball. Filologiya, tarjimonlik va pedagogika yo'nalishlari uchun.",
+ "sections": [
+  {
+   "id": "s1",
+   "title": "Ona tili va adabiyoti (majburiy)",
+   "skill": "block",
+   "count": 10,
+   "weight": 1.1
+  },
+  {
+   "id": "s2",
+   "title": "Matematika (majburiy)",
+   "skill": "block",
+   "count": 10,
+   "weight": 1.1
+  },
+  {
+   "id": "s3",
+   "title": "O'zbekiston tarixi (majburiy)",
+   "skill": "block",
+   "count": 10,
+   "weight": 1.1
+  },
+  {
+   "id": "s4",
+   "title": "Ingliz tili (1-mutaxassislik)",
+   "skill": "block",
+   "count": 30,
+   "weight": 3.1
+  },
+  {
+   "id": "s5",
+   "title": "Ona tili va adabiyot (2-mutaxassislik)",
+   "skill": "block",
+   "count": 30,
+   "weight": 2.1
+  }
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "text": "Qaysi so'zda jarangsiz undoshlar ko'proq?",
+   "options": [
+    "Kitobxona",
+    "Darvoza",
+    "Gulzor",
+    "Bozor"
+   ],
+   "correct": 0,
+   "explain": "k, t, x — jarangsiz."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "text": "Qaysi so'z ot emas?",
+   "options": [
+    "Ishchan",
+    "Bilim",
+    "Mehnat",
+    "Do'stlik"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "text": "Sifatning qiyosiy darajasi:",
+   "options": [
+    "Kattaroq",
+    "Juda katta",
+    "Katta",
+    "Oppoq"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "text": "\"Yugurib keldi\" birikmasidagi \"yugurib\" qanday shakl?",
+   "options": [
+    "Bo'lishsiz fe'l",
+    "Ravishdosh",
+    "Harakat nomi",
+    "Sifatdosh"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "text": "Qaysi gapda kesim ot bilan ifodalangan?",
+   "options": [
+    "U keldi.",
+    "Biz o'qiyapmiz.",
+    "Akam — shifokor.",
+    "Qor yog'di."
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "text": "Vergul to'g'ri qo'yilgan gap:",
+   "options": [
+    "Bahor keldi, daraxtlar gulladi.",
+    "Bahor, keldi daraxtlar gulladi.",
+    "Bahor keldi daraxtlar, gulladi.",
+    "Bahor keldi daraxtlar gulladi,"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "text": "\"Shum bola\" asari muallifi:",
+   "options": [
+    "Hamid Olimjon",
+    "Abdulla Qahhor",
+    "Oybek",
+    "G'afur G'ulom"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "text": "\"Navoiy\" romani muallifi:",
+   "options": [
+    "Abdulla Qodiriy",
+    "Pirimqul Qodirov",
+    "Cho'lpon",
+    "Oybek"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "text": "Qaysi so'z ma'nosi \"juda xursand\"ga yaqin?",
+   "options": [
+    "Shod",
+    "G'amgin",
+    "Xafa",
+    "Charchagan"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q10",
+   "type": "single",
+   "text": "Qaysi qatorda harakat nomi bor?",
+   "options": [
+    "O'qib",
+    "O'qigan",
+    "O'qish",
+    "O'qiydi"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q11",
+   "type": "single",
+   "text": "Hisoblang: 1,5 · 4 − 2,4 : 0,6",
+   "options": [
+    "3,6",
+    "4",
+    "2",
+    "1"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q12",
+   "type": "single",
+   "text": "x/4 = 9/12 bo'lsa, x = ?",
+   "options": [
+    "2",
+    "9",
+    "4",
+    "3"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q13",
+   "type": "single",
+   "text": "Yig'indisi 64 bo'lgan ikki sonning nisbati 3 : 5. Kichigi:",
+   "options": [
+    "24",
+    "20",
+    "32",
+    "40"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q14",
+   "type": "single",
+   "text": "Uchburchakning ikki burchagi 50° va 60°. Uchinchisi:",
+   "options": [
+    "70°",
+    "60°",
+    "90°",
+    "80°"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q15",
+   "type": "single",
+   "text": "Doira uzunligi 18,84 sm (π ≈ 3,14). Radiusi:",
+   "options": [
+    "3 sm",
+    "4 sm",
+    "6 sm",
+    "9 sm"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q16",
+   "type": "single",
+   "text": "15 ning 40 % i necha?",
+   "options": [
+    "4",
+    "6",
+    "9",
+    "7,5"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q17",
+   "type": "single",
+   "text": "Tenglamani yeching: x² = 49",
+   "options": [
+    "−7",
+    "7",
+    "49",
+    "7 va −7"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q18",
+   "type": "single",
+   "text": "2³ + 3² = ?",
+   "options": [
+    "12",
+    "17",
+    "15",
+    "13"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q19",
+   "type": "single",
+   "text": "Teng tomonli uchburchak perimetri 27. Tomoni:",
+   "options": [
+    "3",
+    "13,5",
+    "6",
+    "9"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q20",
+   "type": "single",
+   "text": "1 soat 15 daqiqa necha daqiqa?",
+   "options": [
+    "75",
+    "65",
+    "90",
+    "115"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q21",
+   "type": "single",
+   "text": "O'zbekiston hududidagi ilk shaharsozlik madaniyatining (bronza davri) yodgorligi:",
+   "options": [
+    "Qo'qon",
+    "Toshkent",
+    "Sopollitepa",
+    "Nukus"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q22",
+   "type": "single",
+   "text": "\"Avesto\" qaysi dinning muqaddas kitobi?",
+   "options": [
+    "Moniylik",
+    "Buddizm",
+    "Zardushtiylik",
+    "Islom"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q23",
+   "type": "single",
+   "text": "Sug'diyonaning markazi:",
+   "options": [
+    "Baqtra",
+    "Urganch",
+    "Termiz",
+    "Marokanda (Samarqand)"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q24",
+   "type": "single",
+   "text": "Buyuk Ipak yo'lida savdo bilan mashhur bo'lgan xalq:",
+   "options": [
+    "Vikinglar",
+    "Atsteklar",
+    "Sug'dlar",
+    "Rimliklar"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q25",
+   "type": "single",
+   "text": "Al-Buxoriy qaysi sohada mashhur?",
+   "options": [
+    "Matematika",
+    "Astronomiya",
+    "Tibbiyot",
+    "Hadisshunoslik"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q26",
+   "type": "single",
+   "text": "Amir Temur maqbarasi nomi:",
+   "options": [
+    "Shohi Zinda",
+    "Bibixonim",
+    "Go'ri Amir",
+    "Registon"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q27",
+   "type": "single",
+   "text": "Bibixonim masjidi qayerda?",
+   "options": [
+    "Buxoroda",
+    "Xivada",
+    "Samarqandda",
+    "Termizda"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q28",
+   "type": "single",
+   "text": "Ichan qal'a qaysi shaharda?",
+   "options": [
+    "Qo'qon",
+    "Buxoro",
+    "Samarqand",
+    "Xiva"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q29",
+   "type": "single",
+   "text": "Jadid ma'rifatparvari Munavvar qorining ijod qilgan shahri:",
+   "options": [
+    "Buxoro",
+    "Samarqand",
+    "Toshkent",
+    "Andijon"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q30",
+   "type": "single",
+   "text": "O'zbekiston qaysi xalqaro tashkilotga 1992-yilda a'zo bo'ldi?",
+   "options": [
+    "Yevropa Ittifoqi",
+    "BMT",
+    "NATO",
+    "OPEK"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q31",
+   "type": "single",
+   "text": "She ___ in London since 2019.",
+   "options": [
+    "has lived",
+    "is living",
+    "lived",
+    "lives"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q32",
+   "type": "single",
+   "text": "When I came home, my mother ___ dinner.",
+   "options": [
+    "cook",
+    "has cooked",
+    "was cooking",
+    "cooks"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q33",
+   "type": "single",
+   "text": "I ___ you tomorrow at 5.",
+   "options": [
+    "call",
+    "will call",
+    "called",
+    "calling"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q34",
+   "type": "single",
+   "text": "This bridge ___ in 1990.",
+   "options": [
+    "has built",
+    "built",
+    "is building",
+    "was built"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q35",
+   "type": "single",
+   "text": "He said that he ___ tired.",
+   "options": [
+    "been",
+    "be",
+    "was",
+    "is"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q36",
+   "type": "single",
+   "text": "If I were you, I ___ that job.",
+   "options": [
+    "will take",
+    "would take",
+    "took",
+    "take"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q37",
+   "type": "single",
+   "text": "They have ___ finished their homework.",
+   "options": [
+    "yet",
+    "already",
+    "still",
+    "ago"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q38",
+   "type": "single",
+   "text": "We haven't seen him ___ Monday.",
+   "options": [
+    "since",
+    "from",
+    "ago",
+    "for"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q39",
+   "type": "single",
+   "text": "There isn't ___ water in the bottle.",
+   "options": [
+    "many",
+    "a few",
+    "much",
+    "few"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q40",
+   "type": "single",
+   "text": "She is ___ than her sister.",
+   "options": [
+    "taller",
+    "tallest",
+    "the taller",
+    "more tall"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q41",
+   "type": "single",
+   "text": "I enjoy ___ books in the evening.",
+   "options": [
+    "reads",
+    "read",
+    "reading",
+    "to read"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q42",
+   "type": "single",
+   "text": "He can't come because he ___ a cold.",
+   "options": [
+    "has",
+    "does",
+    "makes",
+    "is"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q43",
+   "type": "single",
+   "text": "Choose the correct question: ___ do you go to the gym?",
+   "options": [
+    "How often",
+    "How much",
+    "How long ago",
+    "How many"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q44",
+   "type": "single",
+   "text": "I'm afraid ___ spiders.",
+   "options": [
+    "of",
+    "with",
+    "from",
+    "about"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q45",
+   "type": "single",
+   "text": "The children ___ playing in the garden now.",
+   "options": [
+    "are",
+    "is",
+    "was",
+    "be"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q46",
+   "type": "single",
+   "text": "Synonym of 'enormous':",
+   "options": [
+    "tiny",
+    "huge",
+    "quick",
+    "pretty"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q47",
+   "type": "single",
+   "text": "Antonym of 'generous':",
+   "options": [
+    "mean",
+    "polite",
+    "kind",
+    "rich"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q48",
+   "type": "single",
+   "text": "'Look after' means:",
+   "options": [
+    "visit",
+    "search",
+    "admire",
+    "take care of"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q49",
+   "type": "single",
+   "text": "'Give up' means:",
+   "options": [
+    "stop doing",
+    "start doing",
+    "return",
+    "share"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q50",
+   "type": "single",
+   "text": "Which word is a noun?",
+   "options": [
+    "happiness",
+    "happy",
+    "happen",
+    "happily"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q51",
+   "type": "single",
+   "text": "Which word is an adjective?",
+   "options": [
+    "beauty",
+    "beautiful",
+    "beautify",
+    "beautifully"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q52",
+   "type": "single",
+   "text": "The plural of 'mouse' is:",
+   "options": [
+    "mices",
+    "mice",
+    "mouse",
+    "mouses"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q53",
+   "type": "single",
+   "text": "Choose the correct article: She is ___ university student.",
+   "options": [
+    "an",
+    "a",
+    "the",
+    "—"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q54",
+   "type": "single",
+   "text": "I didn't know ___ to do.",
+   "options": [
+    "whom",
+    "which",
+    "who",
+    "what"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q55",
+   "type": "single",
+   "text": "You must ___ your seat belt.",
+   "options": [
+    "wearing",
+    "to wear",
+    "wear",
+    "wore"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q56",
+   "type": "single",
+   "text": "The book ___ I bought is interesting.",
+   "options": [
+    "whom",
+    "which",
+    "who",
+    "whose"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q57",
+   "type": "single",
+   "text": "He works ___ a doctor.",
+   "options": [
+    "by",
+    "like",
+    "for",
+    "as"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q58",
+   "type": "single",
+   "text": "I'll call you as soon as I ___ .",
+   "options": [
+    "arriving",
+    "will arrive",
+    "arrive",
+    "arrived"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q59",
+   "type": "single",
+   "text": "Reported: \"I am busy,\" she said. → She said she ___ busy.",
+   "options": [
+    "is",
+    "has been",
+    "was",
+    "be"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q60",
+   "type": "single",
+   "text": "Choose the correct spelling:",
+   "options": [
+    "recieve",
+    "receive",
+    "receeve",
+    "riceive"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q61",
+   "type": "single",
+   "text": "Fonetikaning o'rganish obyekti:",
+   "options": [
+    "Nutq tovushlari",
+    "So'z ma'nosi",
+    "So'z yasalishi",
+    "Gap qurilishi"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q62",
+   "type": "single",
+   "text": "O'zbek tilida nechta unli tovush (fonema) bor?",
+   "options": [
+    "5",
+    "6",
+    "8",
+    "9"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q63",
+   "type": "single",
+   "text": "Bo'g'inga to'g'ri ajratilgan so'z:",
+   "options": [
+    "ki-tob-xo-na",
+    "kit-ob-xo-na",
+    "ki-tobx-ona",
+    "kito-bxo-na"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q64",
+   "type": "single",
+   "text": "Urg'u oxirgi bo'g'inga tushmaydigan so'z:",
+   "options": [
+    "Maktab",
+    "Ammo",
+    "Kitob",
+    "Qalam"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q65",
+   "type": "single",
+   "text": "Leksikologiya nimani o'rganadi?",
+   "options": [
+    "So'zlarning lug'aviy ma'nosini",
+    "Gap bo'laklarini",
+    "Tovushlarni",
+    "Imloni"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q66",
+   "type": "single",
+   "text": "Eskirgan so'z (arxaizm):",
+   "options": [
+    "Telefon",
+    "Kompyuter",
+    "Lashkar",
+    "Talaba"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q67",
+   "type": "single",
+   "text": "Yangi so'z (neologizm):",
+   "options": [
+    "Qo'rboshi",
+    "Sarbon",
+    "Mirza",
+    "Onlayn"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q68",
+   "type": "single",
+   "text": "Dialektizm bu —",
+   "options": [
+    "Eskirgan so'z",
+    "Kasbga oid atama",
+    "Chet so'z",
+    "Muayyan hududga xos so'z"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q69",
+   "type": "single",
+   "text": "\"Oftob\" so'zining sinonimi:",
+   "options": [
+    "Oy",
+    "Yulduz",
+    "Osmon",
+    "Quyosh"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q70",
+   "type": "single",
+   "text": "Morfemika nimani o'rganadi?",
+   "options": [
+    "So'zning tarkibiy qismlarini",
+    "Matnni",
+    "Tovushni",
+    "Gapni"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q71",
+   "type": "single",
+   "text": "So'z yasovchi qo'shimchani toping.",
+   "options": [
+    "-zor",
+    "-ni",
+    "-lar",
+    "-ning"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q72",
+   "type": "single",
+   "text": "Qaysi so'z qo'shma so'z?",
+   "options": [
+    "Gulchi",
+    "Gulzor",
+    "Gullar",
+    "Toshbaqa"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q73",
+   "type": "single",
+   "text": "Juft so'z:",
+   "options": [
+    "Bolajon",
+    "Bolalar",
+    "Bola-chaqa",
+    "Bolalik"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q74",
+   "type": "single",
+   "text": "Kishilik olmoshi:",
+   "options": [
+    "Hamma",
+    "Ular",
+    "Bu",
+    "Kim"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q75",
+   "type": "single",
+   "text": "Ko'rsatish olmoshi:",
+   "options": [
+    "Hech kim",
+    "Kim",
+    "Men",
+    "Shu"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q76",
+   "type": "single",
+   "text": "Tartib sonni toping.",
+   "options": [
+    "Beshtadan",
+    "Besh",
+    "Beshta",
+    "Beshinchi"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q77",
+   "type": "single",
+   "text": "Fe'lning buyruq-istak maylidagi shakli:",
+   "options": [
+    "O'qi",
+    "O'qisa",
+    "O'qiyotgan",
+    "O'qidi"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q78",
+   "type": "single",
+   "text": "Fe'lning shart mayli:",
+   "options": [
+    "Borsa",
+    "Boraylik",
+    "Bordi",
+    "Borgan"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q79",
+   "type": "single",
+   "text": "Ko'makchili birikma:",
+   "options": [
+    "Do'stimning kitobi",
+    "Do'stim va men",
+    "Do'stim bilan",
+    "Do'stimga"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q80",
+   "type": "single",
+   "text": "Sodda yig'iq gap:",
+   "options": [
+    "Bahor keldi.",
+    "Erta bahorda daraxtlar chiroyli gulladi.",
+    "Bahor keldi, qushlar qaytdi.",
+    "Bahor kelgach, qushlar qaytdi."
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q81",
+   "type": "single",
+   "text": "Ega qaysi so'roqqa javob beradi?",
+   "options": [
+    "Qanday?",
+    "Kim? Nima?",
+    "Nima qildi?",
+    "Qayerga?"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q82",
+   "type": "single",
+   "text": "To'ldiruvchi qaysi so'roqlarga javob beradi?",
+   "options": [
+    "Kimni? Nimaga? Kim bilan?",
+    "Qachon? Qayerda?",
+    "Nima qildi?",
+    "Qanday? Qaysi?"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q83",
+   "type": "single",
+   "text": "Ergash gapli qo'shma gapda ergash gap qaysi qismga tobe bo'ladi?",
+   "options": [
+    "Bog'lovchiga",
+    "Undalmaga",
+    "Bosh gapga",
+    "Kirish so'zga"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q84",
+   "type": "single",
+   "text": "\"Lison ut-tayr\" asari muallifi:",
+   "options": [
+    "Lutfiy",
+    "Mashrab",
+    "Bobur",
+    "Alisher Navoiy"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q85",
+   "type": "single",
+   "text": "\"Muhokamat ul-lug'atayn\" asarida Navoiy qaysi tillarni qiyoslagan?",
+   "options": [
+    "Turkiy va fors",
+    "Turkiy va arab",
+    "Arab va fors",
+    "Fors va hind"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q86",
+   "type": "single",
+   "text": "\"Qutlug' qon\" romani muallifi:",
+   "options": [
+    "Said Ahmad",
+    "Asqad Muxtor",
+    "Abdulla Qodiriy",
+    "Oybek"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q87",
+   "type": "single",
+   "text": "\"Ufq\" trilogiyasi muallifi:",
+   "options": [
+    "Said Ahmad",
+    "O'tkir Hoshimov",
+    "Pirimqul Qodirov",
+    "Oybek"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q88",
+   "type": "single",
+   "text": "\"Dunyoning ishlari\" asari muallifi:",
+   "options": [
+    "Tohir Malik",
+    "Erkin Vohidov",
+    "O'tkir Hoshimov",
+    "Abdulla Oripov"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q89",
+   "type": "single",
+   "text": "\"O'zbegim\" she'ri muallifi:",
+   "options": [
+    "Abdulla Oripov",
+    "Erkin Vohidov",
+    "Hamid Olimjon",
+    "Muhammad Yusuf"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q90",
+   "type": "single",
+   "text": "G'azal janrida misralar soni odatda:",
+   "options": [
+    "Faqat 4",
+    "Kamida 3 bayt (6 misra), ko'pincha 5–12 bayt",
+    "Har doim 14",
+    "2"
+   ],
+   "correct": 1
+  }
+ ]
+}
