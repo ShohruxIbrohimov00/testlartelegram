@@ -279,7 +279,7 @@ type Gains struct {
 	LevelUp    bool        `json:"levelUp,omitempty"`
 	LevelTitle string      `json:"levelTitle"`
 	Streak     int         `json:"streak"`
-	StreakUp   bool        `json:"streakUp,omitempty"`  // bugun seriya bir kunga oshdi
+	StreakUp   bool        `json:"streakUp,omitempty"`   // bugun seriya bir kunga oshdi
 	FreezeUsed bool        `json:"freezeUsed,omitempty"` // muzlatish ishlatildi
 	Badges     []BadgeView `json:"badges"`
 }
@@ -1197,6 +1197,7 @@ func (s *Server) StartGameScheduler() {
 		t := time.NewTicker(time.Minute)
 		for now := range t.C {
 			s.gameTick(now)
+			s.crmTick(now)
 		}
 	}()
 }

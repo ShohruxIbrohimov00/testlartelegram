@@ -223,7 +223,7 @@ Hali o'lchanmagan: 10 000 kishilik **jonli musobaqa** (SSE, har 250 ms'da hammag
 **Katta yangilanish rejasi (2026-12-08, foydalanuvchi tasdiqlagan tartib):**
 1. ✅ Markaz egasi imkoniyatlari + `/test_ishlaylik` chegarasini o'qituvchi tanlaydi.
 2. ✅ Gamifikatsiya: ketma-ket kunlar, ko'p nishonlar, guruhlar o'rtasida musobaqa.
-3. Markaz CRM: davomat, o'quvchidan oylik to'lov (qo'lda kiritiladi), qarzdorlik, o'quvchi va ota-onaga eslatma.
+3. ✅ Markaz CRM: davomat, o'quvchidan oylik to'lov (qo'lda kiritiladi), qarzdorlik, o'quvchi va ota-onaga eslatma.
 4. Imtihon formatlari (asliga o'xshash interfeys): DTM, Milliy sertifikat (Rasch), IELTS, CEFR Multilevel.
 5. O'sish mexanizmlari: referal, ulashiladigan natijalar va h.k.
 
@@ -243,7 +243,18 @@ Hali o'lchanmagan: 10 000 kishilik **jonli musobaqa** (SSE, har 250 ms'da hammag
 - API: `GET /api/me/game` (profil + guruhlar ligasi), `GET /api/groups/{id}/league`, `GET /api/students/{id}/game` (o'zi yoki guruh admini), `POST /api/groups/{id}/settings {weekGoal}`. Deep link: `startapp=achievements`, `league_<guruh>`.
 - Frontend: `components/game/` (`Badge.tsx` — SVG medal, `Celebrate.tsx` — XP toast / katta tabrik + konfetti, `Parts.tsx`, `GameSummary.tsx`, `StudentGameStrip.tsx`), `store/game.ts`, `pages/student/Achievements.tsx` (`/student/achievements`, pastki menyuda "Yutuqlar"), `pages/League.tsx` (`/league/:id`); o'qituvchi `GroupDetail` — "Haftalik liga", "Haftalik guruh maqsadi" (`GoalSettingsSheet`); `StudentDetail` — faollik.
 
+**3-qadam — markaz CRM (bajarildi).** Kod: `backend/crm.go`, testlar `crm_test.go`.
+- `CenterCRM` (persist turi `crm`, kalit — markaz ID): `Fees[guruh]` (oylik narx), `Students[o'quvchi]` (`CrmStudent`: chegirma %, shaxsiy narx `Custom[guruh]`, `Paused[oy]`, telefon, ota-ona telefoni, izoh, `Since`), `Charges[oy]["o'quvchi|guruh"]` (yozilgan hisob — keyin narx o'zgarsa ham o'zgarmaydi), `Payments` (bekor qilinsa o'chmaydi — `Cancelled` + sabab), eslatma sozlamalari (`RemindDay`, `RemindEvery`, `PayInfo`, `NotifyAbsent`), `Reminded`/`RemindCount`.
+- Hisob: oy boshida (`crmTick`, har daqiqa) va narx qo'yilganda joriy oy uchun guruh a'zolariga yoziladi. Oy ichida qo'shilgan a'zoga — to'liq oy (qo'lda `POST /crm/charges` bilan o'zgartiriladi, 0 — o'chirish). Balans = to'lovlar − hisoblar (minus — qarz).
+- To'lov qabul qilinganda o'quvchiga va ota-onalarga bot chek yuboradi (qolgan qarz / oldindan). Qarz eslatmasi: `RemindDay`dan boshlab har `RemindEvery` kunda, 10:00–20:00, oyiga ko'pi bilan 3 marta; qo'lda — bir kunda bir marta.
+- `AttSheet` (persist turi `att`, kalit `markaz|dars|sana`): dars (jadvaldagi `Lesson`) + sana, holatlar `present/late/absent/excused`. Faqat bugun va o'tgan 60 kun. Yopilganda belgilanmaganlar — `absent`, ularning ota-onasiga xabar (`NotifyAbsent`). "Kod bilan": 4 xonali kod 15 daqiqa; o'quvchi `POST /api/checkin`, darsdan 10 daqiqa keyin — `late`; noto'g'ri kod — 5 urinish (xotirada).
+- Statistika: `attStatsLocked` — foiz va ketma-ket kelmaslik; 3+ — markaz panelidagi xavf ro'yxatiga, Moliya ro'yxatida "Kelmayapti" filtri. Panel (`overview`) — `att` (30 kun) va `money`.
+- Ruxsat: moliya — ega/admin; davomat — ega/admin (hammasi) va guruh o'qituvchisi (o'zinikini).
+- API: `GET /api/centers/{id}/crm`, `POST .../crm/settings|fees|payments|charges|remind`, `GET/POST .../crm/students/{sid}`, `POST .../crm/payments/{pid}/cancel`, `GET .../attendance?date=`, `GET/POST .../attendance/{lid}/{date}`, `GET /api/me/checkin`, `POST /api/checkin`.
+- Frontend: markazda "Moliya" (`components/center/Finance.tsx` — oy xulosasi, to'lov oynasi `PaySheet`, narxlar, sozlamalar, filtrlar) va "Davomat" (`components/center/Attendance.tsx`) tablari; `pages/teacher/AttendanceSheet.tsx` (`/teacher/center/:id/attendance/:lid/:date`); o'quvchi sahifasida `StudentCrm` (balans, hisob kartasi, hisob varag'i, davomat tarixi, to'lovni bekor qilish); o'quvchi `Home`da `CheckinBanner`; `lib/crm.ts`. Demo — `demoCRMLocked`.
+
 **Keyingi ish:**
+0. Katta yangilanish 4-qadami: DTM, Milliy sertifikat (Rasch), IELTS, CEFR formatlari.
 1. 5-etap asosiy rejasi bajarildi. Qolgan ixtiyoriy ishlar: kanallarni markazga ulash (qo'shish/chiqarish), o'quvchiga ilovada dars jadvali, superguruh mavzulari (topics) — har fan uchun.
 2. Ixtiyoriy: 10 000 kishilik jonli musobaqa yuklama testi.
 

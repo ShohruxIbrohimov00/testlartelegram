@@ -1348,6 +1348,8 @@ func (s *Server) handleDemoReset(w http.ResponseWriter, r *http.Request) {
 	s.store.Data.Gamers, s.store.Data.GameBackfilled = map[string]*Gamer{}, false
 	s.store.backfillGameLocked()
 	s.store.demoGameLocked()
+	s.store.Data.Crm, s.store.Data.Att = map[string]*CenterCRM{}, map[string]*AttSheet{}
+	s.store.demoCRMLocked()
 	_ = s.store.save()
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 }

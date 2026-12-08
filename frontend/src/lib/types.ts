@@ -499,6 +499,9 @@ export interface CenterOverview {
   teachers: TeacherStat[]
   risk: RiskStudent[]
   active: number
+  /** oxirgi 30 kun davomati, % */
+  att?: number
+  money?: { expected: number; collected: number; debt: number; debtors: number }
   week: { tests: number; avg?: number; prevAvg?: number; results: number }
 }
 
@@ -731,4 +734,144 @@ export interface GroupLeague {
   goal: number
   goalHit: boolean
   prev?: LeagueRow
+}
+
+// ===== CRM: moliya va davomat =====
+export type AttStatus = "present" | "late" | "absent" | "excused"
+
+export interface AttStat {
+  present: number
+  late: number
+  absent: number
+  excused: number
+  pct?: number
+  /** ketma-ket kelmagan darslar */
+  streak: number
+  lastDate?: string
+}
+
+export interface CrmCard {
+  studentId: string
+  discount?: number
+  custom?: Record<string, number>
+  paused?: Record<string, boolean>
+  phone?: string
+  parentPhone?: string
+  note?: string
+  since: string
+}
+
+export interface StudentMoney {
+  charged: number
+  paid: number
+  /** + oldindan, − qarz */
+  balance: number
+  lastPaid?: number
+  monthDue: number
+}
+
+export interface Payment {
+  id: string
+  studentId: string
+  amount: number
+  method: string
+  at: number
+  note?: string
+  by: string
+  cancelled?: boolean
+  cancelReason?: string
+  student: string
+  byName: string
+}
+
+export interface CrmStudentRow {
+  student: Student
+  groups: string[]
+  money: StudentMoney
+  att?: AttStat
+  card?: CrmCard
+  reminded?: string
+  parents: number
+  flags: ("debt" | "absent3" | "noParent")[]
+}
+
+export interface CrmGroupFee {
+  group: Group
+  fee: number
+  students: number
+  expected: number
+}
+
+export interface CrmView {
+  month: string
+  settings: { remindDay: number; remindEvery: number; notifyAbsent: boolean; payInfo: string }
+  summary: { expected: number; collected: number; debt: number; debtors: number; prepaid: number; prevCollected: number }
+  groups: CrmGroupFee[]
+  students: CrmStudentRow[]
+  recent: Payment[]
+  methods: Record<string, string>
+}
+
+export interface LedgerItem {
+  kind: "charge" | "payment"
+  month?: string
+  group?: string
+  groupId?: string
+  amount: number
+  at: number
+  payment?: Payment
+}
+
+export interface CrmStudentLedger {
+  money: StudentMoney
+  ledger: LedgerItem[]
+  card?: CrmCard | null
+  att?: AttStat | null
+  attendance: { date: string; start: string; group: string; status: AttStatus }[]
+  groups: CrmGroupFee[]
+  month: string
+  methods: Record<string, string>
+  reminded?: string
+  parents: number
+}
+
+export interface AttLesson {
+  lessonId: string
+  groupId: string
+  group: string
+  subject: string
+  teacher: string
+  start: string
+  end: string
+  room?: string
+  date: string
+  cancelled?: boolean
+  total: number
+  marked: number
+  present: number
+  absent: number
+  closed: boolean
+  codeOpen: boolean
+  canEdit: boolean
+}
+
+export interface AttSheetView {
+  lesson: AttLesson
+  students: { student: Student; status: AttStatus | ""; att?: AttStat }[]
+  code?: string
+  codeUntil?: number
+  closed: boolean
+  canEdit: boolean
+  notify: boolean
+}
+
+export interface OpenCheckin {
+  centerId: string
+  center: string
+  lessonId: string
+  date: string
+  group: string
+  start: string
+  until: number
+  marked?: AttStatus
 }

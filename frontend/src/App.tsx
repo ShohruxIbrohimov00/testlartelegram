@@ -5,6 +5,7 @@ import { useSession } from "@/store/session"
 import { Spinner } from "@/components/ui/spinner"
 
 // Sahifalar alohida yuklanadi: o'quvchi o'qituvchi sahifalari kodini yuklamaydi
+const AttendanceSheet = lazy(() => import("@/pages/teacher/AttendanceSheet").then((m) => ({ default: m.AttendanceSheet })))
 const TeacherHome = lazy(() => import("@/pages/teacher/Home").then((m) => ({ default: m.TeacherHome })))
 const TeacherGroups = lazy(() => import("@/pages/teacher/Groups").then((m) => ({ default: m.TeacherGroups })))
 const AdminPayments = lazy(() => import("@/pages/admin/Payments").then((m) => ({ default: m.AdminPayments })))
@@ -61,6 +62,7 @@ export default function App() {
         <Route path="/teacher/center/:id" element={<CenterDetail />} />
         <Route path="/teacher/center/:id/student/:sid" element={<CenterStudent />} />
         <Route path="/teacher/center/:id/billing" element={<CenterBilling />} />
+        <Route path="/teacher/center/:id/attendance/:lid/:date" element={<AttendanceSheet />} />
         <Route path="/teacher/rating" element={<TeacherRating />} />
         <Route path="/teacher/new" element={<NewTest />} />
         <Route path="/teacher/edit" element={<EditTest />} />

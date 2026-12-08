@@ -168,6 +168,14 @@ func (s *Store) docLocked(kind, id string) (int64, any) {
 		if v, ok := d.Gamers[id]; ok {
 			return 0, v.clone()
 		}
+	case "crm":
+		if v, ok := d.Crm[id]; ok {
+			return 0, v.clone()
+		}
+	case "att":
+		if v, ok := d.Att[id]; ok {
+			return 0, v.clone()
+		}
 	case "practice":
 		if v, ok := d.Practice[id]; ok {
 			c := *v

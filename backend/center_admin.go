@@ -37,7 +37,15 @@ type CenterOverview struct {
 	Teachers []TeacherStat `json:"teachers"`
 	Risk     []RiskStudent `json:"risk"`
 	Active   int           `json:"active"` // hozir ochiq testlar
-	Week     struct {
+	// CRM: oxirgi 30 kun davomati (%) va moliya qisqacha
+	Att   *int `json:"att,omitempty"`
+	Money *struct {
+		Expected  int `json:"expected"`
+		Collected int `json:"collected"`
+		Debt      int `json:"debt"`
+		Debtors   int `json:"debtors"`
+	} `json:"money,omitempty"`
+	Week struct {
 		Tests   int  `json:"tests"`
 		Avg     *int `json:"avg,omitempty"`
 		PrevAvg *int `json:"prevAvg,omitempty"`
@@ -229,6 +237,51 @@ func (s *Server) overviewLocked(c *Center, now int64) CenterOverview {
 		sort.Strings(a.groups)
 		ov.Risk = append(ov.Risk, RiskStudent{Student: st, Groups: a.groups, Avg: avg, Missed: missed, Reason: reason})
 	}
+	// Davomat: 3 va undan ko'p dars ketma-ket kelmagan
+	att := s.store.attStatsLocked(c.ID, dateKey(time.UnixMilli(now).AddDate(0, 0, -30)))
+	var tot, came int
+	inRisk := map[string]int{}
+	for i, r := range ov.Risk {
+		inRisk[r.Student.ID] = i
+	}
+	for sid, a := range att {
+		tot += a.Present + a.Late + a.Absent
+		came += a.Present + a.Late
+		if a.Streak < 3 {
+			continue
+		}
+		reason := fmt.Sprintf("%d dars ketma-ket kelmadi", a.Streak)
+		if i, ok := inRisk[sid]; ok {
+			ov.Risk[i].Reason = reason + " · " + ov.Risk[i].Reason
+			continue
+		}
+		st, ok := s.store.studentLocked(sid)
+		if !ok {
+			continue
+		}
+		groups := []string{}
+		for _, cg := range c.Groups {
+			if d.Memberships[sid][cg.GroupID] == MemberMember {
+				g, _ := s.store.groupLocked(cg.GroupID)
+				groups = append(groups, g.Name)
+			}
+		}
+		ov.Risk = append(ov.Risk, RiskStudent{Student: st, Groups: groups, Missed: a.Streak, Reason: reason})
+	}
+	if tot > 0 {
+		p := came * 100 / tot
+		ov.Att = &p
+	}
+	if crm := d.Crm[c.ID]; crm != nil && (len(crm.Fees) > 0 || len(crm.Payments) > 0) {
+		v := s.crmViewLocked(c, crm, time.UnixMilli(now))
+		ov.Money = &struct {
+			Expected  int `json:"expected"`
+			Collected int `json:"collected"`
+			Debt      int `json:"debt"`
+			Debtors   int `json:"debtors"`
+		}{v.Summary.Expected, v.Summary.Collected, v.Summary.Debt, v.Summary.Debtors}
+	}
+
 	sort.Slice(ov.Risk, func(i, j int) bool {
 		a, b := ov.Risk[i], ov.Risk[j]
 		if a.Missed != b.Missed {

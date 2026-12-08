@@ -5,6 +5,14 @@ import type {
     BillingView,
     CenterBrief,
     CenterOverview,
+    AttLesson,
+    AttSheetView,
+    CrmCard,
+    CrmStudentLedger,
+    CrmView,
+    OpenCheckin,
+    Payment,
+    StudentMoney,
     Gains,
     GameProfile,
     GroupLeague,
@@ -383,6 +391,35 @@ import type {
   export const getMyGame = () => get<{ profile: GameProfile; leagues: MyLeague[] }>("/me/game")
   export const getGroupLeague = (id: string) => get<GroupLeague>(`/groups/${id}/league`)
   export const getStudentGame = (id: string) => get<GameProfile>(`/students/${id}/game`)
+  // ===== CRM =====
+  export const getCRM = (id: string) => get<CrmView>(`/centers/${id}/crm`)
+  export const setCRMSettings = (
+    id: string,
+    body: Partial<{ remindDay: number; remindEvery: number; notifyAbsent: boolean; payInfo: string }>,
+  ) => post<{ ok: boolean }>(`/centers/${id}/crm/settings`, body)
+  export const setCRMFee = (id: string, groupId: string, fee: number) => post<{ ok: boolean }>(`/centers/${id}/crm/fees`, { groupId, fee })
+  export const getCRMStudent = (id: string, sid: string) => get<CrmStudentLedger>(`/centers/${id}/crm/students/${sid}`)
+  export const setCRMStudent = (
+    id: string,
+    sid: string,
+    body: Partial<{ discount: number; custom: Record<string, number | null>; pause: boolean; pauseMonth: string; phone: string; parentPhone: string; note: string }>,
+  ) => post<CrmCard>(`/centers/${id}/crm/students/${sid}`, body)
+  export const addCRMPayment = (id: string, body: { studentId: string; amount: number; method: string; note?: string; notify?: boolean }) =>
+    post<{ payment: Payment; money: StudentMoney }>(`/centers/${id}/crm/payments`, body)
+  export const cancelCRMPayment = (id: string, pid: string, reason: string) =>
+    post<{ ok: boolean }>(`/centers/${id}/crm/payments/${pid}/cancel`, { reason })
+  export const setCRMCharge = (id: string, body: { studentId: string; groupId: string; month: string; amount: number }) =>
+    post<{ money: StudentMoney }>(`/centers/${id}/crm/charges`, body)
+  export const remindCRM = (id: string, studentIds: string[]) =>
+    post<{ students: number; reached: number; skipped: number }>(`/centers/${id}/crm/remind`, { studentIds })
+  export const getAttendanceDay = (id: string, date: string) =>
+    get<{ date: string; lessons: AttLesson[] }>(`/centers/${id}/attendance?date=${date}`)
+  export const getAttSheet = (id: string, lid: string, date: string) => get<AttSheetView>(`/centers/${id}/attendance/${lid}/${date}`)
+  export const saveAttSheet = (id: string, lid: string, date: string, body: { marks?: Record<string, string>; close?: boolean; code?: boolean }) =>
+    post<{ sheet: AttSheetView; notified: number }>(`/centers/${id}/attendance/${lid}/${date}`, body)
+  export const getMyCheckins = () => get<OpenCheckin[]>("/me/checkin")
+  export const checkin = (code: string) => post<{ status: string; group: string }>("/checkin", { code })
+
   export const getCenterOverview = (id: string) => get<CenterOverview>(`/centers/${id}/overview`)
   export const setGroupTeacher = (id: string, gid: string, teacherId: string) =>
     post<{ ok: boolean }>(`/centers/${id}/groups/${gid}/teacher`, { teacherId })

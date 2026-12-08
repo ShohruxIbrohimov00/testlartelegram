@@ -11,6 +11,7 @@ import { groupName } from "@/lib/names"
 import type { PracticeStat, Test } from "@/lib/types"
 import { useTests } from "@/store/tests"
 import { knownCount } from "@/components/question/Flashcards"
+import { CheckinBanner } from "@/components/CheckinBanner"
 import { GameSummary } from "@/components/game/GameSummary"
 
 export function StudentHome() {
@@ -23,6 +24,7 @@ export function StudentHome() {
 
   return (
     <Screen title="Testlar" subtitle={active.length ? "Hozir ishlash mumkin bo'lgan testlar" : undefined}>
+      <CheckinBanner />
       <GameSummary />
       {active.length === 0 && library.length === 0 ? (
         <EmptyState

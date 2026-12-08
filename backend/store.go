@@ -54,12 +54,15 @@ type PersistedState struct {
 	Centers map[string]*Center `json:"centers,omitempty"`
 	// LastTestID: berilgan eng katta test ID'si. O'chirilgan testning ID'si qayta berilmasin —
 	// aks holda guruhdagi eski "Testni boshlash" tugmasi yangi testni ochib qoladi.
-	LastTestID int            `json:"lastTestId,omitempty"`
+	LastTestID int `json:"lastTestId,omitempty"`
 	// Gamifikatsiya (gamify.go): o'quvchi ID -> profil; yakunlangan oxirgi liga haftasi
-	Gamers         map[string]*Gamer `json:"gamers,omitempty"`
-	LeagueDone     string            `json:"leagueDone,omitempty"`
-	GameBackfilled bool              `json:"gameBackfilled,omitempty"`
-	TgLogs     []TgLogMessage `json:"tgLogs"`
+	Gamers map[string]*Gamer `json:"gamers,omitempty"`
+	// CRM (crm.go): markaz -> moliya; "markaz|dars|sana" -> davomat varag'i
+	Crm            map[string]*CenterCRM `json:"crm,omitempty"`
+	Att            map[string]*AttSheet  `json:"att,omitempty"`
+	LeagueDone     string                `json:"leagueDone,omitempty"`
+	GameBackfilled bool                  `json:"gameBackfilled,omitempty"`
+	TgLogs         []TgLogMessage        `json:"tgLogs"`
 }
 
 type Store struct {
@@ -109,6 +112,7 @@ func NewStore(dbPath string, seedDemo bool, legacyJSON string) (*Store, error) {
 	s.backfillGameLocked()
 	if seeded {
 		s.demoGameLocked()
+		s.demoCRMLocked()
 	}
 	_ = s.save()
 	if err := s.Flush(); err != nil {
@@ -163,6 +167,12 @@ func (s *Store) ensureMaps() {
 	}
 	if d.Gamers == nil {
 		d.Gamers = map[string]*Gamer{}
+	}
+	if d.Crm == nil {
+		d.Crm = map[string]*CenterCRM{}
+	}
+	if d.Att == nil {
+		d.Att = map[string]*AttSheet{}
 	}
 	if d.Memberships == nil {
 		// Migratsiya: eski GroupID + ExtraGroups -> Memberships

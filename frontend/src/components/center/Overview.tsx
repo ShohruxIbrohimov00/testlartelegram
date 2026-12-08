@@ -12,6 +12,7 @@ import { ChoiceChips } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import { toast } from "@/components/ui/toast"
 import * as api from "@/lib/api"
+import { sumShort } from "@/lib/crm"
 import { haptic } from "@/lib/telegram"
 import type { CenterOverview, CenterView } from "@/lib/types"
 
@@ -50,6 +51,31 @@ export function OverviewTab({ view }: { view: CenterView }) {
           O'tgan haftaga nisbatan {delta > 0 ? "+" : ""}
           {delta}%
         </div>
+      )}
+
+      {(ov.money || ov.att != null) && (
+        <button
+          onClick={() => navigate(`/teacher/center/${id}?tab=${ov.money ? "finance" : "attendance"}`)}
+          className="grid w-full grid-cols-3 gap-2 rounded-card bg-card p-4 text-left shadow-card"
+        >
+          <div>
+            <div className="text-[12px] text-hint">Shu oy yig'ildi</div>
+            <div className="tabular text-[17px] font-bold">{ov.money ? sumShort(ov.money.collected) : "—"}</div>
+            {ov.money && ov.money.expected > 0 && (
+              <div className="text-[12px] text-hint tabular">{Math.round((ov.money.collected / ov.money.expected) * 100)}% rejadan</div>
+            )}
+          </div>
+          <div>
+            <div className="text-[12px] text-hint">Qarz</div>
+            <div className="tabular text-[17px] font-bold text-danger">{ov.money ? sumShort(ov.money.debt) : "—"}</div>
+            {ov.money && <div className="text-[12px] text-hint">{ov.money.debtors} kishi</div>}
+          </div>
+          <div>
+            <div className="text-[12px] text-hint">Davomat</div>
+            <div className="tabular text-[17px] font-bold">{ov.att != null ? `${ov.att}%` : "—"}</div>
+            <div className="text-[12px] text-hint">30 kun</div>
+          </div>
+        </button>
       )}
 
       <Button size="lg" variant="secondary" onClick={() => setAnnounce(true)}>

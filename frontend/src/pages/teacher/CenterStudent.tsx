@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react"
 import { useParams } from "react-router-dom"
 import { SearchX, UserMinus, UserPlus } from "lucide-react"
 import { InviteSheet, RemoveSheet } from "@/components/center/MemberActions"
+import { StudentCrm } from "@/components/center/StudentCrm"
 import { Button } from "@/components/ui/button"
 import { Screen } from "@/components/Screen"
 import { Row, Section, StatStrip } from "@/components/ui/card"
@@ -60,6 +61,7 @@ export function CenterStudent() {
           <UserMinus size={17} /> Chiqarish
         </Button>
       </div>
+      <StudentCrm centerId={id} student={data.student} />
       <InviteSheet
         key={`add${sheet?.n}`}
         open={sheet?.kind === "add"}

@@ -3,6 +3,8 @@ import { Navigate, useNavigate, useParams, useSearchParams } from "react-router-
 import { Building2, Check, CreditCard, Link2, Plus, RefreshCw, SearchX, Unlink, UserCog, UserPlus, Users } from "lucide-react"
 import { Avatar } from "@/components/Avatar"
 import { InviteSheet } from "@/components/center/MemberActions"
+import { AttendanceTab } from "@/components/center/Attendance"
+import { FinanceTab } from "@/components/center/Finance"
 import { OverviewTab } from "@/components/center/Overview"
 import { ScheduleTab } from "@/components/center/Schedule"
 import { Screen } from "@/components/Screen"
@@ -208,7 +210,7 @@ function PickRow({ on, title, subtitle, onClick }: { on: boolean; title: string;
 
 /* ================= /teacher/center/:id ================= */
 
-type Tab = "overview" | "groups" | "students" | "schedule" | "staff"
+type Tab = "overview" | "finance" | "attendance" | "groups" | "students" | "schedule" | "staff"
 
 export function CenterDetail() {
   const { id = "" } = useParams()
@@ -217,6 +219,10 @@ export function CenterDetail() {
   const [error, setError] = useState<string | null>(null)
   const [params] = useSearchParams()
   const [tab, setTab] = useState<Tab | null>((params.get("tab") as Tab) || null)
+  const qTab = params.get("tab") as Tab | null
+  useEffect(() => {
+    if (qTab) setTab(qTab)
+  }, [qTab])
 
   const load = useCallback(() => {
     api.getCenter(id).then(setView).catch((e) => setError(e?.message || "Xatolik"))
@@ -245,6 +251,8 @@ export function CenterDetail() {
   const studentCount = view.students?.length ?? view.groups.reduce((s, g) => s + g.students, 0)
   const tabs: { value: Tab; label: string }[] = [
     ...(manager ? [{ value: "overview" as Tab, label: "Umumiy" }] : []),
+    ...(manager ? [{ value: "finance" as Tab, label: "Moliya" }] : []),
+    { value: "attendance", label: "Davomat" },
     { value: "groups", label: "Guruhlar" },
     ...(manager ? [{ value: "students" as Tab, label: "O'quvchilar" }] : []),
     { value: "schedule", label: "Jadval" },
@@ -264,6 +272,8 @@ export function CenterDetail() {
       {manager && <PlanRow view={view} onClick={() => navigate(`/teacher/center/${view.center.id}/billing`)} />}
       <Tabs value={cur} onChange={setTab} items={tabs} />
       {cur === "overview" && <OverviewTab view={view} />}
+      {cur === "finance" && manager && <FinanceTab centerId={view.center.id} />}
+      {cur === "attendance" && <AttendanceTab centerId={view.center.id} />}
       {cur === "groups" && <GroupsTab view={view} onChanged={load} />}
       {cur === "students" && manager && <StudentsTab view={view} />}
       {cur === "schedule" && <ScheduleTab centerId={view.center.id} />}
