@@ -147,6 +147,15 @@ func snapshot(d *PersistedState) (map[string]docRow, error) {
 	if d.LastTestID > 0 {
 		put("meta", "lastTestID", 0, d.LastTestID)
 	}
+	if d.LeagueDone != "" {
+		put("meta", "leagueDone", 0, d.LeagueDone)
+	}
+	if d.GameBackfilled {
+		put("meta", "gameBackfilled", 0, true)
+	}
+	for id, v := range d.Gamers {
+		put("gamer", id, 0, v)
+	}
 	for i, l := range d.TgLogs {
 		put("tglog", l.ID, negNum(l.ID, i), l)
 	}
@@ -248,6 +257,7 @@ func (p *SQLPersister) Load(d *PersistedState) error {
 		Subscriptions: map[string]*Subscription{},
 		Orders:        map[string]*Order{},
 		Centers:       map[string]*Center{},
+		Gamers:        map[string]*Gamer{},
 	}
 	last := map[string]docRow{}
 	for rows.Next() {
@@ -320,9 +330,18 @@ func (p *SQLPersister) Load(d *PersistedState) error {
 			uerr = json.Unmarshal(b, &v)
 			d.Centers[id] = &v
 		case "meta":
-			if id == "lastTestID" {
+			switch id {
+			case "lastTestID":
 				uerr = json.Unmarshal(b, &d.LastTestID)
+			case "leagueDone":
+				uerr = json.Unmarshal(b, &d.LeagueDone)
+			case "gameBackfilled":
+				uerr = json.Unmarshal(b, &d.GameBackfilled)
 			}
+		case "gamer":
+			var v Gamer
+			uerr = json.Unmarshal(b, &v)
+			d.Gamers[id] = &v
 		case "tglog":
 			var v TgLogMessage
 			uerr = json.Unmarshal(b, &v)

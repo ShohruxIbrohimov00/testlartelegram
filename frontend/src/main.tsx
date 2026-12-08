@@ -4,6 +4,10 @@ import { BrowserRouter } from "react-router-dom"
 import App from "./App"
 import { initApp } from "@/lib/init"
 import { Toaster } from "@/components/ui/toast"
+import { Celebration, celebrate } from "@/components/game/Celebrate"
+
+// Faqat ishlab chiqishda: tabrik oynasini qo'lda sinash
+if (import.meta.env.DEV) (window as any).__celebrate = celebrate
 import { Spinner } from "@/components/ui/spinner"
 import "./index.css"
 
@@ -48,6 +52,7 @@ function Root() {
     <BrowserRouter>
       <App />
       <Toaster />
+      <Celebration />
     </BrowserRouter>
   )
 }

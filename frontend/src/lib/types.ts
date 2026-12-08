@@ -14,6 +14,8 @@ export interface Group {
   tgChatId?: number
   /** /test_ishlaylik chegarasi: 0 — avtomatik, 1..100 — foiz, -1 — faqat admin */
   askPct?: number
+  /** Haftalik jamoaviy XP maqsadi (0 — avtomatik) */
+  weekGoal?: number
 }
 
 export interface Test {
@@ -635,4 +637,98 @@ export interface GroupResult {
   group: string
   ok: boolean
   error?: string
+}
+
+// ===== Gamifikatsiya =====
+export type BadgeTier = "bronze" | "silver" | "gold" | "diamond" | "legend"
+
+export interface BadgeDef {
+  id: string
+  title: string
+  desc: string
+  icon: string
+  tier: BadgeTier
+  category: string
+  goal: number
+  secret?: boolean
+}
+
+export interface BadgeView extends BadgeDef {
+  at?: number
+}
+
+export interface GameBadgeState extends BadgeDef {
+  at?: number
+  progress: number
+}
+
+/** Faoliyatdan keyin: qancha XP, yangi daraja, seriya, yangi nishonlar */
+export interface Gains {
+  xp: number
+  total: number
+  level: number
+  levelUp?: boolean
+  levelTitle: string
+  streak: number
+  streakUp?: boolean
+  freezeUsed?: boolean
+  badges: BadgeView[]
+}
+
+export interface GameProfile {
+  xp: number
+  level: number
+  levelTitle: string
+  levelFrom: number
+  levelTo: number
+  streak: number
+  bestStreak: number
+  freezes: number
+  today: boolean
+  atRisk: boolean
+  /** oxirgi 28 kun: "on" | "frozen" | "" */
+  days: string[]
+  weekXp: number
+  badges: GameBadgeState[]
+  categories: { id: string; title: string }[]
+  earned: number
+}
+
+export interface MyLeague {
+  group: Group
+  rank: number
+  of: number
+  score: number
+  xp: number
+  goal: number
+  goalHit: boolean
+  myXp: number
+}
+
+export interface LeagueRow {
+  group: Group
+  xp: number
+  students: number
+  score: number
+  rank: number
+}
+
+export interface LeagueMember {
+  student: Student
+  xp: number
+  streak: number
+  level: number
+}
+
+export interface GroupLeague {
+  week: string
+  endsAt: number
+  group: LeagueRow
+  subject: LeagueRow[]
+  center?: LeagueRow[]
+  centerName?: string
+  members: LeagueMember[]
+  goal: number
+  goalHit: boolean
+  prev?: LeagueRow
 }

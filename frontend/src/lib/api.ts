@@ -5,6 +5,10 @@ import type {
     BillingView,
     CenterBrief,
     CenterOverview,
+    Gains,
+    GameProfile,
+    GroupLeague,
+    MyLeague,
     CenterStudentDetail,
     CenterView,
     CenterBillingView,
@@ -140,7 +144,8 @@ import type {
     avgBest: number
   }
   export const getGroupDetail = (id: string) => get<GroupDetail>(`/groups/${id}`)
-  export const setGroupSettings = (id: string, body: { askPct: number }) => post<Group>(`/groups/${id}/settings`, body)
+  export const setGroupSettings = (id: string, body: { askPct?: number; weekGoal?: number }) =>
+    post<Group>(`/groups/${id}/settings`, body)
   export const setGroupSubjectApi = (id: string, subject: string) => post<Group>(`/groups/${id}/subject`, { subject })
   
   // ===== Students =====
@@ -224,6 +229,7 @@ import type {
     bank: Question[]
     /** O'qituvchi mashq qilsa — yo'q */
     stat?: PracticeStat
+    game?: Gains | null
   }
   export const submitPractice = (id: string, answers: Answers, seconds: number) =>
     post<PracticeResult>(`/tests/${id}/practice`, { answers, seconds })
@@ -261,6 +267,7 @@ import type {
     rank: number
     of: number
     top3: ResultRow[]
+    game?: Gains | null
   }
   export const submitExam = (
     id: string,
@@ -298,7 +305,7 @@ import type {
   export const getCardsStats = (id: string) => get<CardsStatsResponse>(`/tests/${id}/cards/stats`)
   /** keepalive: sahifa yopilayotganda ham so'rov yetib boradi */
   export const sendCardsProgress = (id: string, body: { known: string[]; hard: Record<string, number>; open?: boolean }) =>
-    request<{ ok: boolean }>(`/tests/${id}/cards/progress`, { method: "POST", body: JSON.stringify(body), keepalive: true })
+    request<{ ok: boolean; game?: Gains | null }>(`/tests/${id}/cards/progress`, { method: "POST", body: JSON.stringify(body), keepalive: true })
   export const sendResultsCsv = (id: string) => post<{ ok: boolean }>(`/tests/${id}/results/send`)
   /** CSV auth sarlavhasi bilan yuklanadi (oddiy havola 401 qaytaradi) */
   export async function downloadResultsCsv(id: string) {
@@ -373,6 +380,9 @@ import type {
   // ===== O'quv markaz =====
   export const getCenters = () =>
     get<{ centers: CenterBrief[]; staffCandidates: GroupOption[]; ineligible?: (GroupOption & { reason: string })[] }>("/centers")
+  export const getMyGame = () => get<{ profile: GameProfile; leagues: MyLeague[] }>("/me/game")
+  export const getGroupLeague = (id: string) => get<GroupLeague>(`/groups/${id}/league`)
+  export const getStudentGame = (id: string) => get<GameProfile>(`/students/${id}/game`)
   export const getCenterOverview = (id: string) => get<CenterOverview>(`/centers/${id}/overview`)
   export const setGroupTeacher = (id: string, gid: string, teacherId: string) =>
     post<{ ok: boolean }>(`/centers/${id}/groups/${gid}/teacher`, { teacherId })

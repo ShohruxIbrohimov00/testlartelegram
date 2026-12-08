@@ -222,7 +222,7 @@ Hali o'lchanmagan: 10 000 kishilik **jonli musobaqa** (SSE, har 250 ms'da hammag
 
 **Katta yangilanish rejasi (2026-12-08, foydalanuvchi tasdiqlagan tartib):**
 1. ✅ Markaz egasi imkoniyatlari + `/test_ishlaylik` chegarasini o'qituvchi tanlaydi.
-2. Gamifikatsiya: ketma-ket kunlar, ko'p nishonlar, guruhlar o'rtasida musobaqa.
+2. ✅ Gamifikatsiya: ketma-ket kunlar, ko'p nishonlar, guruhlar o'rtasida musobaqa.
 3. Markaz CRM: davomat, o'quvchidan oylik to'lov (qo'lda kiritiladi), qarzdorlik, o'quvchi va ota-onaga eslatma.
 4. Imtihon formatlari (asliga o'xshash interfeys): DTM, Milliy sertifikat (Rasch), IELTS, CEFR Multilevel.
 5. O'sish mexanizmlari: referal, ulashiladigan natijalar va h.k.
@@ -232,6 +232,16 @@ Hali o'lchanmagan: 10 000 kishilik **jonli musobaqa** (SSE, har 250 ms'da hammag
 - Markaz ochish: ilovada "Botni guruhga qo'shish" (`addBotToGroupLink` — `startgroup` + admin huquqlari), "Yangilash", ilovaga qaytganda ro'yxat yangilanadi; xodimlar guruhi bo'la olmaydigan guruhlar sababi bilan (`GET /api/centers` → `ineligible`). Sabab: odatda yagona guruhda testlar bo'ladi — markaz uchun alohida testsiz guruh kerak.
 - `center_admin.go`: `GET /api/centers/{id}/overview` (ega/admin) — haftalik dinamika, ochiq testlar, o'qituvchilar (guruh, o'quvchi, 30 kunlik test, o'rtacha, qatnashish %), "E'tibor talab qiladi" (oxirgi 3 testdan 2 tasini topshirmagan yoki o'rtacha < 50%); `POST /api/centers/{id}/groups/{gid}/teacher` — guruh o'qituvchisini almashtirish; `POST /api/centers/{id}/announce {text, groupIds, parents, staff}` — e'lon guruhlarga, ota-onalarga (PrioBulk), xodimlar guruhiga. Testlar: `center_admin_test.go`.
 - Frontend: markazda "Umumiy" tab (ega/admin uchun birinchi) — `components/center/Overview.tsx` (`OverviewTab`, `AnnounceSheet`); guruh menyusida "O'qituvchini almashtirish". `Tabs` 5+ bo'lsa suriladi.
+
+**2-qadam — gamifikatsiya (bajarildi).** Kod: `backend/gamify.go`, testlar `gamify_test.go`.
+- `Gamer` (persist turi `gamer`, kalit — o'quvchi ID): XP, seriya (`Streak`, `BestStreak`, `LastDay`, `Days`), muzlatish (`Freezes`, har 7 kunda 1, ko'pi bilan 2; o'tkazib yuborilgan kunni yopadi — `Frozen`), nishonlar (`Badges`), hisoblagichlar (`C`), fanlar, `WeekXP["2026-W50|guruh"]` (joriy va o'tgan hafta), `LastPct`.
+- XP: test 10 + foiz/5 (+10 — 100%, +5 — tez, +5 — birinchi topshirgan); jonli 8 + foiz/10 + o'rin (25/15/10); mashq 3 + foiz/20 (+10 — 60% dan 90%+ ga o'sish); kartalar 5 (to'plam uchun kuniga bir marta); kunning birinchi faoliyati +5; nishon — daraja bo'yicha 10/25/50/100/250. Daraja: `levelXP(L) = 50·(L−1)·L`, unvonlar `levelTitles`.
+- Nishonlar katalogi `gameBadges` (63 ta, 9 kategoriya, 5 daraja: bronza/kumush/oltin/olmos/afsonaviy; 2 ta maxfiy). Yangi nishon — hisoblagich `Goal`ga yetganda.
+- Ulangan joylar: `submitLocked` (avtomatik topshirish ham), mashq (`handlePracticeSubmit`), jonli o'yin yakuni (`writeResultsLocked`, o'rni bilan), kartalar (`open`). Javobda `game` (`Gains`) — frontend tabrik oynasini ko'rsatadi.
+- Liga: guruh balli = haftalik XP / max(o'quvchilar, 5). Fan bo'yicha (butun platforma; boshqa tashkilot guruhlarining nomi va ID'si yashiriladi — `anonGroupName`) va markaz ichida. `gameTick` (har daqiqa): guruh maqsadi (`Group.WeekGoal`, 0 — o'quvchilar×40, kamida 150) yetilsa tabrik + `goal` hisoblagichi; yakshanba 20:00 — liga yakuni har guruhga (o'rni, top-3, g'oliblarga `leagueWin`, MVP'ga `mvp`), `LeagueDone`; 19:00–22:00 — seriyasi xavf ostidagi o'quvchiga shaxsiy eslatma (`Remind`).
+- Backfill: birinchi ishga tushishda mavjud natijalar, mashq va kartalar vaqt tartibida qayta o'ynaladi (`GameBackfilled`). Demo — `demoGameLocked` (faqat yangi demo baza).
+- API: `GET /api/me/game` (profil + guruhlar ligasi), `GET /api/groups/{id}/league`, `GET /api/students/{id}/game` (o'zi yoki guruh admini), `POST /api/groups/{id}/settings {weekGoal}`. Deep link: `startapp=achievements`, `league_<guruh>`.
+- Frontend: `components/game/` (`Badge.tsx` — SVG medal, `Celebrate.tsx` — XP toast / katta tabrik + konfetti, `Parts.tsx`, `GameSummary.tsx`, `StudentGameStrip.tsx`), `store/game.ts`, `pages/student/Achievements.tsx` (`/student/achievements`, pastki menyuda "Yutuqlar"), `pages/League.tsx` (`/league/:id`); o'qituvchi `GroupDetail` — "Haftalik liga", "Haftalik guruh maqsadi" (`GoalSettingsSheet`); `StudentDetail` — faollik.
 
 **Keyingi ish:**
 1. 5-etap asosiy rejasi bajarildi. Qolgan ixtiyoriy ishlar: kanallarni markazga ulash (qo'shish/chiqarish), o'quvchiga ilovada dars jadvali, superguruh mavzulari (topics) — har fan uchun.

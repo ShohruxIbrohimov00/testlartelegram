@@ -60,12 +60,19 @@ func (s *Server) handleCardsProgress(w http.ResponseWriter, r *http.Request) {
 			cs.Hard[id] = n
 		}
 	}
+	now := time.Now()
+	var game *Gains
+	// Kartalar XP'si: bir to'plam uchun kuniga bir marta (ochilganda)
+	if req.Open && (cs.LastAt == 0 || dayKey(time.UnixMilli(cs.LastAt)) != dayKey(now) || cs.Opens == 0) {
+		game = s.store.awardLocked(me.StudentID, GameEvent{Kind: "cards", Subject: t.Subject,
+			Groups: s.store.studentGroupsForLocked(me.StudentID, t.GroupIDs), At: now})
+	}
 	if req.Open {
 		cs.Opens++
 	}
-	cs.LastAt = time.Now().UnixMilli()
+	cs.LastAt = now.UnixMilli()
 	s.store.touch("cardstat", key)
-	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "game": game})
 }
 
 type CardRow struct {

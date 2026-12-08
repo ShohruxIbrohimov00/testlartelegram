@@ -73,6 +73,9 @@ function parseStartParam(p?: string | null): string | null {
   if (!p) return null
   if (p === "billing") return "/teacher/billing"
   if (p === "admin") return "/admin/payments"
+  if (p === "achievements") return "/student/achievements"
+  const lg = /^league_(.+)$/.exec(p)
+  if (lg) return `/league/${encodeURIComponent(lg[1])}`
   const sch = /^schedule_(.+)$/.exec(p)
   if (sch) return `/teacher/center/${encodeURIComponent(sch[1])}?tab=schedule`
   const m = /^(test|practice)_(.+)$/.exec(p)

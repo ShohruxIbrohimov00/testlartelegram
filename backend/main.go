@@ -81,6 +81,7 @@ func main() {
 		pay:     LoadPayConfig(auth.MiniAppLink),
 	}
 
+	srv.StartGameScheduler()
 	log.Printf("💳 To'lov: Payme=%v, Click=%v", srv.pay.Payme(), srv.pay.Click())
 	log.Printf("🚀 Go Backend Server http://localhost:%s da ishga tushdi (BOT_TOKEN=%v, DEV_AUTH=%v)", port, auth.BotToken != "", auth.DevAuth)
 	httpSrv := &http.Server{Addr: ":" + port, Handler: srv.routes(), ReadHeaderTimeout: 10 * time.Second}

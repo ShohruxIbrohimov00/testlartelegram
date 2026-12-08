@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { celebrate } from "@/components/game/Celebrate"
 import { Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import {
@@ -159,7 +160,12 @@ function CardsDeck({ resp }: { resp: ApiExamResponse }) {
       <Flashcards
         cards={cards}
         storageKey={`cards:${resp.test.id}`}
-        onProgress={(p) => void api.sendCardsProgress(resp.test.id, p).catch(() => {})}
+        onProgress={(p) =>
+          void api
+            .sendCardsProgress(resp.test.id, p)
+            .then((r) => celebrate(r?.game))
+            .catch(() => {})
+        }
       />
     </Screen>
   )
@@ -205,6 +211,7 @@ function Exam({ resp }: { resp: ApiExamResponse }) {
         // Vaqtni server o'zi hisoblaydi — faqat javoblarni yuboramiz
         const result = await api.submitExam(test.id, { answers, left })
         setSubmitted({ result, answers })
+        celebrate(result.game)
       }}
     />
   )

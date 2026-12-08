@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { celebrate } from "@/components/game/Celebrate"
 import { useNavigate, useParams } from "react-router-dom"
 import { BookOpen, Lock, RotateCcw, SearchX, Trophy } from "lucide-react"
 import { ReviewCard } from "@/components/question/QuestionView"
@@ -100,6 +101,7 @@ export function PracticePage() {
         }
         setResult(r)
         window.scrollTo({ top: 0 })
+        celebrate(r.game)
       }}
     />
   )

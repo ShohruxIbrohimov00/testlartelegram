@@ -106,6 +106,13 @@ func (b *BotNotifier) NotifyDeadlineSoon(test Test) {
 }
 
 // practiceLink: Mini App kutubxona mashqi bilan ochiladi (start_param=practice_<id>)
+func (b *BotNotifier) leagueLink(groupID string) string {
+	if b.miniAppLink == "" {
+		return ""
+	}
+	return b.miniAppLink + "?startapp=league_" + groupID
+}
+
 func (b *BotNotifier) practiceLink(testID string) string {
 	if b.miniAppLink == "" {
 		return ""

@@ -6,6 +6,7 @@ import {
   ClipboardList,
   CreditCard,
   History,
+  Medal,
   Sparkles,
   Trophy,
   Users,
@@ -40,8 +41,9 @@ const NAV: Record<Role, NavItem[]> = {
   ],
   student: [
     { to: "/student", label: "Testlar", icon: ClipboardList, end: true },
+    { to: "/student/achievements", label: "Yutuqlar", icon: Medal },
     { to: "/student/rating", label: "Reyting", icon: Trophy },
-    { to: "/student/results", label: "Natijalarim", icon: History },
+    { to: "/student/results", label: "Natijalar", icon: History },
   ],
 }
 
@@ -54,6 +56,7 @@ const TITLES: Record<string, string> = {
   "/student": "Testlar",
   "/student/rating": "Reyting",
   "/student/results": "Natijalarim",
+  "/student/achievements": "Yutuqlar",
 }
 
 /** Pastki menyu faqat asosiy bo'limlarda ko'rinadi; ichki sahifalarda — "Orqaga" */

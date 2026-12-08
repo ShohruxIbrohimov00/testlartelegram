@@ -847,7 +847,7 @@ func (s *Server) handleExamSubmit(w http.ResponseWriter, r *http.Request) {
 	if req.Left > left {
 		left = req.Left
 	}
-	row, rank, of := s.store.submitLocked(test, sess, me, s.sanitizeAnswers(*test, answers), left, now)
+	row, rank, of, gains := s.store.submitLocked(test, sess, me, s.sanitizeAnswers(*test, answers), left, now)
 
 	top3 := s.store.Data.Results[test.ID]
 	if len(top3) > 3 {
@@ -862,12 +862,13 @@ func (s *Server) handleExamSubmit(w http.ResponseWriter, r *http.Request) {
 		"rank":    rank,
 		"of":      of,
 		"top3":    top3,
+		"game":    gains,
 	})
 }
 
 // submitLocked: javoblarni baholaydi, sessiyani yopadi va natijalar jadvaliga yozadi (saqlamaydi).
 // store.mu ushlab turilganda chaqiriladi. Qaytaradi: qator, o'rin, jami topshirganlar.
-func (st *Store) submitLocked(test *Test, sess *ExamSession, me Identity, answers map[string]Answer, left int, now int64) (ResultRow, int, int) {
+func (st *Store) submitLocked(test *Test, sess *ExamSession, me Identity, answers map[string]Answer, left int, now int64) (ResultRow, int, int, *Gains) {
 	correct, total := 0, 0
 	var boolAnswers []bool
 	if test.Mode == ModeQuestions {
@@ -953,7 +954,8 @@ func (st *Store) submitLocked(test *Test, sess *ExamSession, me Identity, answer
 	st.touch("session", test.ID+":"+sess.StudentID)
 	st.touch("result", test.ID)
 	st.touch("test", test.ID)
-	return newRow, rank, len(rows)
+	gains := st.awardTestLocked(test, newRow, rank, len(rows) == 1, time.UnixMilli(now))
+	return newRow, rank, len(rows), gains
 }
 
 // autoSubmitExpiredLocked: muddatli testda shaxsiy vaqti tugagan, lekin topshirmagan o'quvchilarning
@@ -1343,6 +1345,9 @@ func (s *Server) handleDemoReset(w http.ResponseWriter, r *http.Request) {
 	defer s.store.mu.Unlock()
 	s.store.seedInitialData()
 	s.store.ensureMaps()
+	s.store.Data.Gamers, s.store.Data.GameBackfilled = map[string]*Gamer{}, false
+	s.store.backfillGameLocked()
+	s.store.demoGameLocked()
 	_ = s.store.save()
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 }

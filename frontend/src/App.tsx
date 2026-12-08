@@ -28,6 +28,8 @@ const StudentResults = lazy(() => import("@/pages/student/Results").then((m) => 
 const TestPage = lazy(() => import("@/pages/student/TestPage").then((m) => ({ default: m.TestPage })))
 const LiveRoom = lazy(() => import("@/pages/student/LiveRoom").then((m) => ({ default: m.LiveRoom })))
 const LiveHost = lazy(() => import("@/pages/teacher/LiveHost").then((m) => ({ default: m.LiveHost })))
+const Achievements = lazy(() => import("@/pages/student/Achievements").then((m) => ({ default: m.Achievements })))
+const LeaguePage = lazy(() => import("@/pages/League").then((m) => ({ default: m.LeaguePage })))
 const PracticePage = lazy(() => import("@/pages/student/Practice").then((m) => ({ default: m.PracticePage })))
 
 function RootRedirect() {
@@ -71,6 +73,8 @@ export default function App() {
         <Route path="/student" element={<StudentHome />} />
         <Route path="/student/rating" element={<StudentRating />} />
         <Route path="/student/results" element={<StudentResults />} />
+        <Route path="/student/achievements" element={<Achievements />} />
+        <Route path="/league/:id" element={<LeaguePage />} />
 
         <Route path="*" element={<RootRedirect />} />
       </Route>

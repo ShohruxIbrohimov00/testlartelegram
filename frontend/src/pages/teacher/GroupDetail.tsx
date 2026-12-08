@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
-import { BookOpen, SearchX, Swords, Users } from "lucide-react"
-import { AskSettingsSheet, askLabel } from "@/components/AskSettings"
+import { BookOpen, SearchX, Swords, Target, Trophy, Users } from "lucide-react"
+import { AskSettingsSheet, GoalSettingsSheet, askLabel } from "@/components/AskSettings"
 import { Avatar } from "@/components/Avatar"
 import { Screen } from "@/components/Screen"
 import { GroupLibrary } from "@/components/GroupLibrary"
@@ -25,6 +25,7 @@ export function GroupDetail() {
   const [error, setError] = useState<string | null>(null)
   const [subjectOpen, setSubjectOpen] = useState(false)
   const [askOpen, setAskOpen] = useState(false)
+  const [goalOpen, setGoalOpen] = useState(false)
   // Fan o'zgarsa — store yangilanadi, sahifani qayta yuklash shart emas
   const storeSubject = useTests((s) => s.groups.find((g) => g.id === id)?.subject)
 
@@ -76,6 +77,20 @@ export function GroupDetail() {
       />
 
       <Section>
+        <Row
+          onClick={() => navigate(`/league/${group.id}`)}
+          leading={<Trophy size={20} className="text-amber-500" />}
+          title="Haftalik liga"
+          subtitle="Guruhingiz o'rni, haftaning eng faol o'quvchilari"
+          chevron
+        />
+        <Row
+          onClick={() => setGoalOpen(true)}
+          leading={<Target size={20} className="text-pen" />}
+          title="Haftalik guruh maqsadi"
+          subtitle={group.weekGoal ? `${group.weekGoal} XP` : `Avtomatik — ${Math.max(150, (group.students || members.length) * 40)} XP`}
+          chevron
+        />
         <Row
           onClick={() => setAskOpen(true)}
           leading={<Swords size={20} className="text-pen" />}
@@ -143,6 +158,14 @@ export function GroupDetail() {
         </Section>
       )}
 
+      <GoalSettingsSheet
+        groupId={group.id}
+        students={group.students || members.length}
+        value={group.weekGoal ?? 0}
+        open={goalOpen}
+        onClose={() => setGoalOpen(false)}
+        onSaved={(weekGoal) => setDetail({ ...detail, group: { ...group, weekGoal } })}
+      />
       <AskSettingsSheet
         groupId={group.id}
         students={group.students || members.length}

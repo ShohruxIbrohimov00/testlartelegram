@@ -104,3 +104,64 @@ export function AskSettingsSheet({
     </Sheet>
   )
 }
+
+const GOALS = [0, 200, 500, 1000, 2000, 5000]
+
+/** Guruhning haftalik jamoaviy XP maqsadi */
+export function GoalSettingsSheet({
+  groupId,
+  students,
+  value,
+  open,
+  onClose,
+  onSaved,
+}: {
+  groupId: string
+  students: number
+  value: number
+  open: boolean
+  onClose: () => void
+  onSaved: (goal: number) => void
+}) {
+  const [goal, setGoal] = useState(value)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    if (open) setGoal(value)
+  }, [open, value])
+  const auto = Math.max(150, students * 40)
+  const options = GOALS.includes(value) ? GOALS : [...GOALS, value]
+  const submit = async () => {
+    setBusy(true)
+    try {
+      await api.setGroupSettings(groupId, { weekGoal: goal })
+      haptic.success()
+      toast.success("Haftalik maqsad saqlandi", `${goal || auto} XP`)
+      onSaved(goal)
+      onClose()
+    } catch (e: any) {
+      toast.error("Saqlab bo'lmadi", e?.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <Sheet
+      open={open}
+      onClose={() => !busy && onClose()}
+      title="Haftalik guruh maqsadi"
+      description="O'quvchilar test, mashq, jonli musobaqa va kartalardan XP to'playdi. Guruh birgalikda maqsadga yetsa, bot guruhni tabriklaydi va hissa qo'shganlarga nishon beriladi."
+      footer={
+        <Button size="lg" disabled={goal === value} loading={busy} onClick={submit}>
+          Saqlash
+        </Button>
+      }
+    >
+      <div className="space-y-4 pb-3">
+        <ChoiceChips options={options} value={goal} onChange={setGoal} render={(v) => (v === 0 ? `Avtomatik (${auto})` : `${v} XP`)} />
+        <p className="rounded-2xl bg-raised p-4 text-sm text-hint">
+          Bitta test ≈ 20–40 XP, mashq ≈ 5–15 XP. Avtomatik maqsad: har o'quvchiga 40 XP.
+        </p>
+      </div>
+    </Sheet>
+  )
+}

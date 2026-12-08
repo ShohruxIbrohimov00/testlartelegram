@@ -42,6 +42,9 @@ type Group struct {
 	// /test_ishlaylik chegarasi: 0 — avtomatik (askThreshold jadvali), 1..100 — o'quvchilarning
 	// shu foizi so'rasa ovoz berish boshlanadi, -1 — o'quvchilar so'rovi o'chirilgan (faqat admin)
 	AskPct int `json:"askPct,omitempty"`
+	// Gamifikatsiya: haftalik jamoaviy XP maqsadi (0 — avtomatik) va maqsad yetilgan hafta
+	WeekGoal int    `json:"weekGoal,omitempty"`
+	GoalHit  string `json:"goalHit,omitempty"`
 }
 
 type Test struct {

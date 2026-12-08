@@ -92,10 +92,19 @@ func (s *Server) handleGroupSettings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req struct {
-		AskPct *int `json:"askPct"`
+		AskPct   *int `json:"askPct"`
+		WeekGoal *int `json:"weekGoal"`
 	}
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.AskPct == nil || *req.AskPct < -1 || *req.AskPct > 100 {
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || (req.AskPct == nil && req.WeekGoal == nil) {
+		writeErr(w, http.StatusBadRequest, "Noto'g'ri so'rov")
+		return
+	}
+	if req.AskPct != nil && (*req.AskPct < -1 || *req.AskPct > 100) {
 		writeErr(w, http.StatusBadRequest, "Foiz 1–100 oralig'ida bo'lishi kerak")
+		return
+	}
+	if req.WeekGoal != nil && (*req.WeekGoal < 0 || *req.WeekGoal > 1_000_000) {
+		writeErr(w, http.StatusBadRequest, "Maqsad 0 – 1 000 000 XP")
 		return
 	}
 	s.store.mu.Lock()
@@ -103,7 +112,12 @@ func (s *Server) handleGroupSettings(w http.ResponseWriter, r *http.Request) {
 	for i := range s.store.Data.Groups {
 		g := &s.store.Data.Groups[i]
 		if g.ID == id {
-			g.AskPct = *req.AskPct
+			if req.AskPct != nil {
+				g.AskPct = *req.AskPct
+			}
+			if req.WeekGoal != nil {
+				g.WeekGoal = *req.WeekGoal
+			}
 			_ = s.store.save()
 			writeJSON(w, http.StatusOK, *g)
 			return
@@ -281,6 +295,7 @@ func (s *Server) handlePracticeSubmit(w http.ResponseWriter, r *http.Request) {
 			st = &PracticeStat{TestID: t.ID, StudentID: me.StudentID}
 			s.store.Data.Practice[key] = st
 		}
+		prevBest, prevAttempts := st.Best, st.Attempts
 		st.Attempts++
 		st.Last = pct
 		st.LastAt = time.Now().UnixMilli()
@@ -289,6 +304,11 @@ func (s *Server) handlePracticeSubmit(w http.ResponseWriter, r *http.Request) {
 		}
 		s.store.touch("practice", key)
 		resp["stat"] = st
+		resp["game"] = s.store.awardLocked(me.StudentID, GameEvent{
+			Kind: "practice", Subject: t.Subject, Pct: pct,
+			Improved: prevAttempts > 0 && prevBest < 60 && pct >= 90,
+			Groups:   s.store.studentGroupsForLocked(me.StudentID, t.GroupIDs),
+		})
 	}
 	writeJSON(w, http.StatusOK, resp)
 }

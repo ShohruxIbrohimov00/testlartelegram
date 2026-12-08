@@ -55,6 +55,10 @@ type PersistedState struct {
 	// LastTestID: berilgan eng katta test ID'si. O'chirilgan testning ID'si qayta berilmasin —
 	// aks holda guruhdagi eski "Testni boshlash" tugmasi yangi testni ochib qoladi.
 	LastTestID int            `json:"lastTestId,omitempty"`
+	// Gamifikatsiya (gamify.go): o'quvchi ID -> profil; yakunlangan oxirgi liga haftasi
+	Gamers         map[string]*Gamer `json:"gamers,omitempty"`
+	LeagueDone     string            `json:"leagueDone,omitempty"`
+	GameBackfilled bool              `json:"gameBackfilled,omitempty"`
 	TgLogs     []TgLogMessage `json:"tgLogs"`
 }
 
@@ -85,8 +89,12 @@ func NewStore(dbPath string, seedDemo bool, legacyJSON string) (*Store, error) {
 			return nil, fmt.Errorf("bazani o'qib bo'lmadi: %w", err)
 		}
 		s.ensureMaps()
+		s.mu.Lock()
+		s.backfillGameLocked()
+		s.mu.Unlock()
 		return s, nil
 	}
+	seeded := false
 	if raw, err := os.ReadFile(legacyJSON); legacyJSON != "" && err == nil {
 		if err := json.Unmarshal(raw, &s.Data); err != nil {
 			return nil, fmt.Errorf("%s: %w", legacyJSON, err)
@@ -95,8 +103,13 @@ func NewStore(dbPath string, seedDemo bool, legacyJSON string) (*Store, error) {
 			legacyJSON, len(s.Data.Groups), len(s.Data.Students), len(s.Data.Tests))
 	} else if seedDemo {
 		s.seedInitialData()
+		seeded = true
 	}
 	s.ensureMaps()
+	s.backfillGameLocked()
+	if seeded {
+		s.demoGameLocked()
+	}
 	_ = s.save()
 	if err := s.Flush(); err != nil {
 		return nil, err
@@ -147,6 +160,9 @@ func (s *Store) ensureMaps() {
 	}
 	if d.Centers == nil {
 		d.Centers = map[string]*Center{}
+	}
+	if d.Gamers == nil {
+		d.Gamers = map[string]*Gamer{}
 	}
 	if d.Memberships == nil {
 		// Migratsiya: eski GroupID + ExtraGroups -> Memberships

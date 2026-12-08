@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
+import { StudentGameStrip } from "@/components/game/StudentGameStrip"
 import { useParams } from "react-router-dom"
 import { AlertTriangle } from "lucide-react"
 import { Avatar } from "@/components/Avatar"
@@ -108,6 +109,8 @@ export function StudentDetail() {
           { label: "Chiqqan", value: lefts, tone: lefts > 0 ? "amber" : undefined },
         ]}
       />
+
+      <StudentGameStrip studentId={id} />
 
       {history.length === 0 ? (
         <EmptyState title="Hali test ishlamagan" text="Bu o'quvchi ishlagan testlar shu yerda ko'rinadi." />

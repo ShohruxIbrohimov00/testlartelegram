@@ -464,6 +464,10 @@ func (g *liveGame) writeResultsLocked() {
 		})
 	}
 	st.Data.Results[g.test.ID] = rows
+	now := time.Now()
+	for i, row := range rows {
+		st.awardTestLocked(&g.test, row, i+1, false, now)
+	}
 	for i := range st.Data.Tests {
 		t := &st.Data.Tests[i]
 		if t.ID == g.test.ID && t.Status == StatusActive {
