@@ -249,6 +249,7 @@ func finalizeTestLocked(store *Store, t *Test, bot *BotNotifier) {
 	store.autoSubmitExpiredLocked(t, now, true) // muddatli test: boshlab, topshirmay qolganlar
 	t.Status = StatusFinished
 	t.FinishedAt = &now
+	store.recalibrateLocked(t) // sertifikat: yakuniy Rasch kalibrlash
 	rows := store.Data.Results[t.ID]
 	if len(rows) > 0 {
 		sum := 0

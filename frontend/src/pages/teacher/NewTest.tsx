@@ -3,7 +3,8 @@ import { Link, useNavigate } from "react-router-dom"
 import { ClipboardPaste, FileImage, FileText, Layers, PencilRuler, ScanLine, Sparkles, UploadCloud, X } from "lucide-react"
 import { TypePicker } from "@/components/question/QuestionEditor"
 import { emptyQuestion, newId } from "@/lib/questions"
-import type { Question } from "@/lib/types"
+import type { ExamFormat, Question } from "@/lib/types"
+import { FORMATS } from "@/lib/examFormats"
 import { Screen } from "@/components/Screen"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -25,7 +26,12 @@ type Tab = "manual" | "ai" | "sheet" | "paste" | "cards"
 
 export function NewTest() {
   const draft = useDraft()
+  const navigate = useNavigate()
   const [tab, setTab] = useState<Tab>("manual")
+  // Oddiy test yaratilayotganda oldingi imtihon formati qolib ketmasin
+  useEffect(() => {
+    if (draft.format) draft.set({ format: null, sections: [], booklet: [], examMinutes: 0 })
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <Screen back="/teacher" title="Yangi test">
@@ -37,6 +43,22 @@ export function NewTest() {
             onChange={(e) => draft.set({ title: e.target.value })}
           />
         </Field>
+      </div>
+
+      <div className="space-y-2">
+        <h2 className="px-1 text-[13px] font-semibold text-hint">Imtihon formatida (asliga o'xshash)</h2>
+        <div className="grid grid-cols-2 gap-2">
+          {(Object.keys(FORMATS) as ExamFormat[]).map((f) => (
+            <button
+              key={f}
+              onClick={() => navigate(`/teacher/exam/${f}`)}
+              className={cn("rounded-card bg-gradient-to-br p-3.5 text-left text-white shadow-card active:scale-[0.98]", FORMATS[f].tone)}
+            >
+              <div className="text-[17px] font-bold">{FORMATS[f].short}</div>
+              <div className="mt-0.5 line-clamp-2 text-[12px] leading-snug opacity-90">{FORMATS[f].sub}</div>
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="space-y-3">

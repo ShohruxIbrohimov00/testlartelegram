@@ -15,6 +15,7 @@ import { fmtDateTime, fmtDeadline, hhmm, toLocalInput } from "@/lib/exam"
 import { LIVE_SECONDS, liveCompatible } from "@/lib/live"
 import type { Group, Test } from "@/lib/types"
 import { cn } from "@/lib/utils"
+import { FORMATS } from "@/lib/examFormats"
 import { haptic } from "@/lib/telegram"
 import { useDraft } from "@/store/draft"
 import { useMyGroups } from "@/store/teacherData"
@@ -42,10 +43,11 @@ export function Launch() {
   const isSheet = draft.mode === "sheet"
   const isCards = draft.mode === "cards"
   const qCount = isSheet ? draft.sheetKeys.length : draft.questions.length
+  const exam = draft.mode === "questions" ? draft.format : null
 
   const [selected, setSelected] = useState<string[]>([])
-  const [duration, setDuration] = useState(30)
-  const [custom, setCustom] = useState(false)
+  const [duration, setDuration] = useState(exam && draft.examMinutes ? draft.examMinutes : 30)
+  const [custom, setCustom] = useState(!!exam && !DURATIONS.includes(draft.examMinutes))
   const [antiCheat, setAntiCheat] = useState(!isSheet)
   // library — rasmiy o'tkazilmaydi, faqat guruh kutubxonasiga (mashq uchun)
   const [when, setWhen] = useState<"now" | "later" | "library">("now")
@@ -90,14 +92,14 @@ export function Launch() {
     haptic.select()
     setSelected((s) => (s.includes(g.id) ? s.filter((x) => x !== g.id) : [...s, g.id]))
   }
-  const canLive = draft.mode === "questions"
+  const canLive = draft.mode === "questions" && !exam
   const isLive = canLive && kind === "live"
   // Jonli musobaqaga kirmaydigan birinchi savol (yozma, juftlash va h.k.)
   const badLive = isLive ? draft.questions.findIndex((q) => !liveCompatible(q)) : -1
-  const canLibrary = !isSheet
+  const canLibrary = !isSheet && !exam
   const onlyLibrary = when === "library" && !isLive
   const totalStudents = chosen.reduce((s, g) => s + g.students, 0)
-  const safeDuration = Math.max(5, Math.min(180, Number.isFinite(duration) ? duration : 30))
+  const safeDuration = Math.max(5, Math.min(exam ? 300 : 180, Number.isFinite(duration) ? duration : 30))
 
   const liveAtMs = new Date(liveAtLocal).getTime()
   const liveAtOk = !isLive || !liveAtOn || (Number.isFinite(liveAtMs) && liveAtMs > Date.now() + 60000)
@@ -141,6 +143,9 @@ export function Launch() {
     liveInstant: isLive ? liveInstant : undefined,
     liveStartAt: isLive && liveAtOn ? liveAtMs : undefined,
     deadlineAt: useDeadline ? deadlineMs : undefined,
+    format: exam ?? undefined,
+    sections: exam ? draft.sections : undefined,
+    booklet: exam && draft.booklet.length ? draft.booklet : undefined,
   })
 
   const payload = () => ({
@@ -209,7 +214,7 @@ export function Launch() {
 
   return (
     <Screen
-      back="/teacher/edit"
+      back={exam ? `/teacher/exam/${exam}` : "/teacher/edit"}
       title="Boshlash"
       subtitle={`${draft.title || "Nomsiz test"} · ${qCount} ta ${isCards ? "karta" : "savol"}`}
       bottom={
@@ -244,6 +249,16 @@ export function Launch() {
         </div>
       }
     >
+      {exam && (
+        <div className={cn("rounded-card bg-gradient-to-br p-4 text-white shadow-card", FORMATS[exam].tone)}>
+          <div className="text-[12px] font-semibold uppercase tracking-wider opacity-80">Imtihon formati</div>
+          <div className="text-[18px] font-bold">{FORMATS[exam].name}</div>
+          <div className="mt-1 text-[13px] opacity-90">
+            {draft.sections.map((s) => `${s.title}${s.count ? ` (${s.count})` : ""}`).join(" · ")}
+          </div>
+        </div>
+      )}
+
       <Section
         title="Qaysi guruhlarga?"
         footer={
@@ -443,12 +458,12 @@ export function Launch() {
             render={(d) => (d === -1 ? "Boshqa" : `${d} daq`)}
           />
           {custom && (
-            <Field hint="5 dan 180 daqiqagacha">
+            <Field hint={`5 dan ${exam ? 300 : 180} daqiqagacha`}>
               <Input
                 type="number"
                 inputMode="numeric"
                 min={5}
-                max={180}
+                max={exam ? 300 : 180}
                 autoFocus
                 value={duration}
                 onChange={(e) => setDuration(Number(e.target.value))}
@@ -459,7 +474,7 @@ export function Launch() {
       </Section>
       )}
 
-      {!isCards && !onlyLibrary && !isLive && (
+      {!isCards && !onlyLibrary && !isLive && !exam && (
       <Section
         footer={
           isSheet

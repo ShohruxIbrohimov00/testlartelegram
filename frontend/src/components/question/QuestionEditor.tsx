@@ -24,6 +24,7 @@ export const TYPE_ICON: Record<QType, ReactNode> = {
   passage: <BookOpenText size={18} />,
   match: <Cable size={18} />,
   card: <Layers size={18} />,
+  essay: <PenLine size={18} />,
 }
 
 const TYPE_OPTIONS = QUESTION_TYPES.map((t) => ({ value: t.type, label: t.label, hint: t.hint, icon: TYPE_ICON[t.type] }))

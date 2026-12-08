@@ -253,8 +253,19 @@ Hali o'lchanmagan: 10 000 kishilik **jonli musobaqa** (SSE, har 250 ms'da hammag
 - API: `GET /api/centers/{id}/crm`, `POST .../crm/settings|fees|payments|charges|remind`, `GET/POST .../crm/students/{sid}`, `POST .../crm/payments/{pid}/cancel`, `GET .../attendance?date=`, `GET/POST .../attendance/{lid}/{date}`, `GET /api/me/checkin`, `POST /api/checkin`.
 - Frontend: markazda "Moliya" (`components/center/Finance.tsx` — oy xulosasi, to'lov oynasi `PaySheet`, narxlar, sozlamalar, filtrlar) va "Davomat" (`components/center/Attendance.tsx`) tablari; `pages/teacher/AttendanceSheet.tsx` (`/teacher/center/:id/attendance/:lid/:date`); o'quvchi sahifasida `StudentCrm` (balans, hisob kartasi, hisob varag'i, davomat tarixi, to'lovni bekor qilish); o'quvchi `Home`da `CheckinBanner`; `lib/crm.ts`. Demo — `demoCRMLocked`.
 
+**4-qadam — imtihon formatlari (bajarildi).** Kod: `backend/exam.go`, `exam_templates.go`, `media.go`, `exam_demo.go`, testlar `exam_test.go`.
+- `Test.Format` (`dtm|cert|ielts|cefr`), `Test.Sections` (`ExamSection`: ketma-ket savollar soni, ko'nikma, vazn, daqiqa, audio, matn, topshiriq), `Test.Booklet` (kitobcha rasmlari). Faqat "savollar" rejimi, jonli emas; anti-cheat o'chiq. Yangi savol turi `essay` (so'z chegarasi `words`, avtomatik baholanmaydi).
+- Baholash `scoreExam` → `ResultRow.Exam` (`ExamScore`), reyting `Pct` — imtihon foizi bo'yicha.
+  - DTM: blok vaznlari (1.1 / 3.1 / 2.1), maks. 189 ball.
+  - Milliy sertifikat: Rasch (vaznli JML, savollar qiyinligi o'rtachasi 0). Ball = 75 × P(o'rtacha savolga to'g'ri | θ); 0 — hech narsa, 75 — hammasi. Daraja A+ 70, A 65, B+ 60, B 55, C+ 50, C 46. Kalibrlash (persist turi `calib`) — topshirishlar soni 5, 10, 20, 35, 50, 100… bo'lganda, test yopilganda va qo'lda; kamida 5 natija va 3 ta chekka bo'lmagan natija kerak.
+  - IELTS: Listening/Reading — 40 savollik band jadvali (boshqa sonlar uchun masshtablanadi), Writing/Speaking — o'qituvchi (0–9, 0.5 qadam), overall — o'rtacha, 0.5 ga yaxlitlanadi.
+  - CEFR Multilevel: har ko'nikma 0–75, B1 38+, B2 51+, C1 65+.
+- Media: `POST /api/media` (faqat o'qituvchi, 40 MB, audio/rasm), `GET /api/media/{name}` (ochiq, kesh).
+- API: `GET /api/exam/templates`, `GET /api/tests/{id}/exam-report`, `POST .../rasch`, `GET .../essays/{sid}`, `POST .../exam-grade`.
+- Frontend: `NewTest`da 4 ta format plitkasi → `pages/teacher/ExamBuilder.tsx` (bo'limlar, javoblar kaliti — tez kiritish, audio/matn/kitobcha, writing topshiriqlari) → Launch. O'quvchi: `components/exam/OmrRunner.tsx` (DTM/sertifikat — bloklar, javoblar varaqasi, kitobcha), `CdRunner.tsx` (IELTS/CEFR — kompyuter imtihoni ko'rinishi: bosqichlar va taymerlar, audio bir marta, matn/savollar paneli, belgilash, so'z hisoblagich). Natija `ExamResult.tsx` (`ExamScoreCard`); o'qituvchi natijalarida `ExamTeacher.tsx` (hisobot, darajalar, eng qiyin savollar, Rasch qayta hisoblash, `GradeSheet` — insho o'qish va baholash). Demo — `demoExamsLocked`.
+
 **Keyingi ish:**
-0. Katta yangilanish 4-qadami: DTM, Milliy sertifikat (Rasch), IELTS, CEFR formatlari.
+0. Katta yangilanish 5-qadami: o'sish mexanizmlari (referal va h.k.).
 1. 5-etap asosiy rejasi bajarildi. Qolgan ixtiyoriy ishlar: kanallarni markazga ulash (qo'shish/chiqarish), o'quvchiga ilovada dars jadvali, superguruh mavzulari (topics) — har fan uchun.
 2. Ixtiyoriy: 10 000 kishilik jonli musobaqa yuklama testi.
 

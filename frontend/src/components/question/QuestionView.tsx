@@ -112,6 +112,8 @@ export function AnswerArea({
           review={review && g ? { corrects: (review.items ?? []).map((it) => it.correct), parts: g.parts } : undefined}
         />
       )
+    case "essay":
+      return <EssayBox value={value?.t ?? ""} words={q.words} onChange={(t) => onChange?.(t ? { t } : undefined)} readOnly={!!review} />
     case "match":
       return (
         <Match
@@ -167,5 +169,42 @@ export function ReviewCard({ q, index, answer, safe }: { q: Question; index: num
       <AnswerArea q={safe} value={answer} review={q} />
       <Explain text={q.explain} />
     </article>
+  )
+}
+
+export const wordCount = (s: string) => (s.trim() ? s.trim().split(/\s+/).length : 0)
+
+/** Insho (Writing): katta matn maydoni va so'z hisoblagich */
+export function EssayBox({
+  value,
+  words,
+  onChange,
+  readOnly,
+  className,
+}: {
+  value: string
+  words?: number
+  onChange?: (t: string) => void
+  readOnly?: boolean
+  className?: string
+}) {
+  const n = wordCount(value)
+  return (
+    <div className={cn("space-y-1.5", className)}>
+      <textarea
+        value={value}
+        readOnly={readOnly}
+        onChange={(e) => onChange?.(e.target.value)}
+        spellCheck={false}
+        autoCorrect="off"
+        autoCapitalize="off"
+        placeholder={readOnly ? "" : "Javobingizni shu yerga yozing..."}
+        className="min-h-[300px] w-full resize-y rounded-xl border border-line bg-card p-3 text-[16px] leading-relaxed outline-none focus:border-pen"
+      />
+      <div className={cn("text-right text-[13px] tabular", words && n < words ? "text-hint" : "text-success")}>
+        Words: {n}
+        {words ? ` / ${words}` : ""}
+      </div>
+    </div>
   )
 }

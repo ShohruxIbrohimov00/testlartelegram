@@ -9,7 +9,8 @@ import {
 import { AnswerArea, QuestionPrompt, ReviewCard, TypeBadge } from "@/components/question/QuestionView"
 import { PassageText } from "@/components/question/Passage"
 import { Flashcards } from "@/components/question/Flashcards"
-import { answeredParts, isAnswered, toSafe } from "@/lib/questions"
+import { answeredParts, gradeQuestion, isAnswered, toSafe } from "@/lib/questions"
+import { isStub } from "@/components/exam/useExamCore"
 import { Badge } from "@/components/ui/badge"
 import { Bubble } from "@/components/ui/bubble"
 import { Button } from "@/components/ui/button"
@@ -27,6 +28,9 @@ import type { Answer, Answers, Question, ResultRow, SafeQuestion, SafeSheetInfo,
 import { cn } from "@/lib/utils"
 import { haptic } from "@/lib/telegram"
 import { useTests } from "@/store/tests"
+import { CdRunner } from "@/components/exam/CdRunner"
+import { ExamScoreCard } from "@/components/exam/ExamResult"
+import { OmrRunner } from "@/components/exam/OmrRunner"
 
 /* ======================= Kirish ======================= */
 export function TestPage() {
@@ -185,7 +189,7 @@ function Exam({ resp }: { resp: ApiExamResponse }) {
     if (resp.bank || resp.sheet) {
       const result: api.SubmitResponse = {
         correct: sess.correct, total: sess.total, pct: sess.pct,
-        seconds: sess.seconds, left: sess.left, rank: 0, of: 0, top3: [],
+        seconds: sess.seconds, left: sess.left, rank: 0, of: 0, top3: [], exam: resp.exam,
       }
       return <ResultView test={test} result={result} answers={sess.answers ?? {}} resp={resp} />
     }
@@ -202,6 +206,15 @@ function Exam({ resp }: { resp: ApiExamResponse }) {
         }
       />
     )
+  }
+
+  if (test.format && test.mode === "questions") {
+    const sub = async (answers: Answers, left: number) => {
+      const result = await api.submitExam(test.id, { answers, left })
+      setSubmitted({ result, answers })
+      celebrate(result.game)
+    }
+    return test.format === "ielts" || test.format === "cefr" ? <CdRunner resp={resp} submit={sub} /> : <OmrRunner resp={resp} submit={sub} />
   }
 
   return (
@@ -765,7 +778,13 @@ function ResultView({
   return (
     <div className="min-h-dvh bg-paper pb-32">
       <div className="mx-auto max-w-[640px] space-y-5 px-4 pt-6">
-        <section className="flex flex-col items-center text-center">
+        {(result.exam ?? resp.exam) && (
+          <>
+            <p className="text-center text-[13px] font-semibold text-hint">{test.title}</p>
+            <ExamScoreCard es={(result.exam ?? resp.exam)!} />
+          </>
+        )}
+        <section className={cn("flex flex-col items-center text-center", (result.exam ?? resp.exam) && "hidden")}>
           <p className="text-[13px] font-semibold text-hint">{test.title}</p>
           <div className="mt-4">
             <ScoreRing value={pct} />
@@ -819,9 +838,16 @@ function ResultView({
         ) : bank ? (
           <section className="space-y-3">
             <h2 className="px-1 text-[13px] font-semibold text-hint">Javoblar tahlili</h2>
-            {bank.map((q, i) => (
-              <ReviewCard key={q.id} q={q} index={i} answer={answers[q.id]} safe={toSafe(q)} />
-            ))}
+            {test.format && bank.some((q) => isStub(q.text)) && (
+              <div className="overflow-hidden rounded-card bg-card shadow-card">
+                {bank.map((q, i) => (isStub(q.text) ? <StubReviewRow key={q.id} q={q} n={i + 1} answer={answers[q.id]} /> : null))}
+              </div>
+            )}
+            {bank.map((q, i) =>
+              test.format && isStub(q.text) ? null : (
+                <ReviewCard key={q.id} q={q} index={i} answer={answers[q.id]} safe={toSafe(q)} />
+              ),
+            )}
           </section>
         ) : sheet ? (
           <section className="space-y-2">
@@ -860,6 +886,26 @@ function ResultView({
           </Button>
         </div>
       </div>
+    </div>
+  )
+}
+
+/** Kalit bilan yaratilgan (matni kitobchada) savol: raqam, sizning javobingiz, to'g'ri javob */
+function StubReviewRow({ q, n, answer }: { q: Question; n: number; answer?: Answer }) {
+  const g = gradeQuestion(q, answer)
+  const ok = g.max > 0 && g.got === g.max
+  const mine = q.type === "text" ? answer?.t : answer?.c !== undefined ? q.options?.[answer.c] : undefined
+  const right = q.type === "text" ? q.accept?.join(" / ") : q.options?.[q.correct]
+  return (
+    <div className="flex items-center gap-3 border-b border-line px-4 py-2 last:border-0">
+      <span className="tabular w-8 text-right text-[15px] font-bold">{n}</span>
+      <span className={cn("min-w-0 flex-1 truncate text-[15px]", !mine && "text-hint", mine && !ok && "text-danger line-through")}>
+        {mine || "—"}
+      </span>
+      {!ok && <span className="truncate text-[15px] font-semibold text-success">{right}</span>}
+      <span className={cn("grid h-6 w-6 shrink-0 place-items-center rounded-full text-[12px] font-bold text-white", ok ? "bg-success" : "bg-danger")}>
+        {ok ? "✓" : "✗"}
+      </span>
     </div>
   )
 }

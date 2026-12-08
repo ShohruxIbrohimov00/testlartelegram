@@ -338,7 +338,7 @@ func validateNewTest(t *Test, bank []Question, sheet *SheetInfo, now int64) stri
 	default:
 		return "Noto'g'ri test turi"
 	}
-	return ""
+	return validateExam(t, bank)
 }
 
 func (s *Server) handleCreateTest(w http.ResponseWriter, r *http.Request) {
@@ -678,6 +678,13 @@ func (s *Server) handleGetExam(w http.ResponseWriter, r *http.Request) {
 		"endsAt":    t.EndsAtFor(sess),
 		"serverNow": now,
 	}
+	if sess.Finished && t.Format != "" {
+		for _, row := range s.store.Data.Results[t.ID] {
+			if row.Student.ID == me.StudentID {
+				resp["exam"] = row.Exam
+			}
+		}
+	}
 	if t.Mode == ModeQuestions {
 		bank := s.store.GetBank(t.ID, t.Questions)
 		safe := make([]SafeQuestion, len(bank))
@@ -862,6 +869,7 @@ func (s *Server) handleExamSubmit(w http.ResponseWriter, r *http.Request) {
 		"rank":    rank,
 		"of":      of,
 		"top3":    top3,
+		"exam":    row.Exam,
 		"game":    gains,
 	})
 }
@@ -871,7 +879,17 @@ func (s *Server) handleExamSubmit(w http.ResponseWriter, r *http.Request) {
 func (st *Store) submitLocked(test *Test, sess *ExamSession, me Identity, answers map[string]Answer, left int, now int64) (ResultRow, int, int, *Gains) {
 	correct, total := 0, 0
 	var boolAnswers []bool
-	if test.Mode == ModeQuestions {
+	var exam *ExamScore
+	if test.Mode == ModeQuestions && test.Format != "" {
+		qs := gradeDetail(st.GetBank(test.ID, test.Questions), answers)
+		boolAnswers = make([]bool, len(qs))
+		for i, q := range qs {
+			correct += q.got
+			total += q.max
+			boolAnswers[i] = q.full
+		}
+		exam = scoreExam(test, qs, nil, st.Data.Calib[test.ID])
+	} else if test.Mode == ModeQuestions {
 		correct, total, boolAnswers = gradeBank(st.GetBank(test.ID, test.Questions), answers)
 	} else {
 		keys := st.Data.Sheets[test.ID].Keys
@@ -885,6 +903,9 @@ func (st *Store) submitLocked(test *Test, sess *ExamSession, me Identity, answer
 		}
 	}
 	pct := pctOf(correct, total)
+	if exam != nil {
+		pct = exam.pct()
+	}
 
 	// Sarflangan vaqt: sessiya ochilgandan topshirishgacha, tugash vaqtidan oshmaydi (klientga ishonmaymiz)
 	end := now
@@ -912,7 +933,7 @@ func (st *Store) submitLocked(test *Test, sess *ExamSession, me Identity, answer
 	rows := st.Data.Results[test.ID]
 	newRow := ResultRow{
 		Student: student, Correct: correct, Total: total, Pct: pct,
-		Seconds: seconds, Left: left, Answers: boolAnswers,
+		Seconds: seconds, Left: left, Answers: boolAnswers, Exam: exam,
 	}
 	// Bir o'quvchiga bitta qator (masalan, demo natijasi bo'lsa — almashtiriladi)
 	for i := range rows {
@@ -942,6 +963,15 @@ func (st *Store) submitLocked(test *Test, sess *ExamSession, me Identity, answer
 	rows[idx] = newRow
 	st.Data.Results[test.ID] = rows
 	test.Submitted = len(rows)
+	if test.Format == FmtCert && raschCheckpoints[len(rows)] && st.recalibrateLocked(test) {
+		// Qayta kalibrlash natijalar tartibini o'zgartiradi — o'rinni qayta topamiz
+		rows = st.Data.Results[test.ID]
+		for i := range rows {
+			if rows[i].Student.ID == student.ID {
+				idx, newRow = i, rows[i]
+			}
+		}
+	}
 	if test.Status == StatusFinished { // kechikib kelgan topshirish — o'rtachani yangilaymiz
 		sum := 0
 		for _, rw := range rows {
@@ -1350,6 +1380,8 @@ func (s *Server) handleDemoReset(w http.ResponseWriter, r *http.Request) {
 	s.store.demoGameLocked()
 	s.store.Data.Crm, s.store.Data.Att = map[string]*CenterCRM{}, map[string]*AttSheet{}
 	s.store.demoCRMLocked()
+	s.store.Data.Calib = map[string]*ExamCalib{}
+	s.store.demoExamsLocked()
 	_ = s.store.save()
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 }

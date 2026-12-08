@@ -6,6 +6,7 @@ import { Spinner } from "@/components/ui/spinner"
 
 // Sahifalar alohida yuklanadi: o'quvchi o'qituvchi sahifalari kodini yuklamaydi
 const AttendanceSheet = lazy(() => import("@/pages/teacher/AttendanceSheet").then((m) => ({ default: m.AttendanceSheet })))
+const ExamBuilder = lazy(() => import("@/pages/teacher/ExamBuilder").then((m) => ({ default: m.ExamBuilder })))
 const TeacherHome = lazy(() => import("@/pages/teacher/Home").then((m) => ({ default: m.TeacherHome })))
 const TeacherGroups = lazy(() => import("@/pages/teacher/Groups").then((m) => ({ default: m.TeacherGroups })))
 const AdminPayments = lazy(() => import("@/pages/admin/Payments").then((m) => ({ default: m.AdminPayments })))
@@ -66,6 +67,7 @@ export default function App() {
         <Route path="/teacher/rating" element={<TeacherRating />} />
         <Route path="/teacher/new" element={<NewTest />} />
         <Route path="/teacher/edit" element={<EditTest />} />
+        <Route path="/teacher/exam/:format" element={<ExamBuilder />} />
         <Route path="/teacher/launch" element={<Launch />} />
         <Route path="/teacher/radar/:id" element={<Radar />} />
         <Route path="/teacher/cards/:id" element={<CardsStats />} />

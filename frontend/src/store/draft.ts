@@ -1,5 +1,5 @@
 import { create } from "zustand"
-import type { Question, TestMode } from "@/lib/types"
+import type { ExamFormat, ExamSection, Question, TestMode } from "@/lib/types"
 
 export interface DraftData {
   title: string
@@ -11,6 +11,11 @@ export interface DraftData {
   sheetKeys: number[]
   /** qoralamadan davom ettirilayotgan test id si */
   draftId: string | null
+  /** imtihon formati (bo'sh — oddiy test) */
+  format: ExamFormat | null
+  sections: ExamSection[]
+  booklet: string[]
+  examMinutes: number
 }
 
 const initial: DraftData = {
@@ -22,6 +27,10 @@ const initial: DraftData = {
   sheetCount: 20,
   sheetKeys: [],
   draftId: null,
+  format: null,
+  sections: [],
+  booklet: [],
+  examMinutes: 0,
 }
 
 interface DraftState extends DraftData {

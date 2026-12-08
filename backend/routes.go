@@ -59,6 +59,13 @@ func (s *Server) routes() http.Handler {
 
 	// Imtihon ishlash (O'quvchi)
 	mux.HandleFunc("GET /api/tests/{id}/exam", authed(s.handleGetExam))
+	mux.HandleFunc("GET /api/tests/{id}/exam-report", authed(s.handleExamReport))
+	mux.HandleFunc("POST /api/tests/{id}/rasch", authed(s.handleRecalibrate))
+	mux.HandleFunc("GET /api/tests/{id}/essays/{sid}", authed(s.handleExamEssays))
+	mux.HandleFunc("POST /api/tests/{id}/exam-grade", authed(s.handleExamGrade))
+	mux.HandleFunc("GET /api/exam/templates", authed(s.handleExamTemplates))
+	mux.HandleFunc("POST /api/media", authed(s.handleUploadMedia))
+	mux.HandleFunc("GET /api/media/{name}", s.handleGetMedia)
 	mux.HandleFunc("POST /api/tests/{id}/progress", authed(s.handleExamProgress))
 	mux.HandleFunc("POST /api/tests/{id}/submit", authed(s.handleExamSubmit))
 

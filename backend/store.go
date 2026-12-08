@@ -58,8 +58,10 @@ type PersistedState struct {
 	// Gamifikatsiya (gamify.go): o'quvchi ID -> profil; yakunlangan oxirgi liga haftasi
 	Gamers map[string]*Gamer `json:"gamers,omitempty"`
 	// CRM (crm.go): markaz -> moliya; "markaz|dars|sana" -> davomat varag'i
-	Crm            map[string]*CenterCRM `json:"crm,omitempty"`
-	Att            map[string]*AttSheet  `json:"att,omitempty"`
+	Crm map[string]*CenterCRM `json:"crm,omitempty"`
+	Att map[string]*AttSheet  `json:"att,omitempty"`
+	// Rasch kalibrlash (exam.go): test -> savollar qiyinligi
+	Calib          map[string]*ExamCalib `json:"calib,omitempty"`
 	LeagueDone     string                `json:"leagueDone,omitempty"`
 	GameBackfilled bool                  `json:"gameBackfilled,omitempty"`
 	TgLogs         []TgLogMessage        `json:"tgLogs"`
@@ -113,6 +115,7 @@ func NewStore(dbPath string, seedDemo bool, legacyJSON string) (*Store, error) {
 	if seeded {
 		s.demoGameLocked()
 		s.demoCRMLocked()
+		s.demoExamsLocked()
 	}
 	_ = s.save()
 	if err := s.Flush(); err != nil {
@@ -173,6 +176,9 @@ func (s *Store) ensureMaps() {
 	}
 	if d.Att == nil {
 		d.Att = map[string]*AttSheet{}
+	}
+	if d.Calib == nil {
+		d.Calib = map[string]*ExamCalib{}
 	}
 	if d.Memberships == nil {
 		// Migratsiya: eski GroupID + ExtraGroups -> Memberships

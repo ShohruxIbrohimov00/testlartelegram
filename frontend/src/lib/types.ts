@@ -54,6 +54,77 @@ export interface Test {
   deadlineAt?: number
   /** Guruh o'zi tanlagan (/test_ishlaylik): o'qituvchisiz, o'zi boshlanadi va davom etadi */
   liveAuto?: boolean
+  /** Imtihon formati */
+  format?: ExamFormat
+  sections?: ExamSection[]
+  /** Savollar kitobchasi sahifalari (rasm URL) */
+  booklet?: string[]
+}
+
+/* ===== Imtihon formatlari ===== */
+export type ExamFormat = "dtm" | "cert" | "ielts" | "cefr"
+export type ExamSkill = "block" | "listening" | "reading" | "writing" | "speaking"
+
+export interface ExamSection {
+  id: string
+  title: string
+  skill: ExamSkill
+  count: number
+  /** DTM/sertifikat: bir savol bali */
+  weight?: number
+  minutes?: number
+  audio?: string
+  passage?: string
+  intro?: string
+}
+
+export interface ExamTemplate {
+  format: ExamFormat
+  title: string
+  minutes: number
+  sections: ExamSection[]
+}
+
+export interface ExamPart {
+  id: string
+  title: string
+  skill: ExamSkill
+  correct: number
+  total: number
+  score?: number
+  max?: number
+  manual?: boolean
+}
+
+export interface ExamScore {
+  format: ExamFormat
+  score?: number
+  max: number
+  grade?: string
+  parts: ExamPart[]
+  pending?: boolean
+  /** Rasch kalibrlashdagi ishtirokchilar (0 — dastlabki) */
+  rasch?: number
+  theta?: number
+  manual?: Record<string, number>
+}
+
+export interface ExamReport {
+  items: { n: number; correct: number; b?: number; section: string }[]
+  grades: Record<string, number>
+  parts: Record<string, number>
+  avg?: number
+  pending: number
+  rasch: number
+  n: number
+}
+
+export interface EssayView {
+  section: string
+  prompt: string
+  words: number
+  text: string
+  count: number
 }
 
 /* ===== Jonli musobaqa ===== */
@@ -118,7 +189,7 @@ export interface PracticeStat {
 }
 
 /** Savol turlari. card — flesh-karta (faqat "cards" rejimidagi to'plamda) */
-export type QType = "single" | "multi" | "text" | "cloze" | "passage" | "match" | "card"
+export type QType = "single" | "multi" | "text" | "cloze" | "passage" | "match" | "card" | "essay"
 
 /** Cloze bo'sh joyi: options bo'lsa — tanlanadi, bo'lmasa — yoziladi (accept) */
 export interface Gap {
@@ -157,6 +228,8 @@ export interface Question {
   perm?: number[]
   back?: string
   explain?: string
+  /** essay: kamida so'z soni */
+  words?: number
 }
 
 /** O'quvchiga test davomida beriladigan savol — to'g'ri javoblarsiz */
@@ -173,6 +246,7 @@ export interface SafeQuestion {
   /** server aralashtirgan tartibda */
   rights?: string[]
   points: number
+  words?: number
 }
 
 /**
@@ -214,6 +288,7 @@ export interface ResultRow {
   seconds: number
   left: number
   answers: boolean[]
+  exam?: ExamScore
 }
 
 export interface LiveRow {

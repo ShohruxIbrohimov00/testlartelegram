@@ -31,7 +31,11 @@ const (
 	QPassage QType = "passage"
 	QMatch   QType = "match"
 	QCard    QType = "card"
+	// QEssay — insho (IELTS/CEFR Writing): avtomatik baholanmaydi, o'qituvchi baholaydi
+	QEssay QType = "essay"
 )
+
+const maxEssayRunes = 12000
 
 const (
 	maxTextRunes    = 5000
@@ -77,6 +81,7 @@ type Question struct {
 	Perm    []int  `json:"perm,omitempty"`
 	Back    string `json:"back,omitempty"`    // card: orqa tomoni
 	Explain string `json:"explain,omitempty"` // test yopilgandan keyin ko'rsatiladigan izoh
+	Words   int    `json:"words,omitempty"`   // essay: kamida so'z soni
 }
 
 func (q Question) Kind() QType {
@@ -95,7 +100,7 @@ func (q Question) Points() int {
 		return len(q.Items)
 	case QMatch:
 		return len(q.Pairs)
-	case QCard:
+	case QCard, QEssay:
 		return 0
 	}
 	return 1
@@ -123,10 +128,11 @@ type SafeQuestion struct {
 	Lefts   []string          `json:"lefts,omitempty"`
 	Rights  []string          `json:"rights,omitempty"` // Perm tartibida
 	Points  int               `json:"points"`
+	Words   int               `json:"words,omitempty"`
 }
 
 func (q Question) Safe() SafeQuestion {
-	sq := SafeQuestion{ID: q.ID, Type: q.Kind(), Text: q.Text, Hint: q.Hint, Points: q.Points()}
+	sq := SafeQuestion{ID: q.ID, Type: q.Kind(), Text: q.Text, Hint: q.Hint, Points: q.Points(), Words: q.Words}
 	switch q.Kind() {
 	case QSingle, QMulti:
 		sq.Options = q.Options
@@ -415,6 +421,13 @@ func NormalizeQuestion(q *Question, cardsMode bool) string {
 			return "orqa tomoni juda uzun"
 		}
 
+	case QEssay:
+		if keep.Words < 0 || keep.Words > 2000 {
+			return "so'z soni 0–2000"
+		}
+		q.Words = keep.Words
+		q.Hint = keep.Hint
+
 	default:
 		return "noma'lum savol turi"
 	}
@@ -495,6 +508,14 @@ func SanitizeAnswer(q Question, a Answer) (Answer, bool) {
 		return Answer{M: m}, true
 	case QText:
 		if t := clip(a.T); t != "" {
+			return Answer{T: t}, true
+		}
+	case QEssay:
+		t := strings.TrimSpace(a.T)
+		if runes(t) > maxEssayRunes {
+			t = string([]rune(t)[:maxEssayRunes])
+		}
+		if t != "" {
 			return Answer{T: t}, true
 		}
 	case QCloze:

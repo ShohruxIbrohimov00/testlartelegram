@@ -17,6 +17,9 @@ import type { TestResultsResponse } from "@/lib/api"
 import { fmtClock } from "@/lib/exam"
 import { groupName } from "@/lib/names"
 import { cn } from "@/lib/utils"
+import { ExamPill } from "@/components/exam/ExamResult"
+import { ExamReportPanel, GradeSheet } from "@/components/exam/ExamTeacher"
+import type { ResultRow } from "@/lib/types"
 
 export function TeacherResults() {
   const { id = "" } = useParams()
@@ -28,12 +31,15 @@ export function TeacherResults() {
   const [gid, setGid] = useState("all")
   const [csv, setCsv] = useState(false)
 
-  useEffect(() => {
+  const [grade, setGrade] = useState<ResultRow | null>(null)
+  const reload = () =>
     api
       .getTestResults(id)
       .then(setData)
       .catch((e) => setError(e?.message || "Xatolik"))
-  }, [id])
+  useEffect(() => {
+    reload()
+  }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (error)
     return (
@@ -134,6 +140,11 @@ export function TeacherResults() {
         ]}
       />
 
+      {test.format && <ExamReportPanel test={test} onChanged={reload} />}
+      {(test.format === "ielts" || test.format === "cefr") && (
+        <p className="px-1 text-[13px] text-hint">Writing/Speaking bahosini qo'yish uchun o'quvchini bosing.</p>
+      )}
+
       {/* Rentgen: qaysi savollarni darsda qayta tushuntirish kerak */}
       <section className="overflow-hidden rounded-card bg-card shadow-card">
         <div className="p-5 pb-4">
@@ -222,7 +233,9 @@ export function TeacherResults() {
           {filtered.map((r, idx) => (
             <Row
               key={r.student.id}
-              onClick={() => navigate(`/teacher/students/${r.student.id}`)}
+              onClick={() =>
+                test.format === "ielts" || test.format === "cefr" ? setGrade(r) : navigate(`/teacher/students/${r.student.id}`)
+              }
               leading={
                 <div className="flex items-center gap-2">
                   <span className="tabular w-5 text-right text-[13px] text-hint">{idx + 1}</span>
@@ -241,6 +254,14 @@ export function TeacherResults() {
                 </span>
               }
               trailing={
+                r.exam ? (
+                  <div className="text-right">
+                    <ExamPill es={r.exam} />
+                    <p className="tabular mt-0.5 text-xs text-hint">
+                      {r.correct}/{r.total} to'g'ri
+                    </p>
+                  </div>
+                ) : (
                 <div>
                   <p
                     className={cn(
@@ -254,12 +275,14 @@ export function TeacherResults() {
                     {r.correct}/{r.total} ball
                   </p>
                 </div>
+                )
               }
             />
           ))}
           {filtered.length === 0 && <p className="p-6 text-center text-sm text-hint">Hech kim topilmadi.</p>}
         </Section>
       </section>
+      <GradeSheet test={test} row={grade} onClose={() => setGrade(null)} onSaved={() => reload()} />
     </Screen>
   )
 }

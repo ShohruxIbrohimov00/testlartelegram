@@ -85,6 +85,10 @@ type Test struct {
 	LiveAuto bool `json:"liveAuto,omitempty"`
 	// Obunaning oylik test limitidan hisoblangan (bir marta)
 	Charged bool `json:"charged,omitempty"`
+	// Imtihon formati (exam.go): dtm | cert | ielts | cefr; bo'limlar va savollar kitobchasi (rasmlar)
+	Format   ExamFormat    `json:"format,omitempty"`
+	Sections []ExamSection `json:"sections,omitempty"`
+	Booklet  []string      `json:"booklet,omitempty"`
 }
 
 // CardStat — o'quvchining flesh-kartalardagi o'rganish holati (o'qituvchi tahlili uchun)
@@ -171,6 +175,8 @@ type ResultRow struct {
 	Left    int     `json:"left"`
 	// Har bir savol to'liq to'g'ri javob berilganmi
 	Answers []bool `json:"answers"`
+	// Imtihon formati natijasi (ball, daraja, bo'limlar)
+	Exam *ExamScore `json:"exam,omitempty"`
 }
 
 // O'quvchining jonli imtihon urinishi (Attempt)

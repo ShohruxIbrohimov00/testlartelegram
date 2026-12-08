@@ -5,6 +5,10 @@ import type {
     BillingView,
     CenterBrief,
     CenterOverview,
+    EssayView,
+    ExamReport,
+    ExamScore,
+    ExamTemplate,
     AttLesson,
     AttSheetView,
     CrmCard,
@@ -254,6 +258,8 @@ import type {
     /** Test yopiladigan vaqt (server soati, ms); muddatli testda — o'quvchining shaxsiy tugash vaqti */
     endsAt?: number
     serverNow?: number
+    /** imtihon formati natijasi (topshirilgan bo'lsa) */
+    exam?: ExamScore
   }
   export const getExam = (id: string, opts?: { state?: string; enforceMembership?: boolean; start?: boolean }) => {
     const p = new URLSearchParams()
@@ -276,6 +282,7 @@ import type {
     of: number
     top3: ResultRow[]
     game?: Gains | null
+    exam?: ExamScore
   }
   export const submitExam = (
     id: string,
@@ -359,6 +366,23 @@ import type {
     return data as AiScanResponse
   }
   
+  // ===== Imtihon formatlari =====
+  export const getExamTemplates = () => get<ExamTemplate[]>("/exam/templates")
+  export const getExamReport = (id: string) => get<ExamReport>(`/tests/${id}/exam-report`)
+  export const recalibrate = (id: string) => post<{ persons: number }>(`/tests/${id}/rasch`)
+  export const getEssays = (id: string, sid: string) => get<{ essays: EssayView[]; exam?: ExamScore }>(`/tests/${id}/essays/${sid}`)
+  export const gradeExam = (id: string, studentId: string, scores: Record<string, number | null>) =>
+    post<ResultRow>(`/tests/${id}/exam-grade`, { studentId, scores })
+  /** Audio yoki rasm yuklash (o'qituvchi) — /api/media/... havola qaytadi */
+  export async function uploadMedia(file: File): Promise<string> {
+    const fd = new FormData()
+    fd.append("file", file)
+    const res = await fetch(`${API_BASE}/media`, { method: "POST", headers: authHeaders(), body: fd })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok) throw new ApiError(res.status, (data as any)?.error || `Xatolik (${res.status})`)
+    return (data as { url: string }).url
+  }
+
   // ===== Obuna =====
   export const getBilling = () => get<BillingView>("/billing")
   export const startTrial = (groupId: string) => post<BillingView>("/billing/trial", { groupId })

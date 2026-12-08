@@ -20,7 +20,7 @@ export interface TypeMeta {
   hint: string
 }
 
-export const TYPE_META: Record<Exclude<QType, "card">, TypeMeta> = {
+export const TYPE_META: Record<Exclude<QType, "card" | "essay">, TypeMeta> = {
   single: { type: "single", label: "Bitta javob", short: "Bitta", hint: "2–8 variant, bittasi to'g'ri" },
   multi: { type: "multi", label: "Bir nechta javob", short: "Ko'p", hint: "3–8 variant, bir nechtasi to'g'ri" },
   text: { type: "text", label: "Yozma javob", short: "Yozma", hint: "O'quvchi javobni o'zi yozadi" },
@@ -98,6 +98,8 @@ export function questionProblem(q: Question): string | null {
       if (e) return e
       return q.corrects?.length ? null : "Kamida bitta to'g'ri javob belgilang"
     }
+    case "essay":
+      return null
     case "text":
       if (!filled(q.accept).some(Boolean)) return "To'g'ri javob yozilmagan"
       return q.hint?.trim() ? null : "Javob formati izohi majburiy"
@@ -171,6 +173,7 @@ export function isAnswered(q: SafeQuestion, a?: Answer): boolean {
     case "multi":
       return !!a.m?.length
     case "text":
+    case "essay":
       return !!a.t?.trim()
     case "cloze":
       return !!a.g?.some((x) => x !== "")
@@ -265,7 +268,8 @@ export function toSafe(q: Question): SafeQuestion {
     items: t === "passage" ? (q.items ?? []).map((it) => ({ text: it.text, options: it.options })) : undefined,
     lefts: t === "match" ? (q.pairs ?? []).map((p) => p.left) : undefined,
     rights: t === "match" ? perm.map((k) => q.pairs![k].right) : undefined,
-    points: t === "cloze" ? (q.gaps?.length ?? 0) : t === "passage" ? (q.items?.length ?? 0) : t === "match" ? (q.pairs?.length ?? 0) : 1,
+    points: t === "cloze" ? (q.gaps?.length ?? 0) : t === "passage" ? (q.items?.length ?? 0) : t === "match" ? (q.pairs?.length ?? 0) : t === "essay" ? 0 : 1,
+    words: q.words,
   }
 }
 
