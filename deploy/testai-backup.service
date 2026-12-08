@@ -1,0 +1,9 @@
+[Unit]
+Description=TestAI bazasini zaxiralash (+ Telegram kanal)
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=testai
+Group=testai
+ExecStart=/opt/testai/backup.sh
