@@ -67,10 +67,13 @@ type PersistedState struct {
 	// Chaqiruvlar (challenge.go): kod -> chaqiruv
 	Challenges map[string]*Challenge `json:"challenges,omitempty"`
 	// O'qituvchilarning ochiq profillari (profile.go): o'quvchi ID -> profil
-	Profiles       map[string]*TeacherProfile `json:"profiles,omitempty"`
-	LeagueDone     string                     `json:"leagueDone,omitempty"`
-	GameBackfilled bool                       `json:"gameBackfilled,omitempty"`
-	TgLogs         []TgLogMessage             `json:"tgLogs"`
+	Profiles   map[string]*TeacherProfile `json:"profiles,omitempty"`
+	LeagueDone string                     `json:"leagueDone,omitempty"`
+	// Viloyatlar reytingi (region.go): kanal va oxirgi e'lon qilingan hafta
+	RatingChannel  *RatingChannel `json:"ratingChannel,omitempty"`
+	RegionDone     string         `json:"regionDone,omitempty"`
+	GameBackfilled bool           `json:"gameBackfilled,omitempty"`
+	TgLogs         []TgLogMessage `json:"tgLogs"`
 }
 
 type Store struct {
@@ -125,6 +128,7 @@ func NewStore(dbPath string, seedDemo bool, legacyJSON string) (*Store, error) {
 		s.demoCRMLocked()
 		s.demoExamsLocked()
 		s.demoGrowthLocked()
+		s.demoRegionsLocked()
 	}
 	_ = s.save()
 	if err := s.Flush(); err != nil {

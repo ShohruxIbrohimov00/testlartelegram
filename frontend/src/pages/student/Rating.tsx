@@ -1,3 +1,4 @@
+import { RegionsBanner } from "@/components/RegionsBanner"
 import { useEffect, useMemo, useState } from "react"
 import { Trophy, Users } from "lucide-react"
 import { Screen } from "@/components/Screen"
@@ -56,6 +57,7 @@ export function StudentRating() {
           options={myGroups.map((g) => ({ value: g.id, label: g.name, hint: g.subject }))}
         />
       )}
+      <RegionsBanner />
       <Tabs
         value={period}
         onChange={setPeriod}

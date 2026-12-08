@@ -294,8 +294,16 @@ Hali o'lchanmagan: 10 000 kishilik **jonli musobaqa** (SSE, har 250 ms'da hammag
 - `/api/` ostida, chunki tmserve faqat `/api`ni backendga uzatadi. Havola `PUBLIC_URL`ga bog'liq — doimiy domen kerak.
 - Frontend: `pages/teacher/Profile.tsx` (`/teacher/profile`), kirish — profil menyusidagi "Mening sahifam". Demo — `demo-ustoz`.
 
+**Viloyatlar bo'yicha haftalik reyting kanali (bajarildi).** Kod: `backend/region.go`, testlar `region_test.go`.
+- Guruh admini guruh sahifasida viloyatni tanlaydi va qatnashishga rozilik beradi (`Group.Region`, `Group.RegionRating`; `POST /api/groups/{id}/region`). 14 hudud (Toshkent shahri/viloyati, 12 viloyat, Qoraqalpog'iston).
+- Hisob: o'quvchilarning haftalik XP'si (`Gamer.WeekXP`, liga bilan bir xil manba) qatnashayotgan guruhlar viloyatiga yig'iladi. O'quvchi bir nechta viloyatda bo'lsa — eng ko'p XP olgan viloyatiga. Viloyatlar faol o'quvchi boshiga o'rtacha XP bo'yicha saralanadi (kamida 3 ta faol o'quvchi — `regionMinActive`).
+- Maxfiylik: ismlar qisqartiriladi ("Aziz R."), guruh nomlari ko'rsatilmaydi.
+- E'lon: yakshanba 20:00 dan keyin, liga yakuni bilan birga (`RegionDone` — hafta uchun bir marta): reyting kanaliga umumiy jadval (viloyatlar, top 10, har viloyat yetakchisi) va har qatnashgan guruhga uning viloyati o'rni + guruhdagi eng yaxshi o'quvchining viloyatdagi o'rni.
+- Kanal: platforma admini `/admin/channel` sahifasida ulaydi (bot kanalda admin bo'lishi tekshiriladi), e'lon matnini oldindan ko'radi va qo'lda yuborishi mumkin. API: `GET/POST /api/admin/rating-channel`, `POST /api/admin/rating-channel/post`. Kanal guruhlar ro'yxatiga tushmaydi.
+- Frontend: `/regions` (shu/o'tgan hafta, viloyatlar, hafta yulduzlari, "Viloyatim" yetakchilari, mening o'rnim), reyting sahifalarida yashil banner, `startapp=regions`.
+
 **Keyingi ish:**
-0. Katalogni kengaytirish (har yo'nalishdan 2–3 variant, IELTS/CEFR Listening audio bilan). Keyingi g'oya: viloyatlar bo'yicha haftalik reyting kanali.
+0. Katalogni kengaytirish (har yo'nalishdan 2–3 variant, IELTS/CEFR Listening audio bilan). Rejadagi o'sish g'oyalari bajarildi.
 1. 5-etap asosiy rejasi bajarildi. Qolgan ixtiyoriy ishlar: kanallarni markazga ulash (qo'shish/chiqarish), o'quvchiga ilovada dars jadvali, superguruh mavzulari (topics) — har fan uchun.
 2. Ixtiyoriy: 10 000 kishilik jonli musobaqa yuklama testi.
 

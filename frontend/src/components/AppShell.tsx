@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom"
 import { motion } from "motion/react"
-import { Building2, ClipboardList, CreditCard, Globe, History, Medal, Sparkles, Trophy, Users, type LucideIcon } from "lucide-react"
+import { Building2, ClipboardList, CreditCard, Globe, History, Medal, Megaphone, Sparkles, Trophy, Users, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { haptic } from "@/lib/telegram"
 import { useSession, type Role } from "@/store/session"
@@ -188,6 +188,20 @@ function AccountSheet({ open, onClose }: { open: boolean; onClose: () => void })
               }
               title="To'lov cheklari"
               subtitle="Kartaga to'langan cheklarni tasdiqlash"
+            />
+            <Row
+              onClick={() => {
+                onClose()
+                navigate("/admin/channel")
+              }}
+              chevron
+              leading={
+                <span className="grid h-10 w-10 place-items-center rounded-full bg-pen-soft text-pen">
+                  <Megaphone size={19} />
+                </span>
+              }
+              title="Reyting kanali"
+              subtitle="Viloyatlar reytingi har hafta e'lon qilinadigan kanal"
             />
           </Section>
         )}

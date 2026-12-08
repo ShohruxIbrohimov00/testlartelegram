@@ -930,6 +930,12 @@ func (s *Server) gameTick(now time.Time) {
 		s.finishLeagueLocked(wk, totals, counts, now)
 		_ = st.save()
 	}
+	// Viloyatlar reytingi — liga bilan bir vaqtda (region.go)
+	if local.Weekday() == time.Sunday && local.Hour() >= 20 && st.Data.RegionDone != wk {
+		st.Data.RegionDone = wk
+		s.finishRegionsLocked(now)
+		_ = st.save()
+	}
 
 	// 3. Seriya eslatmasi: 19:00–21:59, kecha faol bo'lib, bugun hali yo'q
 	if h := local.Hour(); h >= 19 && h < 22 {

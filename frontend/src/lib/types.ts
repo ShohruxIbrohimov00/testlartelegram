@@ -16,6 +16,8 @@ export interface Group {
   askPct?: number
   /** Haftalik jamoaviy XP maqsadi (0 — avtomatik) */
   weekGoal?: number
+  region?: string
+  regionRating?: boolean
 }
 
 export interface Test {
@@ -1074,4 +1076,42 @@ export interface ProfileView {
   stats: ProfileStats
   link: string
   saved: boolean
+}
+
+// ===== Viloyatlar reytingi =====
+export interface Region {
+  code: string
+  name: string
+}
+export interface RegionRow extends Region {
+  xp: number
+  active: number
+  avg: number
+  rank: number
+}
+export interface RegionStar {
+  name: string
+  region: string
+  regionName: string
+  xp: number
+  rank: number
+  regionRank: number
+  me?: boolean
+}
+export interface RegionReport {
+  week: string
+  range: string
+  regions: RegionRow[]
+  stars: RegionStar[]
+  local?: RegionStar[]
+  me?: RegionStar
+  myRegion?: string
+  all: Region[]
+}
+export interface RatingChannelView {
+  channel: { chatId: number; title: string; username?: string } | null
+  groups: number
+  current: string
+  last: string
+  lastDone?: string
 }

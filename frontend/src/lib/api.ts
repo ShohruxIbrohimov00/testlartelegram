@@ -1,4 +1,6 @@
 import type {
+  RatingChannelView,
+  RegionReport,
   ProfileView,
   TeacherProfile,
   CatalogItem,
@@ -403,6 +405,15 @@ import type {
     const url = (data as { url: string }).url
     return url.startsWith("http") ? url : `${window.location.origin}${url}`
   }
+
+  // ===== Viloyatlar reytingi =====
+  export const getRegions = (week: "current" | "last" = "current") =>
+    get<RegionReport>(`/rating/regions${week === "last" ? "?week=last" : ""}`)
+  export const setGroupRegion = (id: string, region: string, on: boolean) =>
+    post<Group>(`/groups/${id}/region`, { region, on })
+  export const getRatingChannel = () => get<RatingChannelView>("/admin/rating-channel")
+  export const setRatingChannel = (chat: string) => post<{ channel: RatingChannelView["channel"] }>("/admin/rating-channel", { chat })
+  export const postRatingChannel = (week: "current" | "last") => post<{ ok: boolean }>("/admin/rating-channel/post", { week })
 
   // ===== Ochiq profil =====
   export const getProfile = () => get<ProfileView>("/profile")

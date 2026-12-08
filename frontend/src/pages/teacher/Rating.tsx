@@ -1,3 +1,4 @@
+import { RegionsBanner } from "@/components/RegionsBanner"
 import { useEffect, useMemo, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { Trophy } from "lucide-react"
@@ -33,6 +34,7 @@ export function TeacherRating() {
 
   return (
     <Screen title="Reyting" subtitle="Yakunlangan testlar natijasidan hisoblanadi.">
+      <RegionsBanner />
       <Tabs
         value={tab}
         onChange={setTab}

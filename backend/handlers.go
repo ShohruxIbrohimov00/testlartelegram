@@ -1387,6 +1387,7 @@ func (s *Server) handleDemoReset(w http.ResponseWriter, r *http.Request) {
 	s.store.Data.Challenges = map[string]*Challenge{}
 	s.store.Data.Profiles = map[string]*TeacherProfile{}
 	s.store.demoGrowthLocked()
+	s.store.demoRegionsLocked()
 	_ = s.store.save()
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 }

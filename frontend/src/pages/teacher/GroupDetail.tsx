@@ -1,6 +1,7 @@
+import { RegionSheet, regionLabel } from "@/components/RegionSheet"
 import { useCallback, useEffect, useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
-import { BookOpen, SearchX, Swords, Target, Trophy, Users } from "lucide-react"
+import { BookOpen, MapPin, SearchX, Swords, Target, Trophy, Users } from "lucide-react"
 import { AskSettingsSheet, GoalSettingsSheet, askLabel } from "@/components/AskSettings"
 import { Avatar } from "@/components/Avatar"
 import { Screen } from "@/components/Screen"
@@ -25,6 +26,7 @@ export function GroupDetail() {
   const [error, setError] = useState<string | null>(null)
   const [subjectOpen, setSubjectOpen] = useState(false)
   const [askOpen, setAskOpen] = useState(false)
+  const [regionOpen, setRegionOpen] = useState(false)
   const [goalOpen, setGoalOpen] = useState(false)
   // Fan o'zgarsa — store yangilanadi, sahifani qayta yuklash shart emas
   const storeSubject = useTests((s) => s.groups.find((g) => g.id === id)?.subject)
@@ -89,6 +91,13 @@ export function GroupDetail() {
           leading={<Target size={20} className="text-pen" />}
           title="Haftalik guruh maqsadi"
           subtitle={group.weekGoal ? `${group.weekGoal} XP` : `Avtomatik — ${Math.max(150, (group.students || members.length) * 40)} XP`}
+          chevron
+        />
+        <Row
+          onClick={() => setRegionOpen(true)}
+          leading={<MapPin size={20} className="text-pen" />}
+          title="Viloyat reytingi"
+          subtitle={group.region ? `${regionLabel(group.region)} · ${group.regionRating ? "qatnashmoqda" : "qatnashmaydi"}` : "Viloyatni tanlang — haftalik reytingda qatnashing"}
           chevron
         />
         <Row
@@ -165,6 +174,12 @@ export function GroupDetail() {
         open={goalOpen}
         onClose={() => setGoalOpen(false)}
         onSaved={(weekGoal) => setDetail({ ...detail, group: { ...group, weekGoal } })}
+      />
+      <RegionSheet
+        group={group}
+        open={regionOpen}
+        onClose={() => setRegionOpen(false)}
+        onSaved={(g) => setDetail({ ...detail, group: { ...group, region: g.region, regionRating: g.regionRating } })}
       />
       <AskSettingsSheet
         groupId={group.id}

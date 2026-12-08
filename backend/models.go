@@ -45,6 +45,9 @@ type Group struct {
 	// Gamifikatsiya: haftalik jamoaviy XP maqsadi (0 — avtomatik) va maqsad yetilgan hafta
 	WeekGoal int    `json:"weekGoal,omitempty"`
 	GoalHit  string `json:"goalHit,omitempty"`
+	// Viloyat reytingi (region.go): viloyat kodi va admin roziligi
+	Region       string `json:"region,omitempty"`
+	RegionRating bool   `json:"regionRating,omitempty"`
 }
 
 type Test struct {

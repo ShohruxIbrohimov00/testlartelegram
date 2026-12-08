@@ -311,7 +311,7 @@ func (s *Server) handleTelegramWebhook(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusBadRequest, "bad update")
 		return
 	}
-	if m := u.MyChatMember; m != nil && (m.Chat.Type == "group" || m.Chat.Type == "supergroup" || m.Chat.Type == "channel") {
+	if m := u.MyChatMember; m != nil && (m.Chat.Type == "group" || m.Chat.Type == "supergroup" || m.Chat.Type == "channel") && !s.isRatingChannel(m.Chat.ID) {
 		switch m.NewChatMember.Status {
 		case "member", "administrator":
 			g := s.upsertGroup(m.Chat.ID, m.Chat.Title)

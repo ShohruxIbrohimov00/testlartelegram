@@ -32,6 +32,8 @@ const LiveRoom = lazy(() => import("@/pages/student/LiveRoom").then((m) => ({ de
 const LiveHost = lazy(() => import("@/pages/teacher/LiveHost").then((m) => ({ default: m.LiveHost })))
 const Achievements = lazy(() => import("@/pages/student/Achievements").then((m) => ({ default: m.Achievements })))
 const LeaguePage = lazy(() => import("@/pages/League").then((m) => ({ default: m.LeaguePage })))
+const RegionsPage = lazy(() => import("@/pages/Regions").then((m) => ({ default: m.RegionsPage })))
+const RatingChannelPage = lazy(() => import("@/pages/admin/RatingChannel").then((m) => ({ default: m.RatingChannelPage })))
 const TeacherProfilePage = lazy(() => import("@/pages/teacher/Profile").then((m) => ({ default: m.TeacherProfilePage })))
 const CatalogPage = lazy(() => import("@/pages/teacher/Catalog").then((m) => ({ default: m.CatalogPage })))
 const ChallengePage = lazy(() => import("@/pages/Challenge").then((m) => ({ default: m.ChallengePage })))
@@ -60,6 +62,8 @@ export default function App() {
         <Route path="/" element={<RootRedirect />} />
 
         <Route path="/admin/payments" element={<AdminPayments />} />
+        <Route path="/admin/channel" element={<RatingChannelPage />} />
+        <Route path="/regions" element={<RegionsPage />} />
         <Route path="/teacher" element={<TeacherHome />} />
         <Route path="/teacher/groups" element={<TeacherGroups />} />
         <Route path="/teacher/groups/:id" element={<GroupDetail />} />

@@ -147,6 +147,12 @@ func snapshot(d *PersistedState) (map[string]docRow, error) {
 	if d.LastTestID > 0 {
 		put("meta", "lastTestID", 0, d.LastTestID)
 	}
+	if d.RegionDone != "" {
+		put("meta", "regionDone", 0, d.RegionDone)
+	}
+	if d.RatingChannel != nil {
+		put("meta", "ratingChannel", 0, d.RatingChannel)
+	}
 	if d.LeagueDone != "" {
 		put("meta", "leagueDone", 0, d.LeagueDone)
 	}
@@ -359,6 +365,10 @@ func (p *SQLPersister) Load(d *PersistedState) error {
 				uerr = json.Unmarshal(b, &d.LastTestID)
 			case "leagueDone":
 				uerr = json.Unmarshal(b, &d.LeagueDone)
+			case "regionDone":
+				uerr = json.Unmarshal(b, &d.RegionDone)
+			case "ratingChannel":
+				uerr = json.Unmarshal(b, &d.RatingChannel)
 			case "gameBackfilled":
 				uerr = json.Unmarshal(b, &d.GameBackfilled)
 			}

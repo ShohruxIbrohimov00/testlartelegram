@@ -86,6 +86,7 @@ function parseStartParam(p?: string | null): string | null {
   if (p === "admin") return "/admin/payments"
   if (p === "achievements") return "/student/achievements"
   if (p === "invite") return "/invite"
+  if (p === "regions") return "/regions"
   const ch = /^ch_([a-z0-9]{4,16})$/i.exec(p)
   if (ch) return `/challenge/${ch[1].toLowerCase()}`
   const ref = /^ref_([a-z0-9]{3,12})$/i.exec(p)
