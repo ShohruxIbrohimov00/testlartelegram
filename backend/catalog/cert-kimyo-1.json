@@ -1,0 +1,550 @@
+{
+ "id": "cert-kimyo-1",
+ "category": "cert",
+ "subject": "Kimyo",
+ "level": "A+ … C daraja",
+ "minutes": 150,
+ "format": "cert",
+ "title": "Milliy sertifikat: Kimyo (sinov varianti)",
+ "desc": "Atom tuzilishi, kimyoviy bog', anorganik birikmalar sinflari, oksidlanish-qaytarilish, kinetika va muvozanat, eritmalar, organik kimyo: 35 ta yopiq va 10 ta hisoblash (ochiq) savol. Rasch modeli bilan 0–75 ball.",
+ "sections": [
+  {
+   "id": "s1",
+   "title": "Yopiq savollar (1–35)",
+   "skill": "block",
+   "count": 35,
+   "weight": 1
+  },
+  {
+   "id": "s2",
+   "title": "Ochiq savollar (36–45)",
+   "skill": "block",
+   "count": 10,
+   "weight": 2
+  }
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "text": "Izotoplar bir-biridan nimasi bilan farq qiladi?",
+   "options": [
+    "Zaryadi",
+    "Elektronlar soni",
+    "Neytronlar soni",
+    "Protonlar soni"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "text": "Elektron formulasi 1s²2s²2p⁶3s²3p⁵ bo'lgan element:",
+   "options": [
+    "Oltingugurt",
+    "Xlor",
+    "Fosfor",
+    "Argon"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "text": "Elektromanfiyligi eng katta element:",
+   "options": [
+    "Azot",
+    "Xlor",
+    "Ftor",
+    "Kislorod"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "text": "Ammoniy ionidagi (NH₄⁺) qo'shimcha bog' turi:",
+   "options": [
+    "Ion",
+    "Donor-akseptor",
+    "Metall",
+    "Vodorod"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "text": "Atom kristall panjarali modda:",
+   "options": [
+    "Muz",
+    "Olmos",
+    "Osh tuzi",
+    "Yod"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "text": "Ishqoriy metallarning tashqi qavatidagi elektronlar soni:",
+   "options": [
+    "1",
+    "2",
+    "7",
+    "8"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "text": "Amfoter gidroksid:",
+   "options": [
+    "NaOH",
+    "KOH",
+    "Ca(OH)₂",
+    "Al(OH)₃"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "text": "Kislotali oksid:",
+   "options": [
+    "SO₃",
+    "MgO",
+    "Na₂O",
+    "CaO"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "text": "Asosli oksid:",
+   "options": [
+    "SiO₂",
+    "P₂O₅",
+    "CO₂",
+    "CaO"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q10",
+   "type": "single",
+   "text": "Nordon tuz:",
+   "options": [
+    "Na₂CO₃",
+    "(CuOH)₂CO₃",
+    "NaCl",
+    "NaHCO₃"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q11",
+   "type": "single",
+   "text": "Gidroliz natijasida muhiti ishqoriy bo'ladigan tuz:",
+   "options": [
+    "NH₄Cl",
+    "Na₂CO₃",
+    "ZnCl₂",
+    "NaCl"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q12",
+   "type": "single",
+   "text": "Oksidlovchi — bu",
+   "options": [
+    "Proton beruvchi",
+    "Elektron beruvchi zarracha",
+    "Neytron qabul qiluvchi",
+    "Elektron qabul qiluvchi zarracha"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q13",
+   "type": "single",
+   "text": "Fe₂O₃ dagi temirning oksidlanish darajasi:",
+   "options": [
+    "+2",
+    "+6",
+    "+3",
+    "0"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q14",
+   "type": "single",
+   "text": "K₂Cr₂O₇ dagi xromning oksidlanish darajasi:",
+   "options": [
+    "+6",
+    "+7",
+    "+4",
+    "+3"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q15",
+   "type": "single",
+   "text": "Mis(II) sulfat eritmasi elektrolizida katodda ajraladi:",
+   "options": [
+    "Cu",
+    "SO₂",
+    "O₂",
+    "H₂"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q16",
+   "type": "single",
+   "text": "Reaksiya tezligi 10 °C da 2 marta ortsa (γ = 2), harorat 30 °C ga oshirilganda tezlik necha marta ortadi?",
+   "options": [
+    "16",
+    "4",
+    "8",
+    "6"
+   ],
+   "correct": 2,
+   "explain": "2³ = 8."
+  },
+  {
+   "id": "q17",
+   "type": "single",
+   "text": "N₂ + 3H₂ ⇌ 2NH₃ (ekzotermik). Ammiak chiqishini oshiradi:",
+   "options": [
+    "Bosimni oshirish",
+    "NH₃ qo'shish",
+    "Bosimni kamaytirish",
+    "Haroratni oshirish"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q18",
+   "type": "single",
+   "text": "0,1 M HCl eritmasining pH qiymati:",
+   "options": [
+    "1",
+    "0,1",
+    "13",
+    "7"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q19",
+   "type": "single",
+   "text": "Massa ulushi 20 % li 50 g eritmadagi erigan modda massasi:",
+   "options": [
+    "20 g",
+    "5 g",
+    "40 g",
+    "10 g"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q20",
+   "type": "single",
+   "text": "11,2 l (n.sh.) kislorod massasi:",
+   "options": [
+    "16 g",
+    "11,2 g",
+    "8 g",
+    "32 g"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q21",
+   "type": "single",
+   "text": "Mendeleyev davriy qonunini kashf etgan yil:",
+   "options": [
+    "1905",
+    "1789",
+    "1932",
+    "1869"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q22",
+   "type": "single",
+   "text": "Galogenlar qaysi guruhda?",
+   "options": [
+    "I A",
+    "VIII A",
+    "II A",
+    "VII A"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q23",
+   "type": "single",
+   "text": "Eng ko'p tarqalgan metall (Yer po'stida):",
+   "options": [
+    "Mis",
+    "Alyuminiy",
+    "Natriy",
+    "Temir"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q24",
+   "type": "single",
+   "text": "Temirning zanglashi qaysi jarayon?",
+   "options": [
+    "Korroziya (oksidlanish)",
+    "Gidroliz",
+    "Neytrallanish",
+    "Qaytarilish"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q25",
+   "type": "single",
+   "text": "Ohak suvi qaysi gaz bilan loyqalanadi?",
+   "options": [
+    "CO₂",
+    "N₂",
+    "H₂",
+    "O₂"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q26",
+   "type": "single",
+   "text": "Propan formulasi:",
+   "options": [
+    "C₄H₁₀",
+    "C₂H₆",
+    "C₃H₆",
+    "C₃H₈"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q27",
+   "type": "single",
+   "text": "Alkenlarga xos reaksiya:",
+   "options": [
+    "Faqat o'rin olish",
+    "Gidroliz",
+    "Neytrallanish",
+    "Birikish (bromli suvni rangsizlantirish)"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q28",
+   "type": "single",
+   "text": "Atsetilen qaysi sinfga kiradi?",
+   "options": [
+    "Alkanlar",
+    "Arenlar",
+    "Alkenlar",
+    "Alkinlar"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q29",
+   "type": "single",
+   "text": "Metanolning formulasi:",
+   "options": [
+    "C₂H₅OH",
+    "HCHO",
+    "HCOOH",
+    "CH₃OH"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q30",
+   "type": "single",
+   "text": "Aldegidlarga xos \"kumush ko'zgu\" reaksiyasi qaysi reagent bilan?",
+   "options": [
+    "Bromli suv",
+    "NaOH",
+    "KMnO₄",
+    "Ag₂O ning ammiakli eritmasi"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q31",
+   "type": "single",
+   "text": "Murakkab efirlar hosil bo'lish reaksiyasi:",
+   "options": [
+    "Polimerlanish",
+    "Galogenlash",
+    "Gidratlanish",
+    "Eterifikatsiya"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q32",
+   "type": "single",
+   "text": "Yog'lar — bu",
+   "options": [
+    "Polisaxaridlar",
+    "Glitserin va yuqori yog' kislotalarining murakkab efirlari",
+    "Nuklein kislotalar",
+    "Aminokislotalar"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q33",
+   "type": "single",
+   "text": "Kraxmalning monomeri:",
+   "options": [
+    "Riboza",
+    "Saxaroza",
+    "Glyukoza",
+    "Fruktoza"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q34",
+   "type": "single",
+   "text": "Peptid bog' qaysi moddalarda bor?",
+   "options": [
+    "Oqsillarda",
+    "Yog'larda",
+    "Kraxmalda",
+    "Spirtlarda"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q35",
+   "type": "single",
+   "text": "Polietilen qaysi monomerdan olinadi?",
+   "options": [
+    "Propilen",
+    "Etilen",
+    "Vinilxlorid",
+    "Stirol"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q36",
+   "type": "text",
+   "text": "H₂O ning molyar massasini yozing (g/mol).",
+   "accept": [
+    "18"
+   ],
+   "hint": "Son bilan yozing",
+   "correct": -1
+  },
+  {
+   "id": "q37",
+   "type": "text",
+   "text": "2 mol CO₂ ning n.sh.dagi hajmini yozing (litr).",
+   "accept": [
+    "44,8"
+   ],
+   "hint": "Son bilan yozing (masalan: 22,4)",
+   "correct": -1
+  },
+  {
+   "id": "q38",
+   "type": "text",
+   "text": "Natriyning tartib raqamini yozing.",
+   "accept": [
+    "11"
+   ],
+   "hint": "Son bilan yozing",
+   "correct": -1
+  },
+  {
+   "id": "q39",
+   "type": "text",
+   "text": "CH₄ + 2O₂ → CO₂ + 2H₂O. 16 g metan yonganda necha gramm suv hosil bo'ladi?",
+   "accept": [
+    "36"
+   ],
+   "hint": "Son bilan yozing",
+   "correct": -1
+  },
+  {
+   "id": "q40",
+   "type": "text",
+   "text": "NaOH ning molyar massasini yozing (Na = 23).",
+   "accept": [
+    "40"
+   ],
+   "hint": "Son bilan yozing",
+   "correct": -1
+  },
+  {
+   "id": "q41",
+   "type": "text",
+   "text": "Uglerodning valentligi (organik birikmalarda):",
+   "accept": [
+    "4"
+   ],
+   "hint": "Son bilan yozing",
+   "correct": -1
+  },
+  {
+   "id": "q42",
+   "type": "text",
+   "text": "100 g suvga 25 g tuz eritildi. Eritmadagi tuzning massa ulushi necha foiz?",
+   "accept": [
+    "20",
+    "20%"
+   ],
+   "hint": "Son bilan yozing",
+   "correct": -1
+  },
+  {
+   "id": "q43",
+   "type": "text",
+   "text": "Fe + CuSO₄ → FeSO₄ + Cu. 56 g temir to'liq reaksiyaga kirsa, necha gramm mis ajraladi? (Cu = 64)",
+   "accept": [
+    "64"
+   ],
+   "hint": "Son bilan yozing",
+   "correct": -1
+  },
+  {
+   "id": "q44",
+   "type": "text",
+   "text": "Neytral muhitning pH qiymati:",
+   "accept": [
+    "7"
+   ],
+   "hint": "Son bilan yozing",
+   "correct": -1
+  },
+  {
+   "id": "q45",
+   "type": "text",
+   "text": "Benzol molekulasidagi uglerod atomlari soni:",
+   "accept": [
+    "6"
+   ],
+   "hint": "Son bilan yozing",
+   "correct": -1
+  }
+ ]
+}

@@ -1,0 +1,1129 @@
+{
+ "id": "dtm-tarix-geo-1",
+ "category": "dtm",
+ "subject": "Tarix",
+ "level": "Abituriyent",
+ "minutes": 180,
+ "format": "dtm",
+ "title": "DTM sinov varianti: Tarix + Geografiya",
+ "desc": "To'liq DTM formati: 3 ta majburiy fan (10 tadan) va Tarix, Geografiya (30 tadan) — jami 90 savol, 189 ball. Tarix, geografiya, turizm va ijtimoiy fanlar yo'nalishlari uchun.",
+ "sections": [
+  {
+   "id": "s1",
+   "title": "Ona tili va adabiyoti (majburiy)",
+   "skill": "block",
+   "count": 10,
+   "weight": 1.1
+  },
+  {
+   "id": "s2",
+   "title": "Matematika (majburiy)",
+   "skill": "block",
+   "count": 10,
+   "weight": 1.1
+  },
+  {
+   "id": "s3",
+   "title": "O'zbekiston tarixi (majburiy)",
+   "skill": "block",
+   "count": 10,
+   "weight": 1.1
+  },
+  {
+   "id": "s4",
+   "title": "Tarix (1-mutaxassislik)",
+   "skill": "block",
+   "count": 30,
+   "weight": 3.1
+  },
+  {
+   "id": "s5",
+   "title": "Geografiya (2-mutaxassislik)",
+   "skill": "block",
+   "count": 30,
+   "weight": 2.1
+  }
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "text": "Qaysi so'zda qo'sh undosh bor?",
+   "options": [
+    "Katta",
+    "Kitob",
+    "Qalam",
+    "Bola"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "text": "\"Oq\" so'zi qaysi birikmada ko'chma ma'noda?",
+   "options": [
+    "Oq qog'oz",
+    "Oq ko'ylak",
+    "Oq qor",
+    "Oq yo'l"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "text": "So'roq gapni toping.",
+   "options": [
+    "Qanday yaxshi kitob!",
+    "Kitobni oldingmi?",
+    "Kitobni oldim.",
+    "Kitobni ol!"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "text": "Buyruq gapni toping.",
+   "options": [
+    "Dars tugadi.",
+    "Darsni takrorla!",
+    "Dars qachon?",
+    "Dars juda qiziq edi."
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "text": "O'rin-joy kelishigi qo'shimchasi:",
+   "options": [
+    "-dan",
+    "-da",
+    "-ning",
+    "-ga"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "text": "\"Yozuvchi\" so'zi qaysi turkumga kiradi?",
+   "options": [
+    "Ot",
+    "Ravish",
+    "Sifat",
+    "Fe'l"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "text": "\"Bolalik\" so'zidagi \"-lik\" qanday qo'shimcha?",
+   "options": [
+    "Ko'plik",
+    "So'z yasovchi",
+    "Kelishik",
+    "Egalik"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "text": "\"Ikki eshik orasi\" asari muallifi:",
+   "options": [
+    "O'tkir Hoshimov",
+    "Erkin A'zam",
+    "Said Ahmad",
+    "Tohir Malik"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "text": "\"Yulduzli tunlar\" romani kim haqida?",
+   "options": [
+    "Zahiriddin Muhammad Bobur",
+    "Amir Temur",
+    "Alisher Navoiy",
+    "Ulug'bek"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q10",
+   "type": "single",
+   "text": "Muqimiy qaysi shahar shoiri?",
+   "options": [
+    "Xiva",
+    "Buxoro",
+    "Samarqand",
+    "Qo'qon"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q11",
+   "type": "single",
+   "text": "Hisoblang: 7,2 : 0,9 + 0,5 · 4",
+   "options": [
+    "8,5",
+    "10",
+    "9",
+    "12"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q12",
+   "type": "single",
+   "text": "Sonning 25 % i 18. Son:",
+   "options": [
+    "54",
+    "72",
+    "45",
+    "4,5"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q13",
+   "type": "single",
+   "text": "3x + 2 = 2x + 9 tenglamaning ildizi:",
+   "options": [
+    "−7",
+    "5",
+    "11",
+    "7"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q14",
+   "type": "single",
+   "text": "Kvadrat yuzi 64 sm². Perimetri:",
+   "options": [
+    "32 sm",
+    "8 sm",
+    "16 sm",
+    "64 sm"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q15",
+   "type": "single",
+   "text": "4 ta daftar 12 000 so'm. 7 ta daftar narxi:",
+   "options": [
+    "18 000",
+    "21 000",
+    "28 000",
+    "24 000"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q16",
+   "type": "single",
+   "text": "(−2)³ = ?",
+   "options": [
+    "−6",
+    "8",
+    "6",
+    "−8"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q17",
+   "type": "single",
+   "text": "Eng kichik tub son:",
+   "options": [
+    "3",
+    "0",
+    "2",
+    "1"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q18",
+   "type": "single",
+   "text": "0,3 + 0,07 = ?",
+   "options": [
+    "0,10",
+    "0,37",
+    "0,307",
+    "1,0"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q19",
+   "type": "single",
+   "text": "Burchak 35°. Unga qo'shni burchak:",
+   "options": [
+    "325°",
+    "35°",
+    "55°",
+    "145°"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q20",
+   "type": "single",
+   "text": "Yuzi 24, asosi 8 bo'lgan uchburchak balandligi:",
+   "options": [
+    "3",
+    "4",
+    "12",
+    "6"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q21",
+   "type": "single",
+   "text": "Qadimgi Xorazm poytaxtlaridan biri:",
+   "options": [
+    "Tuproqqal'a",
+    "Varaxsha",
+    "Afrosiyob",
+    "Panjikent"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q22",
+   "type": "single",
+   "text": "Afrosiyob qaysi shaharning qadimgi qismi?",
+   "options": [
+    "Samarqand",
+    "Xiva",
+    "Buxoro",
+    "Termiz"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q23",
+   "type": "single",
+   "text": "Ismoil Somoniy maqbarasi joylashgan shahar:",
+   "options": [
+    "Samarqand",
+    "Urganch",
+    "Buxoro",
+    "Termiz"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q24",
+   "type": "single",
+   "text": "Ma'mun akademiyasi qayerda faoliyat ko'rsatgan?",
+   "options": [
+    "Hirotda",
+    "Bag'dodda",
+    "Xorazmda (Gurganj)",
+    "Samarqandda"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q25",
+   "type": "single",
+   "text": "Nizomulmulk qaysi davlat vaziri bo'lgan?",
+   "options": [
+    "Somoniylar",
+    "Temuriylar",
+    "Saljuqiylar",
+    "Xorazmshohlar"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q26",
+   "type": "single",
+   "text": "Najmiddin Kubro qaysi shaharni mo'g'ullardan himoya qilib halok bo'lgan?",
+   "options": [
+    "O'trar",
+    "Samarqand",
+    "Buxoro",
+    "Urganch"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q27",
+   "type": "single",
+   "text": "Husayn Boyqaro qaysi shaharda hukmronlik qilgan?",
+   "options": [
+    "Samarqand",
+    "Hirot",
+    "Buxoro",
+    "Andijon"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q28",
+   "type": "single",
+   "text": "Abdullaxon II qaysi sulola vakili?",
+   "options": [
+    "Mang'itlar",
+    "Ashtarxoniylar",
+    "Shayboniylar",
+    "Temuriylar"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q29",
+   "type": "single",
+   "text": "Xiva xonligining asoschisi deb Ilbarsxon hisoblanadi. U qaysi asrda yashagan?",
+   "options": [
+    "XIV",
+    "XIX",
+    "XVIII",
+    "XVI"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q30",
+   "type": "single",
+   "text": "Toshkentda O'rta Osiyo universiteti (hozirgi O'zMU) ochilgan yil:",
+   "options": [
+    "1918",
+    "1924",
+    "1930",
+    "1920"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q31",
+   "type": "single",
+   "text": "Neolit davrining asosiy yangiligi:",
+   "options": [
+    "Temir qurollar",
+    "Yozuv paydo bo'lishi",
+    "Shaharlar qurilishi",
+    "Dehqonchilik va chorvachilikning paydo bo'lishi"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q32",
+   "type": "single",
+   "text": "Teshiktosh g'ori qaysi davr yodgorligi?",
+   "options": [
+    "Paleolit (neandertal odami)",
+    "Temir davri",
+    "O'rta asrlar",
+    "Bronza davri"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q33",
+   "type": "single",
+   "text": "Jarqo'ton qaysi davr yodgorligi?",
+   "options": [
+    "Bronza davri",
+    "Temir davri",
+    "Paleolit",
+    "XIX asr"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q34",
+   "type": "single",
+   "text": "Qang' davlatining markazi:",
+   "options": [
+    "Farg'ona",
+    "Toshkent vohasi va Sirdaryo havzasi",
+    "Xorazm",
+    "Baqtriya"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q35",
+   "type": "single",
+   "text": "Dovon davlati qayerda joylashgan?",
+   "options": [
+    "Sug'dda",
+    "Farg'ona vodiysida",
+    "Xorazmda",
+    "Marg'iyonada"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q36",
+   "type": "single",
+   "text": "Xitoy manbalarida Dovonga elchi sifatida kelgan:",
+   "options": [
+    "Chjan Szyan",
+    "Syuan Szan",
+    "Marko Polo",
+    "Klavixo"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q37",
+   "type": "single",
+   "text": "Kushonlar davrida keng tarqalgan din:",
+   "options": [
+    "Xristianlik",
+    "Islom",
+    "Iudaizm",
+    "Buddizm"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q38",
+   "type": "single",
+   "text": "Fayoztepa qaysi dinga oid yodgorlik?",
+   "options": [
+    "Islom",
+    "Zardushtiylik",
+    "Moniylik",
+    "Buddizm"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q39",
+   "type": "single",
+   "text": "Abu Muslim qo'zg'oloni qaysi sulolaning hokimiyatga kelishiga yordam berdi?",
+   "options": [
+    "Tohiriylar",
+    "Umaviylar",
+    "Abbosiylar",
+    "Somoniylar"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q40",
+   "type": "single",
+   "text": "Muqanna qo'zg'oloni qaysi asrda bo'lgan?",
+   "options": [
+    "X",
+    "VII",
+    "IX",
+    "VIII"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q41",
+   "type": "single",
+   "text": "G'aznaviylar davlatining eng mashhur hukmdori:",
+   "options": [
+    "Sabuktegin",
+    "Mas'ud",
+    "Alptegin",
+    "Mahmud G'aznaviy"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q42",
+   "type": "single",
+   "text": "Qoraxoniylar davrida yaratilgan \"Hibat ul-haqoyiq\" muallifi:",
+   "options": [
+    "Ahmad Yugnakiy",
+    "Mahmud Koshg'ariy",
+    "Ahmad Yassaviy",
+    "Yusuf Xos Hojib"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q43",
+   "type": "single",
+   "text": "Ahmad Yassaviyning mashhur asari:",
+   "options": [
+    "\"Xamsa\"",
+    "\"Devoni hikmat\"",
+    "\"Qutadg'u bilig\"",
+    "\"Boburnoma\""
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q44",
+   "type": "single",
+   "text": "Chingizxon Buxoroni egallagan yil:",
+   "options": [
+    "1221",
+    "1227",
+    "1220",
+    "1218"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q45",
+   "type": "single",
+   "text": "Mahmud Torobiy qo'zg'oloni qaysi shaharda?",
+   "options": [
+    "Samarqand",
+    "Xo'jand",
+    "Urganch",
+    "Buxoro"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q46",
+   "type": "single",
+   "text": "Amir Temurning \"Oq saroy\" qasri qayerda?",
+   "options": [
+    "Shahrisabzda",
+    "Samarqandda",
+    "Toshkentda",
+    "Buxoroda"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q47",
+   "type": "single",
+   "text": "Temuriylar davrida \"Ziji Ko'ragoniy\" kimning asari?",
+   "options": [
+    "Mirzo Ulug'bek",
+    "Qozizoda Rumiy",
+    "Ali Qushchi",
+    "Jamshid Koshiy"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q48",
+   "type": "single",
+   "text": "Alisher Navoiy qaysi hukmdor saroyida vazir bo'lgan?",
+   "options": [
+    "Ulug'bek",
+    "Husayn Boyqaro",
+    "Shayboniyxon",
+    "Bobur"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q49",
+   "type": "single",
+   "text": "Muhammad Shayboniyxon Samarqandni egallagan yil:",
+   "options": [
+    "1510",
+    "1490",
+    "1526",
+    "1500"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q50",
+   "type": "single",
+   "text": "Bobur Hindistonda boburiylar davlatini qaysi jangdan keyin barpo etdi?",
+   "options": [
+    "Talas",
+    "Panipat (1526)",
+    "Terek",
+    "Anqara"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q51",
+   "type": "single",
+   "text": "Ashtarxoniylar sulolasi qaysi xonlikda hukmronlik qilgan?",
+   "options": [
+    "Qozon",
+    "Qo'qon",
+    "Buxoro",
+    "Xiva"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q52",
+   "type": "single",
+   "text": "Muhammad Rahimxon II (Feruz) qaysi xonlik hukmdori?",
+   "options": [
+    "Buxoro",
+    "Xiva",
+    "Qrim",
+    "Qo'qon"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q53",
+   "type": "single",
+   "text": "Umarxon davrida Qo'qonda ijod qilgan shoira:",
+   "options": [
+    "Zebunniso",
+    "Nodira",
+    "Anbar otin",
+    "Uvaysiy"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q54",
+   "type": "single",
+   "text": "Toshkent–Orenburg temir yo'li qurib bitkazilgan yil:",
+   "options": [
+    "1917",
+    "1906",
+    "1888",
+    "1930"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q55",
+   "type": "single",
+   "text": "\"Turkiston viloyatining gazeti\" qaysi tilda chiqqan?",
+   "options": [
+    "Arab",
+    "Faqat rus",
+    "Fors",
+    "O'zbek (turkiy)"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q56",
+   "type": "single",
+   "text": "Fayzulla Xo'jayev qaysi respublika rahbari bo'lgan?",
+   "options": [
+    "Buxoro Xalq Sovet Respublikasi",
+    "Qozoq SSR",
+    "Xorazm XSR",
+    "Turkiston ASSR"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q57",
+   "type": "single",
+   "text": "O'zbekiston SSR poytaxti Toshkentga ko'chirilgan yil:",
+   "options": [
+    "1936",
+    "1930",
+    "1941",
+    "1924"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q58",
+   "type": "single",
+   "text": "Ikkinchi jahon urushi yillarida O'zbekistonga evakuatsiya qilingan narsa:",
+   "options": [
+    "Sanoat korxonalari va aholi",
+    "Faqat qo'shinlar",
+    "Faqat oziq-ovqat",
+    "Hech narsa"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q59",
+   "type": "single",
+   "text": "\"Paxta ishi\" deb atalgan qatag'on qaysi yillarda bo'lgan?",
+   "options": [
+    "1980-yillar",
+    "1990-yillar",
+    "1937–1938",
+    "1950-yillar"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q60",
+   "type": "single",
+   "text": "O'zbekiston Respublikasi Davlat gerbi qabul qilingan yil:",
+   "options": [
+    "1994",
+    "1993",
+    "1991",
+    "1992"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q61",
+   "type": "single",
+   "text": "Yer sharining o'z o'qi atrofida to'liq aylanish vaqti:",
+   "options": [
+    "24 soat (taxminan)",
+    "365 kun",
+    "12 soat",
+    "30 kun"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q62",
+   "type": "single",
+   "text": "Yerning Quyosh atrofida aylanishi natijasi:",
+   "options": [
+    "Yil fasllarining almashinuvi",
+    "Kun va tun almashinuvi",
+    "Zilzilalar",
+    "Suv ko'tarilishi"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q63",
+   "type": "single",
+   "text": "Bosh meridian qaysi shahar orqali o'tadi?",
+   "options": [
+    "Grinvich (London)",
+    "Parij",
+    "Rim",
+    "Moskva"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q64",
+   "type": "single",
+   "text": "Geografik kenglik qaysi chiziqdan hisoblanadi?",
+   "options": [
+    "Tropikdan",
+    "Bosh meridiandan",
+    "Qutbdan",
+    "Ekvatordan"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q65",
+   "type": "single",
+   "text": "Toshkentning geografik koordinatalari qaysi yarimsharda?",
+   "options": [
+    "Janubiy va Sharqiy",
+    "Shimoliy va Sharqiy",
+    "Shimoliy va G'arbiy",
+    "Janubiy va G'arbiy"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q66",
+   "type": "single",
+   "text": "Eng baland cho'qqi:",
+   "options": [
+    "Elbrus",
+    "Kilimanjaro",
+    "Akonkagua",
+    "Everest (Jomolungma)"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q67",
+   "type": "single",
+   "text": "Eng chuqur okean botig'i:",
+   "options": [
+    "Puerto-Riko",
+    "Tonga",
+    "Mariana botig'i",
+    "Yava"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q68",
+   "type": "single",
+   "text": "Eng katta cho'l (Antarktidadan tashqari):",
+   "options": [
+    "Kalahari",
+    "Sahroi Kabir",
+    "Qoraqum",
+    "Gobi"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q69",
+   "type": "single",
+   "text": "Eng katta ko'l (maydoni bo'yicha):",
+   "options": [
+    "Viktoriya",
+    "Orol",
+    "Kaspiy dengizi",
+    "Baykal"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q70",
+   "type": "single",
+   "text": "Eng chuqur ko'l:",
+   "options": [
+    "Kaspiy",
+    "Baykal",
+    "Tanganika",
+    "Issiqko'l"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q71",
+   "type": "single",
+   "text": "Dunyoda aholisi eng ko'p mamlakat (2023-yildan):",
+   "options": [
+    "Xitoy",
+    "Indoneziya",
+    "Hindiston",
+    "AQSh"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q72",
+   "type": "single",
+   "text": "Maydoni bo'yicha eng katta davlat:",
+   "options": [
+    "Kanada",
+    "Rossiya",
+    "Xitoy",
+    "AQSh"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q73",
+   "type": "single",
+   "text": "Mussonlar qaysi hududlarda yaqqol kuzatiladi?",
+   "options": [
+    "Antarktidada",
+    "Sahroi Kabirda",
+    "Yevropaning markazida",
+    "Janubiy va Sharqiy Osiyoda"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q74",
+   "type": "single",
+   "text": "Litosfera plitalari to'qnashgan joyda ko'pincha hosil bo'ladi:",
+   "options": [
+    "Cho'llar",
+    "Ko'llar",
+    "Tog'lar va zilzilalar",
+    "Pasttekisliklar"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q75",
+   "type": "single",
+   "text": "Yer po'stining materik turidagi qalinligi taxminan:",
+   "options": [
+    "1–2 km",
+    "100–200 km",
+    "30–70 km",
+    "5–10 km"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q76",
+   "type": "single",
+   "text": "Havo namligini o'lchovchi asbob:",
+   "options": [
+    "Barometr",
+    "Gigrometr",
+    "Termometr",
+    "Anemometr"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q77",
+   "type": "single",
+   "text": "Atmosfera bosimini o'lchovchi asbob:",
+   "options": [
+    "Barometr",
+    "Flyuger",
+    "Termometr",
+    "Gigrometr"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q78",
+   "type": "single",
+   "text": "O'zbekistonning eng shimoliy qismi joylashgan hudud:",
+   "options": [
+    "Toshkent viloyati",
+    "Navoiy viloyati",
+    "Jizzax viloyati",
+    "Qoraqalpog'iston Respublikasi"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q79",
+   "type": "single",
+   "text": "O'zbekistonning eng past nuqtasi:",
+   "options": [
+    "Qarshi cho'li",
+    "Mingbuloq botig'i",
+    "Orol dengizi bo'yi",
+    "Farg'ona vodiysi"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q80",
+   "type": "single",
+   "text": "Farg'ona vodiysini sug'oruvchi asosiy daryo:",
+   "options": [
+    "Surxondaryo",
+    "Zarafshon",
+    "Amudaryo",
+    "Sirdaryo (Norin va Qoradaryo)"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q81",
+   "type": "single",
+   "text": "Chorvoq suv ombori qaysi daryoda?",
+   "options": [
+    "Zarafshon",
+    "Sirdaryo",
+    "Chirchiq",
+    "Qashqadaryo"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q82",
+   "type": "single",
+   "text": "O'zbekistonning iqlimi qanday?",
+   "options": [
+    "Musson",
+    "Ekvatorial",
+    "Dengiz iqlimi",
+    "Keskin kontinental"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q83",
+   "type": "single",
+   "text": "Muruntov konida qanday foydali qazilma qazib olinadi?",
+   "options": [
+    "Mis",
+    "Ko'mir",
+    "Neft",
+    "Oltin"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q84",
+   "type": "single",
+   "text": "Olmaliq kon-metallurgiya kombinati asosan nima ishlab chiqaradi?",
+   "options": [
+    "Oltin faqat",
+    "Paxta",
+    "Mis va rangli metallar",
+    "Neft"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q85",
+   "type": "single",
+   "text": "Sho'rtan konida qazib olinadi:",
+   "options": [
+    "Tabiiy gaz",
+    "Tuz",
+    "Oltin",
+    "Uran"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q86",
+   "type": "single",
+   "text": "Navoiy viloyatining markazi:",
+   "options": [
+    "Zarafshon",
+    "Uchquduq",
+    "Navoiy",
+    "Karmana"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q87",
+   "type": "single",
+   "text": "Surxondaryo viloyatining markazi:",
+   "options": [
+    "Boysun",
+    "Termiz",
+    "Sherobod",
+    "Denov"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q88",
+   "type": "single",
+   "text": "Qoraqalpog'iston Respublikasi poytaxti:",
+   "options": [
+    "Urganch",
+    "Mo'ynoq",
+    "Nukus",
+    "Xiva"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q89",
+   "type": "single",
+   "text": "Aholining tabiiy o'sishi bu —",
+   "options": [
+    "Shahar aholisi ulushi",
+    "Tug'ilish va o'lim farqi",
+    "Aholi zichligi",
+    "Ko'chib kelganlar soni"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q90",
+   "type": "single",
+   "text": "Aholi zichligi qanday hisoblanadi?",
+   "options": [
+    "Aholi soni / maydon",
+    "Maydon / aholi soni",
+    "Aholi soni × maydon",
+    "Tug'ilish − o'lim"
+   ],
+   "correct": 0
+  }
+ ]
+}

@@ -1,0 +1,550 @@
+{
+ "id": "cert-fizika-1",
+ "category": "cert",
+ "subject": "Fizika",
+ "level": "A+ … C daraja",
+ "minutes": 150,
+ "format": "cert",
+ "title": "Milliy sertifikat: Fizika (sinov varianti)",
+ "desc": "Mexanika, molekulyar fizika, elektr va magnetizm, tebranishlar, optika, kvant va yadro fizikasi: 35 ta yopiq va 10 ta masala (ochiq javob). Rasch modeli bilan 0–75 ball.",
+ "sections": [
+  {
+   "id": "s1",
+   "title": "Yopiq savollar (1–35)",
+   "skill": "block",
+   "count": 35,
+   "weight": 1
+  },
+  {
+   "id": "s2",
+   "title": "Ochiq savollar (36–45)",
+   "skill": "block",
+   "count": 10,
+   "weight": 2
+  }
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "text": "Tekis tezlanuvchan harakatda v₀ = 2 m/s, a = 3 m/s², t = 4 s. Oxirgi tezlik:",
+   "options": [
+    "12 m/s",
+    "24 m/s",
+    "10 m/s",
+    "14 m/s"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "text": "Gorizontal otilgan jismning gorizontal tezligi (havo qarshiligisiz):",
+   "options": [
+    "Kamayadi",
+    "Ortadi",
+    "Nolga teng bo'ladi",
+    "O'zgarmaydi"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "text": "Aylanish davri T = 2 s. Burchak tezligi:",
+   "options": [
+    "4π rad/s",
+    "π/2 rad/s",
+    "π rad/s",
+    "2π rad/s"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "text": "Butun olam tortishish qonuni formulasi:",
+   "options": [
+    "F = kx",
+    "F = Gm₁m₂/r²",
+    "F = μN",
+    "F = ma"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "text": "Jism massasi 3 marta ortsa, Yerga tortilish kuchi:",
+   "options": [
+    "3 marta ortadi",
+    "3 marta kamayadi",
+    "9 marta ortadi",
+    "O'zgarmaydi"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "text": "Impulsning saqlanish qonuni qaysi sistemada bajariladi?",
+   "options": [
+    "Faqat suyuqliklarda",
+    "Har qanday",
+    "Faqat tinch turgan jismlarda",
+    "Yopiq sistemada"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "text": "3 kg jism 10 m balandlikda. Potensial energiyasi (g = 10):",
+   "options": [
+    "30 J",
+    "13 J",
+    "300 J",
+    "3000 J"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "text": "Mexanik ish birligi:",
+   "options": [
+    "Paskal",
+    "Nyuton",
+    "Joul",
+    "Vatt"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "text": "FIK 25 % bo'lgan dvigatel 400 J ish bajarsa, qancha energiya sarflaydi?",
+   "options": [
+    "425 J",
+    "1600 J",
+    "100 J",
+    "500 J"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q10",
+   "type": "single",
+   "text": "Paskal qonuni nima haqida?",
+   "options": [
+    "Suyuqlik bosimni barcha yo'nalishda bir xil uzatadi",
+    "Bosim balandlikka bog'liq emas",
+    "Jism suyuqlikda yengillashadi",
+    "Gaz hajmi haroratga bog'liq"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q11",
+   "type": "single",
+   "text": "Gaz izobarik isitilsa, hajmi:",
+   "options": [
+    "O'zgarmaydi",
+    "Ortadi",
+    "Kamayadi",
+    "Nolga teng bo'ladi"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q12",
+   "type": "single",
+   "text": "Ideal gaz holat tenglamasi:",
+   "options": [
+    "pV = νRT",
+    "pV = const",
+    "p = ρgh",
+    "V/T = const"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q13",
+   "type": "single",
+   "text": "Bug'lanish tezligi qaysi omilga bog'liq emas?",
+   "options": [
+    "Haroratga",
+    "Suyuqlik sirti yuziga",
+    "Idishning rangiga",
+    "Shamolga"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q14",
+   "type": "single",
+   "text": "Muzning erish harorati (normal bosimda):",
+   "options": [
+    "0 °C",
+    "4 °C",
+    "−10 °C",
+    "100 °C"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q15",
+   "type": "single",
+   "text": "Kulon qonuni bo'yicha kuch zaryadlar ko'paytmasiga:",
+   "options": [
+    "Bog'liq emas",
+    "Teskari proporsional",
+    "Kvadrat ildiz bilan bog'liq",
+    "To'g'ri proporsional"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q16",
+   "type": "single",
+   "text": "Elektr maydon kuchlanganligi birligi:",
+   "options": [
+    "A/m",
+    "C·m",
+    "V/m",
+    "V·m"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q17",
+   "type": "single",
+   "text": "Kondensator sig'imi formulasi:",
+   "options": [
+    "C = qU",
+    "C = q/U",
+    "C = U/q",
+    "C = q²/U"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q18",
+   "type": "single",
+   "text": "Ketma-ket ulangan iste'molchilarda qaysi kattalik bir xil?",
+   "options": [
+    "Quvvat",
+    "Kuchlanish",
+    "Tok kuchi",
+    "Qarshilik"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q19",
+   "type": "single",
+   "text": "Parallel ulangan iste'molchilarda qaysi kattalik bir xil?",
+   "options": [
+    "Qarshilik",
+    "Zaryad",
+    "Kuchlanish",
+    "Tok kuchi"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q20",
+   "type": "single",
+   "text": "Joul–Lens qonuni:",
+   "options": [
+    "Q = I²Rt",
+    "Q = λm",
+    "Q = cmΔt",
+    "Q = qU/t"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q21",
+   "type": "single",
+   "text": "Yarimo'tkazgichlarning qarshiligi harorat ortishi bilan:",
+   "options": [
+    "O'zgarmaydi",
+    "Ortadi",
+    "Kamayadi",
+    "Nolga teng bo'ladi"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q22",
+   "type": "single",
+   "text": "Tokli o'tkazgichga magnit maydonda ta'sir qiluvchi kuch:",
+   "options": [
+    "Lorens kuchi",
+    "Kulon kuchi",
+    "Arximed kuchi",
+    "Amper kuchi"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q23",
+   "type": "single",
+   "text": "Harakatlanayotgan zaryadga magnit maydonda ta'sir qiluvchi kuch:",
+   "options": [
+    "Amper kuchi",
+    "Elastiklik kuchi",
+    "Og'irlik kuchi",
+    "Lorens kuchi"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q24",
+   "type": "single",
+   "text": "O'zgaruvchan tokning standart chastotasi (O'zbekistonda):",
+   "options": [
+    "100 Hz",
+    "60 Hz",
+    "220 Hz",
+    "50 Hz"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q25",
+   "type": "single",
+   "text": "Tebranish konturining tebranish davri formulasi:",
+   "options": [
+    "T = 2π√(l/g)",
+    "T = 2π√(LC)",
+    "T = 1/f²",
+    "T = 2π√(m/k)"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q26",
+   "type": "single",
+   "text": "Elektromagnit to'lqinlarni tajribada birinchi kuzatgan olim:",
+   "options": [
+    "Maksvell",
+    "Popov",
+    "Gerts",
+    "Faradey"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q27",
+   "type": "single",
+   "text": "Yorug'likning to'la ichki qaytishi qachon kuzatiladi?",
+   "options": [
+    "Ko'zguda",
+    "Optik zichroq muhitdan siyrakroq muhitga o'tganda",
+    "Vakuumda",
+    "Siyrakroq muhitdan zichroqqa o'tganda"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q28",
+   "type": "single",
+   "text": "Yig'uvchi linzada buyum 2F dan uzoqda bo'lsa, tasvir:",
+   "options": [
+    "Haqiqiy, teskari, kichraygan",
+    "Mavhum, to'g'ri, kattalashgan",
+    "Tasvir hosil bo'lmaydi",
+    "Haqiqiy, to'g'ri, teng"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q29",
+   "type": "single",
+   "text": "Yorug'lik dispersiyasi — bu",
+   "options": [
+    "Yorug'likning qaytishi",
+    "Yorug'likning qutblanishi",
+    "Yorug'likning yutilishi",
+    "Sindirish ko'rsatkichining to'lqin uzunligiga bog'liqligi"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q30",
+   "type": "single",
+   "text": "Foton energiyasi formulasi:",
+   "options": [
+    "E = hν",
+    "E = mc",
+    "E = mv²/2",
+    "E = qU"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q31",
+   "type": "single",
+   "text": "Fotoeffektning qizil chegarasi nimaga bog'liq?",
+   "options": [
+    "Metall turiga (chiqish ishiga)",
+    "Yorug'lik vaqtiga",
+    "Yorug'lik intensivligiga",
+    "Metall massasiga"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q32",
+   "type": "single",
+   "text": "Beta-minus yemirilishda yadrodan chiqadi:",
+   "options": [
+    "Proton",
+    "Neytron",
+    "Geliy yadrosi",
+    "Elektron"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q33",
+   "type": "single",
+   "text": "Yadro reaktorida boshqariladigan reaksiya:",
+   "options": [
+    "Uran yadrolarining zanjir bo'linishi",
+    "Kimyoviy yonish",
+    "Termoyadro sintezi",
+    "Alfa yemirilish"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q34",
+   "type": "single",
+   "text": "Massa va energiya bog'liqligi formulasi:",
+   "options": [
+    "E = mc²",
+    "E = Fs",
+    "E = pV",
+    "E = mgh"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q35",
+   "type": "single",
+   "text": "Maxsus nisbiylik nazariyasi muallifi:",
+   "options": [
+    "Eynshteyn",
+    "Bor",
+    "Nyuton",
+    "Plank"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q36",
+   "type": "text",
+   "text": "Jism 5 s davomida 10 m/s tezlik bilan tekis harakatlandi. Bosib o'tilgan yo'l (m):",
+   "accept": [
+    "50"
+   ],
+   "hint": "Son bilan yozing",
+   "correct": -1
+  },
+  {
+   "id": "q37",
+   "type": "text",
+   "text": "4 kg jismga 20 N kuch ta'sir qiladi. Tezlanishni yozing (m/s²).",
+   "accept": [
+    "5"
+   ],
+   "hint": "Son bilan yozing",
+   "correct": -1
+  },
+  {
+   "id": "q38",
+   "type": "text",
+   "text": "Tok kuchi 0,5 A, qarshilik 40 Om. Kuchlanishni yozing (V).",
+   "accept": [
+    "20"
+   ],
+   "hint": "Son bilan yozing",
+   "correct": -1
+  },
+  {
+   "id": "q39",
+   "type": "text",
+   "text": "Chastota 5 Hz bo'lsa, davr necha sekund?",
+   "accept": [
+    "0,2",
+    "0.2"
+   ],
+   "hint": "Son bilan yozing",
+   "correct": -1
+  },
+  {
+   "id": "q40",
+   "type": "text",
+   "text": "2 kg jism 4 m/s tezlik bilan harakatlanmoqda. Impulsini yozing (kg·m/s).",
+   "accept": [
+    "8"
+   ],
+   "hint": "Son bilan yozing",
+   "correct": -1
+  },
+  {
+   "id": "q41",
+   "type": "text",
+   "text": "100 Vt quvvatli lampa 10 s ishlasa, necha joul energiya sarflaydi?",
+   "accept": [
+    "1000"
+   ],
+   "hint": "Son bilan yozing",
+   "correct": -1
+  },
+  {
+   "id": "q42",
+   "type": "text",
+   "text": "Prujina bikrligi 100 N/m, cho'zilish 0,1 m. Elastiklik kuchi (N):",
+   "accept": [
+    "10"
+   ],
+   "hint": "Son bilan yozing",
+   "correct": -1
+  },
+  {
+   "id": "q43",
+   "type": "text",
+   "text": "Yarim yemirilish davri 3 kun. 9 kundan keyin dastlabki yadrolarning qancha qismi qoladi? (kasr: 1/…)",
+   "accept": [
+    "1/8"
+   ],
+   "hint": "Kasr ko'rinishida yozing (masalan: 1/4)",
+   "correct": -1
+  },
+  {
+   "id": "q44",
+   "type": "text",
+   "text": "Yorug'likning vakuumdagi tezligini km/s da yozing.",
+   "accept": [
+    "300000",
+    "300 000"
+   ],
+   "hint": "Son bilan yozing",
+   "correct": -1
+  },
+  {
+   "id": "q45",
+   "type": "text",
+   "text": "Ikki parallel 10 Om rezistorning umumiy qarshiligi (Om):",
+   "accept": [
+    "5"
+   ],
+   "hint": "Son bilan yozing",
+   "correct": -1
+  }
+ ]
+}
