@@ -6,6 +6,7 @@ import (
 	"log"
 	"math"
 	"net/http"
+	"sort"
 	"strings"
 	"time"
 )
@@ -347,6 +348,7 @@ func (s *Server) handleTelegramWebhook(w http.ResponseWriter, r *http.Request) {
 			go s.onParentStart(msg.Chat.ID, from, code)
 		case msg.Chat.Type == "private" && isCommand(msg.Text, "stop"):
 			go s.onParentStop(msg.Chat.ID)
+		case msg.Chat.Type == "private" && strings.HasPrefix(msg.Text, "/start") && s.tg != nil && msg.From != nil && s.startConnected(msg.Chat.ID, msg.From.ID):
 		case msg.Chat.Type == "private" && strings.HasPrefix(msg.Text, "/start") && s.tg != nil:
 			s.tg.Post(msg.Chat.ID, PrioHigh,
 				"Salom! 👋\n\nMeni kursingiz Telegram guruhiga qo'shing (admin qilib).\n• Guruh adminlari — test yaratadi\n• Guruh a'zolari — test ishlaydi, /test_ishlaylik bilan o'zlari musobaqa so'raydi\n\nTestlar guruhga tugma bilan yuboriladi.",
@@ -433,4 +435,40 @@ func refStartCode(text string) string {
 		return ""
 	}
 	return strings.TrimPrefix(f[1], refPrefix)
+}
+
+// startConnected: /start yozgan odam guruhga allaqachon ulangan bo'lsa — "guruhga qo'shing" o'rniga ilovani ochish tugmasi
+func (s *Server) startConnected(chatID, tgID int64) bool {
+	s.store.mu.RLock()
+	var admin, member []string
+	for gid, role := range s.store.Data.Memberships[fmt.Sprintf("tg%d", tgID)] {
+		for _, g := range s.store.Data.Groups {
+			if g.ID != gid || g.Inactive || g.Staff {
+				continue
+			}
+			if role == MemberAdmin {
+				admin = append(admin, g.Name)
+			} else if role == MemberMember {
+				member = append(member, g.Name)
+			}
+		}
+	}
+	s.store.mu.RUnlock()
+	if len(admin)+len(member) == 0 {
+		return false
+	}
+	sort.Strings(admin)
+	sort.Strings(member)
+	var text string
+	if len(admin) > 0 {
+		text = "✅ Guruhingiz ulangan: " + strings.Join(admin, ", ") + "\n\nSiz shu guruh admini — o'qituvchisiz. Pastdagi tugma bilan ilovani oching: test yarating va guruhga yuboring.\n\nYana guruh ulash uchun botni boshqa guruhga admin qilib qo'shing."
+	} else {
+		text = "✅ Siz guruhdasiz: " + strings.Join(member, ", ") + "\n\nPastdagi tugma bilan ilovani oching — testlar, mashq va reyting shu yerda."
+	}
+	if s.auth.MiniAppLink != "" {
+		s.tg.Post(chatID, PrioHigh, text, "📱 Ilovani ochish", s.auth.MiniAppLink)
+	} else {
+		s.tg.Post(chatID, PrioHigh, text, "", "")
+	}
+	return true
 }
