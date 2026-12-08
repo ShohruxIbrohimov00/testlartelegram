@@ -775,4 +775,15 @@ func (st *Store) demoGrowthLocked() {
 	g.C["friends"] = 2
 	g.Badges["friends_1"] = now - 5*day
 	st.touch("gamer", "s5")
+	// Demo: o'qituvchining ochiq profili
+	p := st.profileLocked("dev-teacher")
+	p.Slug, p.Public = "demo-ustoz", true
+	if p.Name == "" {
+		p.Name = "Aziza Karimova"
+	}
+	p.Subject, p.City, p.Years, p.Contact = "Matematika", "Toshkent", 8, "testai_demo"
+	p.Bio = "DTM va Milliy sertifikatga tayyorlayman. Har hafta sinov testlari, har bir o'quvchiga shaxsiy tahlil.\nO'quvchilarim natijalari Telegram guruhida reyting bilan e'lon qilinadi, ota-onalar haftalik hisobot oladi."
+	p.UpdatedAt = now
+	st.Data.Profiles["dev-teacher"] = &p
+	st.touch("profile", "dev-teacher")
 }

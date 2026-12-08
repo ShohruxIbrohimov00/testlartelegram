@@ -65,10 +65,12 @@ type PersistedState struct {
 	// Taklif (growth.go): foydalanuvchi -> kod, kim taklif qilgan, bonus kunlar, do'st havolalari
 	Refs map[string]*RefAccount `json:"refs,omitempty"`
 	// Chaqiruvlar (challenge.go): kod -> chaqiruv
-	Challenges     map[string]*Challenge `json:"challenges,omitempty"`
-	LeagueDone     string                `json:"leagueDone,omitempty"`
-	GameBackfilled bool                  `json:"gameBackfilled,omitempty"`
-	TgLogs         []TgLogMessage        `json:"tgLogs"`
+	Challenges map[string]*Challenge `json:"challenges,omitempty"`
+	// O'qituvchilarning ochiq profillari (profile.go): o'quvchi ID -> profil
+	Profiles       map[string]*TeacherProfile `json:"profiles,omitempty"`
+	LeagueDone     string                     `json:"leagueDone,omitempty"`
+	GameBackfilled bool                       `json:"gameBackfilled,omitempty"`
+	TgLogs         []TgLogMessage             `json:"tgLogs"`
 }
 
 type Store struct {
@@ -189,6 +191,9 @@ func (s *Store) ensureMaps() {
 	}
 	if d.Refs == nil {
 		d.Refs = map[string]*RefAccount{}
+	}
+	if d.Profiles == nil {
+		d.Profiles = map[string]*TeacherProfile{}
 	}
 	if d.Challenges == nil {
 		d.Challenges = map[string]*Challenge{}

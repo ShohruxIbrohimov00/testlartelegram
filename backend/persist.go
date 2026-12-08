@@ -168,6 +168,9 @@ func snapshot(d *PersistedState) (map[string]docRow, error) {
 	for id, v := range d.Refs {
 		put("ref", id, 0, v)
 	}
+	for id, v := range d.Profiles {
+		put("profile", id, 0, v)
+	}
 	for id, v := range d.Challenges {
 		put("challenge", id, 0, v)
 	}
@@ -278,6 +281,7 @@ func (p *SQLPersister) Load(d *PersistedState) error {
 		Calib:         map[string]*ExamCalib{},
 		Refs:          map[string]*RefAccount{},
 		Challenges:    map[string]*Challenge{},
+		Profiles:      map[string]*TeacherProfile{},
 	}
 	last := map[string]docRow{}
 	for rows.Next() {
@@ -382,6 +386,10 @@ func (p *SQLPersister) Load(d *PersistedState) error {
 			var v Challenge
 			uerr = json.Unmarshal(b, &v)
 			d.Challenges[id] = &v
+		case "profile":
+			var v TeacherProfile
+			uerr = json.Unmarshal(b, &v)
+			d.Profiles[id] = &v
 		case "tglog":
 			var v TgLogMessage
 			uerr = json.Unmarshal(b, &v)

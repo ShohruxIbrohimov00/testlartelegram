@@ -1044,3 +1044,34 @@ export interface CatalogItem {
   preview?: string[]
   questions?: Question[]
 }
+
+// ===== O'qituvchining ochiq profili =====
+export interface TeacherProfile {
+  id: string
+  slug: string
+  public: boolean
+  name: string
+  subject: string
+  bio: string
+  city: string
+  years: number
+  contact: string
+  showStats: boolean
+  showCenter: boolean
+  updatedAt?: number
+}
+export interface ProfileStats {
+  groups: number
+  students: number
+  tests: number
+  attempts: number
+  avg: number
+  center?: string
+  since?: number
+}
+export interface ProfileView {
+  profile: TeacherProfile
+  stats: ProfileStats
+  link: string
+  saved: boolean
+}

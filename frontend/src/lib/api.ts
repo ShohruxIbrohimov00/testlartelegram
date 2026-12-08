@@ -1,4 +1,6 @@
 import type {
+  ProfileView,
+  TeacherProfile,
   CatalogItem,
   ChallengeView,
   ClaimResult,
@@ -401,6 +403,10 @@ import type {
     const url = (data as { url: string }).url
     return url.startsWith("http") ? url : `${window.location.origin}${url}`
   }
+
+  // ===== Ochiq profil =====
+  export const getProfile = () => get<ProfileView>("/profile")
+  export const saveProfile = (p: TeacherProfile) => post<ProfileView>("/profile", p)
 
   // ===== Tayyor testlar katalogi =====
   export const getCatalog = () => get<CatalogItem[]>("/catalog")

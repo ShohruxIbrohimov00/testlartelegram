@@ -43,6 +43,7 @@ func main() {
 		return
 	}
 
+	devAdminAll = auth.DevAuth // demo: profil statistikasi uchun
 	store, err := NewStore(dbPath, auth.DevAuth, "data/db.json")
 	if err != nil {
 		log.Fatalf("Baza: %v", err)

@@ -288,8 +288,14 @@ Hali o'lchanmagan: 10 000 kishilik **jonli musobaqa** (SSE, har 250 ms'da hammag
 - API: `GET /api/catalog` (savollarsiz), `GET /api/catalog/{id}` (to'liq) — faqat guruh adminlari. Frontend: `pages/teacher/Catalog.tsx` (`/teacher/catalog`), kirish — bosh sahifa va "Yangi test". Olingan test qoralamaga tushadi: imtihon — `/teacher/launch`, oddiy test — `/teacher/edit`. `DraftData.origin` — Launch'dagi "orqaga".
 - Yangi test qo'shish: JSON fayl qo'shib qayta build qilish kifoya.
 
+**O'qituvchining ochiq profili (bajarildi).** Kod: `backend/profile.go`, testlar `profile_test.go`.
+- `TeacherProfile` (persist turi `profile`, kalit — o'quvchi ID): ism, fan, shahar, tajriba, o'zi haqida, Telegram username, havola nomi (slug, noyob), `Public`, `ShowStats`, `ShowCenter`. `GET/POST /api/profile` — faqat o'qituvchilar.
+- Ochiq sahifa: `GET /api/p/{slug}` — server HTML (html/template, kirishsiz, og: teglari bilan). Statistika avtomatik: guruhlar, o'quvchilar, o'tkazilgan testlar, topshirilgan ishlar, o'rtacha foiz (3 tadan kam natija — ko'rsatilmaydi), markaz nomi (ixtiyoriy). Pastdagi "Guruhingizni bepul ulang" — o'qituvchining taklif kodi bilan (yangi o'qituvchi kelsa, bonus unga).
+- `/api/` ostida, chunki tmserve faqat `/api`ni backendga uzatadi. Havola `PUBLIC_URL`ga bog'liq — doimiy domen kerak.
+- Frontend: `pages/teacher/Profile.tsx` (`/teacher/profile`), kirish — profil menyusidagi "Mening sahifam". Demo — `demo-ustoz`.
+
 **Keyingi ish:**
-0. Katalogni kengaytirish (har yo'nalishdan 2–3 variant, IELTS/CEFR Listening audio bilan). Keyingi g'oyalar: o'qituvchilar uchun ochiq profil sahifasi, viloyatlar bo'yicha haftalik reyting kanali.
+0. Katalogni kengaytirish (har yo'nalishdan 2–3 variant, IELTS/CEFR Listening audio bilan). Keyingi g'oya: viloyatlar bo'yicha haftalik reyting kanali.
 1. 5-etap asosiy rejasi bajarildi. Qolgan ixtiyoriy ishlar: kanallarni markazga ulash (qo'shish/chiqarish), o'quvchiga ilovada dars jadvali, superguruh mavzulari (topics) — har fan uchun.
 2. Ixtiyoriy: 10 000 kishilik jonli musobaqa yuklama testi.
 

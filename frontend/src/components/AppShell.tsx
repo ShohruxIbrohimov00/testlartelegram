@@ -1,17 +1,7 @@
 import { useState } from "react"
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom"
 import { motion } from "motion/react"
-import {
-  Building2,
-  ClipboardList,
-  CreditCard,
-  History,
-  Medal,
-  Sparkles,
-  Trophy,
-  Users,
-  type LucideIcon,
-} from "lucide-react"
+import { Building2, ClipboardList, CreditCard, Globe, History, Medal, Sparkles, Trophy, Users, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { haptic } from "@/lib/telegram"
 import { useSession, type Role } from "@/store/session"
@@ -147,6 +137,24 @@ function AccountSheet({ open, onClose }: { open: boolean; onClose: () => void })
             ))
           )}
         </Section>
+        {role === "teacher" && (
+          <Section title="Ochiq profil">
+            <Row
+              onClick={() => {
+                onClose()
+                navigate("/teacher/profile")
+              }}
+              chevron
+              leading={
+                <span className="grid h-10 w-10 place-items-center rounded-full bg-pen-soft text-pen">
+                  <Globe size={19} />
+                </span>
+              }
+              title="Mening sahifam"
+              subtitle="Ota-onalar va yangi o'quvchilar uchun: tajriba, natijalar, aloqa"
+            />
+          </Section>
+        )}
         {role === "teacher" && (
           <Section title="O'quv markaz">
             <Row
