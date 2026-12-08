@@ -16,6 +16,14 @@ stop_all() {
 stop_all
 if [ "${1:-}" = "stop" ]; then echo "To'xtatildi."; exit 0; fi
 
+# Production endi VPS'da (https://testai.sh0hrux.uz, deploy-vps.sh). Bu skript webhook'ni telefonga
+# ko'chirib oladi — faqat ataylab: FORCE_LOCAL=1 bash run-local.sh
+if [ "${FORCE_LOCAL:-}" != "1" ]; then
+  echo "Production serverda ishlaydi: https://testai.sh0hrux.uz (yangilash: bash deploy-vps.sh)."
+  echo "Telefonda ishga tushirish webhook'ni serverdan tortib oladi. Baribir kerak bo'lsa: FORCE_LOCAL=1 bash run-local.sh"
+  exit 1
+fi
+
 cd "$ROOT"
 [ -f .env ] || { echo ".env topilmadi ($ROOT/.env)"; exit 1; }
 set -a; . ./.env; set +a
