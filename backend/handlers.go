@@ -985,6 +985,7 @@ func (st *Store) submitLocked(test *Test, sess *ExamSession, me Identity, answer
 	st.touch("result", test.ID)
 	st.touch("test", test.ID)
 	gains := st.awardTestLocked(test, newRow, rank, len(rows) == 1, time.UnixMilli(now))
+	st.onSubmitGrowthLocked(test, student.ID, len(rows), now)
 	return newRow, rank, len(rows), gains
 }
 
@@ -1382,6 +1383,8 @@ func (s *Server) handleDemoReset(w http.ResponseWriter, r *http.Request) {
 	s.store.demoCRMLocked()
 	s.store.Data.Calib = map[string]*ExamCalib{}
 	s.store.demoExamsLocked()
+	s.store.Data.Refs = map[string]*RefAccount{}
+	s.store.demoGrowthLocked()
 	_ = s.store.save()
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 }

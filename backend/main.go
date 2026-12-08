@@ -66,6 +66,7 @@ func main() {
 		members = NewTgMembership(tg, store)
 	}
 	bot := NewBotNotifier(store, tg, auth.MiniAppLink)
+	bot.botURL = botBase(auth.MiniAppLink, auth.BotUsername)
 	StartScheduler(store, bot)
 
 	StartBackups(store, dbPathOrDefault())

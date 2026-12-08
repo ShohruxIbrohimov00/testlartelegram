@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom"
+import { InviteBanner } from "@/components/growth/InviteBanner"
 import { BellRing, BookOpen, Clock, Zap, FileImage, Layers, ListChecks } from "lucide-react"
 import { Screen } from "@/components/Screen"
 import { Button } from "@/components/ui/button"
@@ -26,6 +27,7 @@ export function StudentHome() {
     <Screen title="Testlar" subtitle={active.length ? "Hozir ishlash mumkin bo'lgan testlar" : undefined}>
       <CheckinBanner />
       <GameSummary />
+      <InviteBanner />
       {active.length === 0 && library.length === 0 ? (
         <EmptyState
           icon={<BellRing size={24} />}

@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { InviteBanner } from "@/components/growth/InviteBanner"
 import { useNavigate } from "react-router-dom"
 import { BookOpen, CalendarClock, ChevronRight, Zap, ClipboardList, Copy, CopyPlus, Eye, Layers, MoreHorizontal, Play, Plus, Radar, Sparkles, Trash2 } from "lucide-react"
 import { Screen } from "@/components/Screen"
@@ -137,6 +138,7 @@ export function TeacherHome() {
           { label: "O'quvchilar", value: students },
         ]}
       />
+      <InviteBanner teacher />
 
       {tests.length === 0 ? (
         <EmptyState

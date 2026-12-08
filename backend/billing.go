@@ -277,6 +277,7 @@ func (st *Store) startTrialLocked(me Identity, groupID string, now int64) *Subsc
 	sub.GroupIDs = []string{groupID}
 	sub.TrialUsed = true
 	sub.Reminded = false
+	st.trialBonusLocked(me.StudentID, sub) // taklif bilan kelgan: +15 kun, bankdagi bonus kunlar
 	for i := range st.Data.Groups {
 		if st.Data.Groups[i].ID == groupID {
 			st.Data.Groups[i].TrialUsed = true
@@ -370,6 +371,7 @@ func (st *Store) activateOrderLocked(o *Order, now int64) *Subscription {
 	sub.GroupIDs = append([]string(nil), o.GroupIDs...)
 	sub.CenterIDs = append([]string(nil), o.CenterIDs...)
 	sub.Reminded = false
+	st.onPaidGrowthLocked(o, sub, now)
 	st.touch("subscription", key)
 	st.touch("order", o.ID)
 	return sub

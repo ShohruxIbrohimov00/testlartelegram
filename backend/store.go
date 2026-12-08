@@ -61,10 +61,12 @@ type PersistedState struct {
 	Crm map[string]*CenterCRM `json:"crm,omitempty"`
 	Att map[string]*AttSheet  `json:"att,omitempty"`
 	// Rasch kalibrlash (exam.go): test -> savollar qiyinligi
-	Calib          map[string]*ExamCalib `json:"calib,omitempty"`
-	LeagueDone     string                `json:"leagueDone,omitempty"`
-	GameBackfilled bool                  `json:"gameBackfilled,omitempty"`
-	TgLogs         []TgLogMessage        `json:"tgLogs"`
+	Calib map[string]*ExamCalib `json:"calib,omitempty"`
+	// Taklif (growth.go): foydalanuvchi -> kod, kim taklif qilgan, bonus kunlar, do'st havolalari
+	Refs           map[string]*RefAccount `json:"refs,omitempty"`
+	LeagueDone     string                 `json:"leagueDone,omitempty"`
+	GameBackfilled bool                   `json:"gameBackfilled,omitempty"`
+	TgLogs         []TgLogMessage         `json:"tgLogs"`
 }
 
 type Store struct {
@@ -73,6 +75,8 @@ type Store struct {
 	Data    PersistedState
 	wb      writeBehind // diskka kechiktirib yozish (writebehind.go)
 	sidx    studentIndex
+	// growthOut: taklif mukofotlari xabarlari (growth.go) — growthTick yuboradi, diskka yozilmaydi
+	growthOut []growthNote
 }
 
 // NewStore SQLite bazasini ochadi va holatni xotiraga yuklaydi.
@@ -116,6 +120,7 @@ func NewStore(dbPath string, seedDemo bool, legacyJSON string) (*Store, error) {
 		s.demoGameLocked()
 		s.demoCRMLocked()
 		s.demoExamsLocked()
+		s.demoGrowthLocked()
 	}
 	_ = s.save()
 	if err := s.Flush(); err != nil {
@@ -179,6 +184,9 @@ func (s *Store) ensureMaps() {
 	}
 	if d.Calib == nil {
 		d.Calib = map[string]*ExamCalib{}
+	}
+	if d.Refs == nil {
+		d.Refs = map[string]*RefAccount{}
 	}
 	if d.Memberships == nil {
 		// Migratsiya: eski GroupID + ExtraGroups -> Memberships

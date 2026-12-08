@@ -3,6 +3,7 @@ package main
 import (
 	"crypto/rand"
 	"encoding/hex"
+	"fmt"
 	"io"
 	"net/http"
 	"os"
@@ -22,7 +23,7 @@ var mediaTypes = map[string]string{
 	"image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp",
 }
 
-var mediaName = regexp.MustCompile(`^[a-f0-9]{32}\.(mp3|m4a|aac|ogg|wav|webm|png|jpg|webp)$`)
+var mediaName = regexp.MustCompile(`^(sh)?[a-f0-9]{32}\.(mp3|m4a|aac|ogg|wav|webm|png|jpg|webp)$`)
 
 func mediaDir() string { return filepath.Join(filepath.Dir(dbPathOrDefault()), "media") }
 
@@ -33,47 +34,9 @@ func (s *Server) handleUploadMedia(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusForbidden, "Fayl yuklash faqat o'qituvchilarga")
 		return
 	}
-	r.Body = http.MaxBytesReader(w, r.Body, mediaMaxBytes+(1<<20))
-	f, hdr, err := r.FormFile("file")
-	if err != nil {
-		writeErr(w, http.StatusBadRequest, "Fayl 40 MB dan oshmasin")
-		return
-	}
-	defer f.Close()
-	head := make([]byte, 512)
-	n, _ := io.ReadFull(f, head)
-	ct := http.DetectContentType(head[:n])
-	if strings.HasPrefix(ct, "application/octet-stream") || strings.HasPrefix(ct, "text/") {
-		ct = hdr.Header.Get("Content-Type")
-	}
-	ct = strings.TrimSpace(strings.Split(ct, ";")[0])
-	ext, ok := mediaTypes[ct]
-	if !ok && strings.HasPrefix(ct, "video/mp4") { // m4a ba'zan video/mp4 deb aniqlanadi
-		ext, ok = ".m4a", true
-	}
-	if !ok {
-		writeErr(w, http.StatusBadRequest, "Faqat audio (mp3, m4a, ogg, wav) yoki rasm (png, jpg, webp)")
-		return
-	}
-	b := make([]byte, 16)
-	_, _ = rand.Read(b)
-	name := hex.EncodeToString(b) + ext
-	if err := os.MkdirAll(mediaDir(), 0o755); err != nil {
-		writeErr(w, http.StatusInternalServerError, "Saqlab bo'lmadi")
-		return
-	}
-	out, err := os.Create(filepath.Join(mediaDir(), name))
-	if err != nil {
-		writeErr(w, http.StatusInternalServerError, "Saqlab bo'lmadi")
-		return
-	}
-	defer out.Close()
-	if _, err := out.Write(head[:n]); err == nil {
-		_, err = io.Copy(out, f)
-	}
-	if err != nil {
-		_ = os.Remove(out.Name())
-		writeErr(w, http.StatusBadRequest, "Fayl 40 MB dan oshmasin")
+	name, msg := saveUpload(w, r, mediaMaxBytes, mediaTypes, "")
+	if msg != "" {
+		writeErr(w, http.StatusBadRequest, msg)
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]string{"url": "/api/media/" + name})
@@ -88,4 +51,51 @@ func (s *Server) handleGetMedia(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
 	http.ServeFile(w, r, filepath.Join(mediaDir(), name))
+}
+
+// saveUpload: multipart "file"ni media/ papkaga tasodifiy nom bilan saqlaydi. Xato bo'lsa — foydalanuvchiga matn.
+func saveUpload(w http.ResponseWriter, r *http.Request, maxBytes int64, types map[string]string, prefix string) (string, string) {
+	tooBig := fmt.Sprintf("Fayl %d MB dan oshmasin", maxBytes>>20)
+	r.Body = http.MaxBytesReader(w, r.Body, maxBytes+(1<<20))
+	f, hdr, err := r.FormFile("file")
+	if err != nil {
+		return "", tooBig
+	}
+	defer f.Close()
+	head := make([]byte, 512)
+	n, _ := io.ReadFull(f, head)
+	ct := http.DetectContentType(head[:n])
+	if strings.HasPrefix(ct, "application/octet-stream") || strings.HasPrefix(ct, "text/") {
+		ct = hdr.Header.Get("Content-Type")
+	}
+	ct = strings.TrimSpace(strings.Split(ct, ";")[0])
+	ext, ok := types[ct]
+	if !ok && strings.HasPrefix(ct, "video/mp4") && types["audio/mp4"] != "" { // m4a ba'zan video/mp4 deb aniqlanadi
+		ext, ok = ".m4a", true
+	}
+	if !ok {
+		if types["audio/mpeg"] != "" {
+			return "", "Faqat audio (mp3, m4a, ogg, wav) yoki rasm (png, jpg, webp)"
+		}
+		return "", "Faqat rasm (png, jpg)"
+	}
+	b := make([]byte, 16)
+	_, _ = rand.Read(b)
+	name := prefix + hex.EncodeToString(b) + ext
+	if err := os.MkdirAll(mediaDir(), 0o755); err != nil {
+		return "", "Saqlab bo'lmadi"
+	}
+	out, err := os.Create(filepath.Join(mediaDir(), name))
+	if err != nil {
+		return "", "Saqlab bo'lmadi"
+	}
+	defer out.Close()
+	if _, err := out.Write(head[:n]); err == nil {
+		_, err = io.Copy(out, f)
+	}
+	if err != nil {
+		_ = os.Remove(out.Name())
+		return "", tooBig
+	}
+	return name, ""
 }

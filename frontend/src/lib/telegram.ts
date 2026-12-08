@@ -18,6 +18,11 @@ interface TgWebApp {
   disableVerticalSwipes?: () => void
   openLink?: (url: string) => void
   openTelegramLink?: (url: string) => void
+  /** Bot API 7.8+: Telegram hikoyasiga ulashish */
+  shareToStory?: (mediaUrl: string, params?: { text?: string; widget_link?: { url: string; name?: string } }) => void
+  /** Bot API 8.0+: faylni yuklab olish */
+  downloadFile?: (params: { url: string; file_name: string }, cb?: (ok: boolean) => void) => void
+  isVersionAtLeast?: (v: string) => boolean
   onEvent?: (e: string, cb: () => void) => void
   BackButton?: {
     show: () => void
@@ -74,6 +79,9 @@ function parseStartParam(p?: string | null): string | null {
   if (p === "billing") return "/teacher/billing"
   if (p === "admin") return "/admin/payments"
   if (p === "achievements") return "/student/achievements"
+  if (p === "invite") return "/invite"
+  const ref = /^ref_([a-z0-9]{3,12})$/i.exec(p)
+  if (ref) return `/join/${ref[1].toLowerCase()}`
   const lg = /^league_(.+)$/.exec(p)
   if (lg) return `/league/${encodeURIComponent(lg[1])}`
   const sch = /^schedule_(.+)$/.exec(p)
@@ -162,4 +170,32 @@ export function openTgLink(url: string) {
 export function addBotToGroupLink(botUsername: string) {
   const u = botUsername.replace(/^@/, "")
   return `https://t.me/${u}?startgroup=testai&admin=change_info+delete_messages+restrict_members+invite_users+pin_messages+manage_topics`
+}
+
+/** Matn + havolani Telegram'dagi istalgan chatga yuborish oynasi */
+export function shareToChat(url: string, text: string) {
+  openTgLink(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`)
+}
+
+/** Hikoyaga ulashish mumkinmi (Telegram 7.8+, mobil) */
+export function canShareStory() {
+  const wa = window.Telegram?.WebApp
+  return !!(wa?.initData && wa.shareToStory && (wa.isVersionAtLeast?.("7.8") ?? false))
+}
+
+export function shareStory(mediaUrl: string, text: string, link?: { url: string; name: string }) {
+  window.Telegram?.WebApp?.shareToStory?.(mediaUrl, { text, widget_link: link })
+}
+
+/** Rasmni saqlash: Telegram 8.0+ — downloadFile, aks holda brauzerda yuklab olish */
+export function saveImage(url: string, fileName: string, blob?: Blob) {
+  const wa = window.Telegram?.WebApp
+  if (wa?.initData && wa.downloadFile && (wa.isVersionAtLeast?.("8.0") ?? false)) {
+    wa.downloadFile({ url, file_name: fileName })
+    return
+  }
+  const a = document.createElement("a")
+  a.href = blob ? URL.createObjectURL(blob) : url
+  a.download = fileName
+  a.click()
 }

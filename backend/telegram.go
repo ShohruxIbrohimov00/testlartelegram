@@ -16,6 +16,7 @@ type BotNotifier struct {
 	store       *Store
 	tg          *TgClient // nil bo'lsa — faqat log (demo)
 	miniAppLink string    // https://t.me/<bot>/<app>
+	botURL      string    // https://t.me/<bot> — guruhga qo'shish havolasi uchun
 }
 
 func NewBotNotifier(store *Store, tg *TgClient, miniAppLink string) *BotNotifier {
@@ -143,6 +144,13 @@ func (b *BotNotifier) NotifyTestFinished(test Test, rows []ResultRow) {
 		sb.WriteString("Hech kim javob topshirmadi.\n")
 	} else {
 		sb.WriteString(fmt.Sprintf("\nJami topshirdi: %d/%d o'quvchi.", len(rows), test.Total))
+	}
+	if b.botURL != "" && len(test.GroupIDs) > 0 { // o'sish: o'quvchilar va ota-onalar orasida boshqa o'qituvchilar ham bor
+		p := "add"
+		if code := b.store.groupRefCodeLocked(test.GroupIDs[0], time.Now().UnixMilli()); code != "" {
+			p = refPrefix + code
+		}
+		sb.WriteString("\n\n⚡ TestAI bilan o'tkazildi. O'z guruhingizda ham: " + b.botURL + "?startgroup=" + p)
 	}
 	b.recordAndSend(test.GroupIDs, "test_finished_rating", sb.String(), "📊 Natijam va xatolarim", b.testLink(test.ID))
 	b.NotifyParentsTestFinished(test, rows)
@@ -287,7 +295,11 @@ type tgUpdate struct {
 	// Boshqa a'zolar: kirdi / chiqdi / admin bo'ldi (bot admin bo'lsa keladi)
 	ChatMember *struct {
 		Chat          tgChat       `json:"chat"`
+		OldChatMember TgChatMember `json:"old_chat_member"`
 		NewChatMember TgChatMember `json:"new_chat_member"`
+		InviteLink    *struct {
+			Name string `json:"name"`
+		} `json:"invite_link"`
 	} `json:"chat_member"`
 }
 
@@ -310,6 +322,11 @@ func (s *Server) handleTelegramWebhook(w http.ResponseWriter, r *http.Request) {
 	}
 	if m := u.ChatMember; m != nil && (m.Chat.Type == "group" || m.Chat.Type == "supergroup" || m.Chat.Type == "channel") {
 		s.onChatMember(m.Chat.ID, m.NewChatMember)
+		// Do'st havolasi bilan kirdi (growth.go)
+		was := m.OldChatMember.Status
+		if l := m.InviteLink; l != nil && strings.HasPrefix(l.Name, "ref:") && m.NewChatMember.Status == "member" && (was == "left" || was == "kicked" || was == "") {
+			s.onFriendJoin(m.Chat.ID, m.NewChatMember.User, strings.TrimPrefix(l.Name, "ref:"))
+		}
 	}
 	if msg := u.Message; msg != nil {
 		isGroup := msg.Chat.Type == "group" || msg.Chat.Type == "supergroup"
@@ -321,6 +338,9 @@ func (s *Server) handleTelegramWebhook(w http.ResponseWriter, r *http.Request) {
 			s.migrateGroup(msg.Chat.ID, msg.MigrateToChatID)
 		case msg.NewChatTitle != "":
 			s.upsertGroup(msg.Chat.ID, msg.NewChatTitle)
+		case msg.From != nil && refStartCode(msg.Text) != "":
+			from := msg.From
+			go s.onRefStart(msg.Chat.ID, from, refStartCode(msg.Text), isGroup)
 		case msg.Chat.Type == "private" && strings.HasPrefix(msg.Text, "/start "+parentCodePrefix):
 			code := strings.TrimPrefix(strings.TrimSpace(strings.TrimPrefix(msg.Text, "/start")), parentCodePrefix)
 			from := msg.From
@@ -330,7 +350,7 @@ func (s *Server) handleTelegramWebhook(w http.ResponseWriter, r *http.Request) {
 		case msg.Chat.Type == "private" && strings.HasPrefix(msg.Text, "/start") && s.tg != nil:
 			s.tg.Post(msg.Chat.ID, PrioHigh,
 				"Salom! 👋\n\nMeni kursingiz Telegram guruhiga qo'shing (admin qilib).\n• Guruh adminlari — test yaratadi\n• Guruh a'zolari — test ishlaydi, /test_ishlaylik bilan o'zlari musobaqa so'raydi\n\nTestlar guruhga tugma bilan yuboriladi.",
-				"📱 Ilovani ochish", s.auth.MiniAppLink)
+				"➕ Guruhga qo'shish", s.addToGroupLink(""))
 		}
 	}
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
@@ -404,4 +424,13 @@ func (s *Server) onBotAdded(g Group, addedBy TgUser) {
 	}
 	text := fmt.Sprintf("Salom, %s! 👋\n\nEndi bu guruhda test o'tkazish mumkin:\n• Adminlar — ilovani ochib, avval guruh fanini tanlaydi, keyin test yaratadi\n• A'zolar — test chiqqanda tugmani bosib ishlaydi\n• /test_ishlaylik — yetarli a'zo so'rasa, kutubxonadagi testlardan ovoz berib, jonli musobaqa o'tkaziladi\n\nNatijalar va TOP-3 shu guruhga yuboriladi.", g.Name)
 	s.tg.Post(g.TgChatID, PrioHigh, text, "📱 Ilovani ochish", s.auth.MiniAppLink)
+}
+
+// refStartCode: "/start ref_KOD" yoki "/start@Bot ref_KOD" -> KOD
+func refStartCode(text string) string {
+	f := strings.Fields(text)
+	if len(f) != 2 || !(f[0] == "/start" || strings.HasPrefix(f[0], "/start@")) || !strings.HasPrefix(f[1], refPrefix) {
+		return ""
+	}
+	return strings.TrimPrefix(f[1], refPrefix)
 }

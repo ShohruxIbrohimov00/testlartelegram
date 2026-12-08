@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react"
+import { InviteBanner } from "@/components/growth/InviteBanner"
 import { CalendarClock, Check, ClipboardList, Gift, Sparkles } from "lucide-react"
 import { motion } from "motion/react"
 import { Screen } from "@/components/Screen"
@@ -44,6 +45,7 @@ export function Billing() {
       <StatusCard view={view} />
       <TrialOffer view={view} />
       <PlanPicker view={view} />
+      <InviteBanner teacher />
       <History view={view} />
     </Screen>
   )

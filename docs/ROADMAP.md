@@ -264,8 +264,19 @@ Hali o'lchanmagan: 10 000 kishilik **jonli musobaqa** (SSE, har 250 ms'da hammag
 - API: `GET /api/exam/templates`, `GET /api/tests/{id}/exam-report`, `POST .../rasch`, `GET .../essays/{sid}`, `POST .../exam-grade`.
 - Frontend: `NewTest`da 4 ta format plitkasi → `pages/teacher/ExamBuilder.tsx` (bo'limlar, javoblar kaliti — tez kiritish, audio/matn/kitobcha, writing topshiriqlari) → Launch. O'quvchi: `components/exam/OmrRunner.tsx` (DTM/sertifikat — bloklar, javoblar varaqasi, kitobcha), `CdRunner.tsx` (IELTS/CEFR — kompyuter imtihoni ko'rinishi: bosqichlar va taymerlar, audio bir marta, matn/savollar paneli, belgilash, so'z hisoblagich). Natija `ExamResult.tsx` (`ExamScoreCard`); o'qituvchi natijalarida `ExamTeacher.tsx` (hisobot, darajalar, eng qiyin savollar, Rasch qayta hisoblash, `GradeSheet` — insho o'qish va baholash). Demo — `demoExamsLocked`.
 
+**5-qadam — o'sish mexanizmlari (bajarildi).** Kod: `backend/growth.go`, testlar `growth_test.go`.
+- `RefAccount` (persist turi `ref`, kalit — foydalanuvchi ID): qisqa kod (6 belgi), `By` (kim taklif qilgan, bir marta), `Activated`/`Paid` (taklif qilganga mukofot berilgan vaqt), `Bank` (ishlatilmagan bonus kunlar), `Earned` (tarix), do'st havolalari `Links[guruh]`, `JoinedBy/JoinedGroup`, `Friends`.
+- O'qituvchi taklifi: havolalar `startapp=ref_KOD` (Mini App → `/join/:code`), `start=ref_KOD` (bot), `startgroup=ref_KOD` (botni guruhga qo'shish — guruhdagi `/start@bot ref_KOD` qo'shgan odamni bog'laydi). Faqat obunasi/sinovi bo'lmagan yangi foydalanuvchi; o'zini va bir-birini emas.
+  - Yangi o'qituvchi: sinov 30+15 kun. Taklif qilgan: yangi o'qituvchi admin bo'lgan guruhda test 5 topshirishga yetsa — +7 kun (taklif qilgan o'sha guruh admini bo'lsa hisoblanmaydi), birinchi pullik to'lov — +30 kun. Yiliga 365 kungacha. Obuna faol bo'lsa darhol uzaytiriladi, aks holda bankka; bank sinov/to'lovda qo'shiladi yoki `POST /api/referral/redeem` bilan "O'qituvchi" tarifi yoqiladi.
+  - Taklif qilgan o'qituvchi bo'lmasa (o'quvchi) — XP (150/300) va "Targ'ibotchi" nishoni.
+- Do'stni guruhga taklif: `POST /api/groups/{id}/friend-link` — bot nomli havola ("ref:sID", 30 kun) yaratadi; `chat_member.invite_link.name` bo'yicha kim kelgani yoziladi; do'st shu guruhda birinchi testini topshirsa — taklif qilganga +100 XP, do'stga +50 XP, "Do'stlar" nishonlari (1/5/15/50).
+- Natijani ulashish: frontend `lib/shareCard.ts` canvas'da 1080×1920 karta chizadi → `POST /api/share/image` (kuniga 20 ta, 3 MB, `sh` prefiksli, 3 kundan keyin o'chiriladi) → Telegram hikoyasi (`shareToStory`, havola vidjeti — taklif havolasi), `t.me/share/url` orqali chatga yoki saqlash.
+- Guruhdagi yakuniy natija xabari oxirida "O'z guruhingizda ham: t.me/bot?startgroup=ref_KOD" (guruh obunasi egasining kodi).
+- Bot xabarlari (taklif qilinganlar, mukofotlar) store ichida `growthOut`ga yig'iladi, `growthTick` (har daqiqa) yuboradi.
+- Frontend: `pages/Invite.tsx` (`/invite`, `startapp=invite`) — o'qituvchi: havola, statistika, qanday ishlaydi, taklif qilinganlar, bonusni ishlatish; o'quvchi: do'st havolalari va o'qituvchiga tavsiya. `pages/Join.tsx` (`/join/:code`). `components/growth/InviteBanner.tsx` (o'qituvchi/o'quvchi bosh sahifasi, obuna sahifasi), `ShareResult.tsx` (natija sahifasi). Demo — `demoGrowthLocked`.
+
 **Keyingi ish:**
-0. Katta yangilanish 5-qadami: o'sish mexanizmlari (referal va h.k.).
+0. Katta yangilanish rejasi (1–5-qadamlar) bajarildi. Keyingi g'oyalar: ochiq "chaqiruv" testlari (guruhsiz do'stga mashq), viloyatlar bo'yicha haftalik reyting kanali, o'qituvchilar uchun ochiq profil sahifasi.
 1. 5-etap asosiy rejasi bajarildi. Qolgan ixtiyoriy ishlar: kanallarni markazga ulash (qo'shish/chiqarish), o'quvchiga ilovada dars jadvali, superguruh mavzulari (topics) — har fan uchun.
 2. Ixtiyoriy: 10 000 kishilik jonli musobaqa yuklama testi.
 

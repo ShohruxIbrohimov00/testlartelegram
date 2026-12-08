@@ -950,3 +950,48 @@ export interface OpenCheckin {
   until: number
   marked?: AttStatus
 }
+
+// ===== O'sish: taklif va ulashish (5-qadam) =====
+export interface RefInvitee {
+  name: string
+  at: number
+  activated: boolean
+  paid: boolean
+}
+export interface RefReward {
+  at: number
+  days?: number
+  xp?: number
+  from?: string
+  reason: "trial" | "activated" | "paid" | "friend" | "redeem"
+}
+export interface FriendGroup {
+  id: string
+  name: string
+  link?: string
+}
+export interface ReferralView {
+  code: string
+  appLink: string
+  botLink: string
+  groupLink: string
+  teacher: boolean
+  bank: number
+  days: number
+  capLeft: number
+  xp: number
+  invited: RefInvitee[]
+  byName?: string
+  rewards: RefReward[]
+  friends: number
+  groups: FriendGroup[]
+  subActive: boolean
+  rules: Record<"trialBonus" | "activated" | "paid" | "activateMin" | "cap" | "studentXP" | "friendXP" | "joinXP", number>
+}
+export interface ClaimResult {
+  by: string
+  claimed?: boolean
+  reason?: string
+  trialDays: number
+  groupLink: string
+}

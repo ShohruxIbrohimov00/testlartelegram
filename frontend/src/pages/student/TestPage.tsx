@@ -11,6 +11,10 @@ import { PassageText } from "@/components/question/Passage"
 import { Flashcards } from "@/components/question/Flashcards"
 import { answeredParts, gradeQuestion, isAnswered, toSafe } from "@/lib/questions"
 import { isStub } from "@/components/exam/useExamCore"
+import { ShareResult } from "@/components/growth/ShareResult"
+import { toneFor } from "@/lib/shareCard"
+import { FORMATS, fmtScore } from "@/lib/examFormats"
+import { useSession } from "@/store/session"
 import { Badge } from "@/components/ui/badge"
 import { Bubble } from "@/components/ui/bubble"
 import { Button } from "@/components/ui/button"
@@ -765,6 +769,7 @@ function ResultView({
   resp: ApiExamResponse
 }) {
   const navigate = useNavigate()
+  const studentName = useSession((s) => s.studentName)
   useBack("/student")
   // To'g'ri javoblar faqat test yopilganda serverdan keladi
   const bank: Question[] | undefined = resp.bank
@@ -802,6 +807,8 @@ function ResultView({
             {result.left > 0 && <Badge tone="warning">Testdan {result.left} marta chiqdingiz</Badge>}
           </div>
         </section>
+
+        <ShareResult {...shareData(test, result, resp, pct, verdict, studentName)} />
 
         {result.top3.length > 0 && (
           <section className="space-y-2">
@@ -908,4 +915,41 @@ function StubReviewRow({ q, n, answer }: { q: Question; n: number; answer?: Answ
       </span>
     </div>
   )
+}
+
+/** Natija kartasi ma'lumotlari va ulashish matni */
+function shareData(test: Test, result: api.SubmitResponse, resp: ApiExamResponse, pct: number, verdict: string, name: string) {
+  const es = result.exam ?? resp.exam
+  const rank = result.of > 1 ? `${result.rank}-o'rin · ${result.of} kishidan` : undefined
+  if (es && es.score != null) {
+    const big = fmtScore(es)
+    const grade = es.pending ? undefined : es.grade || undefined
+    return {
+      card: {
+        name,
+        title: test.title,
+        big,
+        unit: es.format === "ielts" ? "/ 9 band" : `/ ${es.max} ball`,
+        grade,
+        pct: Math.round((es.score / (es.max || 1)) * 100),
+        caption: `${FORMATS[es.format].short} natijasi`,
+        rank,
+        tone: toneFor(0, es.format),
+      },
+      text: `Men «${test.title}» imtihonida ${big}${grade ? ` (${grade})` : ""} oldim! 🎯 Sen ham sinab ko'r 👇`,
+    }
+  }
+  return {
+    card: {
+      name,
+      title: test.title,
+      big: `${pct}%`,
+      unit: `${result.correct} / ${result.total} to'g'ri`,
+      pct,
+      caption: verdict,
+      rank,
+      tone: toneFor(pct),
+    },
+    text: `Men «${test.title}» testidan ${pct}% oldim${result.of > 1 ? `, guruhda ${result.rank}-o'rin` : ""}! 🔥 Sen ham sinab ko'r 👇`,
+  }
 }

@@ -25,6 +25,7 @@ export async function initApp(): Promise<void> {
   session.setCanTeach(canTeach)
   session.setPlatformAdmin(!!me.platformAdmin)
   if (me.studentId) session.setStudentId(me.studentId)
+  if (me.name) session.setStudentName(me.name)
   if (!tg.isMock) {
     // Telegram'da: admin bo'lsa o'qituvchi ko'rinishidan boshlaymiz (keyin almashtirsa — saqlanadi)
     if (!canTeach) session.setRole("student")

@@ -131,6 +131,7 @@ type BadgeDef struct {
 var badgeCategories = []struct{ ID, Title string }{
 	{"streak", "Seriya"}, {"tests", "Testlar"}, {"mastery", "Mahorat"}, {"live", "Jonli musobaqa"},
 	{"practice", "Mashq"}, {"cards", "Flesh-kartalar"}, {"team", "Jamoa va liga"}, {"level", "Daraja"},
+	{"friends", "Do'stlar"},
 	{"special", "Maxsus"},
 }
 
@@ -200,6 +201,12 @@ var gameBadges = []BadgeDef{
 	b("mvp_5", "Guruh tayanchi", "5 marta hafta yulduzi", "🗼", TierGold, "team", "mvp", 5),
 	b("goal_1", "Jamoaviy ruh", "Guruh haftalik maqsadiga hissa qo'shing", "🤝", TierBronze, "team", "goal", 1),
 	b("goal_10", "Jamoa yuragi", "10 hafta guruh maqsadiga hissa", "❤️‍🔥", TierGold, "team", "goal", 10),
+	// Do'stlar (growth.go)
+	b("friends_1", "Do'stona", "Do'stingizni guruhga taklif qiling — u test topshirsin", "🤝", TierBronze, "friends", "friends", 1),
+	b("friends_5", "Elchi", "5 ta do'stni guruhga olib keling", "📣", TierSilver, "friends", "friends", 5),
+	b("friends_15", "Jamoa yig'uvchi", "15 ta do'st", "🧲", TierGold, "friends", "friends", 15),
+	b("friends_50", "Xalq sevgani", "50 ta do'st", "🌍", TierLegend, "friends", "friends", 50),
+	b("ref_teacher_1", "Targ'ibotchi", "Taklifingiz bilan o'qituvchi TestAI'dan foydalana boshladi", "🎙️", TierGold, "friends", "refTeachers", 1),
 	// Daraja
 	b("level_5", "Bilimdon", "5-darajaga yeting", "🎓", TierBronze, "level", "level", 5),
 	b("level_10", "Ustoz yo'lida", "10-darajaga yeting", "📜", TierSilver, "level", "level", 10),
@@ -1198,6 +1205,7 @@ func (s *Server) StartGameScheduler() {
 		for now := range t.C {
 			s.gameTick(now)
 			s.crmTick(now)
+			s.growthTick(now)
 		}
 	}()
 }

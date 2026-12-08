@@ -410,6 +410,19 @@ func (c *TgClient) CreateChatInviteLink(chatID int64, name string, expire int64)
 	return out.InviteLink, err
 }
 
+// CreateNamedInviteLink: ko'p martalik nomli havola (do'stni taklif — kim kelganini chat_member.invite_link.name aytadi)
+func (c *TgClient) CreateNamedInviteLink(chatID int64, name string, expire int64) (string, error) {
+	var out struct {
+		InviteLink string `json:"invite_link"`
+	}
+	err := c.call("createChatInviteLink", url.Values{
+		"chat_id":     {strconv.FormatInt(chatID, 10)},
+		"name":        {name},
+		"expire_date": {strconv.FormatInt(expire, 10)},
+	}, &out)
+	return out.InviteLink, err
+}
+
 // BanChatMember + UnbanChatMember(only_if_banned) = guruhdan chiqarish, qayta kirish yopilmaydi.
 // Bot "a'zolarni cheklash" huquqli admin bo'lishi kerak.
 func (c *TgClient) BanChatMember(chatID, userID int64) error {

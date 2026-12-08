@@ -176,6 +176,10 @@ func (s *Store) docLocked(kind, id string) (int64, any) {
 		if v, ok := d.Att[id]; ok {
 			return 0, v.clone()
 		}
+	case "ref":
+		if v, ok := d.Refs[id]; ok {
+			return 0, v.clone()
+		}
 	case "calib":
 		if v, ok := d.Calib[id]; ok {
 			c := *v

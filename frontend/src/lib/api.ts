@@ -1,4 +1,6 @@
 import type {
+  ClaimResult,
+  ReferralView,
     Answer,
     Answers,
     Bootstrap,
@@ -381,6 +383,21 @@ import type {
     const data = await res.json().catch(() => ({}))
     if (!res.ok) throw new ApiError(res.status, (data as any)?.error || `Xatolik (${res.status})`)
     return (data as { url: string }).url
+  }
+
+  // ===== O'sish: taklif, do'stlar, ulashish =====
+  export const getReferral = () => get<ReferralView>("/referral")
+  export const claimReferral = (code: string) => post<ClaimResult>("/referral/claim", { code })
+  export const redeemReferral = (groupIds: string[]) => post<{ until: number }>("/referral/redeem", { groupIds })
+  export const friendLink = (groupId: string) => post<{ url: string; group: string }>(`/groups/${encodeURIComponent(groupId)}/friend-link`, {})
+  export async function uploadShareImage(blob: Blob): Promise<string> {
+    const fd = new FormData()
+    fd.append("file", blob, "result.png")
+    const res = await fetch(`${API_BASE}/share/image`, { method: "POST", headers: authHeaders(), body: fd })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok) throw new ApiError(res.status, (data as any)?.error || `Xatolik (${res.status})`)
+    const url = (data as { url: string }).url
+    return url.startsWith("http") ? url : `${window.location.origin}${url}`
   }
 
   // ===== Obuna =====
