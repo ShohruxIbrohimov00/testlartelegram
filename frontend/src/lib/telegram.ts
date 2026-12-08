@@ -53,7 +53,13 @@ export interface Session {
   mockRole: Role | null
 }
 
-function loadTelegramScript(timeoutMs = 1500): Promise<void> {
+/** Telegram ichida ochilganmi: Telegram manzilga tgWebAppData qo'shadi (skript hali yuklanmagan bo'lsa ham) */
+function insideTelegram(): boolean {
+  return /tgWebAppData=/.test(window.location.hash) || /tgWebAppData=/.test(window.location.search)
+}
+
+// Telegram ichida sekin internetda skriptni uzoqroq kutamiz, brauzerda (demo) — tez o'tamiz
+function loadTelegramScript(timeoutMs = insideTelegram() ? 15000 : 1500): Promise<void> {
     return new Promise((resolve) => {
       if (window.Telegram?.WebApp) return resolve()
       const s = document.createElement("script")
