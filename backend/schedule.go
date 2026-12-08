@@ -645,6 +645,28 @@ func (s *Server) handleSetRemind(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 }
 
+// POST /api/centers/{id}/league {public} — fan ligasida markaz nomini ko'rsatish
+func (s *Server) handleCenterLeague(w http.ResponseWriter, r *http.Request) {
+	c, ok := s.managerCenter(w, r)
+	if !ok {
+		return
+	}
+	var req struct {
+		Public bool `json:"public"`
+	}
+	_ = json.NewDecoder(r.Body).Decode(&req)
+	s.store.mu.Lock()
+	defer s.store.mu.Unlock()
+	cur := s.store.Data.Centers[c.ID]
+	if cur == nil {
+		writeErr(w, http.StatusNotFound, "Markaz topilmadi")
+		return
+	}
+	cur.LeaguePublic = req.Public
+	_ = s.store.save()
+	writeJSON(w, http.StatusOK, map[string]bool{"public": cur.LeaguePublic})
+}
+
 // ===================== Bot xabarlari =====================
 
 // lessonDayLabel: "bugun", "ertaga" yoki "07.12 (dushanba)"

@@ -275,6 +275,8 @@ Hali o'lchanmagan: 10 000 kishilik **jonli musobaqa** (SSE, har 250 ms'da hammag
 - Bot xabarlari (taklif qilinganlar, mukofotlar) store ichida `growthOut`ga yig'iladi, `growthTick` (har daqiqa) yuboradi.
 - Frontend: `pages/Invite.tsx` (`/invite`, `startapp=invite`) — o'qituvchi: havola, statistika, qanday ishlaydi, taklif qilinganlar, bonusni ishlatish; o'quvchi: do'st havolalari va o'qituvchiga tavsiya. `pages/Join.tsx` (`/join/:code`). `components/growth/InviteBanner.tsx` (o'qituvchi/o'quvchi bosh sahifasi, obuna sahifasi), `ShareResult.tsx` (natija sahifasi). Demo — `demoGrowthLocked`.
 
+**Ligada markaz nomi (bajarildi).** `Center.LeaguePublic` (standart — o'chiq; `POST /api/centers/{id}/league {public}`, ega/admin, "Umumiy" tabida). Yoqilsa, fan ligasida begona guruhlar shu markaz guruhini "Markaz · Fan" (bir nechta bo'lsa "#2") deb ko'radi, `LeagueRow.Center` to'ldiriladi; guruh nomi va ID baribir yashirin. Haftalik yakun xabarida ochiq markaz g'olib bo'lsa — "«Fan» ligasi g'olibi: Markaz". `GroupLeague.PrevOf` — o'tgan hafta faol guruhlar soni; 3+ bo'lib 1-o'rin olingan bo'lsa, liga sahifasida "G'alabani ulashish" kartasi.
+
 **Keyingi ish:**
 0. Katta yangilanish rejasi (1–5-qadamlar) bajarildi. Keyingi g'oyalar: ochiq "chaqiruv" testlari (guruhsiz do'stga mashq), viloyatlar bo'yicha haftalik reyting kanali, o'qituvchilar uchun ochiq profil sahifasi.
 1. 5-etap asosiy rejasi bajarildi. Qolgan ixtiyoriy ishlar: kanallarni markazga ulash (qo'shish/chiqarish), o'quvchiga ilovada dars jadvali, superguruh mavzulari (topics) — har fan uchun.

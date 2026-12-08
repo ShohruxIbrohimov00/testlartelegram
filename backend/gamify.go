@@ -669,7 +669,8 @@ type GroupLeague struct {
 	Members  []LeagueMember `json:"members"` // guruh ichida haftalik XP
 	Goal     int            `json:"goal"`
 	GoalHit  bool           `json:"goalHit"`
-	Prev     *LeagueRow     `json:"prev,omitempty"` // o'tgan hafta natijasi
+	Prev     *LeagueRow     `json:"prev,omitempty"`   // o'tgan hafta natijasi
+	PrevOf   int            `json:"prevOf,omitempty"` // o'tgan haftadagi faol guruhlar soni
 }
 
 // weekTotalsLocked: hafta bo'yicha guruh XP'lari
@@ -751,6 +752,39 @@ func anonGroupName(g Group) string {
 	return fmt.Sprintf("%s #%d", animals[h%uint32(len(animals))], h%900+100)
 }
 
+// leagueNameLocked: begona guruhning ligadagi nomi — markazi ruxsat bergan bo'lsa "Markaz · Fan", aks holda taxallus
+func (st *Store) leagueNameLocked(g Group) (name, center string) {
+	if c := st.centerOfGroupLocked(g.ID); c != nil && c.LeaguePublic {
+		name = c.Name
+		if g.Subject != "" {
+			name += " · " + g.Subject
+		}
+		return name, c.Name
+	}
+	return anonGroupName(g), ""
+}
+
+// maskLeagueLocked: o'zimizniki bo'lmagan guruhlarning nomi va ID'si (Telegram chat ID) yashiriladi.
+// Bir markazning bir nechta guruhi bo'lsa — "#2", "#3" bilan ajratiladi.
+func (st *Store) maskLeagueLocked(rows []LeagueRow, mine map[string]bool) {
+	seen := map[string]int{}
+	for i := range rows {
+		r := &rows[i]
+		if mine[r.Group.ID] {
+			continue
+		}
+		name, center := st.leagueNameLocked(r.Group)
+		if center != "" {
+			seen[name]++
+			if n := seen[name]; n > 1 {
+				name = fmt.Sprintf("%s #%d", name, n)
+			}
+		}
+		r.Group = Group{ID: fmt.Sprintf("x%d", i+1), Name: name, Subject: r.Group.Subject}
+		r.Center = center
+	}
+}
+
 func groupGoal(g Group, students int) int {
 	if g.WeekGoal > 0 {
 		return g.WeekGoal
@@ -805,11 +839,7 @@ func (st *Store) groupLeagueLocked(gid string, now time.Time) (GroupLeague, bool
 			mine[cg.GroupID] = true
 		}
 	}
-	for i := range out.Subject {
-		if r := &out.Subject[i]; !mine[r.Group.ID] {
-			r.Group = Group{ID: fmt.Sprintf("x%d", i+1), Name: anonGroupName(r.Group), Subject: r.Group.Subject}
-		}
-	}
+	st.maskLeagueLocked(out.Subject, mine)
 	if c := st.centerOfGroupLocked(gid); c != nil && !grp.Staff {
 		in := map[string]bool{}
 		for _, cg := range c.Groups {
@@ -845,6 +875,9 @@ func (st *Store) groupLeagueLocked(gid string, now time.Time) (GroupLeague, bool
 			if r.Group.ID == gid {
 				r := r
 				out.Prev = &r
+			}
+			if r.XP > 0 {
+				out.PrevOf++
 			}
 		}
 	}
@@ -952,6 +985,7 @@ func (s *Server) finishLeagueLocked(wk string, totals, counts map[string]int, no
 	}
 	place := map[string]string{} // guruh -> xabar qatori
 	winners := map[string]bool{}
+	champ := map[string]string{} // fan -> g'olib markaz nomi (faqat ochiq markazlar)
 	for subj, gs := range bySubj {
 		rows := st.standingsLocked(gs, totals, counts)
 		active := 0
@@ -976,6 +1010,9 @@ func (s *Server) finishLeagueLocked(wk string, totals, counts map[string]int, no
 			place[r.Group.ID] = fmt.Sprintf("%s«%s» ligasi: %d-o'rin (%d guruh orasida), %d ball", medal, subj, r.Rank, active, r.Score)
 			if r.Rank == 1 && active >= 3 {
 				winners[r.Group.ID] = true
+				if _, c := st.leagueNameLocked(r.Group); c != "" {
+					champ[subj] = c
+				}
 			}
 		}
 	}
@@ -1025,6 +1062,9 @@ func (s *Server) finishLeagueLocked(wk string, totals, counts map[string]int, no
 		}
 		if p := cplace[g.ID]; p != "" {
 			sb.WriteString(p + "\n")
+		}
+		if c := champ[g.Subject]; c != "" && !winners[g.ID] {
+			fmt.Fprintf(&sb, "🏆 «%s» ligasi g'olibi: %s\n", g.Subject, c)
 		}
 		fmt.Fprintf(&sb, "Guruh XP: %d\n", totals[g.ID])
 		if len(ms) > 0 {

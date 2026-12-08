@@ -468,6 +468,7 @@ import type {
     post<{ groups: number; parents: number }>(`/centers/${id}/announce`, body)
   export const createCenter = (groupId: string, name: string) => post<CenterBrief>("/centers", { groupId, name })
   export const getCenter = (id: string) => get<CenterView>(`/centers/${id}`)
+  export const setCenterLeague = (id: string, isPublic: boolean) => post<{ public: boolean }>(`/centers/${id}/league`, { public: isPublic })
   export const linkCenterGroup = (id: string, groupId: string) => post<{ ok: boolean }>(`/centers/${id}/groups`, { groupId })
   export const unlinkCenterGroup = (id: string, groupId: string) => del<{ ok: boolean }>(`/centers/${id}/groups/${groupId}`)
   export const setTeacherSubject = (id: string, teacherId: string, subject: string) =>

@@ -8,7 +8,17 @@ import { drawResultCard, type CardData } from "@/lib/shareCard"
 import { canShareStory, haptic, saveImage, shareStory, shareToChat } from "@/lib/telegram"
 
 /** Natijani ulashish: karta rasmi (hikoya / chat / saqlash). Havola — o'quvchining taklif havolasi. */
-export function ShareResult({ card, text }: { card: Omit<CardData, "name"> & { name?: string }; text: string }) {
+export function ShareResult({
+  card,
+  text,
+  label = "Natijani ulashish",
+  className,
+}: {
+  card: Omit<CardData, "name"> & { name?: string }
+  text: string
+  label?: string
+  className?: string
+}) {
   const [open, setOpen] = useState(false)
   const [blob, setBlob] = useState<Blob | null>(null)
   const [preview, setPreview] = useState("")
@@ -69,13 +79,13 @@ export function ShareResult({ card, text }: { card: Omit<CardData, "name"> & { n
       <Button
         variant="secondary"
         size="lg"
-        className="w-full"
+        className={className ?? "w-full"}
         onClick={() => {
           haptic.tap()
           setOpen(true)
         }}
       >
-        <Share2 size={18} /> Natijani ulashish
+        <Share2 size={18} /> {label}
       </Button>
       <Sheet open={open} onClose={() => setOpen(false)} title="Natijani ulashish" description="Do'stlaringiz ham sinab ko'rsin">
         <div className="space-y-3 pb-2">

@@ -185,3 +185,52 @@ func TestLeagueHidesForeignGroups(t *testing.T) {
 		t.Fatalf("yashirin guruh ro'yxatda yo'q: %+v", lg.Subject)
 	}
 }
+
+func TestLeagueShowsPublicCenterName(t *testing.T) {
+	srv, _ := newTestServer(t)
+	h := srv.routes()
+	srv.store.mu.Lock()
+	g1, _ := srv.store.groupLocked("g1")
+	for i := range srv.store.Data.Groups {
+		if id := srv.store.Data.Groups[i].ID; id == "g3" || id == "g6" {
+			srv.store.Data.Groups[i].Subject = g1.Subject
+		}
+	}
+	srv.store.Data.Centers["c9"] = &Center{ID: "c9", Name: "Kelajak akademiyasi", OwnerID: "boshqa",
+		Groups: []CenterGroup{{GroupID: "g3"}, {GroupID: "g6"}}}
+	gm := srv.store.gamerLocked("zz")
+	gm.WeekXP[weekKey(time.Now())+"|g3"] = 500
+	gm.WeekXP[weekKey(time.Now())+"|g6"] = 300
+	lg, _ := srv.store.groupLeagueLocked("g1", time.Now())
+	for _, r := range lg.Subject {
+		if strings.Contains(r.Group.Name, "Kelajak") {
+			t.Fatalf("ruxsatsiz markaz nomi ko'rindi: %+v", r)
+		}
+	}
+	srv.store.Data.Centers["c9"].LeaguePublic = true
+	lg, _ = srv.store.groupLeagueLocked("g1", time.Now())
+	names := []string{}
+	for _, r := range lg.Subject {
+		if r.Center == "Kelajak akademiyasi" {
+			names = append(names, r.Group.Name)
+			if r.Group.ID == "g3" || r.Group.ID == "g6" {
+				t.Fatalf("guruh ID oshkor: %+v", r.Group)
+			}
+		}
+	}
+	srv.store.mu.Unlock()
+	want := "Kelajak akademiyasi · " + g1.Subject
+	if len(names) != 2 || names[0] != want || names[1] != want+" #2" {
+		t.Fatalf("nomlar: %v", names)
+	}
+	// Sozlama: markaz egasi yoqadi/o'chiradi
+	if c, b := do(t, h, teacher, "POST", "/api/centers/c1/league", map[string]bool{"public": true}); c != 200 || b["public"] != true {
+		t.Fatalf("league setting: %d %v", c, b)
+	}
+	if !srv.store.Data.Centers["c1"].LeaguePublic {
+		t.Fatal("saqlanmadi")
+	}
+	if c, _ := do(t, h, student("s5"), "POST", "/api/centers/c1/league", map[string]bool{"public": false}); c == 200 {
+		t.Fatal("o'quvchi o'zgartira olmasligi kerak")
+	}
+}

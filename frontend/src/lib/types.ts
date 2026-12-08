@@ -483,6 +483,8 @@ export interface Center {
   /** xodim ID -> fan */
   subjects: Record<string, string>
   groups: CenterGroupLink[]
+  /** Fan ligasida boshqa guruhlarga markaz nomi ko'rinadi */
+  leaguePublic?: boolean
 }
 
 export interface CenterBrief {
@@ -789,6 +791,8 @@ export interface LeagueRow {
   students: number
   score: number
   rank: number
+  /** Begona guruh markazi nomini ochiq qilgan bo'lsa */
+  center?: string
 }
 
 export interface LeagueMember {
@@ -809,6 +813,8 @@ export interface GroupLeague {
   goal: number
   goalHit: boolean
   prev?: LeagueRow
+  /** O'tgan haftadagi faol guruhlar soni */
+  prevOf?: number
 }
 
 // ===== CRM: moliya va davomat =====

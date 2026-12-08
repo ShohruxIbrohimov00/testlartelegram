@@ -42,6 +42,8 @@ type Center struct {
 	RemindMin *int           `json:"remindMin,omitempty"` // nil — standart (60), 0 — eslatma o'chiq
 	// Reminded: dars ID -> oxirgi eslatma yuborilgan sana (YYYY-MM-DD) — qayta yuborilmasin
 	Reminded map[string]string `json:"reminded,omitempty"`
+	// LeaguePublic: fan ligasida begona guruhlarga markaz nomi ko'rinadi (egasi yoqadi; standart — yashirin)
+	LeaguePublic bool `json:"leaguePublic,omitempty"`
 }
 
 type CenterRole string

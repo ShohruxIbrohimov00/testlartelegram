@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
+import { ShareResult } from "@/components/growth/ShareResult"
 import { useParams } from "react-router-dom"
-import { Clock, Flame, Target, TrendingDown, TrendingUp } from "lucide-react"
+import { Building2, Clock, Flame, Target, TrendingDown, TrendingUp } from "lucide-react"
 import { Avatar } from "@/components/Avatar"
 import { Screen } from "@/components/Screen"
 import { Row, Section } from "@/components/ui/card"
@@ -106,6 +107,8 @@ export function LeaguePage() {
         </div>
       </section>
 
+      {lg.prev?.rank === 1 && (lg.prevOf ?? 0) >= 3 && <ChampionCard lg={lg} />}
+
       <Tabs value={tab} onChange={setTab} items={tabs} />
 
       {tab === "subject" && <Standings rows={lg.subject} me={lg.group.group.id} empty="Bu hafta hali hech bir guruh XP to'plamagan." />}
@@ -163,10 +166,49 @@ function Standings({ rows, me, title, empty }: { rows: LeagueRow[]; me: string; 
             </span>
           }
           title={r.group.id === me ? `${r.group.name} (siz)` : r.group.name}
-          subtitle={`${r.students} o'quvchi · ${r.xp} XP`}
+          subtitle={
+            r.center ? (
+              <span className="flex items-center gap-1">
+                <Building2 size={13} className="text-amber-600" /> markaz · {r.students} o'quvchi · {r.xp} XP
+              </span>
+            ) : (
+              `${r.students} o'quvchi · ${r.xp} XP`
+            )
+          }
           trailing={<span className="tabular font-semibold">{r.score}</span>}
         />
       ))}
     </Section>
+  )
+}
+
+/** O'tgan hafta 1-o'rin: g'alaba kartasi — markaz va guruh uni ulashadi */
+function ChampionCard({ lg }: { lg: GroupLeague }) {
+  const subj = lg.group.group.subject || "Fan"
+  const who = lg.centerName ? `${lg.centerName} · ${lg.group.group.name}` : lg.group.group.name
+  return (
+    <section className="space-y-3 rounded-card bg-gradient-to-br from-amber-400 to-orange-500 p-5 text-white shadow-card">
+      <div className="flex items-center gap-3">
+        <span className="text-[40px] leading-none">🏆</span>
+        <div className="min-w-0">
+          <div className="text-[13px] font-semibold uppercase tracking-wide opacity-90">O'tgan hafta</div>
+          <div className="text-[20px] font-black leading-tight">«{subj}» ligasi g'olibi!</div>
+        </div>
+      </div>
+      <ShareResult
+        label="G'alabani ulashish"
+        className="bg-white text-orange-700 hover:bg-white/90"
+        card={{
+          name: who,
+          title: `«${subj}» haftalik ligasi`,
+          big: "#1",
+          unit: `${lg.prev!.score} ball`,
+          pct: 100,
+          caption: "Haftaning eng kuchli guruhi",
+          tone: ["#f59e0b", "#ea580c"],
+        }}
+        text={`Guruhimiz «${subj}» haftalik ligasida 1-o'rinni oldi! 🏆${lg.centerName ? ` ${lg.centerName}` : ""} — bizga qo'shiling 👇`}
+      />
+    </section>
   )
 }

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react"
 import { Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom"
-import { Building2, Check, CreditCard, Link2, Plus, RefreshCw, SearchX, Unlink, UserCog, UserPlus, Users } from "lucide-react"
+import { Building2, Check, CreditCard, Link2, Plus, RefreshCw, SearchX, Trophy, Unlink, UserCog, UserPlus, Users } from "lucide-react"
 import { Avatar } from "@/components/Avatar"
 import { InviteSheet } from "@/components/center/MemberActions"
 import { AttendanceTab } from "@/components/center/Attendance"
@@ -16,6 +16,7 @@ import { Callout, EmptyState, PageSkeleton } from "@/components/ui/feedback"
 import { Field, Input, SearchInput } from "@/components/ui/input"
 import { Sheet } from "@/components/ui/modal"
 import { ChoiceChips, Tabs } from "@/components/ui/tabs"
+import { Switch } from "@/components/ui/switch"
 import { toast } from "@/components/ui/toast"
 import * as api from "@/lib/api"
 import { addBotToGroupLink, haptic, openTgLink } from "@/lib/telegram"
@@ -270,6 +271,7 @@ export function CenterDetail() {
         ]}
       />
       {manager && <PlanRow view={view} onClick={() => navigate(`/teacher/center/${view.center.id}/billing`)} />}
+      {manager && cur === "overview" && <LeagueVisibility view={view} />}
       <Tabs value={cur} onChange={setTab} items={tabs} />
       {cur === "overview" && <OverviewTab view={view} />}
       {cur === "finance" && manager && <FinanceTab centerId={view.center.id} />}
@@ -279,6 +281,47 @@ export function CenterDetail() {
       {cur === "schedule" && <ScheduleTab centerId={view.center.id} />}
       {cur === "staff" && <StaffTab view={view} onChanged={load} />}
     </Screen>
+  )
+}
+
+/* ---------------- Ligada markaz nomi (ega va admin) ---------------- */
+
+function LeagueVisibility({ view }: { view: CenterView }) {
+  const [on, setOn] = useState(!!view.center.leaguePublic)
+  const [busy, setBusy] = useState(false)
+  const change = async (v: boolean) => {
+    setBusy(true)
+    setOn(v)
+    try {
+      await api.setCenterLeague(view.center.id, v)
+      haptic.success()
+      toast.success(v ? "Markaz nomi ligada ko'rinadi" : "Markaz nomi yashirildi")
+    } catch (e: any) {
+      setOn(!v)
+      toast.error("Saqlanmadi", e?.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <Section
+      footer={
+        on
+          ? `Boshqa guruhlar fan ligasida sizni «${view.center.name} · Fan» deb ko'radi. Guruh nomlari va o'quvchilar ko'rinmaydi.`
+          : "Hozir boshqa guruhlar sizni taxallus bilan ko'radi (masalan, «Lochinlar #412»)."
+      }
+    >
+      <Row
+        leading={
+          <span className="grid h-10 w-10 place-items-center rounded-full bg-amber-500/15 text-amber-600">
+            <Trophy size={18} />
+          </span>
+        }
+        title="Ligada markaz nomi"
+        subtitle="G'alabalaringiz hammaga ko'rinadi"
+        trailing={<Switch checked={on} onChange={change} disabled={busy} />}
+      />
+    </Section>
   )
 }
 
