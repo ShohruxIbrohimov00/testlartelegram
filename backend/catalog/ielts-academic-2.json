@@ -1,0 +1,549 @@
+{
+ "id": "ielts-academic-2",
+ "category": "ielts",
+ "subject": "Ingliz tili",
+ "level": "Band 5.0–7.5",
+ "minutes": 120,
+ "format": "ielts",
+ "title": "IELTS Academic Mock 2: Reading, Writing, Speaking",
+ "desc": "Ikkinchi to'liq variant: 3 ta yangi Reading passage (40 savol; sentence completion, TRUE/FALSE/NOT GIVEN, headings, YES/NO/NOT GIVEN), Writing Task 1–2 va Speaking. Listening — o'z audiongiz bilan qo'shasiz.",
+ "sections": [
+  {
+   "id": "r1",
+   "title": "Reading Passage 1",
+   "skill": "reading",
+   "count": 13,
+   "minutes": 20,
+   "passage": "Farming Upwards\n\nBy 2050, roughly two-thirds of the world's population is expected to live in cities, and feeding them will require more food to be transported over longer distances. One proposed solution is vertical farming: growing crops indoors in stacked layers, often inside converted warehouses or purpose-built towers, under carefully controlled conditions.\n\nMost vertical farms do not use soil. Instead, plants are grown either in water enriched with nutrients, a method known as hydroponics, or with their roots hanging in the air and sprayed with a nutrient mist, which is called aeroponics. Light comes from LED lamps that can be adjusted to the wavelengths plants use most efficiently, mainly red and blue. Because temperature, humidity and light are controlled, crops can be harvested all year round, regardless of the weather outside.\n\nSupporters point to several advantages. Vertical farms use far less water than conventional agriculture, because water is recycled within a closed system; some operators claim savings of up to ninety-five per cent. Since the growing environment is sealed, pests are rare and pesticides are usually unnecessary. Farms can also be located close to consumers, which reduces transport costs and means that vegetables reach shops within hours of being picked.\n\nHowever, the industry faces serious challenges. The greatest is energy. Sunlight is free, but artificial light is not, and lighting and climate control can account for a large share of a vertical farm's operating costs. Unless the electricity comes from renewable sources, the carbon footprint of indoor lettuce may be higher than that of lettuce grown in a field and transported by lorry. Several well-funded vertical farming companies have closed in recent years, partly because energy prices rose sharply.\n\nThere are also limits on what can be grown. Leafy greens such as lettuce, spinach and herbs are well suited to indoor production because they grow quickly, are light and fetch a good price. Staple crops such as wheat and rice, by contrast, need a great deal of space and light and are cheap to buy, so growing them indoors makes little economic sense.\n\nFor now, most experts see vertical farming not as a replacement for traditional agriculture but as a complement to it — a way of producing certain high-value crops close to the people who eat them.",
+   "intro": "Questions 1–13. Choose TRUE if the statement agrees with the information, FALSE if it contradicts it, NOT GIVEN if there is no information. For gap-fill, write ONE WORD ONLY from the passage."
+  },
+  {
+   "id": "r2",
+   "title": "Reading Passage 2",
+   "skill": "reading",
+   "count": 13,
+   "minutes": 20,
+   "passage": "Water Beneath the Desert\n\nA. Long before modern pumps and pipes, people living in dry regions found an ingenious way to bring water from the mountains to their fields. The system, known as the qanat in Iran and the karez in Central Asia and western China, consists of a gently sloping underground tunnel that carries groundwater by gravity from a water-bearing layer at the foot of the hills to the surface many kilometres away.\n\nB. Building a karez required remarkable skill. Workers first dug a 'mother well' to find the water table. They then dug a line of vertical shafts, sometimes dozens of metres deep, and connected the bottoms of these shafts with a tunnel. The slope of the tunnel had to be exactly right: too steep and the flowing water would erode the walls; too shallow and the water would not flow at all.\n\nC. The advantages of the system were considerable. Because the water travelled underground, very little was lost through evaporation, even in the intense summer heat. The flow was steady throughout the year and did not depend on rainfall in any particular season. Moreover, no energy was needed to lift the water, as gravity did all the work.\n\nD. The karez also shaped social life. Since construction and maintenance demanded the cooperation of an entire community, villages developed detailed rules for sharing water. In many places, each family's right to water was measured in units of time, and the turn of every household was carefully recorded.\n\nE. In the twentieth century, many karez systems fell into disuse. Diesel and electric pumps allowed farmers to draw water directly from deep wells, which was quicker and seemed more convenient. However, excessive pumping lowered the water table in many areas, and some karez that had flowed for centuries dried up.\n\nF. Today, there is renewed interest in these ancient structures. In parts of Iran, China and Afghanistan, local organisations are restoring old tunnels, and researchers argue that the karez offers lessons in sustainable water management. Several qanat systems in Iran have been listed as UNESCO World Heritage sites.",
+   "intro": "Questions 14–26. Questions 14–19: choose the correct heading for each paragraph (i–viii). Questions 20–22: write ONE WORD ONLY. Questions 23–26: choose the correct answer."
+  },
+  {
+   "id": "r3",
+   "title": "Reading Passage 3",
+   "skill": "reading",
+   "count": 14,
+   "minutes": 20,
+   "passage": "Do Two Languages Make a Better Brain?\n\nFor much of the twentieth century, bilingualism was regarded with suspicion. Educators in several countries believed that learning two languages at once would confuse young children and slow their intellectual development, and some parents were advised to speak only the majority language at home. Early studies appeared to support this view, but they often compared children from poorer immigrant families with wealthier monolingual peers, so differences in background were mistaken for effects of language.\n\nThe picture changed dramatically in the 1960s, when a study in Montreal that carefully matched children for social background found that bilingual pupils actually outperformed monolinguals on a range of tests. Over the following decades, a large body of research claimed to identify a 'bilingual advantage' in so-called executive functions — the mental skills involved in planning, switching attention and ignoring irrelevant information. The explanation seemed intuitive: because both languages are active in a bilingual person's mind, he or she must constantly suppress one while using the other, and this daily practice was thought to strengthen general mental control.\n\nSome researchers went further, reporting that lifelong bilingualism might delay the onset of dementia symptoms by several years. These findings received enormous media attention and were frequently cited by language schools and parents' groups.\n\nIn the last fifteen years, however, the bilingual advantage has become one of the most debated topics in psychology. Several large studies, some involving thousands of participants, failed to find any consistent difference in executive function between bilinguals and monolinguals. Critics also pointed to 'publication bias': studies that found an advantage were more likely to be published than those that did not, which may have made the effect appear stronger than it really is. Others argue that the advantage is real but small, and that it appears only under specific conditions, for example in people who switch between languages frequently.\n\nWhat the evidence does show clearly is that the old fears were unfounded. Bilingual children may know fewer words in each individual language than monolingual children of the same age, but when both languages are counted together, their vocabulary is generally comparable, and they catch up as they grow older. Furthermore, speaking two languages brings obvious practical and cultural benefits, from employment opportunities to the ability to communicate with relatives.\n\nIn the writer's view, then, the case for raising children bilingually does not depend on whether it produces a sharper brain. Even if the cognitive advantage turns out to be modest or non-existent, the social and personal value of a second language remains.",
+   "intro": "Questions 27–40. For YES / NO / NOT GIVEN: choose YES if the statement agrees with the writer's claims, NO if it contradicts them, NOT GIVEN if it is impossible to say what the writer thinks. For gap-fill, write ONE WORD ONLY."
+  },
+  {
+   "id": "w1",
+   "title": "Writing Task 1",
+   "skill": "writing",
+   "count": 1,
+   "minutes": 20
+  },
+  {
+   "id": "w2",
+   "title": "Writing Task 2",
+   "skill": "writing",
+   "count": 1,
+   "minutes": 40
+  },
+  {
+   "id": "sp",
+   "title": "Speaking",
+   "skill": "speaking",
+   "count": 0,
+   "intro": "**Part 1 (4–5 minutes)**\n- Where do you live now? Do you like it there?\n- How do you usually spend your evenings?\n- Do you enjoy cooking? Why / why not?\n- What kind of weather do you like most?\n\n**Part 2 (3–4 minutes)** — Cue card\nDescribe a place in your country that you would recommend to tourists. You should say:\n- where it is\n- how you know about it\n- what visitors can do there\nand explain why you would recommend it.\n\n**Part 3 (4–5 minutes)**\n- How does tourism affect local communities?\n- Should historic places limit the number of visitors?\n- How might travel change in the next twenty years?"
+  }
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "type": "text",
+   "text": "Growing plants in nutrient-rich water is called ____ .",
+   "accept": [
+    "hydroponics"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q2",
+   "type": "text",
+   "text": "In aeroponics, roots are sprayed with a nutrient ____ .",
+   "accept": [
+    "mist"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q3",
+   "type": "text",
+   "text": "LED lamps mainly provide red and ____ light.",
+   "accept": [
+    "blue"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q4",
+   "type": "text",
+   "text": "Water use is reduced because water is ____ within the system.",
+   "accept": [
+    "recycled"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "text": "Vertical farms can produce crops in every season.",
+   "options": [
+    "TRUE",
+    "FALSE",
+    "NOT GIVEN"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "text": "All vertical farms use aeroponics.",
+   "options": [
+    "TRUE",
+    "FALSE",
+    "NOT GIVEN"
+   ],
+   "correct": 1,
+   "explain": "Most use either hydroponics or aeroponics."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "text": "Pesticides are usually needed in vertical farms.",
+   "options": [
+    "TRUE",
+    "FALSE",
+    "NOT GIVEN"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "text": "Vertical farms are mostly located in Asia.",
+   "options": [
+    "TRUE",
+    "FALSE",
+    "NOT GIVEN"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "text": "Some vertical farming companies have stopped operating.",
+   "options": [
+    "TRUE",
+    "FALSE",
+    "NOT GIVEN"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q10",
+   "type": "single",
+   "text": "What is described as the biggest challenge for vertical farming?",
+   "options": [
+    "pests",
+    "finding workers",
+    "the cost of energy",
+    "lack of water"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q11",
+   "type": "single",
+   "text": "Why are leafy greens suitable for vertical farms?",
+   "options": [
+    "They need a lot of light.",
+    "They grow fast and sell at a good price.",
+    "They need a lot of space.",
+    "They are cheap to buy."
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q12",
+   "type": "single",
+   "text": "Why is growing wheat indoors not economical?",
+   "options": [
+    "Consumers do not like it.",
+    "It cannot be grown without soil.",
+    "It needs much space and light and is cheap.",
+    "It is affected by pests."
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q13",
+   "type": "single",
+   "text": "What is the experts' view of vertical farming?",
+   "options": [
+    "It can complement traditional farming.",
+    "It will replace traditional farming.",
+    "It has no future.",
+    "It should be used only for wheat."
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q14",
+   "type": "single",
+   "text": "Choose the correct heading for paragraph A.",
+   "options": [
+    "i. A decline caused by new technology",
+    "ii. How the tunnels were constructed",
+    "iii. Benefits of an underground route",
+    "iv. A system for a dry landscape",
+    "v. Cooperation and fair distribution",
+    "vi. A return of attention",
+    "vii. The cost of building materials",
+    "viii. Water used for drinking only"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q15",
+   "type": "single",
+   "text": "Choose the correct heading for paragraph B.",
+   "options": [
+    "i. A decline caused by new technology",
+    "ii. How the tunnels were constructed",
+    "iii. Benefits of an underground route",
+    "iv. A system for a dry landscape",
+    "v. Cooperation and fair distribution",
+    "vi. A return of attention",
+    "vii. The cost of building materials",
+    "viii. Water used for drinking only"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q16",
+   "type": "single",
+   "text": "Choose the correct heading for paragraph C.",
+   "options": [
+    "i. A decline caused by new technology",
+    "ii. How the tunnels were constructed",
+    "iii. Benefits of an underground route",
+    "iv. A system for a dry landscape",
+    "v. Cooperation and fair distribution",
+    "vi. A return of attention",
+    "vii. The cost of building materials",
+    "viii. Water used for drinking only"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q17",
+   "type": "single",
+   "text": "Choose the correct heading for paragraph D.",
+   "options": [
+    "i. A decline caused by new technology",
+    "ii. How the tunnels were constructed",
+    "iii. Benefits of an underground route",
+    "iv. A system for a dry landscape",
+    "v. Cooperation and fair distribution",
+    "vi. A return of attention",
+    "vii. The cost of building materials",
+    "viii. Water used for drinking only"
+   ],
+   "correct": 4
+  },
+  {
+   "id": "q18",
+   "type": "single",
+   "text": "Choose the correct heading for paragraph E.",
+   "options": [
+    "i. A decline caused by new technology",
+    "ii. How the tunnels were constructed",
+    "iii. Benefits of an underground route",
+    "iv. A system for a dry landscape",
+    "v. Cooperation and fair distribution",
+    "vi. A return of attention",
+    "vii. The cost of building materials",
+    "viii. Water used for drinking only"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q19",
+   "type": "single",
+   "text": "Choose the correct heading for paragraph F.",
+   "options": [
+    "i. A decline caused by new technology",
+    "ii. How the tunnels were constructed",
+    "iii. Benefits of an underground route",
+    "iv. A system for a dry landscape",
+    "v. Cooperation and fair distribution",
+    "vi. A return of attention",
+    "vii. The cost of building materials",
+    "viii. Water used for drinking only"
+   ],
+   "correct": 5
+  },
+  {
+   "id": "q20",
+   "type": "text",
+   "text": "Workers first dug a ____ well to locate the water table.",
+   "accept": [
+    "mother"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q21",
+   "type": "text",
+   "text": "If the tunnel was too steep, water would ____ the walls.",
+   "accept": [
+    "erode"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q22",
+   "type": "text",
+   "text": "In some villages, water rights were measured in units of ____ .",
+   "accept": [
+    "time"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q23",
+   "type": "single",
+   "text": "According to paragraph C, the karez",
+   "options": [
+    "needed pumps in summer.",
+    "depended on spring rain.",
+    "was cheap to build.",
+    "lost little water through evaporation."
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q24",
+   "type": "single",
+   "text": "What happened when farmers began using pumps?",
+   "options": [
+    "The water table fell in many areas.",
+    "Karez systems were improved.",
+    "Rainfall increased.",
+    "Villages shared water more fairly."
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q25",
+   "type": "single",
+   "text": "The writer mentions UNESCO to show that",
+   "options": [
+    "pumps are no longer used.",
+    "some qanat systems are now internationally recognised.",
+    "karez are only found in Iran.",
+    "restoration is very expensive."
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q26",
+   "type": "single",
+   "text": "Which regions are named as places where karez are being restored?",
+   "options": [
+    "Egypt and Morocco",
+    "India and Pakistan",
+    "Spain and Portugal",
+    "Iran, China and Afghanistan"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q27",
+   "type": "single",
+   "text": "Why were early studies of bilingualism unreliable?",
+   "options": [
+    "They only tested adults.",
+    "They used too few children.",
+    "They did not take family background into account.",
+    "They were carried out in one school."
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q28",
+   "type": "single",
+   "text": "The Montreal study was important because it",
+   "options": [
+    "studied only immigrant children.",
+    "focused on dementia.",
+    "proved bilingualism causes confusion.",
+    "matched children for social background."
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q29",
+   "type": "single",
+   "text": "According to the passage, executive functions include",
+   "options": [
+    "vocabulary size",
+    "reading speed",
+    "switching attention",
+    "pronunciation"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q30",
+   "type": "single",
+   "text": "What does 'publication bias' refer to?",
+   "options": [
+    "Journals preferring studies about children",
+    "Media exaggerating results",
+    "Researchers copying each other",
+    "Positive findings being published more often"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q31",
+   "type": "single",
+   "text": "What is the writer's main conclusion?",
+   "options": [
+    "More research on dementia is needed.",
+    "Children should learn only one language.",
+    "The value of bilingualism does not depend on cognitive benefits.",
+    "Bilingualism clearly improves the brain."
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q32",
+   "type": "single",
+   "text": "The writer believes early fears about bilingualism were justified.",
+   "options": [
+    "YES",
+    "NO",
+    "NOT GIVEN"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q33",
+   "type": "single",
+   "text": "The writer thinks that language schools have used research findings dishonestly.",
+   "options": [
+    "YES",
+    "NO",
+    "NOT GIVEN"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q34",
+   "type": "single",
+   "text": "The writer states that all recent large studies confirmed the bilingual advantage.",
+   "options": [
+    "YES",
+    "NO",
+    "NOT GIVEN"
+   ],
+   "correct": 1,
+   "explain": "Several large studies failed to find a consistent difference."
+  },
+  {
+   "id": "q35",
+   "type": "single",
+   "text": "The writer believes a second language has social value regardless of brain effects.",
+   "options": [
+    "YES",
+    "NO",
+    "NOT GIVEN"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q36",
+   "type": "text",
+   "text": "Bilingual people must constantly ____ one language while using the other.",
+   "accept": [
+    "suppress"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q37",
+   "type": "text",
+   "text": "Some research claimed bilingualism might delay symptoms of ____ .",
+   "accept": [
+    "dementia"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q38",
+   "type": "text",
+   "text": "Bilingual children may know fewer ____ in each language.",
+   "accept": [
+    "words"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q39",
+   "type": "text",
+   "text": "When both languages are counted, their vocabulary is ____ to that of monolinguals.",
+   "accept": [
+    "comparable"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q40",
+   "type": "text",
+   "text": "Practical benefits of two languages include ____ opportunities.",
+   "accept": [
+    "employment"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "w41",
+   "type": "essay",
+   "text": "WRITING TASK 1 (about 20 minutes)\n\nThe information below shows how a typical household in one city used water per day in 1995 and in 2025 (litres per person).\n\n- **Shower/bath:** 70 → 45\n- **Toilet:** 50 → 25\n- **Washing machine:** 30 → 18\n- **Cooking and drinking:** 10 → 12\n- **Garden:** 20 → 35\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.\n\nWrite at least 150 words.",
+   "words": 150,
+   "correct": -1
+  },
+  {
+   "id": "w42",
+   "type": "essay",
+   "text": "WRITING TASK 2 (about 40 minutes)\n\nIn many countries, people are moving from rural areas to cities in search of work.\n\nWhat problems does this cause for both rural and urban areas? What measures could be taken to solve these problems?\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words.",
+   "words": 250,
+   "correct": -1
+  }
+ ]
+}

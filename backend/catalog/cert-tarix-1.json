@@ -1,0 +1,552 @@
+{
+ "id": "cert-tarix-1",
+ "category": "cert",
+ "subject": "Tarix",
+ "level": "A+ … C daraja",
+ "minutes": 150,
+ "format": "cert",
+ "title": "Milliy sertifikat: O'zbekiston tarixi (sinov varianti)",
+ "desc": "Qadimgi davrdan mustaqillik yillarigacha: 35 ta yopiq va 10 ta ochiq (sana, nom yoziladi) savol. Rasch modeli bilan 0–75 ball.",
+ "sections": [
+  {
+   "id": "s1",
+   "title": "Yopiq savollar (1–35)",
+   "skill": "block",
+   "count": 35,
+   "weight": 1
+  },
+  {
+   "id": "s2",
+   "title": "Ochiq savollar (36–45)",
+   "skill": "block",
+   "count": 10,
+   "weight": 2
+  }
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "text": "Zardushtiylikning muqaddas kitobi:",
+   "options": [
+    "Tavrot",
+    "Injil",
+    "Qur'on",
+    "Avesto"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "text": "Ahamoniylar sulolasi qaysi davlatda hukmronlik qilgan?",
+   "options": [
+    "Yunonistonda",
+    "Qadimgi Eronda",
+    "Misrda",
+    "Xitoyda"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "text": "Iskandar Zulqarnayn O'rta Osiyoga qaysi asrda yurish qilgan?",
+   "options": [
+    "Milodiy I asr",
+    "Milodiy IV asr",
+    "Mil. avv. IV asr",
+    "Mil. avv. VI asr"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "text": "Buyuk Ipak yo'li faoliyat ko'rsata boshlagan davr:",
+   "options": [
+    "Milodiy XV asr",
+    "Mil. avv. II asr",
+    "Milodiy X asr",
+    "Mil. avv. VIII asr"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "text": "Eftaliylar davlati qaysi asrlarda mavjud bo'lgan?",
+   "options": [
+    "X–XI asrlar",
+    "V–VI asrlar",
+    "II–III asrlar",
+    "XIII–XIV asrlar"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "text": "Turk xoqonligi qaysi yili tashkil topgan?",
+   "options": [
+    "751",
+    "552",
+    "1219",
+    "999"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "text": "Arablar Movarounnahrni bosib olishiga rahbarlik qilgan sarkarda:",
+   "options": [
+    "Abu Muslim",
+    "Mahmud G'aznaviy",
+    "Tohir ibn Husayn",
+    "Qutayba ibn Muslim"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "text": "Bayt ul-hikma (Donishmandlar uyi) qaysi shaharda bo'lgan?",
+   "options": [
+    "Buxoroda",
+    "Samarqandda",
+    "Bag'dodda",
+    "Damashqda"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "text": "Qoraxoniylar davlati poytaxtlaridan biri:",
+   "options": [
+    "Buxoro",
+    "Bolasog'un",
+    "Termiz",
+    "Urganch"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q10",
+   "type": "single",
+   "text": "Mahmud Koshg'ariyning asari:",
+   "options": [
+    "\"Qutadg'u bilig\"",
+    "\"Devonu lug'otit turk\"",
+    "\"Tib qonunlari\"",
+    "\"Hibat ul-haqoyiq\""
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q11",
+   "type": "single",
+   "text": "\"Qutadg'u bilig\" muallifi:",
+   "options": [
+    "Yusuf Xos Hojib",
+    "Mahmud Koshg'ariy",
+    "Ahmad Yugnakiy",
+    "Alisher Navoiy"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q12",
+   "type": "single",
+   "text": "Xorazmshoh Muhammad davrida mo'g'ullar bostirib kirgan yil:",
+   "options": [
+    "1258",
+    "1219",
+    "1370",
+    "1206"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q13",
+   "type": "single",
+   "text": "O'trar shahri mudofaasiga kim boshchilik qilgan?",
+   "options": [
+    "Temur Malik",
+    "G'oyirxon (Inalchiq)",
+    "Najmiddin Kubro",
+    "Jaloliddin"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q14",
+   "type": "single",
+   "text": "Xo'jand mudofaasiga boshchilik qilgan qahramon:",
+   "options": [
+    "Mahmud Torobiy",
+    "G'oyirxon",
+    "Jaloliddin",
+    "Temur Malik"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q15",
+   "type": "single",
+   "text": "Chig'atoy ulusi kimning nomi bilan atalgan?",
+   "options": [
+    "O'qtoy",
+    "Botu",
+    "Hulagu",
+    "Chingizxonning o'g'li Chig'atoy"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q16",
+   "type": "single",
+   "text": "Amir Temur Anqara jangida kimni yengdi?",
+   "options": [
+    "Misr sultonini",
+    "To'xtamishni",
+    "Usmonli sultoni Boyazid I ni",
+    "Hindiston sultonini"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q17",
+   "type": "single",
+   "text": "Anqara jangi bo'lgan yil:",
+   "options": [
+    "1370",
+    "1395",
+    "1402",
+    "1405"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q18",
+   "type": "single",
+   "text": "Ulug'bek madrasasi joylashgan maydon:",
+   "options": [
+    "Registon",
+    "Ichon qal'a",
+    "Chorsu",
+    "Labi hovuz"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q19",
+   "type": "single",
+   "text": "Shayboniyxon Movarounnahrni qaysi sulola qo'lidan olgan?",
+   "options": [
+    "Mang'itlar",
+    "Qoraxoniylar",
+    "Temuriylar",
+    "Somoniylar"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q20",
+   "type": "single",
+   "text": "Buxoro xonligi poytaxti:",
+   "options": [
+    "Buxoro",
+    "Shahrisabz",
+    "Samarqand",
+    "Qarshi"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q21",
+   "type": "single",
+   "text": "Xiva xonligida qo'ng'irotlar sulolasi qaysi asrda hokimiyatga kelgan?",
+   "options": [
+    "XVII",
+    "XVI",
+    "XIX (1804)",
+    "XX"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q22",
+   "type": "single",
+   "text": "Qo'qon xonligining asoschisi deb hisoblanadigan hukmdor:",
+   "options": [
+    "Xudoyorxon",
+    "Shohruhbiy",
+    "Umarxon",
+    "Olimxon"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q23",
+   "type": "single",
+   "text": "Rossiya imperiyasi Qo'qon xonligini tugatgan yil:",
+   "options": [
+    "1868",
+    "1881",
+    "1873",
+    "1876"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q24",
+   "type": "single",
+   "text": "Buxoro amirligi Rossiya protektoratiga aylangan yil:",
+   "options": [
+    "1876",
+    "1873",
+    "1865",
+    "1868"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q25",
+   "type": "single",
+   "text": "Xiva xonligi Rossiyaga qaram bo'lgan yil (Gandimiyon shartnomasi):",
+   "options": [
+    "1881",
+    "1868",
+    "1876",
+    "1873"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q26",
+   "type": "single",
+   "text": "Andijon qo'zg'oloni (Dukchi eshon boshchiligida) yili:",
+   "options": [
+    "1916",
+    "1898",
+    "1905",
+    "1892"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q27",
+   "type": "single",
+   "text": "1916-yilgi qo'zg'olonga asosiy sabab:",
+   "options": [
+    "Yangi maktablar ochilishi",
+    "Soliqlarning kamayishi",
+    "Mardikorlikka olish haqidagi farmon",
+    "Temir yo'l qurilishi"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q28",
+   "type": "single",
+   "text": "Mahmudxo'ja Behbudiyning dramasi:",
+   "options": [
+    "\"O'tkan kunlar\"",
+    "\"Padarkush\"",
+    "\"Boy ila xizmatchi\"",
+    "\"Mehrobdan chayon\""
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q29",
+   "type": "single",
+   "text": "Buxoro Xalq Sovet Respublikasi tashkil etilgan yil:",
+   "options": [
+    "1929",
+    "1920",
+    "1917",
+    "1924"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q30",
+   "type": "single",
+   "text": "O'zbekiston SSR ning birinchi poytaxti:",
+   "options": [
+    "Qo'qon",
+    "Toshkent",
+    "Buxoro",
+    "Samarqand"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q31",
+   "type": "single",
+   "text": "Ikkinchi jahon urushi yillari:",
+   "options": [
+    "1939–1945",
+    "1937–1941",
+    "1941–1949",
+    "1914–1918"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q32",
+   "type": "single",
+   "text": "Mustaqil O'zbekistonning milliy valyutasi — so'm muomalaga kiritilgan yil:",
+   "options": [
+    "1996",
+    "1991",
+    "1994",
+    "1992"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q33",
+   "type": "single",
+   "text": "O'zbekiston Respublikasi Davlat madhiyasi so'zlari muallifi:",
+   "options": [
+    "Erkin Vohidov",
+    "Abdulla Oripov",
+    "G'afur G'ulom",
+    "Muhammad Yusuf"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q34",
+   "type": "single",
+   "text": "O'zbekiston Respublikasi Davlat bayrog'i qabul qilingan yil:",
+   "options": [
+    "1991",
+    "1992",
+    "1993",
+    "1990"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q35",
+   "type": "single",
+   "text": "Yangi tahrirdagi O'zbekiston Konstitutsiyasi qaysi yili referendumda qabul qilingan?",
+   "options": [
+    "2017",
+    "2021",
+    "2023",
+    "2019"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q36",
+   "type": "text",
+   "text": "Amir Temur vafot etgan yilni yozing.",
+   "accept": [
+    "1405"
+   ],
+   "hint": "Yilni son bilan yozing",
+   "correct": -1
+  },
+  {
+   "id": "q37",
+   "type": "text",
+   "text": "Ulug'bek rasadxonasi qurilgan shaharni yozing.",
+   "accept": [
+    "samarqand"
+   ],
+   "hint": "Bitta so'z bilan yozing",
+   "correct": -1
+  },
+  {
+   "id": "q38",
+   "type": "text",
+   "text": "\"Boburnoma\" muallifining ismini yozing (Zahiriddin Muhammad ...).",
+   "accept": [
+    "bobur"
+   ],
+   "hint": "Bitta so'z bilan yozing",
+   "correct": -1
+  },
+  {
+   "id": "q39",
+   "type": "text",
+   "text": "Mustaqillik kuni qaysi oyda nishonlanadi? (oy nomi)",
+   "accept": [
+    "sentabr",
+    "sentyabr"
+   ],
+   "hint": "Oy nomini yozing",
+   "correct": -1
+  },
+  {
+   "id": "q40",
+   "type": "text",
+   "text": "Massagetlar malikasi, Kir II ni yenggan hukmdor ismini yozing.",
+   "accept": [
+    "to'maris",
+    "tomaris"
+   ],
+   "hint": "Bitta so'z bilan yozing",
+   "correct": -1
+  },
+  {
+   "id": "q41",
+   "type": "text",
+   "text": "Algebra fanining asoschisi hisoblangan olim taxallusini yozing (al-...).",
+   "accept": [
+    "xorazmiy",
+    "al-xorazmiy"
+   ],
+   "hint": "Bitta so'z bilan yozing",
+   "correct": -1
+  },
+  {
+   "id": "q42",
+   "type": "text",
+   "text": "Somoniylar davlati poytaxtini yozing.",
+   "accept": [
+    "buxoro"
+   ],
+   "hint": "Bitta so'z bilan yozing",
+   "correct": -1
+  },
+  {
+   "id": "q43",
+   "type": "text",
+   "text": "O'zbekiston Respublikasi Konstitutsiyasi birinchi marta qabul qilingan yilni yozing.",
+   "accept": [
+    "1992"
+   ],
+   "hint": "Yilni son bilan yozing",
+   "correct": -1
+  },
+  {
+   "id": "q44",
+   "type": "text",
+   "text": "Turkiston general-gubernatorligi markazi bo'lgan shaharni yozing.",
+   "accept": [
+    "toshkent"
+   ],
+   "hint": "Bitta so'z bilan yozing",
+   "correct": -1
+  },
+  {
+   "id": "q45",
+   "type": "text",
+   "text": "\"Tib qonunlari\" muallifining taxallusini yozing (Ibn ...).",
+   "accept": [
+    "sino",
+    "ibn sino"
+   ],
+   "hint": "Bitta so'z bilan yozing",
+   "correct": -1
+  }
+ ]
+}

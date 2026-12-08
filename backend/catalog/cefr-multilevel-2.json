@@ -1,0 +1,518 @@
+{
+ "id": "cefr-multilevel-2",
+ "category": "cefr",
+ "subject": "Ingliz tili",
+ "level": "B1–C1",
+ "minutes": 120,
+ "format": "cefr",
+ "title": "CEFR Multilevel Mock 2: Reading, Writing, Speaking",
+ "desc": "Ikkinchi variant: Reading 5 qism (35 savol), Writing (2 ta xat va insho), Speaking savollari. Ball 0–75, daraja B1 / B2 / C1. Listening — o'z audiongiz bilan qo'shasiz.",
+ "sections": [
+  {
+   "id": "r1",
+   "title": "Reading Part 1 (gap filling)",
+   "skill": "reading",
+   "count": 6,
+   "minutes": 10,
+   "passage": "NOTICE — City Library\n\nDear members,\n\nFrom 1 March the library will change its opening (1) ____ . We will open at 9 a.m. instead of 10 a.m., and close at 8 p.m. on weekdays. On Sundays the library will remain (2) ____ .\n\nMembers can now borrow up to six books at a time. Books must be (3) ____ within three weeks, but you can renew them online if nobody else has reserved them.\n\nOur new study room on the second (4) ____ has twenty desks and free Wi-Fi. Please keep your voice down and switch your phone to silent (5) ____ .\n\nIf you have any questions, please ask at the information (6) ____ near the entrance.\n\nThank you,\nLibrary Management",
+   "intro": "Questions 1–6. Read the notice and fill each gap with ONE WORD."
+  },
+  {
+   "id": "r2",
+   "title": "Reading Part 2 (matching)",
+   "skill": "reading",
+   "count": 8,
+   "minutes": 12,
+   "passage": "Four people talk about their first job.\n\nA — Sardor: My first job was in a café when I was sixteen. The pay was low, but I learned how to deal with difficult customers and stay calm when it was busy. I still use those skills as a manager today.\n\nB — Gulnora: I started as a junior designer in a small advertising agency. My boss gave me real projects from the first week, which was scary but exciting. I made lots of mistakes, but nobody shouted at me — they helped me fix them.\n\nC — Jasur: I worked in a bank for two years after university because my parents thought it was a safe career. I was good at it, but I was bored. Finally, I left and opened my own photography studio. I earn less, but I'm much happier.\n\nD — Dilnoza: My first job was teaching English at a summer camp abroad. I'd never lived away from home before, so the first weeks were hard. By the end of the summer, though, my English had improved enormously and I'd made friends from ten countries.",
+   "intro": "Questions 7–14. Read the texts A–D and choose the correct person."
+  },
+  {
+   "id": "r3",
+   "title": "Reading Part 3 (headings)",
+   "skill": "reading",
+   "count": 6,
+   "minutes": 10,
+   "passage": "A. Remote work was once a privilege enjoyed by a few. After 2020, millions of office employees suddenly found themselves working from their kitchens and bedrooms.\n\nB. Many discovered that they liked it. Without a daily commute, they saved time and money, and parents could spend more time with their children.\n\nC. Yet there were downsides. Some workers felt isolated and missed the informal conversations that happen in an office. Others found it hard to stop working in the evening when the office was also their home.\n\nD. Companies, too, had mixed feelings. Some reported higher productivity and were happy to reduce the cost of office space. Others worried that new employees would not learn the company culture.\n\nE. As a result, many organisations have adopted a hybrid model, in which staff spend part of the week in the office and part at home.\n\nF. Whether this compromise will last is uncertain, but it seems unlikely that work will ever return completely to the old pattern.",
+   "intro": "Questions 15–20. Choose the correct heading (1–8) for each paragraph. There are two extra headings."
+  },
+  {
+   "id": "r4",
+   "title": "Reading Part 4 (multiple choice, T/F/NG)",
+   "skill": "reading",
+   "count": 9,
+   "minutes": 15,
+   "passage": "The Return of the Bicycle\n\nIn the 1950s and 1960s, many cities around the world redesigned their streets for cars. Tram lines were removed, roads were widened and, in some places, cycling almost disappeared. Today the trend is reversing. From Paris to Bogotá, city governments are building protected cycle lanes and encouraging residents to travel by bike.\n\nThe reasons are partly environmental. Transport is one of the largest sources of greenhouse gas emissions, and a bicycle produces none while in use. Cycling also reduces noise and air pollution, which are major health concerns in large cities. Doctors add that regular cycling lowers the risk of heart disease and improves mental well-being.\n\nCopenhagen is often held up as a model. More than forty per cent of trips to work or school there are made by bicycle, thanks to a network of wide, separated lanes and traffic lights timed for cyclists. Surveys show that most Copenhagen cyclists choose the bike not because it is green, but because it is the fastest and most convenient way to get around.\n\nSafety remains the biggest barrier elsewhere. In cities where cyclists must share roads with heavy traffic, many people, especially parents and older residents, are afraid to ride. Research consistently shows that physically separated lanes, rather than painted lines, are what persuade people to start cycling.\n\nElectric bicycles are also changing who rides. They make hills and longer distances manageable and attract people who would never have considered a traditional bike.",
+   "intro": "Questions 21–29. Choose the correct answer. For statements, choose TRUE, FALSE or NOT GIVEN."
+  },
+  {
+   "id": "r5",
+   "title": "Reading Part 5 (completion)",
+   "skill": "reading",
+   "count": 6,
+   "minutes": 13,
+   "passage": "Samarkand paper was famous across the Islamic world for centuries. Craftsmen made it from mulberry bark, which was soaked, boiled and beaten until it became a soft pulp. The pulp was then spread on a frame and dried in the sun. Finally, each sheet was polished with a smooth stone so that ink would not spread.\n\nThe craft almost disappeared in the twentieth century, when factory-made paper became cheap. In the 1990s, however, a master craftsman named Zarif Mukhtarov revived the traditional method in the village of Konigil near Samarkand. Today visitors can watch the whole process, which is powered by a water mill, and buy notebooks, bags and even clothing made from mulberry paper.",
+   "intro": "Questions 30–35. Complete the sentences with ONE WORD from the text."
+  },
+  {
+   "id": "w1",
+   "title": "Writing Task 1 (letters)",
+   "skill": "writing",
+   "count": 2,
+   "minutes": 25
+  },
+  {
+   "id": "w2",
+   "title": "Writing Task 2 (essay)",
+   "skill": "writing",
+   "count": 1,
+   "minutes": 35
+  },
+  {
+   "id": "sp",
+   "title": "Speaking",
+   "skill": "speaking",
+   "count": 0,
+   "intro": "**Part 1.1** — Answer the questions\n- What do you do in your free time?\n- What is your favourite season? Why?\n- How do you usually travel to school or work?\n\n**Part 1.2** — Compare the two pictures (teacher shows): *studying alone at home* and *studying in a group at a library*. Which do you prefer? Why?\n\n**Part 2** — Talk for up to 2 minutes\nDescribe an important event in your life. Say when it happened, who was there, and why it was important.\n\n**Part 3** — Argument\n\"Everyone should learn to cook at school.\" Give arguments FOR and AGAINST."
+  }
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "type": "text",
+   "text": "Gap (1): The library will change its opening ____ .",
+   "accept": [
+    "hours",
+    "times"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q2",
+   "type": "text",
+   "text": "Gap (2): On Sundays the library will remain ____ .",
+   "accept": [
+    "closed"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q3",
+   "type": "text",
+   "text": "Gap (3): Books must be ____ within three weeks.",
+   "accept": [
+    "returned"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q4",
+   "type": "text",
+   "text": "Gap (4): Our new study room on the second ____ .",
+   "accept": [
+    "floor"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q5",
+   "type": "text",
+   "text": "Gap (5): switch your phone to silent ____ .",
+   "accept": [
+    "mode"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q6",
+   "type": "text",
+   "text": "Gap (6): ask at the information ____ near the entrance.",
+   "accept": [
+    "desk",
+    "counter"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "text": "Who changed career to do something they enjoy?",
+   "options": [
+    "A — Sardor",
+    "B — Gulnora",
+    "C — Jasur",
+    "D — Dilnoza"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "text": "Who worked in another country?",
+   "options": [
+    "A — Sardor",
+    "B — Gulnora",
+    "C — Jasur",
+    "D — Dilnoza"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "text": "Who was given responsible work immediately?",
+   "options": [
+    "A — Sardor",
+    "B — Gulnora",
+    "C — Jasur",
+    "D — Dilnoza"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q10",
+   "type": "single",
+   "text": "Who learned to handle stress at work?",
+   "options": [
+    "A — Sardor",
+    "B — Gulnora",
+    "C — Jasur",
+    "D — Dilnoza"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q11",
+   "type": "single",
+   "text": "Who chose a job because of family advice?",
+   "options": [
+    "A — Sardor",
+    "B — Gulnora",
+    "C — Jasur",
+    "D — Dilnoza"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q12",
+   "type": "single",
+   "text": "Who found the beginning difficult because they were far from home?",
+   "options": [
+    "A — Sardor",
+    "B — Gulnora",
+    "C — Jasur",
+    "D — Dilnoza"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q13",
+   "type": "single",
+   "text": "Who says colleagues supported them when they made errors?",
+   "options": [
+    "A — Sardor",
+    "B — Gulnora",
+    "C — Jasur",
+    "D — Dilnoza"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q14",
+   "type": "single",
+   "text": "Who now has a management position?",
+   "options": [
+    "A — Sardor",
+    "B — Gulnora",
+    "C — Jasur",
+    "D — Dilnoza"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q15",
+   "type": "single",
+   "text": "Choose the best heading for paragraph A.",
+   "options": [
+    "1. A sudden change for many people",
+    "2. Positive experiences of working at home",
+    "3. Problems for some employees",
+    "4. Employers' different reactions",
+    "5. A middle way",
+    "6. No complete return to the past",
+    "7. Better technology for offices",
+    "8. Higher salaries for remote workers"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q16",
+   "type": "single",
+   "text": "Choose the best heading for paragraph B.",
+   "options": [
+    "1. A sudden change for many people",
+    "2. Positive experiences of working at home",
+    "3. Problems for some employees",
+    "4. Employers' different reactions",
+    "5. A middle way",
+    "6. No complete return to the past",
+    "7. Better technology for offices",
+    "8. Higher salaries for remote workers"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q17",
+   "type": "single",
+   "text": "Choose the best heading for paragraph C.",
+   "options": [
+    "1. A sudden change for many people",
+    "2. Positive experiences of working at home",
+    "3. Problems for some employees",
+    "4. Employers' different reactions",
+    "5. A middle way",
+    "6. No complete return to the past",
+    "7. Better technology for offices",
+    "8. Higher salaries for remote workers"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q18",
+   "type": "single",
+   "text": "Choose the best heading for paragraph D.",
+   "options": [
+    "1. A sudden change for many people",
+    "2. Positive experiences of working at home",
+    "3. Problems for some employees",
+    "4. Employers' different reactions",
+    "5. A middle way",
+    "6. No complete return to the past",
+    "7. Better technology for offices",
+    "8. Higher salaries for remote workers"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q19",
+   "type": "single",
+   "text": "Choose the best heading for paragraph E.",
+   "options": [
+    "1. A sudden change for many people",
+    "2. Positive experiences of working at home",
+    "3. Problems for some employees",
+    "4. Employers' different reactions",
+    "5. A middle way",
+    "6. No complete return to the past",
+    "7. Better technology for offices",
+    "8. Higher salaries for remote workers"
+   ],
+   "correct": 4
+  },
+  {
+   "id": "q20",
+   "type": "single",
+   "text": "Choose the best heading for paragraph F.",
+   "options": [
+    "1. A sudden change for many people",
+    "2. Positive experiences of working at home",
+    "3. Problems for some employees",
+    "4. Employers' different reactions",
+    "5. A middle way",
+    "6. No complete return to the past",
+    "7. Better technology for offices",
+    "8. Higher salaries for remote workers"
+   ],
+   "correct": 5
+  },
+  {
+   "id": "q21",
+   "type": "single",
+   "text": "What happened to many cities in the 1950s and 1960s?",
+   "options": [
+    "They were redesigned for cars.",
+    "They built more cycle lanes.",
+    "They banned cars from the centre.",
+    "They introduced electric trams."
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q22",
+   "type": "single",
+   "text": "According to the passage, most cyclists in Copenhagen ride because",
+   "options": [
+    "it is good for the environment.",
+    "cars are banned.",
+    "it is cheaper than the bus.",
+    "it is fast and convenient."
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q23",
+   "type": "single",
+   "text": "What persuades people to start cycling, according to research?",
+   "options": [
+    "free bicycles",
+    "physically separated lanes",
+    "painted lines on roads",
+    "lower speed limits"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q24",
+   "type": "single",
+   "text": "Electric bicycles",
+   "options": [
+    "are only used by young people.",
+    "are slower than normal bikes.",
+    "are banned in many cities.",
+    "attract people who would not ride ordinary bikes."
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q25",
+   "type": "single",
+   "text": "Bogotá is building protected cycle lanes.",
+   "options": [
+    "TRUE",
+    "FALSE",
+    "NOT GIVEN"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q26",
+   "type": "single",
+   "text": "Bicycles produce greenhouse gases while being ridden.",
+   "options": [
+    "TRUE",
+    "FALSE",
+    "NOT GIVEN"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q27",
+   "type": "single",
+   "text": "Cycling can improve mental health.",
+   "options": [
+    "TRUE",
+    "FALSE",
+    "NOT GIVEN"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q28",
+   "type": "single",
+   "text": "Copenhagen has the lowest air pollution in Europe.",
+   "options": [
+    "TRUE",
+    "FALSE",
+    "NOT GIVEN"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q29",
+   "type": "single",
+   "text": "Older people are often afraid to cycle in heavy traffic.",
+   "options": [
+    "TRUE",
+    "FALSE",
+    "NOT GIVEN"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q30",
+   "type": "text",
+   "text": "Samarkand paper was made from the bark of the ____ tree.",
+   "accept": [
+    "mulberry"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q31",
+   "type": "text",
+   "text": "The bark was soaked, boiled and beaten into a soft ____ .",
+   "accept": [
+    "pulp"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q32",
+   "type": "text",
+   "text": "Each sheet was polished with a smooth ____ .",
+   "accept": [
+    "stone"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q33",
+   "type": "text",
+   "text": "Polishing stopped the ____ from spreading.",
+   "accept": [
+    "ink"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q34",
+   "type": "text",
+   "text": "The traditional method was revived in the village of ____ .",
+   "accept": [
+    "konigil"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "q35",
+   "type": "text",
+   "text": "Today the process is powered by a water ____ .",
+   "accept": [
+    "mill"
+   ],
+   "hint": "Write ONE WORD ONLY",
+   "correct": -1
+  },
+  {
+   "id": "w36",
+   "type": "essay",
+   "text": "WRITING TASK 1.1 (informal)\n\nYour friend writes: *\"I want to start learning a new hobby this year. What do you suggest?\"*\n\nWrite a reply to your friend with your suggestion and reasons.\n\nWrite about 50 words.",
+   "words": 50,
+   "correct": -1
+  },
+  {
+   "id": "w37",
+   "type": "essay",
+   "text": "WRITING TASK 1.2 (formal)\n\nYou ordered a laptop online, but it arrived late and the screen was damaged.\n\nWrite a letter to the company. Describe the problem and say what you expect them to do.\n\nWrite about 120–150 words.",
+   "words": 120,
+   "correct": -1
+  },
+  {
+   "id": "w38",
+   "type": "essay",
+   "text": "WRITING TASK 2 (essay)\n\nSome people think that students should be required to do unpaid community work as part of their education. Others disagree.\n\nDiscuss both views and give your own opinion.\n\nWrite 180–200 words.",
+   "words": 180,
+   "correct": -1
+  }
+ ]
+}

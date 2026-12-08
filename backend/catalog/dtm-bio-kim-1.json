@@ -1,0 +1,1130 @@
+{
+ "id": "dtm-bio-kim-1",
+ "category": "dtm",
+ "subject": "Biologiya",
+ "level": "Abituriyent",
+ "minutes": 180,
+ "format": "dtm",
+ "title": "DTM sinov varianti: Biologiya + Kimyo (tibbiyot yo'nalishi)",
+ "desc": "To'liq DTM formati: 3 ta majburiy fan (10 tadan) va Biologiya, Kimyo (30 tadan) — jami 90 savol, 189 ball. Tibbiyot va farmatsevtika yo'nalishlariga tayyorlanuvchilar uchun.",
+ "sections": [
+  {
+   "id": "s1",
+   "title": "Ona tili va adabiyoti (majburiy)",
+   "skill": "block",
+   "count": 10,
+   "weight": 1.1
+  },
+  {
+   "id": "s2",
+   "title": "Matematika (majburiy)",
+   "skill": "block",
+   "count": 10,
+   "weight": 1.1
+  },
+  {
+   "id": "s3",
+   "title": "O'zbekiston tarixi (majburiy)",
+   "skill": "block",
+   "count": 10,
+   "weight": 1.1
+  },
+  {
+   "id": "s4",
+   "title": "Biologiya (1-mutaxassislik)",
+   "skill": "block",
+   "count": 30,
+   "weight": 3.1
+  },
+  {
+   "id": "s5",
+   "title": "Kimyo (2-mutaxassislik)",
+   "skill": "block",
+   "count": 30,
+   "weight": 2.1
+  }
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "text": "Qaysi so'z boshqa tillardan o'zlashgan (baynalmilal) so'z?",
+   "options": [
+    "Televizor",
+    "Bola",
+    "Qishloq",
+    "Yurak"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "text": "Qaysi qatorda bir xil so'z turkumiga oid so'zlar berilgan?",
+   "options": [
+    "Yashil, baland, aqlli",
+    "Uy, yugurmoq, sekin",
+    "Kitob, o'qimoq, chiroyli",
+    "Men, besh, tez"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "text": "\"Ko'z\" so'zi qaysi birikmada ko'chma ma'noda qo'llangan?",
+   "options": [
+    "Buloqning ko'zi",
+    "Ko'zoynak taqdi",
+    "Ko'zini yumdi",
+    "Ko'zi og'ridi"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "text": "Qaysi gapda undalma bor?",
+   "options": [
+    "Bahor keldi.",
+    "Kun issiq edi.",
+    "Men maktabga bordim.",
+    "Do'stim, kitobni olib kel."
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "text": "\"Yaqin\" so'zining antonimi:",
+   "options": [
+    "Qo'shni",
+    "Yon",
+    "Uzoq",
+    "Tez"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "text": "Abdulla Qahhorning hikoyasi:",
+   "options": [
+    "\"Kecha va kunduz\"",
+    "\"Navoiy\"",
+    "\"O'g'ri\"",
+    "\"Mehrobdan chayon\""
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "text": "\"Kecha va kunduz\" romani muallifi:",
+   "options": [
+    "Said Ahmad",
+    "Abdulhamid Cho'lpon",
+    "Abdulla Qodiriy",
+    "Oybek"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "text": "Ergash gapli qo'shma gapni toping.",
+   "options": [
+    "Quyosh chiqdi, qushlar sayradi.",
+    "Men kitob o'qidim va dam oldim.",
+    "Kun yorishdi.",
+    "Yomg'ir yog'gani uchun biz uyda qoldik."
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "text": "Qaysi so'zda \"-chi\" qo'shimchasi kasb bildiradi?",
+   "options": [
+    "Qo'zichoq",
+    "Kelinchak",
+    "Kitobcha",
+    "Ovchi"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q10",
+   "type": "single",
+   "text": "Alisher Navoiyning \"Xamsa\"sidagi birinchi doston:",
+   "options": [
+    "\"Layli va Majnun\"",
+    "\"Hayrat ul-abror\"",
+    "\"Saddi Iskandariy\"",
+    "\"Farhod va Shirin\""
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q11",
+   "type": "single",
+   "text": "Hisoblang: 3/4 + 5/6",
+   "options": [
+    "1",
+    "15/24",
+    "8/10",
+    "19/12"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q12",
+   "type": "single",
+   "text": "Sonning 3/5 qismi 42 ga teng. Sonni toping.",
+   "options": [
+    "70",
+    "25,2",
+    "84",
+    "63"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q13",
+   "type": "single",
+   "text": "Tenglamani yeching: 0,2x + 1,4 = 3",
+   "options": [
+    "22",
+    "7",
+    "8",
+    "16"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q14",
+   "type": "single",
+   "text": "Velosipedchi 3 soatda 36 km yurdi. 5 soatda qancha yuradi (tezlik o'zgarmasa)?",
+   "options": [
+    "60 km",
+    "50 km",
+    "72 km",
+    "45 km"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q15",
+   "type": "single",
+   "text": "To'g'ri to'rtburchakning tomonlari 7 va 12. Uning perimetri:",
+   "options": [
+    "42",
+    "19",
+    "38",
+    "84"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q16",
+   "type": "single",
+   "text": "72 va 108 sonlarining EKUBi:",
+   "options": [
+    "36",
+    "24",
+    "12",
+    "18"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q17",
+   "type": "single",
+   "text": "Ifodani hisoblang: (−3)² − 2·(−4)",
+   "options": [
+    "−1",
+    "−17",
+    "1",
+    "17"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q18",
+   "type": "single",
+   "text": "Narx 25 % ga tushirilgach 150 ming so'm bo'ldi. Dastlabki narx:",
+   "options": [
+    "180 ming",
+    "200 ming",
+    "187,5 ming",
+    "175 ming"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q19",
+   "type": "single",
+   "text": "Ikki sonning yig'indisi 50, ayirmasi 12. Kattasini toping.",
+   "options": [
+    "38",
+    "25",
+    "31",
+    "19"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q20",
+   "type": "single",
+   "text": "√0,81 + √1,44 = ?",
+   "options": [
+    "1,5",
+    "2",
+    "2,25",
+    "2,1"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q21",
+   "type": "single",
+   "text": "Qadimgi Baqtriya davlati qaysi hududda joylashgan?",
+   "options": [
+    "Farg'ona vodiysida",
+    "Amudaryoning yuqori oqimida",
+    "Toshkent vohasida",
+    "Xorazm vohasida"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q22",
+   "type": "single",
+   "text": "Kushon podsholigining eng qudratli hukmdori:",
+   "options": [
+    "Kanishka",
+    "Kir II",
+    "Doro I",
+    "Iskandar"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q23",
+   "type": "single",
+   "text": "Somoniylar davlati asoschisi deb hisoblanadigan hukmdor:",
+   "options": [
+    "Ismoil Somoniy",
+    "Nasr II",
+    "Mahmud G'aznaviy",
+    "Tohir"
+   ],
+   "correct": 0,
+   "explain": "892-yilda Buxoroda hokimiyatni mustahkamlagan Ismoil Somoniy."
+  },
+  {
+   "id": "q24",
+   "type": "single",
+   "text": "Abu Rayhon Beruniy qaysi davlat hududida tug'ilgan?",
+   "options": [
+    "Xorazm",
+    "Baqtriya",
+    "Farg'ona",
+    "Sug'd"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q25",
+   "type": "single",
+   "text": "Amir Temur qaysi jangda Oltin O'rda xoni To'xtamishni yengdi?",
+   "options": [
+    "Anqara jangi",
+    "Panipat jangi",
+    "Terek daryosi bo'yidagi jang",
+    "Talas jangi"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q26",
+   "type": "single",
+   "text": "Boburiylar sulolasi qaysi mamlakatda hukmronlik qilgan?",
+   "options": [
+    "Xitoyda",
+    "Hindistonda",
+    "Turkiyada",
+    "Eronda"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q27",
+   "type": "single",
+   "text": "Qo'qon xonligining poytaxti:",
+   "options": [
+    "Namangan",
+    "Marg'ilon",
+    "Qo'qon",
+    "Andijon"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q28",
+   "type": "single",
+   "text": "Toshkent Rossiya imperiyasi qo'shinlari tomonidan qachon bosib olingan?",
+   "options": [
+    "1853",
+    "1865",
+    "1868",
+    "1873"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q29",
+   "type": "single",
+   "text": "Turkiston muxtoriyati qaysi yili e'lon qilingan?",
+   "options": [
+    "1924",
+    "1918",
+    "1917",
+    "1916"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q30",
+   "type": "single",
+   "text": "O'zbekiston Respublikasining birinchi Prezidenti:",
+   "options": [
+    "Islom Karimov",
+    "Sharof Rashidov",
+    "Shavkat Mirziyoyev",
+    "Usmon Yusupov"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q31",
+   "type": "single",
+   "text": "Hujayra membranasining asosiy tarkibiy qismi:",
+   "options": [
+    "Faqat suv",
+    "Lipidlar va oqsillar",
+    "Faqat uglevodlar",
+    "Nuklein kislotalar"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q32",
+   "type": "single",
+   "text": "Oqsil sintezi hujayraning qaysi organoidida boradi?",
+   "options": [
+    "Vakuolada",
+    "Lizosomada",
+    "Ribosomada",
+    "Hujayra markazida"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q33",
+   "type": "single",
+   "text": "Mitoz natijasida bitta hujayradan nechta hujayra hosil bo'ladi?",
+   "options": [
+    "2",
+    "4",
+    "1",
+    "8"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q34",
+   "type": "single",
+   "text": "Meyoz natijasida hosil bo'lgan hujayralardagi xromosomalar to'plami:",
+   "options": [
+    "Gaploid (n)",
+    "Triploid (3n)",
+    "Diploid (2n)",
+    "Tetraploid (4n)"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q35",
+   "type": "single",
+   "text": "DNK tarkibidagi azotli asos bo'lmagan modda:",
+   "options": [
+    "Uratsil",
+    "Adenin",
+    "Guanin",
+    "Sitozin"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q36",
+   "type": "single",
+   "text": "RNKda timin o'rniga qaysi asos bo'ladi?",
+   "options": [
+    "Guanin",
+    "Adenin",
+    "Sitozin",
+    "Uratsil"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q37",
+   "type": "single",
+   "text": "Aa × aa chatishtirishda avlodda fenotiplar nisbati (to'liq dominantlik):",
+   "options": [
+    "3 : 1",
+    "1 : 1",
+    "1 : 2 : 1",
+    "Hammasi bir xil"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q38",
+   "type": "single",
+   "text": "Aa × Aa chatishtirishda genotiplar nisbati:",
+   "options": [
+    "3 : 1",
+    "1 : 1",
+    "1 : 2 : 1",
+    "9 : 3 : 3 : 1"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q39",
+   "type": "single",
+   "text": "Odamda gemofiliya qanday irsiylanadi?",
+   "options": [
+    "Y xromosomaga birikkan",
+    "Autosoma-retsessiv",
+    "Autosoma-dominant",
+    "X xromosomaga birikkan retsessiv"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q40",
+   "type": "single",
+   "text": "Fotosintezning yorug'lik bosqichi qayerda boradi?",
+   "options": [
+    "Stromada",
+    "Sitoplazmada",
+    "Mitoxondriyada",
+    "Tilakoid membranalarida"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q41",
+   "type": "single",
+   "text": "Glikolizning oxirgi mahsuloti:",
+   "options": [
+    "Piruvat (pirouzum kislota)",
+    "CO₂ va H₂O",
+    "Sut kislota",
+    "Glyukoza"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q42",
+   "type": "single",
+   "text": "Ferment (enzim) qanday tabiatli modda?",
+   "options": [
+    "Mineral tuz",
+    "Uglevod",
+    "Oqsil",
+    "Lipid"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q43",
+   "type": "single",
+   "text": "Ikki pallali o'simlikka misol:",
+   "options": [
+    "Makkajo'xori",
+    "Bug'doy",
+    "No'xat",
+    "Piyoz"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q44",
+   "type": "single",
+   "text": "Zamburug'lar hujayra devori tarkibida bo'ladigan modda:",
+   "options": [
+    "Xitin",
+    "Kraxmal",
+    "Sellyuloza",
+    "Peptidoglikan"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q45",
+   "type": "single",
+   "text": "Bakteriyalarda bo'lmaydigan tuzilma:",
+   "options": [
+    "Ribosoma",
+    "Hujayra membranasi",
+    "Shakllangan yadro",
+    "Sitoplazma"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q46",
+   "type": "single",
+   "text": "Qon guruhlari tizimi (AB0) ni kashf etgan olim:",
+   "options": [
+    "Mendel",
+    "Pavlov",
+    "Paster",
+    "Landshteyner"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q47",
+   "type": "single",
+   "text": "Universal donor hisoblangan qon guruhi:",
+   "options": [
+    "I (0)",
+    "II (A)",
+    "III (B)",
+    "IV (AB)"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q48",
+   "type": "single",
+   "text": "Odam yuragi nechta kameradan iborat?",
+   "options": [
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q49",
+   "type": "single",
+   "text": "Kichik qon aylanish doirasi qayerdan boshlanadi?",
+   "options": [
+    "Chap bo'lmachadan",
+    "Chap qorinchadan",
+    "O'ng qorinchadan",
+    "O'ng bo'lmachadan"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q50",
+   "type": "single",
+   "text": "Gaz almashinuvi o'pkaning qaysi qismida boradi?",
+   "options": [
+    "Alveolalarda",
+    "Bronxlarda",
+    "Hiqildoqda",
+    "Traxeyada"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q51",
+   "type": "single",
+   "text": "Ingichka ichakda oziq moddalarni so'rilishini ta'minlovchi tuzilma:",
+   "options": [
+    "So'rg'ichlar (vorsinkalar)",
+    "Neyron",
+    "Nefron",
+    "Alveola"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q52",
+   "type": "single",
+   "text": "Ko'rish analizatorining retseptorlari joylashgan qavat:",
+   "options": [
+    "Qorachiq",
+    "Gavhar",
+    "Shox parda",
+    "To'r parda"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q53",
+   "type": "single",
+   "text": "Reflektor yoyning birinchi bo'g'ini:",
+   "options": [
+    "Harakatlantiruvchi neyron",
+    "Retseptor",
+    "Effektor",
+    "Markaziy neyron"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q54",
+   "type": "single",
+   "text": "Tiroksin gormonini ishlab chiqaruvchi bez:",
+   "options": [
+    "Qalqonsimon bez",
+    "Gipofiz",
+    "Buyrak usti bezi",
+    "Jinsiy bezlar"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q55",
+   "type": "single",
+   "text": "Antitelalar ishlab chiqaruvchi hujayralar:",
+   "options": [
+    "Neyronlar",
+    "Trombotsitlar",
+    "Eritrotsitlar",
+    "B-limfotsitlar"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q56",
+   "type": "single",
+   "text": "Ekosistemada produtsentlar:",
+   "options": [
+    "Zamburug'lar",
+    "Yashil o'simliklar",
+    "Bakteriyalar-redutsentlar",
+    "Yirtqich hayvonlar"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q57",
+   "type": "single",
+   "text": "Oziq zanjirida keyingi bosqichga energiyaning taxminan qancha qismi o'tadi?",
+   "options": [
+    "1 %",
+    "90 %",
+    "50 %",
+    "10 %"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q58",
+   "type": "single",
+   "text": "Ch. Darvin evolyutsiyaning asosiy harakatlantiruvchi kuchi deb nimani hisoblagan?",
+   "options": [
+    "Organizmlarning intilishi",
+    "Tabiiy tanlanish",
+    "Mashq qilish",
+    "Tasodifiy ko'chish"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q59",
+   "type": "single",
+   "text": "Gomologik a'zolarga misol:",
+   "options": [
+    "Akula va delfin shakli",
+    "Baliq jabrasi va odam o'pkasi",
+    "Kapalak qanoti va qush qanoti",
+    "Odam qo'li va ko'rshapalak qanoti"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q60",
+   "type": "single",
+   "text": "Virusli kasallik:",
+   "options": [
+    "Bezgak",
+    "Gripp",
+    "Vabo",
+    "Sil"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q61",
+   "type": "single",
+   "text": "Avogadro soni:",
+   "options": [
+    "1,6·10⁻¹⁹",
+    "6,02·10²³",
+    "3·10⁸",
+    "6,02·10²⁰"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q62",
+   "type": "single",
+   "text": "Normal sharoitda 1 mol gazning hajmi:",
+   "options": [
+    "1 l",
+    "22,4 l",
+    "11,2 l",
+    "24,5 l"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q63",
+   "type": "single",
+   "text": "H₂SO₄ ning molyar massasi (H = 1, S = 32, O = 16):",
+   "options": [
+    "100 g/mol",
+    "82 g/mol",
+    "96 g/mol",
+    "98 g/mol"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q64",
+   "type": "single",
+   "text": "NaCl dagi kimyoviy bog' turi:",
+   "options": [
+    "Metall bog'",
+    "Kovalent qutbsiz",
+    "Kovalent qutbli",
+    "Ion bog'"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q65",
+   "type": "single",
+   "text": "Suv molekulasidagi bog' turi:",
+   "options": [
+    "Metall",
+    "Kovalent qutbsiz",
+    "Ion",
+    "Kovalent qutbli"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q66",
+   "type": "single",
+   "text": "Kislorodning eng xarakterli oksidlanish darajasi:",
+   "options": [
+    "+2",
+    "−2",
+    "−1",
+    "0"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q67",
+   "type": "single",
+   "text": "KMnO₄ dagi marganesning oksidlanish darajasi:",
+   "options": [
+    "+4",
+    "+2",
+    "+7",
+    "+6"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q68",
+   "type": "single",
+   "text": "44,8 l (n.sh.) CO₂ necha mol?",
+   "options": [
+    "4",
+    "2",
+    "0,5",
+    "1"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q69",
+   "type": "single",
+   "text": "Elektron formulasi 1s²2s²2p⁶3s¹ bo'lgan element:",
+   "options": [
+    "Magniy",
+    "Kaliy",
+    "Neon",
+    "Natriy"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q70",
+   "type": "single",
+   "text": "Davriy sistemada guruh bo'ylab yuqoridan pastga metallik xossasi:",
+   "options": [
+    "Avval ortib, keyin kamayadi",
+    "Kamayadi",
+    "O'zgarmaydi",
+    "Ortadi"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q71",
+   "type": "single",
+   "text": "200 g 10 % li eritmada necha gramm erigan modda bor?",
+   "options": [
+    "180 g",
+    "10 g",
+    "2 g",
+    "20 g"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q72",
+   "type": "single",
+   "text": "Neytrallanish reaksiyasi:",
+   "options": [
+    "NaOH + HCl → NaCl + H₂O",
+    "Zn + CuSO₄ → ZnSO₄ + Cu",
+    "CaCO₃ → CaO + CO₂",
+    "Fe + S → FeS"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q73",
+   "type": "single",
+   "text": "Qaysi modda suvda yaxshi eriydi?",
+   "options": [
+    "CaCO₃",
+    "AgCl",
+    "NaNO₃",
+    "BaSO₄"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q74",
+   "type": "single",
+   "text": "Elektrolit bo'lmagan modda:",
+   "options": [
+    "NaCl eritmasi",
+    "Shakar eritmasi",
+    "HCl eritmasi",
+    "KOH eritmasi"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q75",
+   "type": "single",
+   "text": "Reaksiya tezligiga ta'sir qilmaydigan omil:",
+   "options": [
+    "Idishning rangi",
+    "Konsentratsiya",
+    "Katalizator",
+    "Harorat"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q76",
+   "type": "single",
+   "text": "Le Shatelye prinsipiga ko'ra, ekzotermik reaksiyada harorat oshirilsa muvozanat:",
+   "options": [
+    "O'zgarmaydi",
+    "O'ngga siljiydi",
+    "Chapga siljiydi",
+    "To'xtaydi"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q77",
+   "type": "single",
+   "text": "Alkanlarning umumiy formulasi:",
+   "options": [
+    "CₙH₂ₙ₋₆",
+    "CₙH₂ₙ",
+    "CₙH₂ₙ₋₂",
+    "CₙH₂ₙ₊₂"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q78",
+   "type": "single",
+   "text": "Etilenning formulasi:",
+   "options": [
+    "C₂H₂",
+    "C₂H₄",
+    "CH₄",
+    "C₂H₆"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q79",
+   "type": "single",
+   "text": "Benzol formulasi:",
+   "options": [
+    "C₆H₁₄",
+    "C₅H₁₀",
+    "C₆H₆",
+    "C₆H₁₂"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q80",
+   "type": "single",
+   "text": "Etil spirtining formulasi:",
+   "options": [
+    "C₂H₅OH",
+    "CH₃COOH",
+    "CH₃OH",
+    "C₃H₇OH"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q81",
+   "type": "single",
+   "text": "Sirka kislota qaysi sinfga kiradi?",
+   "options": [
+    "Efirlar",
+    "Karbon kislotalar",
+    "Aldegidlar",
+    "Spirtlar"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q82",
+   "type": "single",
+   "text": "Glyukoza formulasi:",
+   "options": [
+    "(C₆H₁₀O₅)ₙ",
+    "C₆H₁₂O₆",
+    "C₂H₅OH",
+    "C₁₂H₂₂O₁₁"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q83",
+   "type": "single",
+   "text": "Oqsillarning monomerlari:",
+   "options": [
+    "Nukleotidlar",
+    "Aminokislotalar",
+    "Yog' kislotalar",
+    "Glyukoza"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q84",
+   "type": "single",
+   "text": "Izomerlar — bu",
+   "options": [
+    "Bir xil moddalar",
+    "Bir elementning har xil atomlari",
+    "Tarkibi bir xil, tuzilishi har xil moddalar",
+    "Tuzilishi bir xil, tarkibi har xil moddalar"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q85",
+   "type": "single",
+   "text": "Metallarning korroziyasi bu:",
+   "options": [
+    "Metallarning bug'lanishi",
+    "Metallarning suyuqlanishi",
+    "Metallarning atrof-muhit ta'sirida yemirilishi",
+    "Qotishma hosil bo'lishi"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q86",
+   "type": "single",
+   "text": "Eng yengil metall:",
+   "options": [
+    "Litiy",
+    "Magniy",
+    "Alyuminiy",
+    "Natriy"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q87",
+   "type": "single",
+   "text": "Ammiak formulasi:",
+   "options": [
+    "N₂H₄",
+    "HNO₃",
+    "NH₄",
+    "NH₃"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q88",
+   "type": "single",
+   "text": "Ozon formulasi:",
+   "options": [
+    "O₂",
+    "O",
+    "O₃",
+    "H₂O₂"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q89",
+   "type": "single",
+   "text": "4 g NaOH necha mol (Na = 23, O = 16, H = 1)?",
+   "options": [
+    "0,25",
+    "0,4",
+    "1",
+    "0,1"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q90",
+   "type": "single",
+   "text": "CaCO₃ qizdirilganda hosil bo'ladigan gaz:",
+   "options": [
+    "CO₂",
+    "H₂",
+    "O₂",
+    "CO"
+   ],
+   "correct": 0
+  }
+ ]
+}

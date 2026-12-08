@@ -1,0 +1,555 @@
+{
+ "id": "cert-ona-tili-1",
+ "category": "cert",
+ "subject": "Ona tili",
+ "level": "A+ … C daraja",
+ "minutes": 150,
+ "format": "cert",
+ "title": "Milliy sertifikat: Ona tili va adabiyot (sinov varianti)",
+ "desc": "35 ta yopiq savol (fonetika, leksika, morfologiya, sintaksis, imlo, adabiyot) va javobi yoziladigan 10 ta ochiq savol. Rasch modeli bilan 0–75 ball.",
+ "sections": [
+  {
+   "id": "s1",
+   "title": "Yopiq savollar (1–35)",
+   "skill": "block",
+   "count": 35,
+   "weight": 1
+  },
+  {
+   "id": "s2",
+   "title": "Ochiq savollar (36–45)",
+   "skill": "block",
+   "count": 10,
+   "weight": 2
+  }
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "text": "Qaysi qatorda faqat lab unlilari berilgan?",
+   "options": [
+    "i, e",
+    "a, i",
+    "a, e",
+    "o, u, o'"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "text": "Qaysi so'zda tovush tushishi hodisasi bor?",
+   "options": [
+    "Daftari",
+    "Qalami",
+    "Kitobim",
+    "Burni (burun + i)"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "text": "Qaysi so'zda tovush ortishi kuzatiladi?",
+   "options": [
+    "Uyi",
+    "Bolasi",
+    "Kitobi",
+    "Obro'yi"
+   ],
+   "correct": 3,
+   "explain": "Obro' + i → obro'yi: \"y\" tovushi ortgan."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "text": "\"Paxtakor\" so'zining tuzilishi:",
+   "options": [
+    "Juft so'z",
+    "Qo'shma so'z",
+    "Yasama so'z (paxta + -kor)",
+    "Tub so'z"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "text": "Juft so'zni toping.",
+   "options": [
+    "Oshxona",
+    "Belbog'",
+    "Toshko'mir",
+    "Ota-ona"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "text": "Qaysi so'z ko'p ma'noli?",
+   "options": [
+    "Kislorod",
+    "Kompyuter",
+    "Gramm",
+    "Til"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "text": "Shakldosh (omonim) so'zlar qaysi qatorda?",
+   "options": [
+    "Ot (hayvon) — ot (ism)",
+    "Oq — qora",
+    "Katta — ulkan",
+    "Yurmoq — yugurmoq"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "text": "Frazeologizmni toping.",
+   "options": [
+    "Tez yugurdi",
+    "Tarvuzi qo'ltig'idan tushdi",
+    "Qizil olma",
+    "Katta uy"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "text": "\"Qo'li ochiq\" iborasining ma'nosi:",
+   "options": [
+    "Saxiy",
+    "Ishyoqmas",
+    "Mehnatkash",
+    "Kuchli"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q10",
+   "type": "single",
+   "text": "Otning egalik qo'shimchasi qaysi qatorda?",
+   "options": [
+    "kitob-ga",
+    "kitob-lar",
+    "kitob-im",
+    "kitob-dan"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q11",
+   "type": "single",
+   "text": "Chiqish kelishigi qo'shimchasi:",
+   "options": [
+    "-dan",
+    "-ni",
+    "-ga",
+    "-da"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q12",
+   "type": "single",
+   "text": "Qaysi so'z sifatning orttirma darajasida?",
+   "options": [
+    "Oqish",
+    "Oppoq",
+    "Oqroq",
+    "Oq"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q13",
+   "type": "single",
+   "text": "Ravish qaysi so'roqlarga javob beradi?",
+   "options": [
+    "Kim? Nima?",
+    "Qaysi? Qanaqa?",
+    "Nechta? Qancha?",
+    "Qanday? Qachon? Qayerda?"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q14",
+   "type": "single",
+   "text": "Ko'makchi so'zni toping.",
+   "options": [
+    "Lekin",
+    "Faqat",
+    "Bilan",
+    "Ham"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q15",
+   "type": "single",
+   "text": "Bog'lovchi so'zni toping.",
+   "options": [
+    "Sari",
+    "Kabi",
+    "Ammo",
+    "Uchun"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q16",
+   "type": "single",
+   "text": "Yuklama so'zni toping.",
+   "options": [
+    "Faqat",
+    "Va",
+    "Bilan",
+    "Lekin"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q17",
+   "type": "single",
+   "text": "Undov so'zni toping.",
+   "options": [
+    "Kecha",
+    "Tez",
+    "Voy",
+    "Men"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q18",
+   "type": "single",
+   "text": "Fe'lning bo'lishsiz shakli qaysi?",
+   "options": [
+    "Yozdi",
+    "Yozmadi",
+    "Yozibdi",
+    "Yozdimi"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q19",
+   "type": "single",
+   "text": "Fe'lning majhul nisbatini toping.",
+   "options": [
+    "Yozishdi",
+    "Yozildi",
+    "Yozindi",
+    "Yozdirdi"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q20",
+   "type": "single",
+   "text": "Sifatdoshni toping.",
+   "options": [
+    "O'qib",
+    "O'qigan",
+    "O'qish",
+    "O'qimoq"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q21",
+   "type": "single",
+   "text": "Ravishdoshni toping.",
+   "options": [
+    "Kelgan",
+    "Kelish",
+    "Keluvchi",
+    "Kelib"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q22",
+   "type": "single",
+   "text": "Harakat nomini toping.",
+   "options": [
+    "Yozuvchi",
+    "Yozish",
+    "Yozgan",
+    "Yozib"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q23",
+   "type": "single",
+   "text": "\"Kitobni o'qidim\" gapidagi \"kitobni\" qaysi gap bo'lagi?",
+   "options": [
+    "Ega",
+    "Hol",
+    "Aniqlovchi",
+    "Vositasiz to'ldiruvchi"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q24",
+   "type": "single",
+   "text": "\"Qizil olma\" birikmasidagi \"qizil\" qaysi gap bo'lagi vazifasida?",
+   "options": [
+    "Ega",
+    "Kesim",
+    "Hol",
+    "Aniqlovchi"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q25",
+   "type": "single",
+   "text": "Uyushiq bo'lakli gapni toping.",
+   "options": [
+    "Bog'da olma, nok, o'rik pishdi.",
+    "U kitob o'qidi.",
+    "Men keldim.",
+    "Kun isidi."
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q26",
+   "type": "single",
+   "text": "Kirish so'zli gapni toping.",
+   "options": [
+    "Ertaga men kelaman.",
+    "Albatta, men ertaga kelaman.",
+    "Men ertaga kelaman.",
+    "Men kelaman, ertaga."
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q27",
+   "type": "single",
+   "text": "Bog'lovchisiz qo'shma gapni toping.",
+   "options": [
+    "Qor yog'di, ko'chalar oqardi.",
+    "Yomg'ir yog'di va yerlar namlandi.",
+    "Agar kelsang, boramiz.",
+    "U kelgach, biz ketdik."
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q28",
+   "type": "single",
+   "text": "Shart ergash gapli qo'shma gapni toping.",
+   "options": [
+    "Kim mehnat qilsa, u yutadi.",
+    "U kasal bo'lgani uchun kelmadi.",
+    "Agar vaqting bo'lsa, bizga kel.",
+    "Biz kelganimizda u uxlardi."
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q29",
+   "type": "single",
+   "text": "Ko'chirma gapli qo'shma gapda ko'chirma gap qanday belgi ichiga olinadi?",
+   "options": [
+    "Qavs",
+    "Qo'shtirnoq",
+    "Tire",
+    "Vergul"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q30",
+   "type": "single",
+   "text": "To'g'ri yozilgan qatorni toping.",
+   "options": [
+    "Mo'jiza, ta'lim, san'at",
+    "Mojiza, talim, sanat",
+    "Mo'jiza, talim, san'at",
+    "Mojiza, ta'lim, sanat"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q31",
+   "type": "single",
+   "text": "Qo'shib yoziladigan so'zni toping.",
+   "options": [
+    "Hech narsa",
+    "Hamshahar",
+    "Har kim",
+    "Bir oz"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q32",
+   "type": "single",
+   "text": "Chiziqcha bilan yoziladigan so'z:",
+   "options": [
+    "Toshko'mir",
+    "Asta-sekin",
+    "Belbog'",
+    "Oshxona"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q33",
+   "type": "single",
+   "text": "Badiiy tasvir vositasi — o'xshatish qaysi misolda?",
+   "options": [
+    "Tog' baland",
+    "Daryo oqadi",
+    "Shamol esdi",
+    "Yuzi oydek"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q34",
+   "type": "single",
+   "text": "\"Mehrobdan chayon\" romani muallifi:",
+   "options": [
+    "Oybek",
+    "Abdulla Qodiriy",
+    "Cho'lpon",
+    "Hamza"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q35",
+   "type": "single",
+   "text": "\"Sariq devni minib\" asari muallifi:",
+   "options": [
+    "Said Ahmad",
+    "Tohir Malik",
+    "Anvar Obidjon",
+    "Xudoyberdi To'xtaboyev"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q36",
+   "type": "text",
+   "text": "\"Kitobxon\" so'zidagi so'z yasovchi qo'shimchani yozing.",
+   "accept": [
+    "-xon",
+    "xon"
+   ],
+   "hint": "Qo'shimchani yozing (masalan: -chi)",
+   "correct": -1
+  },
+  {
+   "id": "q37",
+   "type": "text",
+   "text": "\"Yaxshi\" so'zining antonimini yozing.",
+   "accept": [
+    "yomon"
+   ],
+   "hint": "Bitta so'z bilan yozing",
+   "correct": -1
+  },
+  {
+   "id": "q38",
+   "type": "text",
+   "text": "\"Go'zal\" so'zining sinonimini yozing.",
+   "accept": [
+    "chiroyli",
+    "ko'hlik",
+    "suluv"
+   ],
+   "hint": "Bitta so'z bilan yozing",
+   "correct": -1
+  },
+  {
+   "id": "q39",
+   "type": "text",
+   "text": "\"Maktabdan\" so'zidagi kelishikni yozing.",
+   "accept": [
+    "chiqish",
+    "chiqish kelishigi"
+   ],
+   "hint": "Kelishik nomini yozing",
+   "correct": -1
+  },
+  {
+   "id": "q40",
+   "type": "text",
+   "text": "\"Ilm\" so'zidan \"-li\" qo'shimchasi bilan yasalgan sifatni yozing.",
+   "accept": [
+    "ilmli"
+   ],
+   "hint": "Bitta so'z bilan yozing",
+   "correct": -1
+  },
+  {
+   "id": "q41",
+   "type": "text",
+   "text": "\"Bilimdon\" so'zining o'zagini yozing.",
+   "accept": [
+    "bil"
+   ],
+   "hint": "Bitta so'z bilan yozing",
+   "correct": -1,
+   "explain": "bil + im + don."
+  },
+  {
+   "id": "q42",
+   "type": "text",
+   "text": "\"O'tkan kunlar\" romanining bosh qahramoni — Otabekning sevgilisi ismini yozing.",
+   "accept": [
+    "kumush",
+    "kumushbibi"
+   ],
+   "hint": "Bitta so'z bilan yozing",
+   "correct": -1
+  },
+  {
+   "id": "q43",
+   "type": "text",
+   "text": "\"Ko'z\" so'zining ko'plik shaklini yozing.",
+   "accept": [
+    "ko'zlar"
+   ],
+   "hint": "Bitta so'z bilan yozing",
+   "correct": -1
+  },
+  {
+   "id": "q44",
+   "type": "text",
+   "text": "\"Kitobim\" so'zidagi egalik qo'shimchasi qaysi shaxsga tegishli? (raqam bilan: 1, 2 yoki 3)",
+   "accept": [
+    "1"
+   ],
+   "hint": "Raqam bilan yozing",
+   "correct": -1
+  },
+  {
+   "id": "q45",
+   "type": "text",
+   "text": "\"Boburnoma\" asari muallifining taxallusi (ismini emas) — bitta so'z.",
+   "accept": [
+    "bobur"
+   ],
+   "hint": "Bitta so'z bilan yozing",
+   "correct": -1
+  }
+ ]
+}
