@@ -302,6 +302,8 @@ Hali o'lchanmagan: 10 000 kishilik **jonli musobaqa** (SSE, har 250 ms'da hammag
 - Kanal: platforma admini `/admin/channel` sahifasida ulaydi (bot kanalda admin bo'lishi tekshiriladi), e'lon matnini oldindan ko'radi va qo'lda yuborishi mumkin. API: `GET/POST /api/admin/rating-channel`, `POST /api/admin/rating-channel/post`. Kanal guruhlar ro'yxatiga tushmaydi.
 - Frontend: `/regions` (shu/o'tgan hafta, viloyatlar, hafta yulduzlari, "Viloyatim" yetakchilari, mening o'rnim), reyting sahifalarida yashil banner, `startapp=regions`.
 
+**Doimiy manzil (bajarildi).** Server endi Tailscale Funnel orqali doimiy manzilda: `https://testai.<tailnet>.ts.net` (bepul, domensiz, HTTPS). Tailscale `/root/ts` da, PRoot sababli `--tun=userspace-networking` rejimida ishlaydi, holati `/root/ts/state`. `run-local.sh` tailscaled va `funnel --bg 8081` ni ko'taradi, webhook, `PUBLIC_URL` va bot menyu tugmasini shu manzilga o'rnatadi (manzil o'zgargan bo'lsa — backendni qayta ishga tushiradi). Zaxira: `TUNNEL=cloudflare bash run-local.sh` — eski tezkor tunnel. Haqiqiy domen olinsa (masalan testai.uz) — Cloudflare nomli tunnel orqali o'tkazish mumkin.
+
 **Keyingi ish:**
 0. Katalogni kengaytirish (har yo'nalishdan 2–3 variant, IELTS/CEFR Listening audio bilan). Rejadagi o'sish g'oyalari bajarildi.
 1. 5-etap asosiy rejasi bajarildi. Qolgan ixtiyoriy ishlar: kanallarni markazga ulash (qo'shish/chiqarish), o'quvchiga ilovada dars jadvali, superguruh mavzulari (topics) — har fan uchun.

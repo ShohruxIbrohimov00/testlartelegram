@@ -32,15 +32,33 @@ for _ in $(seq 1 30); do
 done
 curl -fs -o /dev/null localhost:8081/api/health || { echo "Backend javob bermadi, qarang: $LOGS/backend.log"; exit 1; }
 
-# 3. Tunnel (http2: bu tarmoqda QUIC tez-tez uziladi)
-setsid nohup /root/cfd/cloudflared tunnel --no-autoupdate --protocol http2 --url http://localhost:8081 > "$LOGS/tunnel.log" 2>&1 < /dev/null &
+# 3. Tunnel. Asosiy: Tailscale Funnel — doimiy manzil (https://testai.<tailnet>.ts.net).
+#    Zaxira: TUNNEL=cloudflare — Cloudflare tezkor tunneli (manzil har safar o'zgaradi).
+TS_DIR=/root/ts
+TS="$TS_DIR/tailscale --socket=$TS_DIR/state/tailscaled.sock"
 URL=""
-for _ in $(seq 1 30); do
-  URL=$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' "$LOGS/tunnel.log" | head -1)
-  [ -n "$URL" ] && break
-  sleep 1
-done
-[ -n "$URL" ] || { echo "Tunnel manzili chiqmadi, qarang: $LOGS/tunnel.log"; exit 1; }
+if [ "${TUNNEL:-tailscale}" = "tailscale" ] && [ -x "$TS_DIR/tailscaled" ]; then
+  if ! pgrep -x tailscaled >/dev/null; then
+    # PRoot'da TUN ishlamaydi — userspace rejimi
+    setsid nohup "$TS_DIR/tailscaled" --tun=userspace-networking --state="$TS_DIR/state/tailscaled.state" \
+      --socket="$TS_DIR/state/tailscaled.sock" --statedir="$TS_DIR/state" > "$LOGS/tailscaled.log" 2>&1 < /dev/null &
+    for _ in $(seq 1 30); do $TS status >/dev/null 2>&1 && break; sleep 1; done
+  fi
+  $TS funnel --bg 8081 > "$LOGS/tailscale-funnel.log" 2>&1
+  HOST=$($TS status --json 2>/dev/null | python3 -c 'import json,sys;print(json.load(sys.stdin)["Self"]["DNSName"].rstrip("."))' 2>/dev/null)
+  [ -n "$HOST" ] && URL="https://$HOST"
+  [ -n "$URL" ] || echo "Tailscale ishlamadi ($LOGS/tailscale-funnel.log) — Cloudflare'ga o'tilmoqda"
+fi
+if [ -z "$URL" ]; then
+  # http2: bu tarmoqda QUIC tez-tez uziladi
+  setsid nohup /root/cfd/cloudflared tunnel --no-autoupdate --protocol http2 --url http://localhost:8081 > "$LOGS/tunnel.log" 2>&1 < /dev/null &
+  for _ in $(seq 1 30); do
+    URL=$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' "$LOGS/tunnel.log" | head -1)
+    [ -n "$URL" ] && break
+    sleep 1
+  done
+  [ -n "$URL" ] || { echo "Tunnel manzili chiqmadi, qarang: $LOGS/tunnel.log"; exit 1; }
+fi
 
 # 4. Telegram webhook ni yangi manzilga ulash
 echo "Manzil DNS'da tarqalishi kutilmoqda..."
@@ -58,14 +76,26 @@ for _ in 1 2 3 4 5; do
   sleep 5
 done
 echo "Webhook: $RES"
+# Bot menyu tugmasi (shaxsiy chatdagi "Ilova" tugmasi) ham shu manzilga — matni saqlanadi
+MB_TEXT=$(curl -s "https://api.telegram.org/bot${BOT_TOKEN}/getChatMenuButton" | python3 -c 'import json,sys
+try: print(json.load(sys.stdin)["result"].get("text") or "Ilova")
+except Exception: print("Ilova")')
+MB=$(python3 -c 'import json,sys;print(json.dumps({"type":"web_app","text":sys.argv[1],"web_app":{"url":sys.argv[2]}}))' "$MB_TEXT" "$URL")
+curl -s "https://api.telegram.org/bot${BOT_TOKEN}/setChatMenuButton" --data-urlencode "menu_button=$MB" | grep -q '"ok":true' && echo "Menyu tugmasi: $URL" || echo "Menyu tugmasi yangilanmadi"
 
-# 5. Manzilni eslab qolish
-sed -i '/^PUBLIC_URL=/d' .env && echo "PUBLIC_URL=$URL" >> .env
+# 5. Manzilni eslab qolish (o'zgargan bo'lsa — backend yangi PUBLIC_URL bilan qayta ishga tushadi)
+if [ "${PUBLIC_URL:-}" != "$URL" ]; then
+  sed -i '/^PUBLIC_URL=/d' .env && echo "PUBLIC_URL=$URL" >> .env
+  pgrep -x testmarkaz | xargs -r kill; sleep 2
+  set -a; . ./.env; set +a
+  setsid nohup ./testmarkaz > "$LOGS/backend.log" 2>&1 < /dev/null &
+  for _ in $(seq 1 30); do curl -fs -o /dev/null localhost:8081/api/health && break; sleep 1; done
+fi
 
 echo
 echo "=============================================================="
 echo " Ilova manzili:  $URL"
 echo
-echo " BotFather'da yangilang (manzil har safar o'zgaradi):"
+case "$URL" in *.ts.net) echo " Doimiy manzil (Tailscale). BotFather'da bir marta o'rnatilgan bo'lsa, o'zgartirish shart emas:";; *) echo " BotFather'da yangilang (manzil har safar o'zgaradi):";; esac
 echo "   /myapps -> @TestAI_exambot -> Edit Web App URL -> $URL"
 echo "=============================================================="
