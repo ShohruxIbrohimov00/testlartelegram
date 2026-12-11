@@ -30,7 +30,7 @@ export function StudentGameStrip({ studentId }: { studentId: string }) {
         {recent.length > 0 && (
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]">
             {recent.slice(0, 10).map((b) => (
-              <BadgeMedal key={b.id} icon={b.icon} tier={b.tier} size={40} />
+              <BadgeMedal key={b.id} b={b} size={44} />
             ))}
             <span className="shrink-0 pl-1 text-[13px] text-hint tabular">
               {p.earned}/{p.badges.length}

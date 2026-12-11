@@ -188,7 +188,7 @@ function BigCelebration({ g, onClose }: { g: Gains; onClose: () => void }) {
                 animate={{ x: 0, opacity: 1 }}
                 transition={{ delay: 0.3 + i * 0.15 }}
               >
-                <BadgeMedal icon={b.icon} tier={b.tier} size={52} />
+                <BadgeMedal b={b} size={60} />
                 <div className="min-w-0">
                   <div className="font-semibold">{b.title}</div>
                   <div className="text-[13px] text-hint">{b.desc}</div>

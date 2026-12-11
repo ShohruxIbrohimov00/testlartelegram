@@ -1,6 +1,7 @@
-import { useId } from "react"
+import { useEffect, useState } from "react"
 import type { BadgeTier } from "@/lib/types"
 import { cn } from "@/lib/utils"
+import { flatMedalURL, type MedalSpec } from "./medalArt"
 
 /** Daraja ranglari: [yorug', asosiy, to'q] */
 export const TIER: Record<BadgeTier, { name: string; c: [string, string, string]; ring: string }> = {
@@ -26,72 +27,104 @@ export const SHAPES: Record<BadgeTier, string> = {
     "M50 2l9 13 15-6 2 16 16 2-6 15 13 9-13 9 6 15-16 2-2 16-15-6-9 13-9-13-15 6-2-16-16-2 6-15L2 51l13-9-6-15 16-2 2-16 15 6z",
 }
 
+export interface MedalBadge {
+  id: string
+  title: string
+  tier: BadgeTier
+  category?: string
+  goal?: number
+  scale?: number
+  secret?: boolean
+}
+
+let glCache: boolean | null = null
+export function webglOK() {
+  if (glCache == null) {
+    try {
+      const c = document.createElement("canvas")
+      glCache = !!(c.getContext("webgl2") || c.getContext("webgl"))
+    } catch {
+      glCache = false
+    }
+  }
+  return glCache
+}
+
+export function medalSpec(b: MedalBadge, locked: boolean): MedalSpec {
+  return { id: b.id, title: b.title, tier: b.tier, category: b.category, goal: b.goal, scale: b.scale, locked, hidden: locked && !!b.secret }
+}
+
+/**
+ * Nishon (kichik): katta 3D ko'rinish bilan aynan bir xil medal — o'sha sahnadan olingan surat.
+ * Surat qurilmada bir marta chiziladi va xotirada saqlanadi. WebGL bo'lmasa — 2D yuz.
+ */
 export function BadgeMedal({
-  icon,
-  tier,
+  b,
   locked = false,
   progress,
   size = 64,
   className,
 }: {
-  icon: string
-  tier: BadgeTier
+  b: MedalBadge
   locked?: boolean
-  /** 0..1 — qulf ochilish jarayoni (faqat locked holatda ko'rsatiladi) */
+  /** 0..1 — olinmagan nishon uchun jarayon halqasi */
   progress?: number
   size?: number
   className?: string
 }) {
-  const id = useId().replace(/:/g, "")
-  const t = TIER[tier]
-  const [light, base, dark] = locked ? ["#e9ecf2", "#c3c9d4", "#9aa2b1"] : t.c
+  const spec = medalSpec(b, locked)
+  const ring = locked && (progress ?? 0) > 0
+  const inner = ring ? size * 0.8 : size
+  const px = Math.ceil((inner * Math.min(window.devicePixelRatio || 1, 3)) / 32) * 32
+  const key = `${spec.id}|${spec.tier}|${locked}|${spec.hidden}|${px}`
+  const [shot, setShot] = useState<{ key: string; url: string } | null>(null)
+  useEffect(() => {
+    if (!webglOK()) return
+    let alive = true
+    import("./Medal3D")
+      .then((m) => m.snapshotMedal(spec, px))
+      .then((url) => alive && setShot({ key, url }))
+      .catch(() => {})
+    return () => {
+      alive = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key])
+  const url = shot?.key === key ? shot.url : webglOK() ? null : flatMedalURL(spec, px)
   const r = 47
   const circ = 2 * Math.PI * r
   const p = Math.max(0, Math.min(1, progress ?? 0))
   return (
-    <div className={cn("relative shrink-0", className)} style={{ width: size, height: size }}>
-      <svg viewBox="0 0 100 100" width={size} height={size} className="overflow-visible">
-        <defs>
-          <linearGradient id={`g${id}`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor={light} />
-            <stop offset="0.55" stopColor={base} />
-            <stop offset="1" stopColor={dark} />
-          </linearGradient>
-          <linearGradient id={`s${id}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#fff" stopOpacity="0.55" />
-            <stop offset="0.5" stopColor="#fff" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        {locked && p > 0 && (
-          <>
-            <circle cx="50" cy="50" r={r} fill="none" stroke="var(--c-line)" strokeWidth="5" />
-            <circle
-              cx="50"
-              cy="50"
-              r={r}
-              fill="none"
-              stroke="var(--c-pen)"
-              strokeWidth="5"
-              strokeLinecap="round"
-              strokeDasharray={`${circ * p} ${circ}`}
-              transform="rotate(-90 50 50)"
-            />
-          </>
-        )}
-        <g transform={locked && p > 0 ? "translate(50 50) scale(0.78) translate(-50 -50)" : undefined}>
-          <path d={SHAPES[tier]} fill={dark} transform="translate(0 3)" opacity="0.35" />
-          <path d={SHAPES[tier]} fill={`url(#g${id})`} />
-          <path d={SHAPES[tier]} fill="none" stroke="#fff" strokeOpacity="0.5" strokeWidth="2.5" />
-          <path d={SHAPES[tier]} fill={`url(#s${id})`} />
-        </g>
-      </svg>
-      <span
-        aria-hidden
-        className={cn("absolute inset-0 grid place-items-center leading-none", locked && "opacity-45 grayscale")}
-        style={{ fontSize: size * (locked && p > 0 ? 0.32 : 0.4) }}
-      >
-        {locked && !p ? "🔒" : icon}
-      </span>
+    <div className={cn("relative grid shrink-0 place-items-center", className)} style={{ width: size, height: size }}>
+      {ring && (
+        <svg viewBox="0 0 100 100" width={size} height={size} className="absolute inset-0">
+          <circle cx="50" cy="50" r={r} fill="none" stroke="var(--c-line)" strokeWidth="4" />
+          <circle
+            cx="50"
+            cy="50"
+            r={r}
+            fill="none"
+            stroke="var(--c-pen)"
+            strokeWidth="4"
+            strokeLinecap="round"
+            strokeDasharray={`${circ * p} ${circ}`}
+            transform="rotate(-90 50 50)"
+          />
+        </svg>
+      )}
+      {url ? (
+        <img
+          src={url}
+          alt=""
+          draggable={false}
+          width={inner}
+          height={inner}
+          className={cn("medal-in select-none", locked && "opacity-80")}
+          style={{ width: inner, height: inner }}
+        />
+      ) : (
+        <div className="skeleton rounded-full" style={{ width: inner * 0.78, height: inner * 0.78 }} />
+      )}
     </div>
   )
 }

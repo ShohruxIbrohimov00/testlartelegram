@@ -180,7 +180,7 @@ function Badges({ p }: { p: GameProfile }) {
             onClick={() => setOpen(b)}
             className="flex flex-col items-center gap-1.5 rounded-2xl bg-card px-1.5 pb-2.5 pt-3 text-center shadow-card transition active:scale-95"
           >
-            <BadgeMedal icon={b.secret && !b.at ? "❓" : b.icon} tier={b.tier} locked={!b.at} progress={b.at ? 1 : b.progress / b.goal} size={58} />
+            <BadgeMedal b={b} locked={!b.at} progress={b.at ? 1 : b.progress / b.goal} size={76} />
             <span className={cn("line-clamp-2 text-[12px] font-semibold leading-tight", !b.at && "text-hint")}>
               {b.secret && !b.at ? "Maxfiy" : b.title}
             </span>

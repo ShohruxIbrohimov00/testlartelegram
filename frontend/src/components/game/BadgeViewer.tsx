@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "motion/react"
 import { Hand, X } from "lucide-react"
 import type { BadgeTier } from "@/lib/types"
 import { haptic } from "@/lib/telegram"
-import { BadgeMedal, TIER } from "./Badge"
+import { BadgeMedal, medalSpec, TIER, webglOK } from "./Badge"
 
 // three.js faqat nishon ochilganda yuklanadi
 const Medal3D = lazy(() => import("./Medal3D"))
@@ -23,14 +23,6 @@ export interface ViewerBadge {
   secret?: boolean
 }
 
-function webglOK() {
-  try {
-    const c = document.createElement("canvas")
-    return !!(c.getContext("webgl2") || c.getContext("webgl"))
-  } catch {
-    return false
-  }
-}
 
 const MONTHS = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"]
 const fmtDate = (ms: number) => {
@@ -51,7 +43,6 @@ export function BadgeViewer({ badge, onClose }: { badge: ViewerBadge | null; onC
 
   const hidden = !!badge && !!badge.secret && !badge.at
   const locked = !!badge && !badge.at
-  const icon = hidden ? "❓" : (badge?.icon ?? "")
   const title = hidden ? "Maxfiy nishon" : (badge?.title ?? "")
   const sc = badge?.scale || 1
   const fmt = (v: number) => (sc > 1 ? (v / sc).toFixed(1).replace(/\.0$/, "") : String(v))
@@ -89,23 +80,19 @@ export function BadgeViewer({ badge, onClose }: { badge: ViewerBadge | null; onC
               <Suspense
                 fallback={
                   <div className="grid h-full w-full place-items-center">
-                    <BadgeMedal icon={icon} tier={badge.tier} locked={locked} size={190} />
+                    <BadgeMedal b={badge} locked={locked} size={260} />
                   </div>
                 }
               >
                 <Medal3D
-                  icon={icon}
-                  title={title}
-                  tier={badge.tier}
-                  category={badge.category}
-                  locked={locked}
+                  {...medalSpec(badge, locked)}
                   caption={badge.at ? fmtDate(badge.at) : "Hali olinmagan"}
                   className="h-full w-full"
                 />
               </Suspense>
             ) : (
               <div className="grid h-full w-full place-items-center">
-                <BadgeMedal icon={icon} tier={badge.tier} locked={locked} size={200} />
+                <BadgeMedal b={badge} locked={locked} size={260} />
               </div>
             )}
           </div>
