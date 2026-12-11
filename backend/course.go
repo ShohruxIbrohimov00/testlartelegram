@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/url"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -96,6 +97,15 @@ type CourseStep struct {
 	PassPct  int    `json:"passPct"`
 	MaxTries int    `json:"maxTries,omitempty"`
 	OpensAt  *int64 `json:"opensAt,omitempty"`
+	// Dars materiali: kurs kanalidagi/guruhidagi post (video, PDF, rasm...) — Telegram'da ochiladi
+	Media *StepMedia `json:"media,omitempty"`
+}
+
+type StepMedia struct {
+	GroupID string `json:"groupId"`
+	MsgID   int64  `json:"msgId"`
+	Kind    string `json:"kind"` // video | document | audio | photo | post
+	Title   string `json:"title,omitempty"`
 }
 
 // CourseProgress: "kursID:o'quvchiID"
@@ -118,6 +128,10 @@ func (c *Course) clone() *Course {
 		if v := c.Steps[i].OpensAt; v != nil {
 			o := *v
 			x.Steps[i].OpensAt = &o
+		}
+		if m := c.Steps[i].Media; m != nil {
+			mm := *m
+			x.Steps[i].Media = &mm
 		}
 	}
 	x.Finishers = append([]string(nil), c.Finishers...)
@@ -174,7 +188,8 @@ type StepView struct {
 	TriesLeft int    `json:"triesLeft"` // -1 — cheksiz
 	Questions int    `json:"questions,omitempty"`
 	Mode      string `json:"mode,omitempty"`
-	Missing   bool   `json:"missing,omitempty"` // test o'chirilgan
+	Missing   bool   `json:"missing,omitempty"`  // test o'chirilgan
+	MediaURL  string `json:"mediaUrl,omitempty"` // dars materiali posti (Telegram'da ochiladi)
 }
 
 func (st *Store) courseProgLocked(courseID, sid string, create bool) *CourseProgress {
@@ -251,6 +266,11 @@ func (st *Store) courseViewLocked(c *Course, sid string, now int64) []StepView {
 		v := StepView{CourseStep: s, TriesLeft: -1}
 		if s.Kind == CourseLesson {
 			v.Body, v.Link = s.Body, s.Link
+			if s.Media != nil {
+				if g, ok := st.groupLocked(s.Media.GroupID); ok {
+					v.MediaURL = postLink(g.TgChatID, s.Media.MsgID, "")
+				}
+			}
 		}
 		if s.Kind == CourseTest {
 			if t := st.testByIDLocked(s.TestID); t != nil {
@@ -830,14 +850,39 @@ func (s *Server) applyCourseReqLocked(c *Course, req courseReq, me Identity) (in
 			if st.Title == "" {
 				st.Title = t.Title
 			}
-			st.Body, st.Link = "", ""
+			st.Body, st.Link, st.Media = "", "", nil
 		case CourseLesson:
 			st.TestID, st.MaxTries, st.PassPct = "", 0, 0
+			if st.Media != nil {
+				m := *st.Media
+				st.Media = &m
+			}
 			st.Body = strings.TrimSpace(st.Body)
 			if len([]rune(st.Body)) > courseBodyMax {
 				return http.StatusBadRequest, fmt.Sprintf("%d-dars matni juda uzun", n)
 			}
 			st.Link = strings.TrimSpace(st.Link)
+			// Kurs kanali/guruhi posti havolasi — material sifatida (Telegram'da ochiladi)
+			if m := postLinkRe.FindStringSubmatch(st.Link); m != nil && st.Media == nil {
+				if g, ok := s.store.chatByInternalLocked(m[1]); ok && containsStr(c.chats(), g.ID) {
+					msg, _ := strconv.ParseInt(m[2], 10, 64)
+					st.Media = &StepMedia{GroupID: g.ID, MsgID: msg, Kind: "post"}
+					st.Link = ""
+				}
+			}
+			if st.Media != nil {
+				if !containsStr(c.chats(), st.Media.GroupID) || st.Media.MsgID <= 0 {
+					return http.StatusBadRequest, fmt.Sprintf("%d-dars: material kurs kanali yoki guruhidan bo'lsin", n)
+				}
+				if mt := s.store.Data.Materials[materialKey(st.Media.GroupID, st.Media.MsgID)]; mt != nil {
+					st.Media.Kind, st.Media.Title = mt.Kind, mt.Title
+				} else if st.Media.Kind == "" {
+					st.Media.Kind = "post"
+				}
+				if r := []rune(st.Media.Title); len(r) > 120 {
+					st.Media.Title = string(r[:120])
+				}
+			}
 			if st.Link != "" {
 				u, err := url.Parse(st.Link)
 				if err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Host == "" {
@@ -847,8 +892,8 @@ func (s *Server) applyCourseReqLocked(c *Course, req courseReq, me Identity) (in
 			if st.Title == "" {
 				return http.StatusBadRequest, fmt.Sprintf("%d-dars nomini yozing", n)
 			}
-			if st.Body == "" && st.Link == "" {
-				return http.StatusBadRequest, fmt.Sprintf("«%s»: dars matni yoki havola kerak", st.Title)
+			if st.Body == "" && st.Link == "" && st.Media == nil {
+				return http.StatusBadRequest, fmt.Sprintf("«%s»: dars matni, video/fayl yoki havola kerak", st.Title)
 			}
 		default:
 			return http.StatusBadRequest, fmt.Sprintf("%d-topshiriq turi noma'lum", n)

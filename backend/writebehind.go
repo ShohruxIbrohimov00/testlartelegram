@@ -192,6 +192,11 @@ func (s *Store) docLocked(kind, id string) (int64, any) {
 		if v, ok := d.CourseProg[id]; ok {
 			return 0, v.clone()
 		}
+	case "material":
+		if v, ok := d.Materials[id]; ok {
+			c := *v
+			return 0, &c
+		}
 	case "profile":
 		if v, ok := d.Profiles[id]; ok {
 			c := *v

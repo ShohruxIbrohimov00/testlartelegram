@@ -3,7 +3,14 @@ import { Reorder, useDragControls } from "motion/react"
 import { useNavigate, useParams } from "react-router-dom"
 import {
   BookOpen,
+  Clapperboard,
+  FileText,
   GripVertical,
+  Image as ImageIcon,
+  Music,
+  Send,
+  Video,
+  X,
   Radio,
   CalendarClock,
   Layers,
@@ -40,7 +47,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { toast } from "@/components/ui/toast"
 import * as api from "@/lib/api"
 import { fmtDateTime, toLocalInput } from "@/lib/exam"
-import type { CatalogItem, CourseStep, CourseStudentRow, CourseSummary, StepState, Test } from "@/lib/types"
+import type { CatalogItem, Material, MaterialKind, CourseStep, CourseStudentRow, CourseSummary, StepState, Test } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { useDraft } from "@/store/draft"
 import { Stars } from "@/pages/student/Course"
@@ -79,6 +86,15 @@ export function CourseEditor() {
 
   const tests = useMemo(() => resp?.tests ?? [], [resp])
   const testMap = useMemo(() => Object.fromEntries(tests.map((t) => [t.id, t])), [tests])
+  const myGroups = useMyGroups()
+  const courseChats = useMemo(() => {
+    const co = resp?.course.course
+    if (!co) return []
+    return [co.groupId, ...(co.linked ?? [])].map((gid) => {
+      const g = myGroups.find((x) => x.id === gid)
+      return { id: gid, name: g?.name ?? "Guruh", kind: g?.kind }
+    })
+  }, [resp, myGroups])
 
   if (error)
     return (
@@ -202,7 +218,7 @@ export function CourseEditor() {
           { label: "Yangi topshiriq yaratish (test yoki kartalar)", icon: <Sparkles size={20} />, onSelect: newTask },
           { label: "Tayyor testlardan tanlash (bir nechtasini birdan)", icon: <ListChecks size={20} />, onSelect: () => setPickOpen(true) },
           {
-            label: "Dars: matn yoki video havola",
+            label: "Dars: videodars, PDF, rasm (kanaldan) yoki matn",
             icon: <BookOpen size={20} />,
             onSelect: () => setEdit({ step: { id: "", kind: "lesson", title: "", body: "", link: "", passPct: 0 }, index: -1 }),
           },
@@ -229,6 +245,7 @@ export function CourseEditor() {
       <StepSheet
         value={edit}
         test={edit?.step.testId ? testMap[edit.step.testId] : undefined}
+        chats={courseChats}
         saving={saving}
         onClose={() => setEdit(null)}
         onSave={async (s) => {
@@ -306,6 +323,7 @@ function stepSummary(s: CourseStep, t?: Test): string {
   const parts: string[] = []
   if (s.kind === "lesson") {
     parts.push("Dars")
+    if (s.media) parts.push(MEDIA_LABEL[s.media.kind])
     if (s.link) parts.push("havola")
   } else if (!t) {
     parts.push("⚠️ test o'chirilgan")
@@ -322,6 +340,7 @@ function stepSummary(s: CourseStep, t?: Test): string {
 function StepSheet({
   value,
   test,
+  chats,
   saving,
   onClose,
   onSave,
@@ -329,12 +348,15 @@ function StepSheet({
 }: {
   value: { step: CourseStep; index: number } | null
   test?: Test
+  chats: { id: string; name: string; kind?: string }[]
   saving: boolean
   onClose: () => void
   onSave: (s: CourseStep) => void
   onDelete: () => void
 }) {
   const [s, setS] = useState<CourseStep | null>(null)
+  const [pickMedia, setPickMedia] = useState(false)
+  const chatName = (id: string) => chats.find((c) => c.id === id)?.name ?? "kanal"
   const [dateOn, setDateOn] = useState(false)
   const [dateLocal, setDateLocal] = useState(() => toLocalInput(Date.now() + 24 * 3600 * 1000))
   useEffect(() => {
@@ -349,8 +371,8 @@ function StepSheet({
   const dateMs = new Date(dateLocal).getTime()
   const err = !s.title.trim()
     ? "Nomini yozing"
-    : lesson && !s.body?.trim() && !s.link?.trim()
-      ? "Matn yoki havola kerak"
+    : lesson && !s.body?.trim() && !s.link?.trim() && !s.media
+      ? "Matn, video/fayl yoki havola kerak"
       : lesson && s.link && !/^https?:\/\/\S+$/i.test(s.link.trim())
         ? "Havola https:// bilan boshlansin"
         : dateOn && !Number.isFinite(dateMs)
@@ -382,10 +404,37 @@ function StepSheet({
         </Field>
         {lesson ? (
           <>
-            <Field label="Dars matni" hint="**qalin**, $formula$ va ro'yxatlar ishlaydi.">
+            <div className="space-y-2">
+              <h3 className="px-1 text-[13px] font-semibold text-hint">Video, PDF, rasm (kanal yoki guruhdan)</h3>
+              {s.media ? (
+                <div className="flex items-center gap-3 rounded-card bg-pen-soft p-3">
+                  <MediaIcon kind={s.media.kind} />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-medium">{s.media.title || "Kanal posti"}</p>
+                    <p className="text-[13px] text-hint">{MEDIA_LABEL[s.media.kind]} · {chatName(s.media.groupId)}</p>
+                  </div>
+                  <button type="button" aria-label="Olib tashlash" className="grid h-9 w-9 place-items-center rounded-full text-hint active:bg-black/5" onClick={() => setS({ ...s, media: undefined })}>
+                    <X size={18} />
+                  </button>
+                </div>
+              ) : null}
+              <Button variant="quiet" onClick={() => setPickMedia(true)}>
+                <Clapperboard size={18} /> {s.media ? "Boshqasini tanlash" : "Kanaldan tanlash"}
+              </Button>
+            </div>
+            <MaterialPicker
+              open={pickMedia}
+              chats={chats}
+              onClose={() => setPickMedia(false)}
+              onPick={(m) => {
+                setPickMedia(false)
+                setS({ ...s, media: { groupId: m.groupId, msgId: m.msgId, kind: m.kind, title: m.title }, title: s.title.trim() ? s.title : m.title })
+              }}
+            />
+            <Field label="Dars matni (ixtiyoriy)" hint="**qalin**, $formula$ va ro'yxatlar ishlaydi.">
               <Textarea rows={7} maxLength={8000} value={s.body ?? ""} onChange={(e) => setS({ ...s, body: e.target.value })} placeholder="Qoida, misollar, uy vazifasi..." />
             </Field>
-            <Field label="Havola (ixtiyoriy)" hint="YouTube video, Telegram post, maqola..." error={err?.startsWith("Havola") ? err : undefined}>
+            <Field label="Havola (ixtiyoriy)" hint="YouTube, maqola yoki kanal posti havolasi (t.me/c/...)" error={err?.startsWith("Havola") ? err : undefined}>
               <Input value={s.link ?? ""} inputMode="url" placeholder="https://" onChange={(e) => setS({ ...s, link: e.target.value })} />
             </Field>
           </>
@@ -872,6 +921,98 @@ function PickTestsSheet({
           ))
         )}
       </div>
+    </Sheet>
+  )
+}
+
+const MEDIA_LABEL: Record<MaterialKind, string> = { video: "Video", document: "Fayl", audio: "Audio", photo: "Rasm", post: "Post" }
+
+function MediaIcon({ kind }: { kind: MaterialKind }) {
+  const I = kind === "video" ? Video : kind === "document" ? FileText : kind === "audio" ? Music : kind === "photo" ? ImageIcon : Send
+  return (
+    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-card text-pen">
+      <I size={19} />
+    </span>
+  )
+}
+
+function fmtDur(sec: number) {
+  const m = Math.floor(sec / 60)
+  const h = Math.floor(m / 60)
+  return h ? `${h}:${String(m % 60).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}` : `${m}:${String(sec % 60).padStart(2, "0")}`
+}
+
+function fmtSize(b: number) {
+  return b >= 1 << 20 ? `${(b / (1 << 20)).toFixed(b >= 100 << 20 ? 0 : 1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`
+}
+
+/** Kurs kanali/guruhidagi video, PDF, rasmlar — fayl serverga yuklanmaydi, o'quvchi Telegram'da ochadi */
+function MaterialPicker({
+  open,
+  chats,
+  onClose,
+  onPick,
+}: {
+  open: boolean
+  chats: { id: string; name: string; kind?: string }[]
+  onClose: () => void
+  onPick: (m: Material) => void
+}) {
+  const [gid, setGid] = useState(chats[0]?.id ?? "")
+  const [data, setData] = useState<Record<string, { materials: Material[]; bot: string }>>({})
+  const [kind, setKind] = useState<"all" | MaterialKind>("all")
+  useEffect(() => {
+    if (!open || !gid || data[gid]) return
+    api
+      .getMaterials(gid)
+      .then((r) => setData((d) => ({ ...d, [gid]: r })))
+      .catch(() => setData((d) => ({ ...d, [gid]: { materials: [], bot: "" } })))
+  }, [open, gid, data])
+  useEffect(() => {
+    if (open && !chats.some((c) => c.id === gid)) setGid(chats[0]?.id ?? "")
+  }, [open, chats, gid])
+  const cur = data[gid]
+  const list = (cur?.materials ?? []).filter((m) => kind === "all" || m.kind === kind)
+  return (
+    <Sheet open={open} onClose={onClose} title="Materialni tanlang">
+      {chats.length > 1 && (
+        <ChipTabs value={gid} onChange={(v) => setGid(v)} items={chats.map((c) => ({ value: c.id, label: c.kind === "channel" ? `📢 ${c.name}` : c.name }))} />
+      )}
+      <div className="mt-2">
+        <ChoiceChips
+          options={["all", "video", "document", "photo", "audio"] as const}
+          value={kind}
+          onChange={setKind}
+          render={(v) => (v === "all" ? "Hammasi" : MEDIA_LABEL[v])}
+          className="flex-nowrap"
+        />
+      </div>
+      <div className="-mx-4 mt-3 max-h-[50dvh] overflow-y-auto">
+        {!cur ? (
+          <div className="px-4">
+            <PageSkeleton />
+          </div>
+        ) : list.length === 0 ? (
+          <EmptyState
+            icon={<Clapperboard size={22} />}
+            title="Hali material yo'q"
+            text={`Kanal yoki guruhga video, PDF yoki rasm joylang — shu yerda chiqadi. Bot qo'shilishidan oldingi eski postni ${cur.bot ? "@" + cur.bot : "botga"} ga forward qiling.`}
+          />
+        ) : (
+          list.map((m) => (
+            <Row
+              key={m.msgId}
+              onClick={() => onPick(m)}
+              leading={<MediaIcon kind={m.kind} />}
+              title={m.title}
+              subtitle={[MEDIA_LABEL[m.kind], m.duration ? fmtDur(m.duration) : "", m.size ? fmtSize(m.size) : "", fmtDateTime(m.at)].filter(Boolean).join(" · ")}
+            />
+          ))
+        )}
+      </div>
+      <p className="mt-3 px-1 text-[13px] leading-snug text-hint">
+        Fayl Telegram'da qoladi: o'quvchi darsni bosganda post Telegram pleyerida ochiladi. Yopiq kanalni faqat a'zolar ko'radi; "Kontentni saqlashni taqiqlash" yoqilsa, yuklab olinmaydi.
+      </p>
     </Sheet>
   )
 }

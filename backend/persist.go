@@ -186,6 +186,9 @@ func snapshot(d *PersistedState) (map[string]docRow, error) {
 	for id, v := range d.CourseProg {
 		put("courseprog", id, 0, v)
 	}
+	for id, v := range d.Materials {
+		put("material", id, 0, v)
+	}
 	for i, l := range d.TgLogs {
 		put("tglog", l.ID, negNum(l.ID, i), l)
 	}
@@ -296,6 +299,7 @@ func (p *SQLPersister) Load(d *PersistedState) error {
 		Profiles:      map[string]*TeacherProfile{},
 		Courses:       map[string]*Course{},
 		CourseProg:    map[string]*CourseProgress{},
+		Materials:     map[string]*Material{},
 	}
 	last := map[string]docRow{}
 	for rows.Next() {
@@ -416,6 +420,10 @@ func (p *SQLPersister) Load(d *PersistedState) error {
 			var v CourseProgress
 			uerr = json.Unmarshal(b, &v)
 			d.CourseProg[id] = &v
+		case "material":
+			var v Material
+			uerr = json.Unmarshal(b, &v)
+			d.Materials[id] = &v
 		case "tglog":
 			var v TgLogMessage
 			uerr = json.Unmarshal(b, &v)

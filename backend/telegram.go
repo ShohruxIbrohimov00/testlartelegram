@@ -275,19 +275,47 @@ func finalizeTestLocked(store *Store, t *Test, bot *BotNotifier) {
 // ===================== Webhook: bot guruhga qo'shilishi =====================
 
 type tgChat struct {
-	ID    int64  `json:"id"`
-	Type  string `json:"type"` // private | group | supergroup | channel
-	Title string `json:"title"`
+	ID       int64  `json:"id"`
+	Type     string `json:"type"` // private | group | supergroup | channel
+	Title    string `json:"title"`
+	Username string `json:"username"`
+}
+
+// tgFile: video, hujjat, audio, ovozli xabar yoki rasm o'lchami
+type tgFile struct {
+	FileID   string `json:"file_id"`
+	FileName string `json:"file_name"`
+	MimeType string `json:"mime_type"`
+	FileSize int64  `json:"file_size"`
+	Duration int    `json:"duration"`
+	Title    string `json:"title"`
+	Width    int    `json:"width"`
+}
+
+type tgMsg struct {
+	MessageID       int64    `json:"message_id"`
+	Chat            tgChat   `json:"chat"`
+	From            *TgUser  `json:"from"`
+	Text            string   `json:"text"`
+	Caption         string   `json:"caption"`
+	MigrateToChatID int64    `json:"migrate_to_chat_id"`
+	NewChatTitle    string   `json:"new_chat_title"`
+	Video           *tgFile  `json:"video"`
+	Document        *tgFile  `json:"document"`
+	Audio           *tgFile  `json:"audio"`
+	Voice           *tgFile  `json:"voice"`
+	VideoNote       *tgFile  `json:"video_note"`
+	Photo           []tgFile `json:"photo"`
+	ForwardOrigin   *struct {
+		Type      string `json:"type"`
+		Chat      tgChat `json:"chat"`
+		MessageID int64  `json:"message_id"`
+	} `json:"forward_origin"`
 }
 
 type tgUpdate struct {
-	Message *struct {
-		Chat            tgChat  `json:"chat"`
-		From            *TgUser `json:"from"`
-		Text            string  `json:"text"`
-		MigrateToChatID int64   `json:"migrate_to_chat_id"`
-		NewChatTitle    string  `json:"new_chat_title"`
-	} `json:"message"`
+	Message      *tgMsg `json:"message"`
+	ChannelPost  *tgMsg `json:"channel_post"`
 	MyChatMember *struct {
 		Chat          tgChat       `json:"chat"`
 		From          TgUser       `json:"from"`
@@ -332,9 +360,16 @@ func (s *Server) handleTelegramWebhook(w http.ResponseWriter, r *http.Request) {
 			s.onFriendJoin(m.Chat.ID, m.NewChatMember.User, strings.TrimPrefix(l.Name, "ref:"))
 		}
 	}
+	if p := u.ChannelPost; p != nil && !s.isRatingChannel(p.Chat.ID) && materialFrom(p) != nil {
+		go s.onMediaPost(p, true)
+	}
 	if msg := u.Message; msg != nil {
 		isGroup := msg.Chat.Type == "group" || msg.Chat.Type == "supergroup"
 		switch {
+		case isGroup && materialFrom(msg) != nil:
+			go s.onMediaPost(msg, false)
+		case msg.Chat.Type == "private" && msg.ForwardOrigin != nil && msg.ForwardOrigin.Chat.ID != 0:
+			go s.onForwardedMaterial(msg)
 		case isGroup && msg.From != nil && isCommand(msg.Text, "test_ishlaylik"):
 			from := *msg.From
 			go s.onAskCommand(msg.Chat.ID, from)

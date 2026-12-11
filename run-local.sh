@@ -79,7 +79,7 @@ for _ in 1 2 3 4 5; do
   RES=$(curl -sS "https://api.telegram.org/bot${BOT_TOKEN}/setWebhook" \
     --data-urlencode "url=$URL/api/telegram/webhook" \
     --data-urlencode "secret_token=${WEBHOOK_SECRET}" \
-    --data-urlencode 'allowed_updates=["message","my_chat_member","chat_member"]')
+    --data-urlencode 'allowed_updates=["message","channel_post","my_chat_member","chat_member"]')
   case "$RES" in *'"ok":true'*) break;; esac
   sleep 5
 done

@@ -6,7 +6,10 @@ import {
   Check,
   Clock,
   ExternalLink,
+  FileText,
   GraduationCap,
+  Image as ImageIcon,
+  Play,
   Layers,
   ListChecks,
   Lock,
@@ -29,7 +32,7 @@ import { Sheet } from "@/components/ui/modal"
 import { Progress } from "@/components/ui/progress"
 import { toast } from "@/components/ui/toast"
 import * as api from "@/lib/api"
-import { haptic } from "@/lib/telegram"
+import { haptic, openLink, openTgLink } from "@/lib/telegram"
 import type { CourseGain, CourseSummary, StepView } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { useSession } from "@/store/session"
@@ -309,8 +312,8 @@ function LessonSheet({
       title={step?.title}
       footer={
         <div className="flex gap-2">
-          {step?.link && (
-            <Button size="lg" variant="quiet" className="flex-1" onClick={() => window.open(step.link, "_blank", "noopener")}>
+          {step?.link && !step.mediaUrl && (
+            <Button size="lg" variant="quiet" className="flex-1" onClick={() => openLink(step.link!)}>
               <ExternalLink size={18} /> Ochish
             </Button>
           )}
@@ -324,8 +327,39 @@ function LessonSheet({
         </div>
       }
     >
-      {step?.body ? <Rich className="text-[15px] leading-relaxed">{step.body}</Rich> : <p className="text-hint">Havolani ochib, materialni ko'rib chiqing.</p>}
-      {step?.link && <p className="mt-3 break-all text-[13px] text-pen">{step.link}</p>}
+      {step?.mediaUrl && (
+        <button
+          type="button"
+          onClick={() => {
+            haptic.select()
+            openTgLink(step.mediaUrl!)
+          }}
+          className="mb-4 flex w-full items-center gap-3 rounded-card bg-pen p-4 text-left text-white shadow-card active:scale-[0.99]"
+        >
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white/20">
+            {step.media?.kind === "video" ? <Play size={22} fill="currentColor" /> : step.media?.kind === "photo" ? <ImageIcon size={22} /> : <FileText size={22} />}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">
+              {step.media?.kind === "video" ? "Videodarsni ko'rish" : step.media?.kind === "photo" ? "Rasmni ko'rish" : step.media?.kind === "audio" ? "Audioni tinglash" : "Materialni ochish"}
+            </span>
+            <span className="block truncate text-[13px] text-white/80">{step.media?.title || "Kurs kanalida ochiladi"}</span>
+          </span>
+          <ExternalLink size={18} className="shrink-0 opacity-80" />
+        </button>
+      )}
+      {step?.body ? (
+        <Rich className="text-[15px] leading-relaxed">{step.body}</Rich>
+      ) : (
+        !step?.mediaUrl && <p className="text-hint">Havolani ochib, materialni ko'rib chiqing.</p>
+      )}
+      {step?.link && step.mediaUrl && (
+        <button type="button" onClick={() => openLink(step.link!)} className="mt-3 flex items-center gap-1.5 text-[14px] font-medium text-pen">
+          <ExternalLink size={15} /> Qo'shimcha havola
+        </button>
+      )}
+      {step?.link && !step.mediaUrl && <p className="mt-3 break-all text-[13px] text-pen">{step.link}</p>}
+      {step?.mediaUrl && step.state !== "done" && <p className="mt-4 text-[13px] text-hint">Ko'rib bo'lgach, shu yerga qaytib «O'qidim» ni bosing.</p>}
     </Sheet>
   )
 }

@@ -66,11 +66,12 @@ func main() {
 		} else {
 			log.Printf("⚠️  getMe: %v", err)
 		}
-		// Guruhda "/" bosilganda /test_ishlaylik va /kurs chiqsin
+		// Guruhda "/" bosilganda /test_ishlaylik chiqsin; webhook kanal postlarini ham olsin
 		go func() {
 			if err := tg.SetGroupCommands(); err != nil {
 				log.Printf("⚠️  setMyCommands: %v", err)
 			}
+			tg.ensureChannelUpdates(auth.WebhookSecret)
 		}()
 	}
 	if auth.BotUsername == "" {

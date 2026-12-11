@@ -1129,12 +1129,35 @@ export interface CourseStep {
   testId?: string
   body?: string
   link?: string
+  /** Dars materiali: kurs kanali/guruhidagi post (video, PDF, rasm) — Telegram'da ochiladi */
+  media?: StepMedia
   /** O'tish foizi: savolli testda — eng yaxshi natija, kartalarda — o'rganilgan ulush */
   passPct: number
   /** 0 — cheksiz */
   maxTries?: number
   /** Shu vaqtgacha yopiq (ms) */
   opensAt?: number
+}
+
+export type MaterialKind = "video" | "document" | "audio" | "photo" | "post"
+
+export interface StepMedia {
+  groupId: string
+  msgId: number
+  kind: MaterialKind
+  title?: string
+}
+
+/** Kanal/guruhdagi media post (fayl serverga yuklanmaydi — faqat post manzili) */
+export interface Material {
+  groupId: string
+  msgId: number
+  kind: MaterialKind
+  title: string
+  fileName?: string
+  size?: number
+  duration?: number
+  at: number
 }
 
 export interface Course {
@@ -1164,6 +1187,8 @@ export interface StepView extends CourseStep {
   questions?: number
   mode?: TestMode
   missing?: boolean
+  /** Dars materiali posti havolasi */
+  mediaUrl?: string
 }
 
 export interface CourseSummary {

@@ -1,4 +1,4 @@
-import type {
+import type { Material,
   RatingChannelView,
   RegionReport,
   ProfileView,
@@ -294,7 +294,8 @@ import type {
   export const getCourse = (id: string) => get<CourseResp>(`/courses/${encodeURIComponent(id)}`)
   export const addCourseSteps = (id: string, items: ({ testId: string } | { catalogId: string })[], passPct: number, maxTries: number) =>
     post<{ added: number; course: CourseSummary }>(`/courses/${id}/steps/add`, { items, passPct, maxTries })
-  export const getCourseSources = (id: string) => get<{ tests: Test[] }>(`/courses/${id}/sources`)
+  export const getMaterials = (gid: string) => get<{ materials: Material[]; bot: string }>(`/groups/${gid}/materials`)
+export const getCourseSources = (id: string) => get<{ tests: Test[] }>(`/courses/${id}/sources`)
   export const createSampleCourse = (gid: string) => post<CourseSummary>(`/groups/${gid}/courses/sample`)
   export const saveCourse = (id: string, body: { title?: string; desc?: string; sequential?: boolean; steps?: CourseStep[]; linked?: string[] }) =>
     put<CourseSummary>(`/courses/${id}`, body)
