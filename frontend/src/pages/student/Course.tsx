@@ -1,0 +1,448 @@
+import { useCallback, useEffect, useState } from "react"
+import { useNavigate, useParams } from "react-router-dom"
+import { motion, useReducedMotion } from "motion/react"
+import {
+  BookOpen,
+  Check,
+  Clock,
+  ExternalLink,
+  GraduationCap,
+  Layers,
+  ListChecks,
+  Lock,
+  Route,
+  SearchX,
+  Star,
+  Trophy,
+  XCircle,
+} from "lucide-react"
+import { Avatar } from "@/components/Avatar"
+import { celebrate } from "@/components/game/Celebrate"
+import { Rich } from "@/components/Rich"
+import { Screen } from "@/components/Screen"
+import { StateScreen } from "@/components/StateScreen"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Row, Section } from "@/components/ui/card"
+import { EmptyState, PageSkeleton } from "@/components/ui/feedback"
+import { Sheet } from "@/components/ui/modal"
+import { Progress } from "@/components/ui/progress"
+import { toast } from "@/components/ui/toast"
+import * as api from "@/lib/api"
+import { haptic } from "@/lib/telegram"
+import type { CourseGain, CourseSummary, StepView } from "@/lib/types"
+import { cn } from "@/lib/utils"
+import { useSession } from "@/store/session"
+
+/** Bosqich qayerda ochiladi: savolli test — mashq, kartalar — kartalar sahifasi */
+export function stepHref(courseId: string, s: { testId?: string; mode?: string }) {
+  if (!s.testId) return ""
+  return s.mode === "cards" ? `/test/${s.testId}?course=${courseId}` : `/practice/${s.testId}?course=${courseId}`
+}
+
+export function Stars({ n, size = 14, className }: { n: number; size?: number; className?: string }) {
+  return (
+    <span className={cn("inline-flex items-center gap-0.5", className)} aria-label={`${n} yulduz`}>
+      {[1, 2, 3].map((i) => (
+        <Star key={i} size={size} className={i <= n ? "fill-amber-400 text-amber-400" : "text-hint/30"} />
+      ))}
+    </span>
+  )
+}
+
+/** /course/:id — o'quvchining kurs yo'li */
+export function CoursePage() {
+  const { id = "" } = useParams()
+  const navigate = useNavigate()
+  const role = useSession((s) => s.role)
+  const [resp, setResp] = useState<api.CourseResp | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [lesson, setLesson] = useState<StepView | null>(null)
+
+  const load = useCallback(() => {
+    api
+      .getCourse(id)
+      .then((r) => {
+        setResp(r)
+        if (r.state === "ok" && r.gain) celebrate(r.gain.game)
+      })
+      .catch((e) => setError(e?.message || "Xatolik"))
+  }, [id])
+  useEffect(load, [load])
+
+  const home = role === "teacher" ? "/teacher" : "/student"
+  const back = (
+    <Button size="lg" variant="quiet" onClick={() => navigate(home)}>
+      Bosh sahifa
+    </Button>
+  )
+  if (error) return <StateScreen tone="red" icon={<SearchX size={34} />} title="Kursni ochib bo'lmadi" text={error} action={back} />
+  if (!resp)
+    return (
+      <Screen back={home} title="Kurs">
+        <PageSkeleton />
+      </Screen>
+    )
+  if (resp.state === "admin") {
+    navigate(`/teacher/course/${id}`, { replace: true })
+    return null
+  }
+  if (resp.state === "notmember")
+    return (
+      <StateScreen
+        icon={<Lock size={34} />}
+        title="Kurs guruh a'zolari uchun"
+        text={`Bu kurs${resp.group ? ` «${resp.group}»` : ""} guruhi uchun. Guruhga qo'shilsangiz, kurs ochiladi.`}
+        action={back}
+      />
+    )
+  if (resp.state === "draft")
+    return <StateScreen tone="amber" icon={<Clock size={34} />} title="Kurs hali tayyorlanmoqda" text="O'qituvchi kursni e'lon qilganda guruhga xabar keladi." action={back} />
+
+  const { course: sum, steps, leaders } = resp
+  const c = sum.course
+  const pct = sum.total ? Math.round((sum.done / sum.total) * 100) : 0
+  const current = steps.find((s) => s.state === "open")
+
+  const openStep = (s: StepView) => {
+    if (s.state === "locked" || s.state === "soon" || s.state === "blocked") {
+      toast.warning(s.state === "blocked" ? "Urinishlar tugadi" : "Hali yopiq", s.why)
+      return
+    }
+    if (s.kind === "lesson") {
+      setLesson(s)
+      return
+    }
+    navigate(stepHref(c.id, s))
+  }
+
+  return (
+    <Screen back={home} title={c.title} subtitle={resp.group}>
+      {/* Bosh karta: progress */}
+      <section className="rounded-card bg-card p-5 shadow-card">
+        <div className="flex items-center gap-4">
+          <span className={cn("grid h-14 w-14 shrink-0 place-items-center rounded-2xl", sum.finished ? "bg-success/12 text-success" : "bg-pen-soft text-pen")}>
+            {sum.finished ? <GraduationCap size={28} /> : <Route size={26} />}
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="tabular text-[26px] font-bold tracking-[-0.03em]">
+                {sum.done}
+                <span className="text-[17px] text-hint">/{sum.total}</span>
+              </span>
+              <span className="flex items-center gap-1 text-[15px] font-semibold text-amber-500">
+                <Star size={16} className="fill-amber-400 text-amber-400" /> {sum.stars}
+              </span>
+            </div>
+            <Progress value={pct} tone={sum.finished ? "success" : "primary"} className="mt-1.5 h-2" />
+            <p className="mt-1.5 text-[13px] text-hint">
+              {sum.finished ? "Kurs tugatildi — tabriklaymiz! 🎓" : current ? `Navbatdagi: ${current.title}` : "Keyingi bosqich hali yopiq"}
+            </p>
+          </div>
+        </div>
+        {c.desc && <p className="mt-4 whitespace-pre-line text-[14px] leading-relaxed text-ink/80">{c.desc}</p>}
+        {current && !sum.finished && (
+          <Button size="lg" className="mt-4" onClick={() => openStep(current)}>
+            {sum.done === 0 ? "Kursni boshlash" : "Davom etish"}
+          </Button>
+        )}
+      </section>
+
+      <CoursePath steps={steps} onOpen={openStep} />
+
+      {leaders.length > 0 && (
+        <Section title="Peshqadamlar" footer="Ko'proq bosqich, keyin ko'proq yulduz. Tugatganlar guruhda e'lon qilinadi.">
+          {leaders.map((l) => (
+            <Row
+              key={l.studentId}
+              highlight={l.me}
+              leading={
+                <span className="flex items-center gap-2">
+                  <span className="tabular w-5 text-center text-[13px] font-bold text-hint">{l.rank <= 3 ? ["🥇", "🥈", "🥉"][l.rank - 1] : l.rank}</span>
+                  <Avatar name={l.name} />
+                </span>
+              }
+              title={l.me ? `${l.name} (siz)` : l.name}
+              subtitle={l.finished ? "🎓 Tugatgan" : `${l.done}/${sum.total} bosqich`}
+              trailing={
+                <span className="flex items-center gap-1 font-semibold text-amber-500">
+                  <Star size={14} className="fill-amber-400 text-amber-400" /> {l.stars}
+                </span>
+              }
+            />
+          ))}
+        </Section>
+      )}
+
+      <LessonSheet
+        courseId={c.id}
+        step={lesson}
+        onClose={() => setLesson(null)}
+        onDone={(g) => {
+          setLesson(null)
+          if (g) {
+            celebrate(g.game)
+            if (g.finished) toast.success("Kurs tugatildi! 🎓", `${g.place}-bo'lib tugatdingiz`)
+            else if (g.next) toast.success("Keyingi bosqich ochildi", g.next)
+          }
+          load()
+        }}
+      />
+    </Screen>
+  )
+}
+
+const NODE_ICON = {
+  lesson: BookOpen,
+  test: ListChecks,
+  cards: Layers,
+}
+
+/** Zigzag yo'l: har bosqich — tugun, holatiga qarab rang va belgi */
+function CoursePath({ steps, onOpen }: { steps: StepView[]; onOpen: (s: StepView) => void }) {
+  const reduce = useReducedMotion()
+  if (steps.length === 0) return <EmptyState icon={<Route size={24} />} title="Kursda hali topshiriq yo'q" text="O'qituvchi topshiriq qo'shganda shu yerda paydo bo'ladi." />
+  const offsets = [0, 38, 0, -38]
+  return (
+    <section className="relative rounded-card bg-card px-3 py-6 shadow-card">
+      <div className="flex flex-col items-center gap-2">
+        {steps.map((s, i) => {
+          const Icon = s.state === "done" ? Check : s.state === "locked" ? Lock : s.state === "soon" ? Clock : s.state === "blocked" ? XCircle : NODE_ICON[s.kind === "lesson" ? "lesson" : s.mode === "cards" ? "cards" : "test"]
+          const isCurrent = s.state === "open"
+          const tone =
+            s.state === "done"
+              ? "bg-success text-white shadow-[0_5px_0_0_rgb(22_163_74/0.55)]"
+              : isCurrent
+                ? "bg-pen text-primary-fg shadow-[0_5px_0_0_rgb(67_56_202/0.55)]"
+                : s.state === "blocked"
+                  ? "bg-danger/15 text-danger shadow-[0_5px_0_0_rgb(220_38_38/0.18)]"
+                  : "bg-raised text-hint shadow-[0_5px_0_0_rgb(0_0_0/0.08)]"
+          const x = offsets[i % offsets.length]
+          return (
+            <div key={s.id} className="flex w-full flex-col items-center">
+              {i > 0 && (
+                <div
+                  className={cn("h-6 w-1 rounded-full", steps[i - 1].state === "done" ? "bg-success/50" : "bg-line")}
+                  style={{ transform: `translateX(${(x + offsets[(i - 1) % offsets.length]) / 2}px)` }}
+                />
+              )}
+              <div style={{ transform: `translateX(${x}px)` }}>
+              <motion.button
+                type="button"
+                onClick={() => {
+                  haptic.tap()
+                  onOpen(s)
+                }}
+                initial={reduce ? false : { opacity: 0, scale: 0.85 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: Math.min(i * 0.04, 0.5), type: "spring", stiffness: 380, damping: 24 }}
+                className="group flex flex-col items-center"
+                aria-label={`${i + 1}. ${s.title}`}
+              >
+                <span className="relative">
+                  {isCurrent && !reduce && <span className="absolute inset-0 animate-ping rounded-full bg-pen/25" />}
+                  <span className={cn("relative grid h-[64px] w-[64px] place-items-center rounded-full transition-transform active:translate-y-1", tone)}>
+                    <Icon size={26} strokeWidth={2.4} />
+                  </span>
+                </span>
+                {s.state === "done" && <Stars n={s.stars} size={13} className="mt-1.5" />}
+                <span className="mt-1 max-w-[220px] text-center text-[13px] font-semibold leading-tight">
+                  <span className="text-hint">{i + 1}.</span> {s.title}
+                </span>
+                <span className="mt-0.5 text-center text-[12px] text-hint">{stepHint(s)}</span>
+              </motion.button>
+              </div>
+            </div>
+          )
+        })}
+        <div className="mt-2 grid h-12 w-12 place-items-center rounded-full bg-amber-400/15 text-amber-500">
+          <Trophy size={22} />
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function stepHint(s: StepView): string {
+  if (s.state === "soon" || s.state === "locked" || s.state === "blocked") return s.why ?? ""
+  if (s.kind === "lesson") return s.state === "done" ? "O'qildi" : "Dars"
+  const kind = s.mode === "cards" ? `${s.questions ?? 0} ta karta` : `${s.questions ?? 0} ta savol`
+  const need = s.passPct > 0 ? ` · kerak ${s.passPct}%` : ""
+  if (s.state === "done") return `${kind} · ${s.best}%`
+  const tries = s.triesLeft >= 0 ? ` · ${s.triesLeft} urinish qoldi` : ""
+  const got = s.tries > 0 || s.best > 0 ? ` · sizda ${s.best}%` : ""
+  return kind + need + got + tries
+}
+
+/** Dars: matn, havola va "O'qidim" */
+function LessonSheet({
+  courseId,
+  step,
+  onClose,
+  onDone,
+}: {
+  courseId: string
+  step: StepView | null
+  onClose: () => void
+  onDone: (g?: CourseGain) => void
+}) {
+  const [busy, setBusy] = useState(false)
+  const done = step?.state === "done"
+  const read = async () => {
+    if (!step) return
+    if (done) return onClose()
+    setBusy(true)
+    try {
+      const r = await api.readCourseLesson(courseId, step.id)
+      haptic.success()
+      onDone(r.course)
+    } catch (e: any) {
+      toast.error("Belgilab bo'lmadi", e?.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <Sheet
+      open={!!step}
+      onClose={onClose}
+      title={step?.title}
+      footer={
+        <div className="flex gap-2">
+          {step?.link && (
+            <Button size="lg" variant="quiet" className="flex-1" onClick={() => window.open(step.link, "_blank", "noopener")}>
+              <ExternalLink size={18} /> Ochish
+            </Button>
+          )}
+          <Button size="lg" className="flex-1" loading={busy} onClick={read}>
+            {done ? "Yopish" : (
+              <>
+                <Check size={18} /> O'qidim
+              </>
+            )}
+          </Button>
+        </div>
+      }
+    >
+      {step?.body ? <Rich className="text-[15px] leading-relaxed">{step.body}</Rich> : <p className="text-hint">Havolani ochib, materialni ko'rib chiqing.</p>}
+      {step?.link && <p className="mt-3 break-all text-[13px] text-pen">{step.link}</p>}
+    </Sheet>
+  )
+}
+
+/** /courses — o'quvchining barcha kurslari */
+export function CoursesPage() {
+  const role = useSession((s) => s.role)
+  const [list, setList] = useState<CourseSummary[] | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  useEffect(() => {
+    api
+      .getMyCourses()
+      .then((r) => setList(r.courses))
+      .catch((e) => setError(e?.message || "Xatolik"))
+  }, [])
+  const home = role === "teacher" ? "/teacher" : "/student"
+  return (
+    <Screen back={home} title="Kurslarim">
+      {error ? (
+        <EmptyState icon={<SearchX size={24} />} title="Yuklab bo'lmadi" text={error} />
+      ) : !list ? (
+        <PageSkeleton />
+      ) : list.length === 0 ? (
+        <EmptyState icon={<Route size={24} />} title="Hozircha kurs yo'q" text="O'qituvchingiz kurs e'lon qilganda guruhga xabar keladi." />
+      ) : (
+        <CourseCards list={list} />
+      )}
+    </Screen>
+  )
+}
+
+/** Kurslar kartochkalari (bosh sahifa va /courses) */
+export function CourseCards({ list }: { list: CourseSummary[] }) {
+  const navigate = useNavigate()
+  return (
+    <div className="space-y-3">
+      {list.map((s) => {
+        const pct = s.total ? Math.round((s.done / s.total) * 100) : 0
+        return (
+          <button
+            key={s.course.id}
+            type="button"
+            onClick={() => {
+              haptic.select()
+              navigate(`/course/${s.course.id}`)
+            }}
+            className="block w-full rounded-card bg-card p-4 text-left shadow-card transition active:scale-[0.99]"
+          >
+            <div className="flex items-center gap-3">
+              <span className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-[14px]", s.finished ? "bg-success/12 text-success" : "bg-pen-soft text-pen")}>
+                {s.finished ? <GraduationCap size={22} /> : <Route size={21} />}
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-[16px] font-semibold tracking-[-0.01em]">{s.course.title}</div>
+                <div className="truncate text-[13px] text-hint">
+                  {s.finished ? "Tugatilgan 🎓" : s.next ? `Navbatdagi: ${s.next}` : `${s.total} ta bosqich`}
+                </div>
+              </div>
+              {s.done === 0 && !s.finished ? (
+                <Badge tone="primary">Yangi</Badge>
+              ) : (
+                <span className="flex items-center gap-1 text-[14px] font-semibold text-amber-500">
+                  <Star size={14} className="fill-amber-400 text-amber-400" /> {s.stars}
+                </span>
+              )}
+            </div>
+            <div className="mt-3 flex items-center gap-2.5">
+              <Progress value={pct} tone={s.finished ? "success" : "primary"} className="h-2" />
+              <span className="tabular shrink-0 text-[13px] font-semibold text-hint">
+                {s.done}/{s.total}
+              </span>
+            </div>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+/** Mashq/kartalar natijasidagi kurs kartasi: o'tdimi, yulduzlar, keyingi bosqich */
+export function CourseGainCard({ gain }: { gain: CourseGain }) {
+  const navigate = useNavigate()
+  const ok = gain.passed
+  return (
+    <section className={cn("rounded-card p-4 shadow-card", ok ? "bg-success/10" : "bg-card")}>
+      <div className="flex items-start gap-3">
+        <span className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-[14px]", ok ? "bg-success text-white" : "bg-warning/14 text-warning")}>
+          {gain.finished ? <GraduationCap size={22} /> : ok ? <Check size={22} strokeWidth={2.6} /> : <Route size={21} />}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-[12px] font-semibold uppercase tracking-wide text-hint">Kurs · {gain.title}</p>
+          <p className="mt-0.5 text-[16px] font-bold leading-snug">
+            {gain.finished
+              ? `Kurs tugatildi! ${gain.place ? `${gain.place}-bo'lib 🎓` : "🎓"}`
+              : ok
+                ? "Bosqich o'tildi!"
+                : `O'tish uchun ${gain.passPct}% kerak`}
+          </p>
+          {ok && gain.stars ? <Stars n={gain.stars} size={16} className="mt-1" /> : null}
+          <p className="mt-1 text-[13px] text-hint">
+            {gain.next
+              ? `🔓 Ochildi: ${gain.next}`
+              : !ok && gain.triesLeft >= 0
+                ? gain.triesLeft > 0
+                  ? `Yana ${gain.triesLeft} ta urinish qoldi — xatolarni ko'rib, qayta ishlang.`
+                  : "Urinishlar tugadi. O'qituvchi qo'shimcha urinish berishi mumkin."
+                : !ok
+                  ? "Xatolarni ko'rib chiqing va qayta ishlang — urinishlar cheklanmagan."
+                  : `${gain.done}/${gain.total} bosqich bajarildi`}
+          </p>
+        </div>
+      </div>
+      <div className="mt-3 flex gap-2">
+        <Button variant={ok ? "primary" : "quiet"} className="flex-1" onClick={() => navigate(`/course/${gain.courseId}`)}>
+          <Route size={17} /> {gain.next ? "Keyingi bosqich" : "Kurs yo'li"}
+        </Button>
+      </div>
+    </section>
+  )
+}

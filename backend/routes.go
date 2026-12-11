@@ -44,6 +44,17 @@ func (s *Server) routes() http.Handler {
 	mux.HandleFunc("POST /api/tests/{id}/live/next", authed(s.handleLiveNext))
 
 	// Guruh kutubxonasi: mashq (reytingga ta'sir qilmaydi)
+	// Kurslar (course.go)
+	mux.HandleFunc("GET /api/courses", authed(s.handleMyCourses))
+	mux.HandleFunc("GET /api/groups/{id}/courses", authed(s.handleGroupCourses))
+	mux.HandleFunc("POST /api/groups/{id}/courses", authed(s.handleCreateCourse))
+	mux.HandleFunc("GET /api/courses/{id}", authed(s.handleGetCourse))
+	mux.HandleFunc("PUT /api/courses/{id}", authed(s.handleSaveCourse))
+	mux.HandleFunc("DELETE /api/courses/{id}", authed(s.handleDeleteCourse))
+	mux.HandleFunc("POST /api/courses/{id}/publish", authed(s.handlePublishCourse))
+	mux.HandleFunc("POST /api/courses/{id}/grant", authed(s.handleCourseGrant))
+	mux.HandleFunc("POST /api/courses/{id}/steps/{sid}/read", authed(s.handleCourseRead))
+
 	mux.HandleFunc("GET /api/tests/{id}/practice", authed(s.handleGetPractice))
 	mux.HandleFunc("POST /api/tests/{id}/practice", authed(s.handlePracticeSubmit))
 

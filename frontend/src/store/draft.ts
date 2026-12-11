@@ -18,6 +18,8 @@ export interface DraftData {
   examMinutes: number
   /** Launch'dagi "orqaga" manzili (masalan, katalogdan olingan test) */
   origin: string | null
+  /** Kurs uchun topshiriq: Launch kursga qo'shish rejimida ochiladi */
+  course: { id: string; groupId: string; title: string } | null
 }
 
 const initial: DraftData = {
@@ -34,6 +36,7 @@ const initial: DraftData = {
   booklet: [],
   examMinutes: 0,
   origin: null,
+  course: null,
 }
 
 interface DraftState extends DraftData {

@@ -59,6 +59,13 @@ import type {
     SheetInfo,
     Student,
     Test,
+    Course,
+    CourseGain,
+    CourseLeader,
+    CourseStep,
+    CourseStudentRow,
+    CourseSummary,
+    StepView,
   } from "./types"
   import type { Role } from "./telegram"
   
@@ -222,6 +229,10 @@ import type {
     bank?: Question[]
     sheet?: SheetInfo
     draftId?: string
+    /** Kurs uchun topshiriq: test kutubxonaga tushadi va kurs oxiriga qo'shiladi */
+    courseId?: string
+    passPct?: number
+    maxTries?: number
   }
   export const createTest = (req: CreateTestReq) => post<Test>("/tests", req)
   export const deleteTest = (id: string) => del<{ ok: boolean }>(`/tests/${id}`)
@@ -232,8 +243,11 @@ import type {
 
   // ===== Kutubxona mashqi (reytingga ta'sir qilmaydi) =====
   export interface PracticeResponse {
-    state: "ok" | "notfound" | "notmember" | "nopractice"
+    state: "ok" | "notfound" | "notmember" | "nopractice" | "locked"
     test: Test
+    /** locked: nega yopiq va qaysi kursda */
+    why?: string
+    courseId?: string
     safeBank?: SafeQuestion[]
     serverNow?: number
     stat?: PracticeStat
@@ -250,14 +264,51 @@ import type {
     /** O'qituvchi mashq qilsa — yo'q */
     stat?: PracticeStat
     game?: Gains | null
+    /** Test kurs bosqichi bo'lsa: o'tdimi, keyingi bosqich, kurs tugadimi */
+    course?: CourseGain
   }
   export const submitPractice = (id: string, answers: Answers, seconds: number) =>
     post<PracticeResult>(`/tests/${id}/practice`, { answers, seconds })
+
+  // ===== Kurslar (course.go) =====
+  export const getMyCourses = () => get<{ courses: CourseSummary[] }>("/courses")
+  export const getGroupCourses = (gid: string) => get<{ courses: CourseSummary[]; admin: boolean }>(`/groups/${gid}/courses`)
+  export const createCourse = (gid: string, body: { title: string; desc?: string; sequential?: boolean }) =>
+    post<CourseSummary>(`/groups/${gid}/courses`, body)
+  export interface CourseStudentResp {
+    state: "ok"
+    course: CourseSummary
+    steps: StepView[]
+    leaders: CourseLeader[]
+    group: string
+    gain?: CourseGain
+  }
+  export interface CourseAdminResp {
+    state: "admin"
+    course: CourseSummary
+    tests: Test[]
+    students: CourseStudentRow[]
+    group: string
+  }
+  export type CourseResp = CourseStudentResp | CourseAdminResp | { state: "notmember"; group?: string } | { state: "draft" }
+  export const getCourse = (id: string) => get<CourseResp>(`/courses/${encodeURIComponent(id)}`)
+  export const saveCourse = (id: string, body: { title?: string; desc?: string; sequential?: boolean; steps?: CourseStep[] }) =>
+    put<CourseSummary>(`/courses/${id}`, body)
+  export const publishCourse = (id: string, on: boolean, notify = false) => post<CourseSummary>(`/courses/${id}/publish`, { on, notify })
+  export const deleteCourse = (id: string) => del<{ ok: boolean }>(`/courses/${id}`)
+  export const grantCourseTries = (id: string, studentId: string, stepId: string, tries = 1) =>
+    post<{ ok: boolean }>(`/courses/${id}/grant`, { studentId, stepId, tries })
+  export const readCourseLesson = (id: string, stepId: string) =>
+    post<{ ok: boolean; course?: CourseGain }>(`/courses/${id}/steps/${stepId}/read`)
+  export type { Course }
   
   // ===== Exam (o'quvchi) =====
   export interface ExamResponse {
-    state: "ok" | "cards" | "notfound" | "notstarted" | "closed" | "notmember" | string
+    state: "ok" | "cards" | "notfound" | "notstarted" | "closed" | "notmember" | "locked" | string
     test: Test
+    /** locked: kurs bosqichi yopiq */
+    why?: string
+    courseId?: string
     session?: ExamSession | null
     bank?: Question[]
     safeBank?: SafeQuestion[]
@@ -328,7 +379,7 @@ import type {
   export const getCardsStats = (id: string) => get<CardsStatsResponse>(`/tests/${id}/cards/stats`)
   /** keepalive: sahifa yopilayotganda ham so'rov yetib boradi */
   export const sendCardsProgress = (id: string, body: { known: string[]; hard: Record<string, number>; open?: boolean }) =>
-    request<{ ok: boolean; game?: Gains | null }>(`/tests/${id}/cards/progress`, { method: "POST", body: JSON.stringify(body), keepalive: true })
+    request<{ ok: boolean; game?: Gains | null; course?: CourseGain }>(`/tests/${id}/cards/progress`, { method: "POST", body: JSON.stringify(body), keepalive: true })
   export const sendResultsCsv = (id: string) => post<{ ok: boolean }>(`/tests/${id}/results/send`)
   /** CSV auth sarlavhasi bilan yuklanadi (oddiy havola 401 qaytaradi) */
   export async function downloadResultsCsv(id: string) {

@@ -59,6 +59,12 @@ func main() {
 		} else {
 			log.Printf("⚠️  getMe: %v", err)
 		}
+		// Guruhda "/" bosilganda /test_ishlaylik va /kurs chiqsin
+		go func() {
+			if err := tg.SetGroupCommands(); err != nil {
+				log.Printf("⚠️  setMyCommands: %v", err)
+			}
+		}()
 	}
 	if auth.BotUsername == "" {
 		auth.BotUsername = "@TestAI_exambot" // demo

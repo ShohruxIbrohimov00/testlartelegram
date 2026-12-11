@@ -1,7 +1,8 @@
 import { PromoRow } from "@/components/ui/card"
 import { useEffect, useState } from "react"
 import { celebrate } from "@/components/game/Celebrate"
-import { useNavigate, useParams } from "react-router-dom"
+import { useNavigate, useParams, useSearchParams } from "react-router-dom"
+import { CourseGainCard } from "@/pages/student/Course"
 import { BookOpen, Lock, RotateCcw, SearchX, Send, Swords, Trophy } from "lucide-react"
 import { ReviewCard } from "@/components/question/QuestionView"
 import { ScoreRing } from "@/components/ScoreRing"
@@ -27,7 +28,9 @@ export function PracticePage() {
   const navigate = useNavigate()
   const applyPractice = useTests((s) => s.applyPractice)
   const mine = useTests((s) => s.tests.some((t) => t.id === id && t.mine))
-  const home = mine ? "/teacher" : "/student"
+  const [sp] = useSearchParams()
+  const fromCourse = sp.get("course")
+  const home = fromCourse ? `/course/${fromCourse}` : mine ? "/teacher" : "/student"
 
   const [resp, setResp] = useState<api.PracticeResponse | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -44,7 +47,7 @@ export function PracticePage() {
 
   const back = (
     <Button size="lg" variant="quiet" onClick={() => navigate(home)}>
-      Testlarga qaytish
+      {fromCourse ? "Kursga qaytish" : "Testlarga qaytish"}
     </Button>
   )
 
@@ -64,6 +67,20 @@ export function PracticePage() {
         title="Bu test boshqa guruh uchun"
         text="Kutubxona faqat guruh a'zolariga ochiq."
         action={back}
+      />
+    )
+  if (resp.state === "locked")
+    return (
+      <StateScreen
+        tone="amber"
+        icon={<Lock size={34} />}
+        title="Bu bosqich hali yopiq"
+        text={resp.why || "Kursdagi oldingi topshiriqni bajaring."}
+        action={
+          <Button size="lg" onClick={() => navigate(`/course/${resp.courseId || fromCourse}`)}>
+            Kurs yo'liga o'tish
+          </Button>
+        }
       />
     )
   if (resp.state === "nopractice")
@@ -107,6 +124,7 @@ export function PracticePage() {
         setResult(r)
         window.scrollTo({ top: 0 })
         celebrate(r.game)
+        if (r.course?.game) celebrate(r.course.game)
       }}
     />
   )
@@ -160,6 +178,8 @@ function PracticeResult({
           <p className="mt-3 text-[13px] text-hint">Mashq reytingga ta'sir qilmaydi.</p>
         </section>
 
+        {result.course && <CourseGainCard gain={result.course} />}
+
         {shareable && <ChallengeButton testId={testId} title={title} />}
 
         <section className="space-y-3">
@@ -173,9 +193,9 @@ function PracticeResult({
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/90 backdrop-blur-xl">
         <div className="safe-bottom mx-auto flex max-w-[640px] gap-2 px-4 pt-3">
           <Button size="lg" variant="quiet" className="flex-1" onClick={() => navigate(home)}>
-            Testlar
+            {home.startsWith("/course/") ? "Kurs" : "Testlar"}
           </Button>
-          <Button size="lg" className="flex-1" onClick={onRetry}>
+          <Button size="lg" className="flex-1" disabled={result.course?.passed === false && result.course.triesLeft === 0} onClick={onRetry}>
             <RotateCcw size={18} /> Qayta ishlash
           </Button>
         </div>

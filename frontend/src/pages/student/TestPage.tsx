@@ -9,6 +9,7 @@ import {
 import { AnswerArea, QuestionPrompt, ReviewCard, TypeBadge } from "@/components/question/QuestionView"
 import { PassageText } from "@/components/question/Passage"
 import { Flashcards } from "@/components/question/Flashcards"
+import { CourseGainCard } from "@/pages/student/Course"
 import { answeredParts, gradeQuestion, isAnswered, toSafe } from "@/lib/questions"
 import { isStub } from "@/components/exam/useExamCore"
 import { ShareResult } from "@/components/growth/ShareResult"
@@ -28,7 +29,7 @@ import { Screen, useBack } from "@/components/Screen"
 import * as api from "@/lib/api"
 import type { ExamResponse as ApiExamResponse } from "@/lib/api"
 import { buildExam, fmtClock, fmtDeadline, hashStr, LETTERS, type ExamItem } from "@/lib/exam"
-import type { Answer, Answers, Question, ResultRow, SafeQuestion, SafeSheetInfo, SheetInfo, Test } from "@/lib/types"
+import type { CourseGain, Answer, Answers, Question, ResultRow, SafeQuestion, SafeSheetInfo, SheetInfo, Test } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { haptic } from "@/lib/telegram"
 import { useTests } from "@/store/tests"
@@ -118,6 +119,21 @@ export function TestPage() {
 
   if (state === "ready") return <ReadyScreen test={resp.test} onStart={() => setBegun(true)} onBack={() => navigate("/student")} />
 
+  if (state === "locked")
+    return (
+      <StateScreen
+        tone="amber"
+        icon={<Lock size={34} />}
+        title="Bu bosqich hali yopiq"
+        text={resp.why || "Kursdagi oldingi topshiriqni bajaring."}
+        action={
+          <Button size="lg" onClick={() => navigate(`/course/${resp.courseId}`)}>
+            Kurs yo'liga o'tish
+          </Button>
+        }
+      />
+    )
+
   if (state === "cards") return <CardsDeck resp={resp} />
 
   return <Exam resp={resp} />
@@ -162,16 +178,27 @@ function CardsDeck({ resp }: { resp: ApiExamResponse }) {
   )
   // O'qituvchi o'z to'plamini ko'rayotgan bo'lsa — o'z bo'limiga qaytadi
   const mine = useTests((s) => s.tests.some((t) => t.id === resp.test.id && t.mine))
-  const back = mine ? "/teacher" : "/student"
+  const [sp] = useSearchParams()
+  const fromCourse = sp.get("course")
+  const back = fromCourse ? `/course/${fromCourse}` : mine ? "/teacher" : "/student"
+  const [gain, setGain] = useState<CourseGain | null>(null)
   return (
     <Screen back={back} title={resp.test.title} subtitle={`${resp.test.subject} · ${cards.length} ta flesh-karta`}>
+      {gain && <CourseGainCard gain={gain} />}
       <Flashcards
         cards={cards}
         storageKey={`cards:${resp.test.id}`}
         onProgress={(p) =>
           void api
             .sendCardsProgress(resp.test.id, p)
-            .then((r) => celebrate(r?.game))
+            .then((r) => {
+              celebrate(r?.game)
+              if (r?.course) {
+                celebrate(r.course.game)
+                // Faqat yangi o'tilgan bosqichda karta ko'rsatamiz (har varaqlashda emas)
+                if (r.course.justDone?.length || r.course.finished) setGain(r.course)
+              }
+            })
             .catch(() => {})
         }
       />

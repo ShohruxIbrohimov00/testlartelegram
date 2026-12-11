@@ -39,6 +39,9 @@ const CatalogPage = lazy(() => import("@/pages/teacher/Catalog").then((m) => ({ 
 const ChallengePage = lazy(() => import("@/pages/Challenge").then((m) => ({ default: m.ChallengePage })))
 const Invite = lazy(() => import("@/pages/Invite").then((m) => ({ default: m.Invite })))
 const Join = lazy(() => import("@/pages/Join").then((m) => ({ default: m.Join })))
+const CoursePage = lazy(() => import("@/pages/student/Course").then((m) => ({ default: m.CoursePage })))
+const CoursesPage = lazy(() => import("@/pages/student/Course").then((m) => ({ default: m.CoursesPage })))
+const CourseEditor = lazy(() => import("@/pages/teacher/CourseEditor").then((m) => ({ default: m.CourseEditor })))
 const PracticePage = lazy(() => import("@/pages/student/Practice").then((m) => ({ default: m.PracticePage })))
 
 function RootRedirect() {
@@ -67,6 +70,9 @@ export default function App() {
         <Route path="/teacher" element={<TeacherHome />} />
         <Route path="/teacher/groups" element={<TeacherGroups />} />
         <Route path="/teacher/groups/:id" element={<GroupDetail />} />
+        <Route path="/teacher/course/:id" element={<CourseEditor />} />
+        <Route path="/course/:id" element={<CoursePage />} />
+        <Route path="/courses" element={<CoursesPage />} />
         <Route path="/teacher/students/:id" element={<StudentDetail />} />
         <Route path="/teacher/billing" element={<Billing />} />
         <Route path="/teacher/center" element={<CenterHome />} />

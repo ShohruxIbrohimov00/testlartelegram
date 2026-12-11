@@ -221,6 +221,12 @@ func (s *Server) handleGetPractice(w http.ResponseWriter, r *http.Request) {
 	}
 	s.store.mu.RLock()
 	defer s.store.mu.RUnlock()
+	if role == MemberMember {
+		if why, cid := s.store.courseGateLocked(t.ID, me.StudentID, time.Now().UnixMilli()); why != "" {
+			writeJSON(w, http.StatusOK, map[string]any{"state": "locked", "test": t, "why": why, "courseId": cid})
+			return
+		}
+	}
 	bank := s.store.GetBank(t.ID, t.Questions)
 	safe := make([]SafeQuestion, len(bank))
 	for i, q := range bank {
@@ -274,6 +280,12 @@ func (s *Server) handlePracticeSubmit(w http.ResponseWriter, r *http.Request) {
 
 	s.store.mu.Lock()
 	defer s.store.mu.Unlock()
+	if role == MemberMember {
+		if why, _ := s.store.courseGateLocked(t.ID, me.StudentID, time.Now().UnixMilli()); why != "" {
+			writeErr(w, http.StatusForbidden, why)
+			return
+		}
+	}
 	bank := s.store.GetBank(t.ID, t.Questions)
 	answers := s.sanitizeAnswers(t, req.Answers)
 	correct, total, _ := gradeBank(bank, answers)
@@ -309,6 +321,9 @@ func (s *Server) handlePracticeSubmit(w http.ResponseWriter, r *http.Request) {
 			Improved: prevAttempts > 0 && prevBest < 60 && pct >= 90,
 			Groups:   s.store.studentGroupsForLocked(me.StudentID, t.GroupIDs),
 		})
+		if cg := s.store.courseAttemptLocked(t, me.StudentID, s.bot, time.Now(), true); cg != nil {
+			resp["course"] = cg
+		}
 	}
 	writeJSON(w, http.StatusOK, resp)
 }

@@ -1115,3 +1115,98 @@ export interface RatingChannelView {
   last: string
   lastDone?: string
 }
+
+// ===================== Kurslar (backend course.go) =====================
+
+export type CourseStepKind = "test" | "lesson"
+
+export interface CourseStep {
+  id: string
+  kind: CourseStepKind
+  title: string
+  testId?: string
+  body?: string
+  link?: string
+  /** O'tish foizi: savolli testda — eng yaxshi natija, kartalarda — o'rganilgan ulush */
+  passPct: number
+  /** 0 — cheksiz */
+  maxTries?: number
+  /** Shu vaqtgacha yopiq (ms) */
+  opensAt?: number
+}
+
+export interface Course {
+  id: string
+  groupId: string
+  title: string
+  desc?: string
+  sequential: boolean
+  published: boolean
+  steps: CourseStep[]
+  createdAt: number
+  updatedAt: number
+}
+
+export type StepState = "done" | "open" | "locked" | "blocked" | "soon"
+
+export interface StepView extends CourseStep {
+  state: StepState
+  why?: string
+  best: number
+  stars: number
+  tries: number
+  /** -1 — cheksiz */
+  triesLeft: number
+  questions?: number
+  mode?: TestMode
+  missing?: boolean
+}
+
+export interface CourseSummary {
+  course: Course
+  done: number
+  total: number
+  stars: number
+  finished?: boolean
+  next?: string
+  started?: number
+  finishers?: number
+  avgPct?: number
+}
+
+export interface CourseLeader {
+  rank: number
+  studentId: string
+  name: string
+  done: number
+  stars: number
+  finished?: number
+  me?: boolean
+}
+
+export interface CourseGain {
+  courseId: string
+  title: string
+  stepId?: string
+  stepTitle?: string
+  passPct: number
+  passed: boolean
+  justDone?: string[]
+  stars?: number
+  next?: string
+  nextId?: string
+  triesLeft: number
+  finished?: boolean
+  place?: number
+  done: number
+  total: number
+  game?: Gains | null
+}
+
+export interface CourseStudentRow {
+  student: Student
+  done: number
+  stars: number
+  steps: { state: StepState; best: number; tries: number; triesLeft: number }[]
+  lastAt?: number
+}

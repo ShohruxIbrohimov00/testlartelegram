@@ -123,6 +123,10 @@ func (s *Server) voteCandidates(groupID string) []Test {
 		if !containsStr(t.GroupIDs, groupID) || !practiceOpen(t) {
 			continue
 		}
+		// Kurs testi musobaqaga chiqmaydi: qulflangan bosqich javoblari oldindan ochilib qolmasin
+		if len(s.store.coursesWithTestLocked(t.ID, []string{groupID})) > 0 {
+			continue
+		}
 		if len(liveCompatibleBank(s.store.GetBank(t.ID, t.Questions))) == 0 {
 			continue
 		}
@@ -155,15 +159,25 @@ func (s *Server) activeLiveIn(groupID string) (Test, bool) {
 // askTest: /test_ishlaylik. Javob matnini qaytaradi (u guruhga ham yuboriladi); ovoz berish
 // boshlansa — bo'sh satr. Telegram so'rovlari sinxron, shuning uchun webhook'dan goroutine'da chaqiriladi.
 func (s *Server) askTest(g Group, id Identity, name string) string {
-	reply := func(text string) string {
-		s.say(g, "ask_reply", text, "", "")
-		return text
-	}
 	role := s.members.Status(g, id)
 	if role == MemberNone {
 		return ""
 	}
+	// Guruhda kurs bo'lsa — har javob kurs (bosqichlar, peshqadamlar) va uni ochish tugmasi bilan
+	courseText, courseBtn, courseLink := s.courseInvite(g)
+	reply := func(text string) string {
+		if courseText != "" {
+			text = courseText + "\n\n" + text
+			s.say(g, "ask_reply", text, courseBtn, courseLink)
+			return text
+		}
+		s.say(g, "ask_reply", text, "", "")
+		return text
+	}
 	if g.AskPct < 0 && role != MemberAdmin {
+		if courseText != "" {
+			return reply("⚡ Jonli musobaqani admin boshlaydi.")
+		}
 		return reply("🔒 Bu guruhda musobaqani faqat admin boshlaydi.")
 	}
 	if t, ok := s.activeLiveIn(g.ID); ok {
@@ -172,6 +186,10 @@ func (s *Server) askTest(g Group, id Identity, name string) string {
 		return text
 	}
 	cands := s.voteCandidates(g.ID)
+	if len(cands) == 0 && courseText != "" {
+		s.say(g, "ask_reply", courseText, courseBtn, courseLink)
+		return courseText
+	}
 	if len(cands) == 0 {
 		return reply("📚 Guruh kutubxonasida musobaqaga mos test yo'q.\nAdmin kutubxonaga bitta yoki bir nechta javobli savollardan iborat test qo'shsa, /test_ishlaylik ishlaydi.")
 	}

@@ -347,6 +347,10 @@ func (s *Server) handleCreateTest(w http.ResponseWriter, r *http.Request) {
 		Bank    []Question `json:"bank,omitempty"`
 		Sheet   *SheetInfo `json:"sheet,omitempty"`
 		DraftID string     `json:"draftId,omitempty"`
+		// Kurs uchun yaratilgan topshiriq (course.go): test kutubxonaga tushadi va kursning oxiriga qo'shiladi
+		CourseID string `json:"courseId,omitempty"`
+		PassPct  *int   `json:"passPct,omitempty"`
+		MaxTries int    `json:"maxTries,omitempty"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeErr(w, http.StatusBadRequest, "Noto'g'ri JSON format")
@@ -385,6 +389,28 @@ func (s *Server) handleCreateTest(w http.ResponseWriter, r *http.Request) {
 
 	s.store.mu.Lock()
 	defer s.store.mu.Unlock()
+
+	var course *Course
+	if req.CourseID != "" {
+		course = s.store.Data.Courses[req.CourseID]
+		if course == nil || len(t.GroupIDs) != 1 || t.GroupIDs[0] != course.GroupID {
+			writeErr(w, http.StatusBadRequest, "Kurs topilmadi yoki test boshqa guruh uchun")
+			return
+		}
+		if len(course.Steps) >= courseMaxSteps {
+			writeErr(w, http.StatusBadRequest, fmt.Sprintf("Kursda ko'pi bilan %d ta topshiriq", courseMaxSteps))
+			return
+		}
+		if t.Format != "" || t.Mode == ModeSheet || t.Live {
+			writeErr(w, http.StatusBadRequest, "Kursga savolli test yoki flesh-kartalar qo'shiladi")
+			return
+		}
+		if req.PassPct != nil && (*req.PassPct < 0 || *req.PassPct > 100) || req.MaxTries < 0 || req.MaxTries > 50 {
+			writeErr(w, http.StatusBadRequest, "O'tish foizi 0–100, urinishlar 0–50")
+			return
+		}
+		t.Status, t.Library, t.ScheduledAt, t.DeadlineAt = StatusDraft, true, nil, nil
+	}
 
 	// Obuna: guruhlarga chiqarilayotgan test oylik limitdan bitta yeydi (qoralama — bepul).
 	// Oldin hisoblangan qoralamani qayta saqlash qayta hisoblanmaydi.
@@ -440,7 +466,19 @@ func (s *Server) handleCreateTest(w http.ResponseWriter, r *http.Request) {
 	if t.Mode == ModeSheet && req.Sheet != nil {
 		s.store.Data.Sheets[t.ID] = *req.Sheet
 	}
-	if t.Status == StatusActive {
+	if course != nil {
+		pass := 70
+		if t.Mode == ModeCards {
+			pass = 80
+		}
+		if req.PassPct != nil {
+			pass = *req.PassPct
+		}
+		course.Steps = append(course.Steps, CourseStep{ID: newCourseID("s"), Kind: CourseTest, Title: t.Title,
+			TestID: t.ID, PassPct: pass, MaxTries: req.MaxTries})
+		course.UpdatedAt = now
+		s.store.touch("course", course.ID)
+	} else if t.Status == StatusActive {
 		s.bot.NotifyTestStarted(t)
 	} else if practiceOpen(t) {
 		s.bot.NotifyLibraryAdded(t)
@@ -613,7 +651,15 @@ func (s *Server) handleGetExam(w http.ResponseWriter, r *http.Request) {
 	if t.Mode == ModeCards && (role == MemberAdmin || (role == MemberMember && cardsOpen)) {
 		s.store.mu.RLock()
 		bank := s.store.GetBank(t.ID, t.Questions)
+		why, cid := "", ""
+		if role == MemberMember {
+			why, cid = s.store.courseGateLocked(t.ID, me.StudentID, time.Now().UnixMilli())
+		}
 		s.store.mu.RUnlock()
+		if why != "" {
+			writeJSON(w, http.StatusOK, map[string]any{"state": "locked", "test": t, "why": why, "courseId": cid})
+			return
+		}
 		writeJSON(w, http.StatusOK, map[string]any{"state": "cards", "test": t, "bank": bank})
 		return
 	}

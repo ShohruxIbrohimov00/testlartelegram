@@ -1,7 +1,8 @@
 import { RegionSheet, regionLabel } from "@/components/RegionSheet"
 import { useCallback, useEffect, useState } from "react"
-import { useNavigate, useParams } from "react-router-dom"
-import { BookOpen, MapPin, SearchX, Swords, Target, Trophy, Users } from "lucide-react"
+import { useNavigate, useParams, useSearchParams } from "react-router-dom"
+import { GroupCourses } from "@/components/GroupCourses"
+import { BookOpen, MapPin, Route, SearchX, Swords, Target, Trophy, Users } from "lucide-react"
 import { AskSettingsSheet, GoalSettingsSheet, askLabel } from "@/components/AskSettings"
 import { Avatar } from "@/components/Avatar"
 import { Screen } from "@/components/Screen"
@@ -21,7 +22,8 @@ export function GroupDetail() {
   const { id = "" } = useParams()
   const navigate = useNavigate()
   const [q, setQ] = useState("")
-  const [tab, setTab] = useState<"members" | "tests" | "library">("members")
+  const [sp] = useSearchParams()
+  const [tab, setTab] = useState<"members" | "tests" | "library" | "courses">(sp.get("tab") === "courses" ? "courses" : "members")
   const [detail, setDetail] = useState<api.GroupDetail | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [subjectOpen, setSubjectOpen] = useState(false)
@@ -80,6 +82,13 @@ export function GroupDetail() {
 
       <Section>
         <Row
+          onClick={() => setTab("courses")}
+          leading={<Route size={20} className="text-pen" />}
+          title="Onlayn kurs"
+          subtitle="Darslar va topshiriqlar bosqichma-bosqich, o'tish foizi bilan"
+          chevron
+        />
+        <Row
           onClick={() => navigate(`/league/${group.id}`)}
           leading={<Trophy size={20} className="text-amber-500" />}
           title="Haftalik liga"
@@ -114,12 +123,15 @@ export function GroupDetail() {
         onChange={setTab}
         items={[
           { value: "members", label: `A'zolar` },
+          { value: "courses", label: `Kurslar` },
           { value: "tests", label: `Testlar` },
           { value: "library", label: `Kutubxona` },
         ]}
       />
 
-      {tab === "library" ? (
+      {tab === "courses" ? (
+        <GroupCourses groupId={group.id} hasSubject={!!subject} />
+      ) : tab === "library" ? (
         <GroupLibrary items={library} tests={gTests} onChanged={load} />
       ) : tab === "members" ? (
         <div className="space-y-3">

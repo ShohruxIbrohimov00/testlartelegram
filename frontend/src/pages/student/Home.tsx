@@ -1,4 +1,8 @@
+import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
+import * as api from "@/lib/api"
+import type { CourseSummary } from "@/lib/types"
+import { CourseCards } from "@/pages/student/Course"
 import { InviteBanner } from "@/components/growth/InviteBanner"
 import { BellRing, BookOpen, Clock, Zap, FileImage, Layers, ListChecks } from "lucide-react"
 import { Screen } from "@/components/Screen"
@@ -18,9 +22,18 @@ import { GameSummary } from "@/components/game/GameSummary"
 export function StudentHome() {
   const navigate = useNavigate()
   const tests = useTests((s) => s.tests)
+  const [courses, setCourses] = useState<CourseSummary[]>([])
+  useEffect(() => {
+    api
+      .getMyCourses()
+      .then((r) => setCourses(r.courses))
+      .catch(() => {})
+  }, [])
+  // Kurs testlari kutubxona ro'yxatida takrorlanmaydi: ular kurs yo'lida, navbati bilan ochiladi
+  const courseTests = new Set(courses.flatMap((c) => c.course.steps.map((s) => s.testId).filter(Boolean)))
   // O'zim admin bo'lgan guruh testlari bu yerda emas (ular o'qituvchi bo'limida)
   const active = tests.filter((t) => t.status === "active" && !t.mine && !(t.mode === "cards" && t.library))
-  const library = tests.filter((t) => !t.mine && libraryOpen(t))
+  const library = tests.filter((t) => !t.mine && libraryOpen(t) && !courseTests.has(t.id))
   const practice = useTests((s) => s.practice)
 
   return (
@@ -28,7 +41,13 @@ export function StudentHome() {
       <CheckinBanner />
       <GameSummary />
       <InviteBanner />
-      {active.length === 0 && library.length === 0 ? (
+      {courses.length > 0 && (
+        <section className="space-y-2">
+          <h2 className="px-1 text-[13px] font-semibold text-hint">Kurslarim</h2>
+          <CourseCards list={courses} />
+        </section>
+      )}
+      {active.length === 0 && library.length === 0 && courses.length > 0 ? null : active.length === 0 && library.length === 0 ? (
         <EmptyState
           icon={<BellRing size={24} />}
           title="Hozircha faol test yo'q"

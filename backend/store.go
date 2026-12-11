@@ -67,7 +67,10 @@ type PersistedState struct {
 	// Chaqiruvlar (challenge.go): kod -> chaqiruv
 	Challenges map[string]*Challenge `json:"challenges,omitempty"`
 	// O'qituvchilarning ochiq profillari (profile.go): o'quvchi ID -> profil
-	Profiles   map[string]*TeacherProfile `json:"profiles,omitempty"`
+	Profiles map[string]*TeacherProfile `json:"profiles,omitempty"`
+	// Kurslar (course.go): kurs ID -> kurs; "kurs:o'quvchi" -> progress
+	Courses    map[string]*Course         `json:"courses,omitempty"`
+	CourseProg map[string]*CourseProgress `json:"courseProg,omitempty"`
 	LeagueDone string                     `json:"leagueDone,omitempty"`
 	// Viloyatlar reytingi (region.go): kanal va oxirgi e'lon qilingan hafta
 	RatingChannel  *RatingChannel `json:"ratingChannel,omitempty"`
@@ -201,6 +204,12 @@ func (s *Store) ensureMaps() {
 	}
 	if d.Challenges == nil {
 		d.Challenges = map[string]*Challenge{}
+	}
+	if d.Courses == nil {
+		d.Courses = map[string]*Course{}
+	}
+	if d.CourseProg == nil {
+		d.CourseProg = map[string]*CourseProgress{}
 	}
 	if d.Memberships == nil {
 		// Migratsiya: eski GroupID + ExtraGroups -> Memberships

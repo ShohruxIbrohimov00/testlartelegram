@@ -72,7 +72,13 @@ func (s *Server) handleCardsProgress(w http.ResponseWriter, r *http.Request) {
 	}
 	cs.LastAt = now.UnixMilli()
 	s.store.touch("cardstat", key)
-	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "game": game})
+	resp := map[string]any{"ok": true, "game": game}
+	if why, _ := s.store.courseGateLocked(t.ID, me.StudentID, now.UnixMilli()); why == "" {
+		if cg := s.store.courseAttemptLocked(t, me.StudentID, s.bot, now, false); cg != nil {
+			resp["course"] = cg
+		}
+	}
+	writeJSON(w, http.StatusOK, resp)
 }
 
 type CardRow struct {

@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
-import { AlertTriangle, BookOpen, CalendarClock, Gift, Library, Rocket, Save, Zap } from "lucide-react"
+import { AlertTriangle, BookOpen, CalendarClock, Gift, Library, Rocket, Route, Save, Zap } from "lucide-react"
+import * as api from "@/lib/api"
 import { Screen } from "@/components/Screen"
 import { SubjectSheet } from "@/components/SubjectPicker"
 import { Avatar } from "@/components/Avatar"
@@ -34,6 +35,83 @@ function defaultDeadline(): number {
 }
 
 export function Launch() {
+  const course = useDraft((s) => s.course)
+  return course ? <CourseLaunch /> : <LaunchTest />
+}
+
+const PASS_CHOICES = [0, 50, 60, 70, 80, 90, 100]
+const TRIES_CHOICES = [0, 1, 2, 3, 5]
+
+/** Kurs topshirig'i: test kutubxonaga tushadi va kurs oxiriga qo'shiladi (o'tish foizi, urinishlar bilan) */
+function CourseLaunch() {
+  const navigate = useNavigate()
+  const draft = useDraft()
+  const course = draft.course!
+  const isCards = draft.mode === "cards"
+  const qCount = draft.questions.length
+  const [pass, setPass] = useState(isCards ? 80 : 70)
+  const [tries, setTries] = useState(0)
+  const [busy, setBusy] = useState(false)
+  const back = `/teacher/course/${course.id}`
+  const bad = draft.mode === "sheet" || !!draft.format
+
+  const save = async () => {
+    setBusy(true)
+    try {
+      const t = {
+        id: "",
+        title: draft.title || (isCards ? "Flesh-kartalar" : "Topshiriq"),
+        subject: "",
+        groupIds: [course.groupId],
+        questions: qCount,
+        durationMin: 30,
+        status: "draft",
+        submitted: 0,
+        total: 0,
+        mode: draft.mode,
+        antiCheat: false,
+        library: true,
+      } as Test
+      const created = await api.createTest({ test: t, bank: draft.questions, draftId: draft.draftId ?? undefined, courseId: course.id, passPct: pass, maxTries: tries })
+      useTests.setState((s) => ({
+        tests: [{ ...created, mine: true }, ...s.tests.filter((x) => x.id !== created.id && x.id !== draft.draftId)],
+        banks: { ...s.banks, [created.id]: draft.questions },
+      }))
+      toast.success("Kursga qo'shildi", t.title)
+      navigate(back)
+      setTimeout(draft.reset, 0)
+    } catch (e: any) {
+      toast.error("Qo'shib bo'lmadi", e?.message)
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Screen
+      back="/teacher/edit"
+      title="Kursga qo'shish"
+      subtitle={`${draft.title || "Nomsiz"} · ${qCount} ta ${isCards ? "karta" : "savol"}`}
+      bottom={
+        <Button size="lg" disabled={bad || qCount === 0} loading={busy} onClick={save}>
+          <Route size={19} /> «{course.title}» kursiga qo'shish
+        </Button>
+      }
+    >
+      {bad && <Callout tone="warning" icon={<AlertTriangle size={18} />}>Kursga faqat savolli test yoki flesh-kartalar qo'shiladi.</Callout>}
+      <Field label="O'tish chegarasi" hint={isCards ? "O'rganilgan kartalar ulushi shunga yetsa, keyingi bosqich ochiladi." : "Eng yaxshi natija shu foizga yetsa, keyingi bosqich ochiladi. 0 — bir marta ishlash kifoya."}>
+        <ChoiceChips options={PASS_CHOICES} value={pass} onChange={setPass} render={(v) => (v === 0 ? "Shartsiz" : `${v}%`)} />
+      </Field>
+      {!isCards && (
+        <Field label="Urinishlar" hint="Tugasa, o'quvchi sizdan qo'shimcha urinish so'raydi (kurs sahifasida beriladi).">
+          <ChoiceChips options={TRIES_CHOICES} value={tries} onChange={setTries} render={(v) => (v === 0 ? "Cheksiz" : String(v))} />
+        </Field>
+      )}
+      <Callout icon={<BookOpen size={18} />}>Topshiriq guruh kutubxonasida turadi, lekin o'quvchi uni faqat kursdagi navbati kelganda ochadi. Guruhga alohida xabar yuborilmaydi.</Callout>
+    </Screen>
+  )
+}
+
+function LaunchTest() {
   const navigate = useNavigate()
   const draft = useDraft()
   const groups = useMyGroups()

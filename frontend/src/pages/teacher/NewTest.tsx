@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
-import { ChevronRight, ClipboardPaste, FileImage, FileText, Layers, Library, PencilRuler, ScanLine, Sparkles, UploadCloud, X } from "lucide-react"
+import { ChevronRight, Route, ClipboardPaste, FileImage, FileText, Layers, Library, PencilRuler, ScanLine, Sparkles, UploadCloud, X } from "lucide-react"
 import { TypePicker } from "@/components/question/QuestionEditor"
 import { emptyQuestion, newId } from "@/lib/questions"
 import type { ExamFormat, Question } from "@/lib/types"
@@ -36,8 +36,22 @@ export function NewTest() {
     if (draft.format || draft.origin) draft.set({ format: null, sections: [], booklet: [], examMinutes: 0, origin: null })
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
+  const course = draft.course
+
   return (
-    <Screen back="/teacher" title="Yangi test">
+    <Screen back={course ? `/teacher/course/${course.id}` : "/teacher"} title={course ? "Kurs topshirig'i" : "Yangi test"}>
+      {course && (
+        <Callout
+          icon={<Route size={18} />}
+          action={
+            <Button size="sm" variant="ghost" onClick={() => draft.set({ course: null })}>
+              Bekor
+            </Button>
+          }
+        >
+          «{course.title}» kursiga qo'shiladi. Savolli test (har xil turdagi savollar) yoki flesh-kartalar tuzing.
+        </Callout>
+      )}
       <div className="space-y-4 rounded-card bg-card p-4 shadow-card">
         <Field label="Test nomi">
           <Input
@@ -48,7 +62,7 @@ export function NewTest() {
         </Field>
       </div>
 
-      <button
+      {!course && <button
         type="button"
         onClick={() => navigate("/teacher/catalog")}
         className="group flex w-full items-center gap-3.5 rounded-card bg-card p-4 text-left shadow-card transition-transform active:scale-[0.985]"
@@ -61,9 +75,9 @@ export function NewTest() {
           <span className="block text-[13px] opacity-90">DTM, sertifikat, IELTS, CEFR va maktab fanlari — bir bosishda</span>
         </span>
         <ChevronRight size={20} className="shrink-0 opacity-90 transition-transform group-hover:translate-x-0.5" />
-      </button>
+      </button>}
 
-      <div className="space-y-2">
+      {!course && <div className="space-y-2">
         <h2 className="px-1 text-[13px] font-semibold text-hint">Imtihon formatida (asliga o'xshash)</h2>
         <div className="grid grid-cols-2 gap-2">
           {(Object.keys(FORMATS) as ExamFormat[]).map((f) => (
@@ -77,7 +91,7 @@ export function NewTest() {
             </button>
           ))}
         </div>
-      </div>
+      </div>}
 
       <div className="space-y-3">
         <h2 className="px-1 text-[13px] font-semibold text-hint">Savollar qayerdan olinadi?</h2>
@@ -88,7 +102,7 @@ export function NewTest() {
             { value: "paste", label: "Matndan", icon: <ClipboardPaste size={15} /> },
             { value: "ai", label: "Fayldan", icon: <Sparkles size={15} /> },
             { value: "manual", label: "Qo'lda", icon: <PencilRuler size={15} /> },
-            { value: "sheet", label: "Varaq", icon: <FileImage size={15} /> },
+            ...(course ? [] : [{ value: "sheet" as const, label: "Varaq", icon: <FileImage size={15} /> }]),
             { value: "cards", label: "Flesh-kartalar", icon: <Layers size={15} /> },
           ]}
         />

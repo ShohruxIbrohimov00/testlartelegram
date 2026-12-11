@@ -131,7 +131,7 @@ type BadgeDef struct {
 var badgeCategories = []struct{ ID, Title string }{
 	{"streak", "Seriya"}, {"tests", "Testlar"}, {"mastery", "Mahorat"}, {"live", "Jonli musobaqa"},
 	{"practice", "Mashq"}, {"cards", "Flesh-kartalar"}, {"team", "Jamoa va liga"}, {"level", "Daraja"},
-	{"friends", "Do'stlar"},
+	{"friends", "Do'stlar"}, {"course", "Kurslar"},
 	{"special", "Maxsus"},
 }
 
@@ -194,6 +194,16 @@ var gameBadges = []BadgeDef{
 	b("cards_1", "Kartochka", "Birinchi flesh-kartalar to'plami", "🃏", TierBronze, "cards", "cards", 1),
 	b("cards_10", "Xotira mashqi", "10 marta kartalar takrori", "🧠", TierSilver, "cards", "cards", 10),
 	b("cards_50", "Fil xotirasi", "50 marta kartalar takrori", "🐘", TierGold, "cards", "cards", 50),
+	// Kurslar (course.go)
+	b("course_step_1", "Yo'lga chiqdim", "Kursning birinchi bosqichini o'ting", "🚩", TierBronze, "course", "courseSteps", 1),
+	b("course_step_10", "Bosqichma-bosqich", "Kurslarda 10 ta bosqich", "🪜", TierSilver, "course", "courseSteps", 10),
+	b("course_step_50", "Cho'qqiga", "Kurslarda 50 ta bosqich", "🧗", TierGold, "course", "courseSteps", 50),
+	b("course_step_200", "Marafonchi", "Kurslarda 200 ta bosqich", "🏔️", TierDiamond, "course", "courseSteps", 200),
+	b("course_stars_10", "Uch yulduzli", "10 ta bosqichni 100% bilan o'ting", "🌟", TierSilver, "course", "courseStars3", 10),
+	b("course_stars_50", "Yulduzlar ovchisi", "50 ta bosqichni 100% bilan o'ting", "💫", TierGold, "course", "courseStars3", 50),
+	b("course_1", "Bitiruvchi", "Birinchi kursni to'liq tugating", "🎓", TierGold, "course", "courses", 1),
+	b("course_3", "Uch diplom", "3 ta kursni tugating", "📜", TierDiamond, "course", "courses", 3),
+	b("course_10", "Professor", "10 ta kursni tugating", "🏛️", TierLegend, "course", "courses", 10),
 	// Jamoa
 	b("league_1", "Jamoa g'alabasi", "Guruhingiz haftalik ligada 1-o'rin oldi", "🏰", TierGold, "team", "leagueWin", 1),
 	b("league_5", "Sulola", "Guruhingiz 5 marta ligada 1-o'rin", "🏯", TierDiamond, "team", "leagueWin", 5),
@@ -262,7 +272,7 @@ func daysBetween(a, b string) int {
 // ===================== Hodisa va mukofot =====================
 
 type GameEvent struct {
-	Kind     string // test | practice | live | cards
+	Kind     string // test | practice | live | cards | course
 	Subject  string
 	Pct      int
 	Rank     int  // jonli o'yindagi o'rin (1 — g'olib), 0 — noma'lum
@@ -270,8 +280,13 @@ type GameEvent struct {
 	First    bool // guruhda birinchi topshirdi
 	Improved bool // mashqda eng yaxshi natija 60% dan past edi, endi 90%+
 	PrevPct  int  // o'quvchining oldingi test natijasi (-1 — yo'q)
-	Groups   []string
-	At       time.Time
+	// Kurs (course.go): o'tilgan bosqichlar, ulardan 3 yulduzlilari, tayyor XP, kurs tugadi
+	Steps      int
+	Stars3     int
+	XP         int
+	CourseDone bool
+	Groups     []string
+	At         time.Time
 }
 
 type BadgeView struct {
@@ -346,6 +361,8 @@ func eventXP(ev GameEvent) int {
 		return xp
 	case "cards":
 		return 5
+	case "course":
+		return ev.XP
 	}
 	return 0
 }
@@ -463,6 +480,12 @@ func (st *Store) awardLocked(sid string, ev GameEvent) *Gains {
 		}
 	case "cards":
 		g.C["cards"]++
+	case "course":
+		g.C["courseSteps"] += ev.Steps
+		g.C["courseStars3"] += ev.Stars3
+		if ev.CourseDone {
+			g.C["courses"]++
+		}
 	}
 	if h := local.Hour(); h < 8 && h >= 4 {
 		g.C["early"]++
