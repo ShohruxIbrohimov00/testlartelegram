@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react"
-import { motion, useReducedMotion } from "motion/react"
+import { m as motion, useReducedMotion } from "motion/react"
 import { RotateCcw } from "lucide-react"
 import { Rich } from "@/components/Rich"
 import { LETTERS } from "@/lib/exam"

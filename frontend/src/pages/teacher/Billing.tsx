@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react"
 import { InviteBanner } from "@/components/growth/InviteBanner"
 import { CalendarClock, Check, ClipboardList, Gift, Sparkles } from "lucide-react"
-import { motion } from "motion/react"
+import { m as motion } from "motion/react"
 import { Screen } from "@/components/Screen"
 import { ConfirmModal } from "@/components/ConfirmModal"
 import { Badge } from "@/components/ui/badge"

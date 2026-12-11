@@ -15,7 +15,7 @@ import (
 // Savollar hamma uchun bir vaqtda chiqadi, har savolga taymer. Bosqichlar:
 //   lobby    — o'quvchilar kirib turadi, o'qituvchi "Boshlash" bosadi
 //   question — savol ochiq, taymer ketadi; javob bir marta, o'zgartirilmaydi
-//   reveal   — vaqt tugadi (yoki hamma javob berdi): A/B/C... bo'yicha kim nimani tanlagani, top-5
+//   reveal   — savol vaqti tugadi (yoki o'qituvchi erta ochdi): A/B/C... bo'yicha kim nimani tanlagani, top-5
 //   done     — o'yin tugadi, natijalar rasmiy natijalarga yoziladi (reytingga kiradi)
 //
 // Avto rejim (LiveAuto, guruh /test_ishlaylik bilan tanlagan musobaqa): o'qituvchi kerak emas —
@@ -367,8 +367,13 @@ func (g *liveGame) revealLocked() {
 	g.nextAt = 0
 	if g.auto() {
 		i, wait := g.index, g.revealWait()
-		g.nextAt = time.Now().Add(wait).UnixMilli()
-		g.timer = time.AfterFunc(wait, func() {
+		// Keyingi savol vaqti savol yopilgan rejadagi vaqtdan (deadline) hisoblanadi — taymer kechiksa ham siljimaydi
+		base := time.Now().UnixMilli()
+		if g.deadline > 0 && g.deadline < base {
+			base = g.deadline
+		}
+		g.nextAt = base + wait.Milliseconds()
+		g.timer = time.AfterFunc(time.Until(time.UnixMilli(g.nextAt)), func() {
 			g.mu.Lock()
 			defer g.mu.Unlock()
 			if g.phase == LiveReveal && g.index == i {
@@ -508,10 +513,8 @@ func (g *liveGame) answerLocked(p *livePlayer, index int, a Answer) (int, string
 	}
 	p.Answers[index] = la
 	g.dirty = true
-	// Hamma javob bergan bo'lsa — kutmasdan natijani ochamiz
-	if g.answeredLocked() >= len(g.players) {
-		g.revealLocked()
-	}
+	// Savol hamma javob bergan bo'lsa ham to'liq vaqtigacha ochiq qoladi: savol tugashi va keyingisi
+	// hamma uchun bir xil vaqtda (deadline -> reveal -> nextAt). Vaqtidan oldin — faqat o'qituvchi "Keyingi" bilan.
 	return http.StatusOK, ""
 }
 

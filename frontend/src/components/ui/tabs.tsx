@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from "react"
-import { motion } from "motion/react"
+import { m as motion } from "motion/react"
 import { cn } from "@/lib/utils"
 import { haptic } from "@/lib/telegram"
 

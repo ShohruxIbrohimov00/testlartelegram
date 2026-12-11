@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react"
 import ReactDOM from "react-dom/client"
 import { BrowserRouter } from "react-router-dom"
+import { LazyMotion } from "motion/react"
 import App, { preloadPage } from "./App"
 import { initApp } from "@/lib/init"
 import { Toaster } from "@/components/ui/toast"
@@ -11,13 +12,16 @@ if (import.meta.env.DEV) (window as any).__celebrate = celebrate
 import { Spinner } from "@/components/ui/spinner"
 import "./index.css"
 
+const loadMotion = () => import("@/lib/motionFeatures").then((r) => r.default)
+
 // Tabrik oynasi (medal, animatsiya) faqat birinchi tabrikda yuklanadi
 const Celebration = lazy(() => import("@/components/game/Celebrate").then((m) => ({ default: m.Celebration })))
-let celebrationUsed = false // bir marta yuklangach — doim joyida (yopilish animatsiyasi uchun)
 function CelebrationGate() {
   const has = useCelebrate((s) => s.queue.length > 0)
-  if (has) celebrationUsed = true
-  if (!celebrationUsed) return null
+  // Bir marta yuklangach — doim joyida (yopilish animatsiyasi uchun)
+  const [used, setUsed] = useState(false)
+  if (has && !used) setUsed(true)
+  if (!has && !used) return null
   return <Suspense fallback={null}><Celebration /></Suspense>
 }
 
@@ -62,11 +66,13 @@ function Root() {
   }
 
   return (
+    <LazyMotion features={loadMotion}>
     <BrowserRouter>
       <App />
       <Toaster />
       <CelebrationGate />
     </BrowserRouter>
+    </LazyMotion>
   )
 }
 

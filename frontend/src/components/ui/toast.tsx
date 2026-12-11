@@ -1,5 +1,5 @@
 import { create } from "zustand"
-import { AnimatePresence, motion } from "motion/react"
+import { AnimatePresence, m as motion } from "motion/react"
 import { AlertTriangle, CheckCircle2, Info, XCircle } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { haptic } from "@/lib/telegram"

@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { motion } from "motion/react"
+import { m as motion } from "motion/react"
 import { Users, WifiOff } from "lucide-react"
 import { Avatar } from "@/components/Avatar"
 import { Rich } from "@/components/Rich"

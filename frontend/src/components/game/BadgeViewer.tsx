@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo } from "react"
 import { createPortal } from "react-dom"
-import { AnimatePresence, motion } from "motion/react"
+import { AnimatePresence, m as motion } from "motion/react"
 import { Hand, X } from "lucide-react"
 import type { BadgeTier } from "@/lib/types"
 import { haptic } from "@/lib/telegram"

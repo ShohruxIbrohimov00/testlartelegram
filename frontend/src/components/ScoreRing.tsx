@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from "motion/react"
+import { m as motion, useReducedMotion } from "motion/react"
 
 /** Natija halqasi: tekshirilgan varaqdagi ustoz belgisi kabi */
 export function ScoreRing({ value, size = 168 }: { value: number; size?: number }) {

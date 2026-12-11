@@ -1,11 +1,11 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import type { BadgeTier } from "@/lib/types"
 import { cn } from "@/lib/utils"
-import { flatMedalURL, type MedalSpec } from "./medalArt"
+import { flatMedalCached, flatMedalLater, type MedalSpec } from "./medalArt"
 
 /** Daraja ranglari: [yorug', asosiy, to'q] */
 export const TIER: Record<BadgeTier, { name: string; c: [string, string, string]; ring: string }> = {
-  bronze: { name: "Bronza", c: ["#f6c79a", "#c9773a", "#8a4a1c"], ring: "#c9773a" },
+  bronze: { name: "Bronza", c: ["#ffe0c2", "#e39a5f", "#a35d2a"], ring: "#e39a5f" },
   silver: { name: "Kumush", c: ["#f4f7fb", "#aab4c3", "#6b7688"], ring: "#9aa5b6" },
   gold: { name: "Oltin", c: ["#fff2a8", "#f2b705", "#b07800"], ring: "#e0a800" },
   diamond: { name: "Olmos", c: ["#d9f6ff", "#38b6f0", "#1a5fd6"], ring: "#2b8ff0" },
@@ -78,8 +78,26 @@ export function BadgeMedal({
   const px = Math.ceil((inner * Math.min(window.devicePixelRatio || 1, 3)) / 32) * 32
   const key = `${spec.id}|${spec.tier}|${locked}|${spec.hidden}|${px}`
   const [shot, setShot] = useState<{ key: string; url: string } | null>(null)
+  const [flat, setFlat] = useState<{ key: string; url: string } | null>(null)
+  const box = useRef<HTMLDivElement>(null)
+  const [seen, setSeen] = useState(false)
+  // Faqat ekranga yaqinlashganda chiziladi (100+ nishonli sahifa birdan og'irlashmasin)
   useEffect(() => {
-    if (!webglOK()) return
+    const el = box.current
+    if (!el || seen) return
+    if (typeof IntersectionObserver === "undefined") return setSeen(true)
+    const io = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && setSeen(true), { rootMargin: "300px" })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [seen])
+  // Avval 2D (navbat bilan, tez), keyin 3D tasvir (WebGL bo'lsa) — almashadi
+  useEffect(() => {
+    if (!seen || flatMedalCached(spec, px)) return
+    return flatMedalLater(spec, px, (url) => setFlat({ key, url }))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, seen])
+  useEffect(() => {
+    if (!seen || !webglOK()) return
     let alive = true
     import("./Medal3D")
       .then((m) => m.snapshotMedal(spec, px))
@@ -89,13 +107,13 @@ export function BadgeMedal({
       alive = false
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key])
-  const url = shot?.key === key ? shot.url : webglOK() ? null : flatMedalURL(spec, px)
+  }, [key, seen])
+  const url = shot?.key === key ? shot.url : (flatMedalCached(spec, px) ?? (flat?.key === key ? flat.url : null))
   const r = 47
   const circ = 2 * Math.PI * r
   const p = Math.max(0, Math.min(1, progress ?? 0))
   return (
-    <div className={cn("relative grid shrink-0 place-items-center", className)} style={{ width: size, height: size }}>
+    <div ref={box} className={cn("relative grid shrink-0 place-items-center", className)} style={{ width: size, height: size }}>
       {ring && (
         <svg viewBox="0 0 100 100" width={size} height={size} className="absolute inset-0">
           <circle cx="50" cy="50" r={r} fill="none" stroke="var(--c-line)" strokeWidth="4" />

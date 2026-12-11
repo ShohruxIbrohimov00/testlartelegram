@@ -1,5 +1,5 @@
 import { Check } from "lucide-react"
-import { motion } from "motion/react"
+import { m as motion } from "motion/react"
 import { Bubble, type BubbleState } from "@/components/ui/bubble"
 import { Rich } from "@/components/Rich"
 import { LETTERS } from "@/lib/exam"

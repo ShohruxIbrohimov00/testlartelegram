@@ -1,4 +1,4 @@
-import { motion } from "motion/react"
+import { m as motion } from "motion/react"
 import { Check } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { haptic } from "@/lib/telegram"

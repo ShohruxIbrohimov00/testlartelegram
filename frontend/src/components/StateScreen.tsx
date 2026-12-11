@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { motion } from "motion/react"
+import { m as motion } from "motion/react"
 
 /** To'liq ekranli holat: test topilmadi, yopilgan va h.k. */
 export function StateScreen({

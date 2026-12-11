@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
-import { AnimatePresence, motion } from "motion/react"
+import { AnimatePresence, m as motion } from "motion/react"
 import { CheckCircle2, Clock, Lock, SearchX, Trophy, XCircle, Zap } from "lucide-react"
 import { ChoiceList } from "@/components/question/ChoiceList"
 import { QuestionPrompt } from "@/components/question/QuestionView"

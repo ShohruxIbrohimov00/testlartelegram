@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { motion } from "motion/react"
+import { m as motion } from "motion/react"
 import { BookOpen, Check, ChevronLeft, GraduationCap, ListChecks, Lock, Radio, Route, Sparkles, Unlock, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Field, Input } from "@/components/ui/input"

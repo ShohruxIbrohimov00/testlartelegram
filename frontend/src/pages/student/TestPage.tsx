@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { celebrate } from "@/components/game/celebrateStore"
 import { Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom"
-import { AnimatePresence, motion, useReducedMotion } from "motion/react"
+import { AnimatePresence, m as motion, useReducedMotion } from "motion/react"
 import {
   AlertTriangle, Check, CheckCircle2, ChevronLeft, ChevronRight, Clock, Flag, Hourglass,
   Lock, Maximize2, Minus, Plus, SearchX,

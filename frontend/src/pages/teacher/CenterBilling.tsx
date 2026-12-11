@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useParams } from "react-router-dom"
 import { Building2, CalendarClock, Check, ClipboardList, SearchX, Sparkles, Users } from "lucide-react"
-import { motion } from "motion/react"
+import { m as motion } from "motion/react"
 import { ConfirmModal } from "@/components/ConfirmModal"
 import { Screen } from "@/components/Screen"
 import { Badge } from "@/components/ui/badge"

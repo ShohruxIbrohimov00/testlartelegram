@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
-import { AnimatePresence, animate, motion, useReducedMotion } from "motion/react"
+import { AnimatePresence, animate, m as motion, useReducedMotion } from "motion/react"
 import { useNavigate } from "react-router-dom"
 import { Flame, Snowflake } from "lucide-react"
 import { Button } from "@/components/ui/button"

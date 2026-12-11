@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { AnimatePresence, motion, useMotionValue, useReducedMotion, useTransform, type PanInfo } from "motion/react"
+import { AnimatePresence, m as motion, useMotionValue, useReducedMotion, useTransform, type PanInfo } from "motion/react"
 import { Check, RotateCcw, Shuffle, Repeat2, X, PartyPopper } from "lucide-react"
 import { Rich } from "@/components/Rich"
 import { Button } from "@/components/ui/button"

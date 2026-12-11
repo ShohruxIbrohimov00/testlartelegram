@@ -111,8 +111,12 @@ func TestLiveGameFlow(t *testing.T) {
 	if st := liveState(g, true); st.Dist == nil || st.Dist[1].Count != 1 {
 		t.Fatalf("o'qituvchi taqsimotni ko'rmadi: %+v", st.Dist)
 	}
-	// Ikkinchi o'quvchi ham javob bersa — natija o'zi ochiladi
+	// Ikkinchi o'quvchi ham javob berdi — savol baribir to'liq vaqtigacha ochiq (hammaga bir xil vaqt)
 	ans(s2, 0, map[string]any{"c": 2})
+	if st := liveState(g, false); st.Phase != LiveQuestion {
+		t.Fatalf("hamma javob berganda savol vaqtidan oldin yopildi: %s", st.Phase)
+	}
+	do(t, h, teacher, "POST", "/api/tests/"+id+"/live/next", nil) // o'qituvchi erta ochadi
 	st := liveState(g, false)
 	if st.Phase != LiveReveal || st.Dist[1].Count != 1 || st.Dist[2].Count != 1 || st.Correct[0] != 1 {
 		t.Fatalf("natija noto'g'ri: %+v", st)

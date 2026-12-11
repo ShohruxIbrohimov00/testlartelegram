@@ -19,7 +19,7 @@ export interface MedalSpec {
 
 /** Daraja metali: [yorug', asosiy, to'q] */
 export const METAL: Record<BadgeTier, [string, string, string]> = {
-  bronze: ["#ffd2a6", "#c47a42", "#7a3d14"],
+  bronze: ["#ffe6cc", "#eaa36c", "#a8622e"], // yorqin mis (oldingi to'q jigarrang xira ko'rinardi)
   silver: ["#ffffff", "#c9d1dc", "#77808f"],
   gold: ["#fff3b0", "#f0b628", "#9a6400"],
   diamond: ["#e9fbff", "#8fd6ff", "#2f7fd0"],
@@ -327,6 +327,31 @@ export function faceCanvas(b: MedalSpec, size: number, mode: FaceMode) {
 
 // 2D zaxira (WebGL yo'q yoki 3D tayyor bo'lguncha): dumaloq yuz rasmi
 const flatCache = new Map<string, string>()
+/** Keshdagi 2D rasm (chizmasdan) */
+export const flatMedalCached = (b: MedalSpec, px: number) => flatCache.get(`${b.id}|${b.locked ? 1 : 0}|${b.hidden ? 1 : 0}|${px}`)
+
+// Navbat: bir kadrda ~8 ms dan ko'p chizmaymiz — ko'p medalli sahifa qotmaydi
+const flatQueue: (() => void)[] = []
+let flatBusy = false
+function drainFlat() {
+  const t0 = performance.now()
+  while (flatQueue.length && performance.now() - t0 < 8) flatQueue.shift()!()
+  if (flatQueue.length) requestAnimationFrame(drainFlat)
+  else flatBusy = false
+}
+/** 2D rasmni navbat bilan chizadi */
+export function flatMedalLater(b: MedalSpec, px: number, done: (url: string) => void): () => void {
+  let alive = true
+  flatQueue.push(() => alive && done(flatMedalURL(b, px)))
+  if (!flatBusy) {
+    flatBusy = true
+    requestAnimationFrame(drainFlat)
+  }
+  return () => {
+    alive = false
+  }
+}
+
 export function flatMedalURL(b: MedalSpec, px: number) {
   const key = `${b.id}|${b.locked ? 1 : 0}|${b.hidden ? 1 : 0}|${px}`
   let u = flatCache.get(key)

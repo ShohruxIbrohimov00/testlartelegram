@@ -20,6 +20,8 @@ export function useLive(id: string): LiveConn {
     const ac = new AbortController()
     let stopped = false
     let delay = 1000
+    let best: number | null = null
+    let bestAt = 0
     ;(async () => {
       while (!stopped) {
         try {
@@ -27,7 +29,12 @@ export function useLive(id: string): LiveConn {
           const onMsg = (m: { state: LiveState; me?: LiveMe }) => {
             got = true
             delay = 1000
-            setConn({ state: m.state, me: m.me ?? null, offset: m.state.serverNow - Date.now(), connected: true, error: null })
+            // Soat farqi: serverNow - qabul vaqti = haqiqiy farq - tarmoq kechikishi. Eng katta namuna — eng kam
+            // kechikishli (aniqroq); har 30 s da yangilanadi (telefon soati siljisa)
+            const sample = m.state.serverNow - Date.now()
+            const t = Date.now()
+            if (best === null || sample > best || t - bestAt > 30000) { best = sample; bestAt = t }
+            setConn({ state: m.state, me: m.me ?? null, offset: best, connected: true, error: null })
           }
           // SSE 4 soniyada hech narsa bermasa (tunnel buferlayapti) — polling'ga o'tamiz
           const sse = new AbortController()
@@ -53,7 +60,8 @@ export function useLive(id: string): LiveConn {
             return
           }
           setConn((c) => ({ ...c, connected: false }))
-          await new Promise((r) => setTimeout(r, delay))
+          // Tasodifiy qo'shimcha: server qayta ishga tushganda minglab telefon bir lahzada ulanmasin
+          await new Promise((r) => setTimeout(r, delay * (0.5 + Math.random())))
           delay = Math.min(delay * 2, 8000)
         }
       }
