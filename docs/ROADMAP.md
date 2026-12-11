@@ -323,6 +323,13 @@ Hali o'lchanmagan: 10 000 kishilik **jonli musobaqa** (SSE, har 250 ms'da hammag
 - Namunaviy kurs "Kasrlar va foizlar": `POST /api/groups/{id}/courses/sample` (ilovada "Namunaviy kurs bilan boshlash") yoki serverda `testmarkaz sample-course [guruhID]` (server to'xtatilgan holda; e'lon qilingan deb yoziladi, ishga tushganda `announcePendingCourses` guruhga e'lon qiladi). 3 dars, kartalar, 3 test: single/multi/text/match/cloze/passage, o'tish 70–90%, urinishlar 2–3. Limitni yemaydi.
 - Frontend: bosqichlarni tutqichdan surib tartiblash (`motion` `Reorder`), "Testlarni tanlang" varag'i (3 manba, belgilash, o'tish foizi/urinish), sozlamalarda "Kanal va guruhlarga ulash", guruhlar ro'yxatida "Kanal".
 
+**Kurslar — 3-qism va imtihonlar (bajarildi).**
+- Dars materiallari (`material.go`): bot admin bo'lgan kanal/guruhdagi video, PDF/Word, audio, rasm postlari eslab qolinadi (fayl emas — faqat post raqami; webhook `channel_post`, ishga tushganda `allowed_updates` o'zi yangilanadi). Eski post — botga forward. Darsda «Kanaldan tanlash»; o'quvchi Telegram pleyerida ochadi (`t.me/c/...`), serverga yuk yo'q.
+- SAT (`exam_sat.go`): RW va Math, 2 modul; 2-modul 1-modulda 60%+ bo'lsa qiyin (`POST /api/tests/{id}/sat-route`, faqat easy/hard qaytaradi, topshirishda server qayta hisoblaydi). Ball Rasch: berilgan savollar, qiyinlik 1-modul 0, oson −0.8, qiyin +0.8; 200–800 (oson yo'nalishda maks 650), jami 400–1600 — taxminiy. Katalogda `sat-mini-1`.
+- IELTS General Training: `Test.Track="general"`, Reading GT jadvali.
+- Speaking (`speaking.go`): o'quvchi `t.me/<bot>?start=speak_<test>` — bot savollarni yuboradi, 3 soat ichidagi ovozli xabarlar yoziladi; o'qituvchi «Telegram'da tinglash» — bot `copyMessage` bilan o'qituvchiga yuboradi.
+- Umumiy Rasch: katalogdan o'zgartirilmasdan olingan sertifikat testi (`Test.CatalogID`, savollar solishtiriladi) — barcha guruhlar natijalari birga kalibrlanadi.
+
 **Keyingi ish:**
 0. Katalogni kengaytirish (har yo'nalishdan 2–3 variant, IELTS/CEFR Listening audio bilan). Rejadagi o'sish g'oyalari bajarildi.
 1. 5-etap asosiy rejasi bajarildi. Qolgan ixtiyoriy ishlar: kanallarni markazga ulash (qo'shish/chiqarish), o'quvchiga ilovada dars jadvali, superguruh mavzulari (topics) — har fan uchun.

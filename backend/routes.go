@@ -76,6 +76,8 @@ func (s *Server) routes() http.Handler {
 	mux.HandleFunc("GET /api/tests/{id}/exam", authed(s.handleGetExam))
 	mux.HandleFunc("GET /api/tests/{id}/exam-report", authed(s.handleExamReport))
 	mux.HandleFunc("POST /api/tests/{id}/rasch", authed(s.handleRecalibrate))
+	mux.HandleFunc("POST /api/tests/{id}/sat-route", authed(s.handleSATRoute))
+	mux.HandleFunc("POST /api/tests/{id}/speaking/{sid}/send", authed(s.handleSpeakingSend))
 	mux.HandleFunc("GET /api/tests/{id}/essays/{sid}", authed(s.handleExamEssays))
 	mux.HandleFunc("POST /api/tests/{id}/exam-grade", authed(s.handleExamGrade))
 	mux.HandleFunc("GET /api/exam/templates", authed(s.handleExamTemplates))

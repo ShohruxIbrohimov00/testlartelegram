@@ -5,6 +5,7 @@ import { AnswerArea, EssayBox, QuestionPrompt } from "@/components/question/Ques
 import { Button } from "@/components/ui/button"
 import { Sheet } from "@/components/ui/modal"
 import { toast } from "@/components/ui/toast"
+import * as api from "@/lib/api"
 import type { ExamResponse } from "@/lib/api"
 import { sectionRanges } from "@/lib/examFormats"
 import { isAnswered } from "@/lib/questions"
@@ -18,7 +19,17 @@ import { clock, isStub, useExamCore } from "./useExamCore"
 const lines = (s: string) => s.replace(/([^\n])\n(?!\n)/g, "$1  \n")
 
 const STAGES: ExamSkill[] = ["listening", "reading", "writing"]
-const STAGE_NAME: Record<string, string> = { listening: "Listening", reading: "Reading", writing: "Writing" }
+const STAGE_NAME: Record<string, string> = { listening: "Listening", reading: "Reading", writing: "Writing", rw: "Reading and Writing", math: "Math" }
+
+interface Stage {
+  skill: ExamSkill
+  /** SAT: 1 yoki 2 */
+  module?: number
+  parts: Part[]
+  minutes: number
+}
+
+const stageName = (s: Stage) => (s.module ? `${STAGE_NAME[s.skill]} · Module ${s.module}` : STAGE_NAME[s.skill])
 
 interface Part {
   sec: ExamSection
@@ -44,20 +55,34 @@ export function CdRunner({
   const bank: SafeQuestion[] = resp.safeBank ?? []
   const { answers, setAnswer, remaining, serverNow, finish, submitting } = useExamCore(resp, submit)
   const ielts = test.format === "ielts"
+  const sat = test.format === "sat"
 
-  const stages = useMemo(() => {
+  const allStages = useMemo<Stage[]>(() => {
     const rs = sectionRanges(sections)
+    if (sat) {
+      // SAT: RW 1-modul -> RW 2-modul -> Math 1-modul -> Math 2-modul
+      const out: Stage[] = []
+      for (const sk of ["rw", "math"] as ExamSkill[]) {
+        for (const mod of [1, 2]) {
+          const parts: Part[] = sections
+            .map((sec, i) => ({ sec, from: rs[i][0], qs: bank.slice(rs[i][0], rs[i][1]) }))
+            .filter((p) => p.sec.skill === sk && (p.sec.module ?? 1) === mod && p.qs.length > 0)
+          if (parts.length) out.push({ skill: sk, module: mod, parts, minutes: 0 })
+        }
+      }
+      return out
+    }
     return STAGES.map((sk) => {
       const parts: Part[] = sections
         .map((sec, i) => ({ sec, from: rs[i][0], qs: bank.slice(rs[i][0], rs[i][1]) }))
         .filter((p) => p.sec.skill === sk && p.qs.length > 0)
       return { skill: sk, parts, minutes: parts.reduce((s, p) => s + (p.sec.minutes || 0), 0) }
     }).filter((s) => s.parts.length > 0)
-  }, [sections, bank])
+  }, [sections, bank, sat])
 
   // Bosqich holati qurilmada saqlanadi (qayta ochilsa davom etadi)
   const key = `exam-stage:${test.id}:${resp.session?.studentId || meId}`
-  const [st, setSt] = useState<{ i: number; at: number }>(() => {
+  const [st, setSt] = useState<{ i: number; at: number; routes?: Record<string, string> }>(() => {
     try {
       const v = JSON.parse(localStorage.getItem(key) || "")
       if (typeof v?.i === "number") return v
@@ -67,6 +92,18 @@ export function CdRunner({
     return { i: 0, at: serverNow }
   })
   useEffect(() => localStorage.setItem(key, JSON.stringify(st)), [key, st])
+
+  // SAT 2-modul: faqat 1-modul natijasiga mos variant (easy/hard) ko'rsatiladi
+  const stages = useMemo<Stage[]>(
+    () =>
+      allStages.map((s) => {
+        const route = st.routes?.[s.skill] ?? ""
+        const parts = s.module === 2 && route ? s.parts.filter((p) => !p.sec.route || p.sec.route === route) : s.parts
+        return { ...s, parts, minutes: sat ? parts.reduce((n, p) => n + (p.sec.minutes || 0), 0) : s.minutes }
+      }),
+    [allStages, st.routes, sat],
+  )
+  const [routing, setRouting] = useState(false)
 
   const stage = stages[Math.min(st.i, stages.length - 1)]
   const last = st.i >= stages.length - 1
@@ -78,25 +115,41 @@ export function CdRunner({
   const [pane, setPane] = useState<"passage" | "questions">("passage")
   const scroller = useRef<HTMLDivElement>(null)
 
-  const advance = (auto = false) => {
+  const advance = async (auto = false) => {
     setConfirm(false)
     if (last) {
       finish()
       return
     }
-    if (auto) toast.info(`${STAGE_NAME[stage.skill]} vaqti tugadi`, `${STAGE_NAME[stages[st.i + 1].skill]} boshlanadi`)
-    setSt({ i: st.i + 1, at: serverNow })
+    if (routing) return
+    let routes = st.routes
+    const nextStage = stages[st.i + 1]
+    // SAT: 1-modul tugadi — 2-modul variantini server aniqlaydi (to'g'ri javoblar brauzerda yo'q)
+    if (sat && stage.module === 1 && nextStage?.module === 2 && nextStage.skill === stage.skill && nextStage.parts.some((p) => p.sec.route)) {
+      setRouting(true)
+      try {
+        const r = await api.satRoute(test.id, stage.skill, answers)
+        routes = { ...routes, [stage.skill]: r.route || "easy" }
+      } catch (e: any) {
+        toast.error("Keyingi modul yuklanmadi", e?.message || "Internetni tekshiring")
+        setRouting(false)
+        return
+      }
+      setRouting(false)
+    }
+    if (auto) toast.info(`${stageName(stage)} vaqti tugadi`, `${stageName(nextStage)} boshlanadi`)
+    setSt({ i: st.i + 1, at: serverNow, routes })
     setPart(0)
     setPane("passage")
     scroller.current?.scrollTo(0, 0)
   }
   useEffect(() => {
-    if (stage?.minutes && stageLeft === 0 && !last) advance(true)
+    if (stage?.minutes && stageLeft === 0 && !last) void advance(true)
   }, [stageLeft]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!stage) return null
   const p = stage.parts[Math.min(part, stage.parts.length - 1)]
-  const brand = ielts ? "IELTS" : "Multilevel"
+  const brand = ielts ? "IELTS" : sat ? "SAT" : "Multilevel"
   const minutesLeft = Math.ceil(shown / 60)
   const answeredIn = (pp: Part) => pp.qs.filter((q) => isAnswered(q, answers[q.id])).length
   const jump = (qid: string, pi: number) => {
@@ -109,7 +162,7 @@ export function CdRunner({
     <div className="flex h-dvh flex-col bg-white font-[Arial,Helvetica,sans-serif] text-[#1a1a1a] dark:bg-[#111] dark:text-[#eee]">
       {/* Sarlavha */}
       <header className="flex items-center gap-3 border-b border-[#d0d0d0] px-4 py-2 dark:border-white/15">
-        <span className={cn("text-[20px] font-black tracking-tight", ielts ? "text-[#c8102e]" : "text-[#5b3cc4]")}>{brand}</span>
+        <span className={cn("text-[20px] font-black tracking-tight", ielts ? "text-[#c8102e]" : sat ? "text-[#1d4ed8]" : "text-[#5b3cc4]")}>{brand}</span>
         <span className="min-w-0 truncate text-[13px] text-[#555] dark:text-[#aaa]">{test.title}</span>
         <span className="ml-auto flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[15px] font-bold">
           <Clock size={16} />
@@ -122,9 +175,7 @@ export function CdRunner({
 
       {/* Qism banneri */}
       <div className="border-b border-[#d0d0d0] bg-[#f1f2f4] px-4 py-2.5 dark:border-white/15 dark:bg-white/5">
-        <div className="text-[15px] font-bold">
-          {STAGE_NAME[stage.skill]} · {p.sec.title}
-        </div>
+        <div className="text-[15px] font-bold">{sat ? stageName(stage) : `${STAGE_NAME[stage.skill]} · ${p.sec.title}`}</div>
         <div className="text-[13px] text-[#444] dark:text-[#bbb]">
           {stage.skill === "writing"
             ? `You should spend about ${p.sec.minutes || 20} minutes on this task.`
@@ -132,7 +183,7 @@ export function CdRunner({
         </div>
       </div>
 
-      {stage.skill === "reading" && (
+      {(stage.skill === "reading" || (sat && p.sec.passage)) && (
         <div className="flex border-b border-[#d0d0d0] md:hidden dark:border-white/15">
           {(["passage", "questions"] as const).map((v) => (
             <button
@@ -149,7 +200,7 @@ export function CdRunner({
       {/* Asosiy qism */}
       <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto">
         {stage.skill === "listening" && p.sec.audio && <OnceAudio key={p.sec.id} src={p.sec.audio} storeKey={`${key}:audio:${p.sec.id}`} />}
-        {stage.skill === "reading" ? (
+        {stage.skill === "reading" || (sat && p.sec.passage) ? (
           <div className="md:grid md:h-full md:grid-cols-2 md:divide-x md:divide-[#d0d0d0]">
             <div className={cn("p-4 md:block md:h-full md:overflow-y-auto", pane !== "passage" && "hidden")}>
               <Rich className="text-[16px] leading-[1.7]">{lines(p.sec.passage || "_Matn kitobchada._")}</Rich>
@@ -181,7 +232,7 @@ export function CdRunner({
           {stage.parts.map((pp, pi) => (
             <div key={pp.sec.id} className={cn("flex shrink-0 items-center gap-1 rounded border px-2 py-1", pi === part ? "border-[#1a1a1a] bg-white dark:border-white dark:bg-[#222]" : "border-transparent")}>
               <button onClick={() => setPart(pi)} className="whitespace-nowrap text-[13px] font-bold">
-                {stage.parts.length > 1 ? `Part ${pi + 1}` : STAGE_NAME[stage.skill]}
+                {stage.parts.length > 1 ? `Part ${pi + 1}` : sat ? `Module ${stage.module}` : STAGE_NAME[stage.skill]}
                 {pi !== part && <span className="ml-1 font-normal text-[#666] tabular">{answeredIn(pp)} of {pp.qs.length}</span>}
               </button>
               {pi === part &&
@@ -222,10 +273,10 @@ export function CdRunner({
             <ChevronRight size={20} />
           </button>
           <span className="flex-1 text-center text-[12px] text-[#666]">
-            {st.i + 1}/{stages.length} · {STAGE_NAME[stage.skill]}
+            {st.i + 1}/{stages.length} · {stageName(stage)}
           </span>
-          <Button onClick={() => setConfirm(true)} loading={submitting} className="bg-[#1a1a1a] text-white dark:bg-white dark:text-black">
-            {last ? "Submit test" : `Next: ${STAGE_NAME[stages[st.i + 1].skill]}`}
+          <Button onClick={() => setConfirm(true)} loading={submitting || routing} className="bg-[#1a1a1a] text-white dark:bg-white dark:text-black">
+            {last ? "Submit test" : sat ? "Next module" : `Next: ${STAGE_NAME[stages[st.i + 1].skill]}`}
           </Button>
         </div>
       </footer>
@@ -233,18 +284,18 @@ export function CdRunner({
       <Sheet
         open={confirm}
         onClose={() => setConfirm(false)}
-        title={last ? "Imtihonni topshirasizmi?" : `${STAGE_NAME[stage.skill]} bo'limini yakunlaysizmi?`}
+        title={last ? "Imtihonni topshirasizmi?" : `${stageName(stage)} yakunlansinmi?`}
         description={
           last
             ? "Topshirgandan keyin javoblarni o'zgartirib bo'lmaydi."
-            : `Keyingi bo'limga o'tgach ${STAGE_NAME[stage.skill]} javoblariga qaytib bo'lmaydi (haqiqiy imtihondagidek).`
+            : `Keyingi bo'limga o'tgach ${stageName(stage)} javoblariga qaytib bo'lmaydi (haqiqiy imtihondagidek).${sat && stage.module === 1 ? " 2-modul shu modul natijasiga qarab tanlanadi." : ""}`
         }
         footer={
           <div className="grid grid-cols-2 gap-2">
             <Button variant="quiet" size="lg" onClick={() => setConfirm(false)}>
               Qaytish
             </Button>
-            <Button size="lg" loading={submitting} onClick={() => advance()}>
+            <Button size="lg" loading={submitting || routing} onClick={() => void advance()}>
               {last ? "Topshirish" : "Davom etish"}
             </Button>
           </div>

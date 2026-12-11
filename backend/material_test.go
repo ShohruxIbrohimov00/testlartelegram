@@ -79,3 +79,39 @@ func TestMaterialsFromChannel(t *testing.T) {
 		t.Fatalf("materials: %d %v", c, b)
 	}
 }
+
+func TestSpeakingVoiceAnswers(t *testing.T) {
+	srv, _ := newTestServer(t)
+	h := srv.routes()
+	bank := []map[string]any{letterQ("r1", 0)}
+	secs := []map[string]any{
+		{"title": "Reading", "skill": "reading", "count": 1, "passage": "Text"},
+		{"title": "Speaking", "skill": "speaking", "intro": "Part 2: Describe your hometown."},
+	}
+	_, b := do(t, h, teacher, "POST", "/api/tests", examBody("ielts", secs, bank))
+	id := b["id"].(string)
+	sid := firstMemberOnlyOf(srv, "g1")
+	srv.store.mu.Lock()
+	for i := range srv.store.Data.Students {
+		if srv.store.Data.Students[i].ID == sid && srv.store.Data.Students[i].TgID == 0 {
+			srv.store.Data.Students[i].TgID = 424242
+		}
+	}
+	st, _ := srv.store.studentLocked(sid)
+	srv.store.mu.Unlock()
+	from := &TgUser{ID: st.TgID, FirstName: st.Name}
+	srv.onSpeakStart(st.TgID, from, id)
+	voice := &tgMsg{MessageID: 501, Chat: tgChat{ID: st.TgID, Type: "private"}, From: from, Voice: &tgFile{Duration: 95}}
+	if !srv.onSpeakClip(voice) {
+		t.Fatal("ovoz qabul qilinmadi")
+	}
+	stranger := &tgMsg{MessageID: 9, Chat: tgChat{ID: 777, Type: "private"}, From: &TgUser{ID: 777}, Voice: &tgFile{Duration: 5}}
+	if srv.onSpeakClip(stranger) {
+		t.Fatal("kutilmagan ovoz qabul qilindi")
+	}
+	_, e := do(t, h, teacher, "GET", "/api/tests/"+id+"/essays/"+sid, nil)
+	sp := e["speaking"].(map[string]any)
+	if sp["count"].(float64) != 1 || sp["seconds"].(float64) != 95 {
+		t.Fatalf("speaking: %v", sp)
+	}
+}

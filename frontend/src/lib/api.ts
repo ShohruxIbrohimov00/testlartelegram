@@ -294,7 +294,10 @@ import type { Material,
   export const getCourse = (id: string) => get<CourseResp>(`/courses/${encodeURIComponent(id)}`)
   export const addCourseSteps = (id: string, items: ({ testId: string } | { catalogId: string })[], passPct: number, maxTries: number) =>
     post<{ added: number; course: CourseSummary }>(`/courses/${id}/steps/add`, { items, passPct, maxTries })
-  export const getMaterials = (gid: string) => get<{ materials: Material[]; bot: string }>(`/groups/${gid}/materials`)
+  export const satRoute = (id: string, skill: string, answers: Answers) =>
+  post<{ route: "" | "easy" | "hard" }>(`/tests/${id}/sat-route`, { skill, answers })
+export const sendSpeaking = (id: string, sid: string) => post<{ sent: number }>(`/tests/${id}/speaking/${sid}/send`)
+export const getMaterials = (gid: string) => get<{ materials: Material[]; bot: string }>(`/groups/${gid}/materials`)
 export const getCourseSources = (id: string) => get<{ tests: Test[] }>(`/courses/${id}/sources`)
   export const createSampleCourse = (gid: string) => post<CourseSummary>(`/groups/${gid}/courses/sample`)
   export const saveCourse = (id: string, body: { title?: string; desc?: string; sequential?: boolean; steps?: CourseStep[]; linked?: string[] }) =>
@@ -434,7 +437,7 @@ export const getCourseSources = (id: string) => get<{ tests: Test[] }>(`/courses
   export const getExamTemplates = () => get<ExamTemplate[]>("/exam/templates")
   export const getExamReport = (id: string) => get<ExamReport>(`/tests/${id}/exam-report`)
   export const recalibrate = (id: string) => post<{ persons: number }>(`/tests/${id}/rasch`)
-  export const getEssays = (id: string, sid: string) => get<{ essays: EssayView[]; exam?: ExamScore }>(`/tests/${id}/essays/${sid}`)
+  export const getEssays = (id: string, sid: string) => get<{ essays: EssayView[]; exam?: ExamScore; speaking?: { count: number; seconds: number } }>(`/tests/${id}/essays/${sid}`)
   export const gradeExam = (id: string, studentId: string, scores: Record<string, number | null>) =>
     post<ResultRow>(`/tests/${id}/exam-grade`, { studentId, scores })
   /** Audio yoki rasm yuklash (o'qituvchi) — /api/media/... havola qaytadi */

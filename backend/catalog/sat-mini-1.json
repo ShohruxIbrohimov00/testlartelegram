@@ -1,0 +1,456 @@
+{
+ "id": "sat-mini-1",
+ "category": "sat",
+ "subject": "Ingliz tili va Matematika",
+ "level": "Diagnostika",
+ "minutes": 32,
+ "format": "sat",
+ "title": "SAT Mini Mock: moslashuvchan modullar",
+ "desc": "Digital SAT tuzilmasining qisqa nusxasi: Reading and Writing va Math, har biri 2 modul. 1-modulda 60%+ to'g'ri — 2-modul qiyin (yuqori ball), aks holda oson. Ball 200–800 + 200–800 = 400–1600 (taxminiy, Rasch/IRT). O'quvchining darajasini tez aniqlash uchun.",
+ "sections": [
+  {
+   "id": "rw1",
+   "title": "Reading and Writing — 1-modul",
+   "skill": "rw",
+   "count": 6,
+   "minutes": 8,
+   "module": 1,
+   "intro": "Har savolni o'qing va eng to'g'ri javobni tanlang."
+  },
+  {
+   "id": "rw2e",
+   "title": "Reading and Writing — 2-modul (oson)",
+   "skill": "rw",
+   "count": 6,
+   "minutes": 8,
+   "module": 2,
+   "route": "easy"
+  },
+  {
+   "id": "rw2h",
+   "title": "Reading and Writing — 2-modul (qiyin)",
+   "skill": "rw",
+   "count": 6,
+   "minutes": 8,
+   "module": 2,
+   "route": "hard"
+  },
+  {
+   "id": "m1",
+   "title": "Math — 1-modul",
+   "skill": "math",
+   "count": 5,
+   "minutes": 8,
+   "module": 1,
+   "intro": "Kalkulyatordan foydalanish mumkin. Yozma javoblarda faqat sonni kiriting."
+  },
+  {
+   "id": "m2e",
+   "title": "Math — 2-modul (oson)",
+   "skill": "math",
+   "count": 5,
+   "minutes": 8,
+   "module": 2,
+   "route": "easy"
+  },
+  {
+   "id": "m2h",
+   "title": "Math — 2-modul (qiyin)",
+   "skill": "math",
+   "count": 5,
+   "minutes": 8,
+   "module": 2,
+   "route": "hard"
+  }
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "text": "The museum's new exhibit was so ______ that visitors often spent hours studying a single display.\n\nWhich choice completes the text with the most logical and precise word?",
+   "options": [
+    "tedious",
+    "engrossing",
+    "fleeting",
+    "obscure"
+   ],
+   "correct": 1,
+   "id": "q1"
+  },
+  {
+   "type": "single",
+   "text": "Bees communicate the location of food through a \"waggle dance.\" The angle of the dance relative to vertical indicates the direction of the food relative to the sun, while the ______ of the waggle indicates distance.\n\nWhich choice completes the text?",
+   "options": [
+    "duration",
+    "color",
+    "temperature",
+    "sound"
+   ],
+   "correct": 0,
+   "id": "q2"
+  },
+  {
+   "type": "single",
+   "text": "Which choice completes the text so that it conforms to the conventions of Standard English?\n\nThe committee ______ its final report next week.",
+   "options": [
+    "will release",
+    "releasing",
+    "have released",
+    "to release"
+   ],
+   "correct": 0,
+   "id": "q3"
+  },
+  {
+   "type": "single",
+   "text": "Text: Many people assume that deserts are lifeless, but the Sonoran Desert supports over 2,000 plant species, including the saguaro cactus, which can live for more than 150 years.\n\nWhich choice best states the main idea of the text?",
+   "options": [
+    "Deserts receive no rainfall.",
+    "The Sonoran Desert has surprising biological diversity.",
+    "The saguaro is the oldest plant on Earth.",
+    "Most cacti live for 150 years."
+   ],
+   "correct": 1,
+   "id": "q4"
+  },
+  {
+   "type": "single",
+   "text": "Which choice completes the text so that it conforms to the conventions of Standard English?\n\nAfter years of research, the scientist finally published her ______ the results surprised everyone.",
+   "options": [
+    "findings;",
+    "findings,",
+    "findings",
+    "findings and,"
+   ],
+   "correct": 0,
+   "id": "q5"
+  },
+  {
+   "type": "single",
+   "text": "A student wants to emphasize a similarity between two inventors. Which choice best accomplishes this goal?\n\nNotes: • Edison held 1,093 patents. • Tesla held about 300 patents. • Both worked on electrical systems.",
+   "options": [
+    "Edison held more patents than Tesla.",
+    "Edison and Tesla both worked on electrical systems.",
+    "Tesla held about 300 patents.",
+    "Edison held 1,093 patents."
+   ],
+   "correct": 1,
+   "id": "q6"
+  },
+  {
+   "type": "single",
+   "text": "Choose the word that best completes the sentence: The weather was ______, so we stayed inside.",
+   "options": [
+    "sunny",
+    "stormy",
+    "pleasant",
+    "dry"
+   ],
+   "correct": 1,
+   "id": "q7"
+  },
+  {
+   "type": "single",
+   "text": "Which choice completes the text so that it conforms to the conventions of Standard English?\n\nMy brother and I ______ to the library every Saturday.",
+   "options": [
+    "goes",
+    "go",
+    "going",
+    "has gone"
+   ],
+   "correct": 1,
+   "id": "q8"
+  },
+  {
+   "type": "single",
+   "text": "Text: Owls hunt mostly at night. Their large eyes help them see in low light.\n\nAccording to the text, why do owls have large eyes?",
+   "options": [
+    "To scare predators",
+    "To see in low light",
+    "To find water",
+    "To attract mates"
+   ],
+   "correct": 1,
+   "id": "q9"
+  },
+  {
+   "type": "single",
+   "text": "Which transition best connects the sentences?\n\nThe test was difficult. ______, most students passed.",
+   "options": [
+    "Therefore",
+    "However",
+    "Similarly",
+    "For example"
+   ],
+   "correct": 1,
+   "id": "q10"
+  },
+  {
+   "type": "single",
+   "text": "Which choice completes the text so that it conforms to the conventions of Standard English?\n\nThe ______ toys were scattered across the floor.",
+   "options": [
+    "childrens'",
+    "children's",
+    "childrens",
+    "childs'"
+   ],
+   "correct": 1,
+   "id": "q11"
+  },
+  {
+   "type": "single",
+   "text": "Choose the word closest in meaning to \"rapid\" in: The river's rapid current carried the boat away.",
+   "options": [
+    "slow",
+    "fast",
+    "cold",
+    "deep"
+   ],
+   "correct": 1,
+   "id": "q12"
+  },
+  {
+   "type": "single",
+   "text": "Although critics initially dismissed the novel as ______, later scholars recognized its intricate structure as deliberate and innovative.\n\nWhich choice completes the text with the most logical and precise word?",
+   "options": [
+    "haphazard",
+    "meticulous",
+    "celebrated",
+    "conventional"
+   ],
+   "correct": 0,
+   "id": "q13"
+  },
+  {
+   "type": "single",
+   "text": "Text: Economists have long debated whether minimum wage increases reduce employment. A 1994 study of fast-food restaurants in New Jersey and Pennsylvania found no measurable decline in employment after New Jersey raised its minimum wage, challenging the prevailing model.\n\nWhich choice best describes the function of the second sentence?",
+   "options": [
+    "It presents evidence that complicates a widely held view.",
+    "It summarizes the debate's history.",
+    "It offers a definition of minimum wage.",
+    "It rejects all economic models."
+   ],
+   "correct": 0,
+   "id": "q14"
+  },
+  {
+   "type": "single",
+   "text": "Which choice completes the text so that it conforms to the conventions of Standard English?\n\nThe researchers, along with their lead investigator, ______ the data before publication.",
+   "options": [
+    "has verified",
+    "have verified",
+    "verifying",
+    "verify"
+   ],
+   "correct": 1,
+   "id": "q15"
+  },
+  {
+   "type": "single",
+   "text": "Text: Some linguists argue that language shapes thought; others contend the influence is minimal. Recent experiments show speakers of languages with distinct words for light and dark blue discriminate those shades slightly faster.\n\nWhich choice best describes how the experiments relate to the debate?",
+   "options": [
+    "They provide modest support for the view that language influences perception.",
+    "They prove that language determines all thought.",
+    "They show that color vision is identical across cultures.",
+    "They are unrelated to the debate."
+   ],
+   "correct": 0,
+   "id": "q16"
+  },
+  {
+   "type": "single",
+   "text": "Which choice completes the text so that it conforms to the conventions of Standard English?\n\nThe expedition faced three obstacles ______ harsh weather, limited supplies, and unreliable maps.",
+   "options": [
+    ":",
+    ";",
+    ",",
+    "—and"
+   ],
+   "correct": 0,
+   "id": "q17"
+  },
+  {
+   "type": "single",
+   "text": "A student wants to present the study's conclusion to an audience unfamiliar with it. Which choice best accomplishes this goal?\n\nNotes: • Study: 2021, 500 participants. • Finding: 20 minutes of daily walking improved sleep quality by 15%.",
+   "options": [
+    "A 2021 study of 500 participants found that walking 20 minutes daily improved sleep quality by 15%.",
+    "The study had 500 participants.",
+    "Walking is popular.",
+    "Sleep quality was measured in 2021."
+   ],
+   "correct": 0,
+   "id": "q18"
+  },
+  {
+   "type": "single",
+   "text": "If 3x + 5 = 20, what is the value of x?",
+   "options": [
+    "3",
+    "5",
+    "15",
+    "25/3"
+   ],
+   "correct": 1,
+   "id": "q19"
+  },
+  {
+   "type": "single",
+   "text": "A line passes through the points (0, 2) and (4, 10). What is its slope?",
+   "options": [
+    "2",
+    "4",
+    "8",
+    "1/2"
+   ],
+   "correct": 0,
+   "id": "q20"
+  },
+  {
+   "type": "text",
+   "text": "What is the value of 2³ + 4²?",
+   "accept": [
+    "24"
+   ],
+   "hint": "Javobni son bilan yozing",
+   "correct": -1,
+   "id": "q21"
+  },
+  {
+   "type": "single",
+   "text": "A store sells pens for $1.50 each. Which expression gives the cost, in dollars, of p pens?",
+   "options": [
+    "1.5 + p",
+    "1.5p",
+    "p / 1.5",
+    "p − 1.5"
+   ],
+   "correct": 1,
+   "id": "q22"
+  },
+  {
+   "type": "single",
+   "text": "Which of the following is equivalent to (x + 3)²?",
+   "options": [
+    "x² + 9",
+    "x² + 3x + 9",
+    "x² + 6x + 9",
+    "2x + 6"
+   ],
+   "correct": 2,
+   "id": "q23"
+  },
+  {
+   "type": "single",
+   "text": "What is 15% of 200?",
+   "options": [
+    "15",
+    "30",
+    "45",
+    "20"
+   ],
+   "correct": 1,
+   "id": "q24"
+  },
+  {
+   "type": "text",
+   "text": "If y = 2x and x = 7, what is y?",
+   "accept": [
+    "14"
+   ],
+   "hint": "Javobni son bilan yozing",
+   "correct": -1,
+   "id": "q25"
+  },
+  {
+   "type": "single",
+   "text": "Solve for x: x − 4 = 10",
+   "options": [
+    "6",
+    "14",
+    "40",
+    "2.5"
+   ],
+   "correct": 1,
+   "id": "q26"
+  },
+  {
+   "type": "single",
+   "text": "A rectangle has length 8 and width 5. What is its area?",
+   "options": [
+    "13",
+    "26",
+    "40",
+    "45"
+   ],
+   "correct": 2,
+   "id": "q27"
+  },
+  {
+   "type": "single",
+   "text": "Which value of x satisfies 2x = 18?",
+   "options": [
+    "9",
+    "16",
+    "20",
+    "36"
+   ],
+   "correct": 0,
+   "id": "q28"
+  },
+  {
+   "type": "single",
+   "text": "The function f is defined by f(x) = x² − 6x + 5. For what value of x does f reach its minimum?",
+   "options": [
+    "−3",
+    "3",
+    "5",
+    "1"
+   ],
+   "correct": 1,
+   "id": "q29"
+  },
+  {
+   "type": "text",
+   "text": "If 2^(x+1) = 32, what is the value of x?",
+   "accept": [
+    "4"
+   ],
+   "hint": "Javobni son bilan yozing",
+   "correct": -1,
+   "id": "q30"
+  },
+  {
+   "type": "single",
+   "text": "A circle in the xy-plane has equation (x − 2)² + (y + 1)² = 25. What is the radius of the circle?",
+   "options": [
+    "5",
+    "25",
+    "√5",
+    "10"
+   ],
+   "correct": 0,
+   "id": "q31"
+  },
+  {
+   "type": "single",
+   "text": "The system y = 2x + 1 and y = −x + 7 has solution (a, b). What is a + b?",
+   "options": [
+    "5",
+    "7",
+    "2",
+    "9"
+   ],
+   "correct": 1,
+   "id": "q32"
+  },
+  {
+   "type": "text",
+   "text": "The mean of five numbers is 12. If four of the numbers are 10, 11, 13 and 14, what is the fifth number?",
+   "accept": [
+    "12"
+   ],
+   "hint": "Javobni son bilan yozing",
+   "correct": -1,
+   "id": "q33"
+  }
+ ]
+}

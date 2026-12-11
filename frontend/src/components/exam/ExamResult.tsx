@@ -1,5 +1,6 @@
-import { Info } from "lucide-react"
+import { Info, Mic } from "lucide-react"
 import { FORMATS, fmtScore, gradeTone } from "@/lib/examFormats"
+import { openTgLink } from "@/lib/telegram"
 import type { ExamScore } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -9,18 +10,19 @@ const n1 = (x?: number) => (x == null ? "—" : String(Number(x.toFixed(1))))
 export function ExamScoreCard({ es, compact }: { es: ExamScore; compact?: boolean }) {
   const meta = FORMATS[es.format]
   const ielts = es.format === "ielts"
-  const skills = es.format === "ielts" || es.format === "cefr"
+  const sat = es.format === "sat"
+  const skills = es.format === "ielts" || es.format === "cefr" || sat
   return (
     <section className="overflow-hidden rounded-card bg-card shadow-card">
       <div className={cn("bg-gradient-to-br px-5 py-5 text-white", meta.tone)}>
         <div className="text-[12px] font-semibold uppercase tracking-wider opacity-85">
           {meta.name}
-          {ielts ? " · Overall band" : ""}
+          {ielts ? " · Overall band" : sat ? " · Total score" : ""}
         </div>
         <div className="mt-1 flex items-end gap-3">
           <div className="text-[52px] font-black leading-none tabular">{fmtScore(es)}</div>
-          <div className="pb-1.5 text-[15px] opacity-90">{ielts ? "/ 9" : `/ ${n1(es.max)} ball`}</div>
-          {es.grade && !ielts && (
+          <div className="pb-1.5 text-[15px] opacity-90">{ielts ? "/ 9" : sat ? `/ ${es.max}` : `/ ${n1(es.max)} ball`}</div>
+          {es.grade && !ielts && !sat && (
             <div className="mb-1.5 ml-auto rounded-xl bg-white px-3 py-1 text-[22px] font-black text-ink">{es.grade}</div>
           )}
         </div>
@@ -38,10 +40,12 @@ export function ExamScoreCard({ es, compact }: { es: ExamScore; compact?: boolea
               <div className="text-[13px] font-semibold text-hint">{p.title}</div>
               <div className="text-[24px] font-bold tabular">
                 {p.score == null ? <span className="text-[15px] font-semibold text-warning">Baholanmoqda</span> : ielts ? p.score.toFixed(1) : n1(p.score)}
+                {sat && p.score != null && <span className="text-[13px] font-medium text-hint"> / 800</span>}
               </div>
               {!p.manual && p.total > 0 && (
                 <div className="text-[12px] text-hint tabular">
                   {p.correct}/{p.total} to'g'ri
+                  {p.route ? ` · 2-modul: ${p.route === "hard" ? "qiyin" : "oson"}` : ""}
                 </div>
               )}
             </div>
@@ -81,6 +85,14 @@ export function ExamScoreCard({ es, compact }: { es: ExamScore; compact?: boolea
           </span>
         </div>
       )}
+      {sat && (
+        <div className="flex gap-2 border-t border-line bg-raised px-4 py-3 text-[13px] text-hint">
+          <Info size={16} className="mt-0.5 shrink-0" />
+          <span>
+            Taxminiy ball (Rasch/IRT). Qiyin 2-modulga o'tganlar yuqoriroq ball oladi; oson modulda maksimum {650}. Rasmiy SAT jadvali e'lon qilinmaydi.
+          </span>
+        </div>
+      )}
       {es.format === "cefr" && (
         <div className="border-t border-line bg-raised px-4 py-3 text-[13px] text-hint">Daraja: B1 — 38+, B2 — 51+, C1 — 65+ (75 ballik shkala)</div>
       )}
@@ -96,5 +108,32 @@ export function ExamPill({ es }: { es: ExamScore }) {
       {es.format === "ielts" ? "Band " : ""}
       {t}
     </span>
+  )
+}
+
+/** IELTS/CEFR Speaking: javobni botga ovozli xabar qilib yuborish */
+export function SpeakingSubmit({ testId, bot, done }: { testId: string; bot: string; done?: boolean }) {
+  const u = bot.replace(/^@/, "")
+  return (
+    <section className="flex items-center gap-3 rounded-card bg-card p-4 shadow-card">
+      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-pen-soft text-pen">
+        <Mic size={20} />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="font-semibold">Speaking</p>
+        <p className="text-[13px] leading-snug text-hint">
+          {done ? "Baholangan." : "Bot savollarni yuboradi — javobingizni ovozli xabar qilib jo'nating. O'qituvchi tinglab baholaydi."}
+        </p>
+      </div>
+      {!done && (
+        <button
+          type="button"
+          onClick={() => openTgLink(`https://t.me/${u}?start=speak_${testId}`)}
+          className="shrink-0 rounded-xl bg-pen px-3.5 py-2 text-[14px] font-semibold text-white active:scale-[0.98]"
+        >
+          Yuborish
+        </button>
+      )}
+    </section>
   )
 }

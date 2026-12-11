@@ -197,6 +197,12 @@ func (s *Store) docLocked(kind, id string) (int64, any) {
 			c := *v
 			return 0, &c
 		}
+	case "speaking":
+		if v, ok := d.Speaking[id]; ok {
+			c := *v
+			c.Clips = append([]SpeakClip(nil), v.Clips...)
+			return 0, &c
+		}
 	case "profile":
 		if v, ok := d.Profiles[id]; ok {
 			c := *v

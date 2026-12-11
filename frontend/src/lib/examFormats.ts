@@ -35,6 +35,14 @@ export const FORMATS: Record<ExamFormat, FormatMeta> = {
     tone: "from-rose-600 to-red-700",
     scale: "Listening/Reading — rasmiy jadval (40 ball), Writing/Speaking — o'qituvchi",
   },
+  sat: {
+    id: "sat",
+    name: "SAT (Digital)",
+    short: "SAT",
+    sub: "Reading & Writing · Math — moslashuvchan 2-modul, 400–1600",
+    tone: "from-blue-700 to-slate-800",
+    scale: "Rasch (IRT): 2-modul 1-modul natijasiga qarab oson/qiyin, har bo'lim 200–800 (taxminiy)",
+  },
   cefr: {
     id: "cefr",
     name: "CEFR Multilevel",
@@ -51,6 +59,8 @@ export const SKILL_LABEL: Record<ExamSkill, string> = {
   reading: "Reading",
   writing: "Writing",
   speaking: "Speaking",
+  rw: "Reading and Writing",
+  math: "Math",
 }
 
 /** Sertifikat darajasi rangi */
@@ -60,6 +70,7 @@ export const gradeTone = (g?: string) =>
 export const fmtScore = (es: ExamScore) => {
   if (es.score == null) return "—"
   if (es.format === "ielts") return es.score.toFixed(1)
+  if (es.format === "sat") return String(Math.round(es.score))
   return String(Number(es.score.toFixed(1)))
 }
 

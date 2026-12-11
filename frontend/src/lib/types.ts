@@ -63,13 +63,17 @@ export interface Test {
   sections?: ExamSection[]
   /** Savollar kitobchasi sahifalari (rasm URL) */
   booklet?: string[]
+  /** IELTS: "general" — General Training */
+  track?: string
+  /** Tayyor testlar bazasidan o'zgartirilmasdan olingan (Rasch hamma guruhlar bilan birga) */
+  catalogId?: string
   /** Chaqiruvga ochiq: o'quvchilar guruhdan tashqaridagi do'stlariga yubora oladi */
   shareable?: boolean
 }
 
 /* ===== Imtihon formatlari ===== */
-export type ExamFormat = "dtm" | "cert" | "ielts" | "cefr"
-export type ExamSkill = "block" | "listening" | "reading" | "writing" | "speaking"
+export type ExamFormat = "dtm" | "cert" | "ielts" | "cefr" | "sat"
+export type ExamSkill = "block" | "listening" | "reading" | "writing" | "speaking" | "rw" | "math"
 
 export interface ExamSection {
   id: string
@@ -82,10 +86,15 @@ export interface ExamSection {
   audio?: string
   passage?: string
   intro?: string
+  /** SAT: modul (1 | 2) va 2-modul varianti */
+  module?: number
+  route?: "easy" | "hard"
 }
 
 export interface ExamTemplate {
   format: ExamFormat
+  /** IELTS: "general" — General Training */
+  track?: string
   title: string
   minutes: number
   sections: ExamSection[]
@@ -100,6 +109,8 @@ export interface ExamPart {
   score?: number
   max?: number
   manual?: boolean
+  /** SAT: berilgan 2-modul */
+  route?: "easy" | "hard"
 }
 
 export interface ExamScore {
@@ -1033,7 +1044,7 @@ export interface ChallengeView {
 }
 
 // ===== Tayyor testlar katalogi =====
-export type CatalogCategory = "dtm" | "cert" | "ielts" | "cefr" | "school"
+export type CatalogCategory = "dtm" | "cert" | "sat" | "ielts" | "cefr" | "school"
 export interface CatalogItem {
   id: string
   category: CatalogCategory

@@ -47,6 +47,8 @@ interface BSection extends ExamSection {
 
 interface Build {
   format: ExamFormat | null
+  /** IELTS: "" — Academic, "general" — General Training */
+  track: string
   title: string
   minutes: number
   booklet: string[]
@@ -55,11 +57,12 @@ interface Build {
 }
 
 /** Quruvchi holati (Launch'dan orqaga qaytganda saqlanib qoladi) */
-const useBuild = create<Build>((set) => ({ format: null, title: "", minutes: 0, booklet: [], sections: [], set: (p) => set(p) }))
+const useBuild = create<Build>((set) => ({ format: null, track: "", title: "", minutes: 0, booklet: [], sections: [], set: (p) => set(p) }))
 
 function defaultKind(f: ExamFormat, s: ExamSection): KeyKind {
   if (s.skill === "listening") return "text"
   if (s.skill === "reading") return f === "ielts" ? "tfng" : "abcd"
+  if (s.skill === "math" && s.module === 2) return "abcd"
   if (f === "cert" && /ochiq/i.test(s.title)) return "text"
   return "abcd"
 }
@@ -81,18 +84,20 @@ export function ExamBuilder() {
   const [loading, setLoading] = useState(b.format !== format)
   const [open, setOpen] = useState<string | null>(null)
 
-  useEffect(() => {
-    if (b.format === format) return
+  const loadTemplate = (track: string) =>
     api
       .getExamTemplates()
       .then((ts) => {
-        const t = ts.find((x) => x.format === format)
+        const t = ts.find((x) => x.format === format && (x.track ?? "") === track) ?? ts.find((x) => x.format === format)
         if (!t) return
-        b.set({ format, title: t.title, minutes: t.minutes, booklet: [], sections: t.sections.map((s) => toBuild(format, s)) })
+        b.set({ format, track, title: t.title, minutes: t.minutes, booklet: [], sections: t.sections.map((s) => toBuild(format, s)) })
         setOpen(t.sections[0]?.id ?? null)
       })
       .catch((e) => toast.error("Shablon yuklanmadi", e?.message))
       .finally(() => setLoading(false))
+  useEffect(() => {
+    if (b.format === format) return
+    void loadTemplate("")
   }, [format]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const problems = useMemo(() => sectionProblems(b.sections), [b.sections])
@@ -107,8 +112,9 @@ export function ExamBuilder() {
 
   const upd = (i: number, p: Partial<BSection>) => b.set({ sections: b.sections.map((s, k) => (k === i ? { ...s, ...p } : s)) })
   const total = b.sections.reduce((s, x) => s + (x.skill === "writing" ? x.tasks.length : x.count), 0)
-  const timed = format === "ielts" || format === "cefr"
-  const sumMinutes = b.sections.reduce((s, x) => s + (x.minutes || 0), 0)
+  const timed = format === "ielts" || format === "cefr" || format === "sat"
+  // SAT: o'quvchi 2-modulning bitta variantini ishlaydi — qiyin variant vaqti qo'shilmaydi
+  const sumMinutes = b.sections.reduce((s, x) => s + (x.route === "hard" && b.sections.some((y) => y.skill === x.skill && y.route === "easy") ? 0 : x.minutes || 0), 0)
 
   const next = () => {
     if (problems.length) {
@@ -158,6 +164,8 @@ export function ExamBuilder() {
       sections,
       booklet: b.booklet,
       examMinutes: timed && sumMinutes ? sumMinutes : b.minutes,
+      track: format === "ielts" ? b.track : "",
+      catalogId: null,
       draftId: null,
       origin: null,
     })
@@ -186,6 +194,24 @@ export function ExamBuilder() {
       </div>
 
       <div className="space-y-4 rounded-card bg-card p-4 shadow-card">
+        {format === "ielts" && (
+          <Field label="IELTS turi" hint="General Training'da Reading jadvali boshqacha (bir xil band uchun ko'proq to'g'ri javob kerak)">
+            <ChoiceChips
+              options={["", "general"]}
+              value={b.track}
+              onChange={(t) => {
+                if (t !== b.track) void loadTemplate(t)
+              }}
+              render={(t) => (t ? "General Training" : "Academic")}
+            />
+          </Field>
+        )}
+        {format === "sat" && (
+          <p className="rounded-2xl bg-raised p-3 text-[13px] leading-snug text-hint">
+            2-modul moslashuvchan: 1-modulda 60%+ to'g'ri — qiyin variant, aks holda — oson. O'quvchi faqat bittasini ishlaydi. Moslashuvsiz kerak bo'lsa,
+            oson yoki qiyin bo'limdan birini o'chiring. Ball har bo'limda 200–800 (taxminiy, Rasch).
+          </p>
+        )}
         <Field label="Imtihon nomi">
           <Input value={b.title} onChange={(e) => b.set({ title: e.target.value })} maxLength={200} />
         </Field>
@@ -220,7 +246,7 @@ export function ExamBuilder() {
           variant="quiet"
           className="w-full"
           onClick={() => {
-            const skill: ExamSkill = format === "dtm" || format === "cert" ? "block" : "reading"
+            const skill: ExamSkill = format === "dtm" || format === "cert" ? "block" : format === "sat" ? "math" : "reading"
             const s = toBuild(format, { id: newId("s"), title: `${b.sections.length + 1}-bo'lim`, skill, count: 10, weight: 1 })
             b.set({ sections: [...b.sections, s] })
             setOpen(s.id)
@@ -274,7 +300,7 @@ function SectionCard({
   const filled = s.skill === "writing" ? s.tasks.filter((t) => t.prompt.trim()).length : s.keys.slice(0, s.count).filter((k) => k !== "").length
   const of = s.skill === "writing" ? s.tasks.length : s.count
   const weighted = format === "dtm" || format === "cert"
-  const timed = format === "ielts" || format === "cefr"
+  const timed = format === "ielts" || format === "cefr" || format === "sat"
   const setCount = (n: number) => {
     const c = Math.max(0, Math.min(200, n))
     const keys = s.keys.slice(0, c)
@@ -335,8 +361,8 @@ function SectionCard({
           </div>
 
           {s.skill === "listening" && <AudioField value={s.audio} onChange={(audio) => onChange({ audio })} />}
-          {s.skill === "reading" && (
-            <Field label="Matn (passage)" hint="O'quvchi ekranining chap tomonida ko'rinadi">
+          {(s.skill === "reading" || s.skill === "rw" || s.skill === "math") && (
+            <Field label={s.skill === "reading" ? "Matn (passage)" : "Savollar matni (ixtiyoriy)"} hint="O'quvchi ekranining chap tomonida ko'rinadi">
               <Textarea rows={6} value={s.passage ?? ""} onChange={(e) => onChange({ passage: e.target.value })} placeholder="Reading matnini shu yerga joylang" />
             </Field>
           )}
@@ -348,9 +374,19 @@ function SectionCard({
 
           {s.skill === "writing" && <TasksEditor s={s} onChange={onChange} />}
           {s.skill === "speaking" && (
-            <p className="rounded-2xl bg-raised p-3 text-sm text-hint">
-              Speaking ilovada o'tkazilmaydi: o'qituvchi suhbatdan keyin natijalar sahifasida bahoni kiritadi.
-            </p>
+            <>
+              <Field label="Speaking savollari" hint="O'quvchi imtihondan keyin botga ovozli javob yuboradi — bot shu savollarni ko'rsatadi">
+                <Textarea
+                  rows={4}
+                  value={s.intro ?? ""}
+                  onChange={(e) => onChange({ intro: e.target.value })}
+                  placeholder={"Part 1: Tell me about your hometown.\nPart 2: Describe a book you enjoyed...\nPart 3: ..."}
+                />
+              </Field>
+              <p className="rounded-2xl bg-raised p-3 text-sm text-hint">
+                Ovozli javoblar Telegram'da qoladi. Natijalar sahifasida «Telegram'da tinglash» — bot ularni sizga yuboradi, keyin bahoni kiritasiz.
+              </p>
+            </>
           )}
           {s.skill !== "writing" && s.skill !== "speaking" && s.count > 0 && <KeyEditor s={s} offset={offset} onChange={onChange} />}
 

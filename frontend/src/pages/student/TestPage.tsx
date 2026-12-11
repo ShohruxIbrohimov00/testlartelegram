@@ -34,7 +34,7 @@ import { cn } from "@/lib/utils"
 import { haptic } from "@/lib/telegram"
 import { useTests } from "@/store/tests"
 import { CdRunner } from "@/components/exam/CdRunner"
-import { ExamScoreCard } from "@/components/exam/ExamResult"
+import { ExamScoreCard, SpeakingSubmit } from "@/components/exam/ExamResult"
 import { OmrRunner } from "@/components/exam/OmrRunner"
 
 /* ======================= Kirish ======================= */
@@ -245,7 +245,7 @@ function Exam({ resp }: { resp: ApiExamResponse }) {
       setSubmitted({ result, answers })
       celebrate(result.game)
     }
-    return test.format === "ielts" || test.format === "cefr" ? <CdRunner resp={resp} submit={sub} /> : <OmrRunner resp={resp} submit={sub} />
+    return test.format === "ielts" || test.format === "cefr" || test.format === "sat" ? <CdRunner resp={resp} submit={sub} /> : <OmrRunner resp={resp} submit={sub} />
   }
 
   return (
@@ -797,6 +797,7 @@ function ResultView({
 }) {
   const navigate = useNavigate()
   const studentName = useSession((s) => s.studentName)
+  const botUsername = useTests((s) => s.botUsername)
   useBack("/student")
   // To'g'ri javoblar faqat test yopilganda serverdan keladi
   const bank: Question[] | undefined = resp.bank
@@ -814,6 +815,9 @@ function ResultView({
           <>
             <p className="text-center text-[13px] font-semibold text-hint">{test.title}</p>
             <ExamScoreCard es={(result.exam ?? resp.exam)!} />
+            {(test.sections ?? []).some((x) => x.skill === "speaking") && (
+              <SpeakingSubmit testId={test.id} bot={botUsername} done={(result.exam ?? resp.exam)?.manual?.speaking != null} />
+            )}
           </>
         )}
         <section className={cn("flex flex-col items-center text-center", (result.exam ?? resp.exam) && "hidden")}>

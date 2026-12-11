@@ -20,6 +20,7 @@ type Filter = "all" | CatalogCategory
 const CATS: Record<CatalogCategory, { label: string; tone: string }> = {
   dtm: { label: "DTM", tone: FORMATS.dtm.tone },
   cert: { label: "Milliy sertifikat", tone: FORMATS.cert.tone },
+  sat: { label: "SAT", tone: FORMATS.sat.tone },
   ielts: { label: "IELTS", tone: FORMATS.ielts.tone },
   cefr: { label: "CEFR", tone: FORMATS.cefr.tone },
   school: { label: "Maktab fanlari", tone: "from-amber-500 to-orange-600" },
@@ -64,6 +65,8 @@ export function CatalogPage() {
         sections: full.sections ?? [],
         booklet: [],
         examMinutes: full.format ? full.minutes : 0,
+        track: "",
+        catalogId: full.id,
         origin: full.format ? "/teacher/catalog" : null,
       })
       setOpen(null)

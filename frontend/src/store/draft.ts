@@ -16,6 +16,10 @@ export interface DraftData {
   sections: ExamSection[]
   booklet: string[]
   examMinutes: number
+  /** IELTS: "general" — General Training */
+  track: string
+  /** Tayyor testdan olingan (server savollarni solishtiradi) */
+  catalogId: string | null
   /** Launch'dagi "orqaga" manzili (masalan, katalogdan olingan test) */
   origin: string | null
   /** Kurs uchun topshiriq: Launch kursga qo'shish rejimida ochiladi */
@@ -35,6 +39,8 @@ const initial: DraftData = {
   sections: [],
   booklet: [],
   examMinutes: 0,
+  track: "",
+  catalogId: null,
   origin: null,
   course: null,
 }

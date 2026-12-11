@@ -368,6 +368,11 @@ func (s *Server) handleTelegramWebhook(w http.ResponseWriter, r *http.Request) {
 		switch {
 		case isGroup && materialFrom(msg) != nil:
 			go s.onMediaPost(msg, false)
+		case msg.Chat.Type == "private" && msg.ForwardOrigin == nil && (msg.Voice != nil || msg.VideoNote != nil || msg.Audio != nil):
+			go s.onSpeakClip(msg)
+		case msg.Chat.Type == "private" && msg.From != nil && strings.HasPrefix(msg.Text, "/start speak_"):
+			from := msg.From
+			go s.onSpeakStart(msg.Chat.ID, from, strings.TrimSpace(strings.TrimPrefix(msg.Text, "/start speak_")))
 		case msg.Chat.Type == "private" && msg.ForwardOrigin != nil && msg.ForwardOrigin.Chat.ID != 0:
 			go s.onForwardedMaterial(msg)
 		case isGroup && msg.From != nil && isCommand(msg.Text, "test_ishlaylik"):

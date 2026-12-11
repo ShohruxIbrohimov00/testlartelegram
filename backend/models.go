@@ -94,6 +94,10 @@ type Test struct {
 	Format   ExamFormat    `json:"format,omitempty"`
 	Sections []ExamSection `json:"sections,omitempty"`
 	Booklet  []string      `json:"booklet,omitempty"`
+	// IELTS: "general" — General Training (Reading jadvali boshqacha); bo'sh — Academic
+	Track string `json:"track,omitempty"`
+	// Tayyor testlar bazasidan o'zgartirilmasdan olingan: Rasch shu testni olgan barcha guruhlar bilan birga
+	CatalogID string `json:"catalogId,omitempty"`
 	// Chaqiruvga ochiq (challenge.go): o'quvchilar guruhdan tashqaridagi do'stlariga yubora oladi
 	Shareable bool `json:"shareable,omitempty"`
 }

@@ -31,6 +31,7 @@ const (
 	FmtCert  ExamFormat = "cert"
 	FmtIELTS ExamFormat = "ielts"
 	FmtCEFR  ExamFormat = "cefr"
+	FmtSAT   ExamFormat = "sat" // exam_sat.go
 )
 
 // Bo'lim turi (ko'nikma)
@@ -40,6 +41,8 @@ const (
 	SkReading   = "reading"
 	SkWriting   = "writing"  // insho — o'qituvchi baholaydi
 	SkSpeaking  = "speaking" // savolsiz — o'qituvchi baholaydi
+	SkRW        = "rw"       // SAT Reading and Writing
+	SkMath      = "math"     // SAT Math
 )
 
 var formatSkills = map[ExamFormat]map[string]bool{
@@ -47,6 +50,7 @@ var formatSkills = map[ExamFormat]map[string]bool{
 	FmtCert:  {SkBlock: true, SkListening: true, SkReading: true, SkWriting: true},
 	FmtIELTS: {SkListening: true, SkReading: true, SkWriting: true, SkSpeaking: true},
 	FmtCEFR:  {SkListening: true, SkReading: true, SkWriting: true, SkSpeaking: true},
+	FmtSAT:   {SkRW: true, SkMath: true},
 }
 
 func manualSkill(sk string) bool { return sk == SkWriting || sk == SkSpeaking }
@@ -61,6 +65,9 @@ type ExamSection struct {
 	Audio   string  `json:"audio,omitempty"`   // listening: /api/media/... havola
 	Passage string  `json:"passage,omitempty"` // reading: matn (chapda)
 	Intro   string  `json:"intro,omitempty"`   // ko'rsatma / savollar matni
+	// SAT (exam_sat.go): modul (1 yoki 2) va 2-modul varianti — easy | hard (1-modul natijasiga qarab beriladi)
+	Module int    `json:"module,omitempty"`
+	Route  string `json:"route,omitempty"`
 }
 
 // ExamPart — natijadagi bir qism: DTM/sertifikat — bo'lim, IELTS/CEFR — ko'nikma
@@ -73,6 +80,7 @@ type ExamPart struct {
 	Score   *float64 `json:"score,omitempty"` // dtm: ball; ielts: band; cefr: 0–75
 	Max     float64  `json:"max,omitempty"`
 	Manual  bool     `json:"manual,omitempty"`
+	Route   string   `json:"route,omitempty"` // SAT: berilgan 2-modul (easy | hard)
 }
 
 type ExamScore struct {
@@ -92,12 +100,14 @@ type ExamCalib struct {
 	B       []float64 `json:"b"`       // har savol qiyinligi (logit)
 	Persons int       `json:"persons"` // kalibrlashda qatnashganlar
 	At      int64     `json:"at"`
+	Pooled  bool      `json:"pooled,omitempty"` // bir nechta guruh natijalari birga (tayyor test)
 }
 
 // ===================== Shablonlar =====================
 
 type ExamTemplate struct {
 	Format   ExamFormat    `json:"format"`
+	Track    string        `json:"track,omitempty"` // IELTS: general (General Training)
 	Title    string        `json:"title"`
 	Minutes  int           `json:"minutes"`
 	Sections []ExamSection `json:"sections"`
@@ -180,6 +190,9 @@ func validateExam(t *Test, bank []Question) string {
 	}
 	if sum != len(bank) {
 		return fmt.Sprintf("Bo'limlardagi savollar (%d) bankdagi savollar soniga (%d) teng emas", sum, len(bank))
+	}
+	if msg := validateSATAndTrack(t); msg != "" {
+		return msg
 	}
 	if len(t.Booklet) > 60 {
 		return "Kitobcha sahifalari 60 tadan oshmasin"
@@ -340,6 +353,8 @@ func scoreExam(t *Test, qs []qScore, manual map[string]float64, calib *ExamCalib
 		th, ball := raschBall(x, examWeights(t), b)
 		es.Theta, es.Score, es.Max = fp(math.Round(th*100)/100), fp(ball), 75
 		es.Grade = certGrade(ball)
+	case FmtSAT:
+		scoreSAT(t, qs, calib, es)
 	case FmtIELTS, FmtCEFR:
 		// Ko'nikmalar bo'yicha (bir nechta Part — bitta ko'nikma)
 		order := []string{SkListening, SkReading, SkWriting, SkSpeaking}
@@ -369,7 +384,7 @@ func scoreExam(t *Test, qs []qScore, manual map[string]float64, calib *ExamCalib
 					es.Pending = true
 				}
 			} else if t.Format == FmtIELTS {
-				p.Score = fp(ieltsBand(sk, a.c, a.tot))
+				p.Score = fp(ieltsBandTrack(sk, a.c, a.tot, t.Track))
 			} else if a.tot > 0 {
 				p.Score = fp(round1(a.c / a.tot * 75))
 			} else {
@@ -566,30 +581,40 @@ func (st *Store) recalibrateLocked(t *Test) bool {
 	if t.Format != FmtCert {
 		return false
 	}
-	rows := st.Data.Results[t.ID]
-	xs := make([][]bool, len(rows))
-	for i, r := range rows {
-		xs[i] = r.Answers
+	// Tayyor testlar bazasidan olingan (o'zgartirilmagan) test: shu testni olgan barcha guruhlar
+	// natijalari birga kalibrlanadi — qiyinlik ancha aniq (calibPoolLocked)
+	pool := st.calibPoolLocked(t)
+	var xs [][]bool
+	for _, pt := range pool {
+		for _, r := range st.Data.Results[pt.ID] {
+			if len(r.Answers) == pt.Questions {
+				xs = append(xs, r.Answers)
+			}
+		}
 	}
 	w := examWeights(t)
 	b := raschCalibrate(xs, w)
 	if b == nil {
 		return false
 	}
-	c := &ExamCalib{B: b, Persons: len(rows), At: time.Now().UnixMilli()}
-	st.Data.Calib[t.ID] = c
-	for i := range rows {
-		if rows[i].Exam == nil {
-			continue
+	c := &ExamCalib{B: b, Persons: len(xs), At: time.Now().UnixMilli(), Pooled: len(pool) > 1}
+	for _, pt := range pool {
+		cc := *c
+		st.Data.Calib[pt.ID] = &cc
+		rows := st.Data.Results[pt.ID]
+		for i := range rows {
+			if rows[i].Exam == nil || len(rows[i].Answers) != len(b) {
+				continue
+			}
+			th, ball := raschBall(rows[i].Answers, w, b)
+			rows[i].Exam.Theta, rows[i].Exam.Score = fp(math.Round(th*100)/100), fp(ball)
+			rows[i].Exam.Grade, rows[i].Exam.Rasch = certGrade(ball), c.Persons
+			rows[i].Pct = rows[i].Exam.pct()
 		}
-		th, ball := raschBall(rows[i].Answers, w, b)
-		rows[i].Exam.Theta, rows[i].Exam.Score = fp(math.Round(th*100)/100), fp(ball)
-		rows[i].Exam.Grade, rows[i].Exam.Rasch = certGrade(ball), c.Persons
-		rows[i].Pct = rows[i].Exam.pct()
+		sortResults(rows)
+		st.touch("calib", pt.ID)
+		st.touch("result", pt.ID)
 	}
-	sortResults(rows)
-	st.touch("calib", t.ID)
-	st.touch("result", t.ID)
 	return true
 }
 
@@ -758,7 +783,7 @@ func (s *Server) handleExamEssays(w http.ResponseWriter, r *http.Request) {
 			exam = row.Exam
 		}
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"essays": out, "exam": exam})
+	writeJSON(w, http.StatusOK, map[string]any{"essays": out, "exam": exam, "speaking": s.store.speakingInfoLocked(test.ID, sid)})
 }
 
 // POST /api/tests/{id}/exam-grade {studentId, scores: {writing: 6.5, speaking: 7}}

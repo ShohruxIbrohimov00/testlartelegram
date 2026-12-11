@@ -22,7 +22,7 @@ var catalogFS embed.FS
 
 type CatalogItem struct {
 	ID       string        `json:"id"`
-	Category string        `json:"category"` // dtm | cert | ielts | cefr | school
+	Category string        `json:"category"` // dtm | cert | sat | ielts | cefr | school
 	Subject  string        `json:"subject"`
 	Title    string        `json:"title"`
 	Desc     string        `json:"desc"`
@@ -36,7 +36,7 @@ type CatalogItem struct {
 	Questions []Question `json:"questions,omitempty"`
 }
 
-var catalogOrder = map[string]int{"dtm": 0, "cert": 1, "ielts": 2, "cefr": 3, "school": 4}
+var catalogOrder = map[string]int{"dtm": 0, "cert": 1, "sat": 2, "ielts": 3, "cefr": 4, "school": 5}
 
 var (
 	catalogOnce  sync.Once

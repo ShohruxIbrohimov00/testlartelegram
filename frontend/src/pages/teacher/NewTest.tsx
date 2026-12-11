@@ -72,7 +72,7 @@ export function NewTest() {
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-[17px] font-semibold leading-tight">Tayyor testlar</span>
-          <span className="block text-[13px] opacity-90">DTM, sertifikat, IELTS, CEFR va maktab fanlari — bir bosishda</span>
+          <span className="block text-[13px] opacity-90">DTM, sertifikat, SAT, IELTS, CEFR va maktab fanlari — bir bosishda</span>
         </span>
         <ChevronRight size={20} className="shrink-0 opacity-90 transition-transform group-hover:translate-x-0.5" />
       </button>}

@@ -223,6 +223,8 @@ function LaunchTest() {
     deadlineAt: useDeadline ? deadlineMs : undefined,
     format: exam ?? undefined,
     sections: exam ? draft.sections : undefined,
+    track: exam === "ielts" && draft.track ? draft.track : undefined,
+    catalogId: draft.catalogId ?? undefined,
     booklet: exam && draft.booklet.length ? draft.booklet : undefined,
   })
 

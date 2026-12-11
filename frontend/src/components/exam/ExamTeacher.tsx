@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { RefreshCw, Sigma } from "lucide-react"
+import { Mic, RefreshCw, Sigma } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Section } from "@/components/ui/card"
 import { Sheet } from "@/components/ui/modal"
@@ -15,6 +15,7 @@ import { ExamScoreCard } from "./ExamResult"
 const ORDER: Record<string, string[]> = {
   cert: ["A+", "A", "B+", "B", "C+", "C", "—"],
   cefr: ["C1", "B2", "B1", "B1 dan past"],
+  sat: ["1400+", "1200–1390", "1000–1190", "1000 dan past", "700+", "600–690", "500–590", "500 dan past"],
 }
 
 /** O'qituvchi: imtihon hisoboti — o'rtacha, daraja taqsimoti, bo'limlar, savollar qiyinligi (Rasch) */
@@ -128,6 +129,8 @@ export function GradeSheet({
 }) {
   const ielts = test.format === "ielts"
   const [essays, setEssays] = useState<EssayView[] | null>(null)
+  const [voice, setVoice] = useState<{ count: number; seconds: number } | null>(null)
+  const [sending, setSending] = useState(false)
   const [w, setW] = useState<number | null>(null)
   const [s, setS] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
@@ -141,7 +144,10 @@ export function GradeSheet({
     setS(row.exam?.manual?.speaking ?? null)
     api
       .getEssays(test.id, row.student.id)
-      .then((x) => setEssays(x.essays))
+      .then((x) => {
+        setEssays(x.essays)
+        setVoice(x.speaking ?? null)
+      })
       .catch(() => setEssays([]))
   }, [row, test.id])
 
@@ -218,7 +224,29 @@ export function GradeSheet({
         )}
         {hasSpeaking && (
           <div className="space-y-2">
-            <h3 className="text-[13px] font-semibold text-hint">Speaking (suhbatdan keyin)</h3>
+            <h3 className="text-[13px] font-semibold text-hint">Speaking</h3>
+            {voice && voice.count > 0 ? (
+              <Button
+                variant="quiet"
+                loading={sending}
+                onClick={async () => {
+                  if (!row) return
+                  setSending(true)
+                  try {
+                    const r = await api.sendSpeaking(test.id, row.student.id)
+                    toast.success(`${r.sent} ta ovozli javob yuborildi`, "Bot chatida tinglang")
+                  } catch (e: any) {
+                    toast.error("Yuborilmadi", e?.message)
+                  } finally {
+                    setSending(false)
+                  }
+                }}
+              >
+                <Mic size={17} /> {voice.count} ta ovozli javob ({Math.floor(voice.seconds / 60)}:{String(voice.seconds % 60).padStart(2, "0")}) — Telegram'da tinglash
+              </Button>
+            ) : (
+              <p className="text-[13px] text-hint">Ovozli javob yo'q — suhbatdan keyin bahoni kiriting yoki o'quvchi botga yuborishini kuting.</p>
+            )}
             {scoreInput(s, setS)}
           </div>
         )}
