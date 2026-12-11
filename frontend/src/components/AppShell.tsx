@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom"
 import { motion } from "motion/react"
-import { Building2, ClipboardList, CreditCard, Globe, History, Medal, Megaphone, Sparkles, Trophy, Users, type LucideIcon } from "lucide-react"
+import { Building2, ClipboardList, GraduationCap, CreditCard, Globe, History, Medal, Megaphone, Sparkles, Trophy, Users, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { haptic } from "@/lib/telegram"
 import { useSession, type Role } from "@/store/session"
@@ -14,6 +14,7 @@ import { Tabs } from "@/components/ui/tabs"
 import { Row, Section } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
 import { SubjectGate } from "@/components/SubjectPicker"
+import { ErrorBoundary } from "@/components/ErrorBoundary"
 
 interface NavItem {
   to: string
@@ -25,6 +26,7 @@ interface NavItem {
 const NAV: Record<Role, NavItem[]> = {
   teacher: [
     { to: "/teacher", label: "Testlar", icon: ClipboardList, end: true },
+    { to: "/teacher/courses", label: "Kurslar", icon: GraduationCap },
     { to: "/teacher/groups", label: "Guruhlar", icon: Users },
     { to: "/teacher/rating", label: "Reyting", icon: Trophy },
     { to: "/teacher/billing", label: "Obuna", icon: CreditCard },
@@ -41,6 +43,7 @@ const NAV: Record<Role, NavItem[]> = {
 const TITLES: Record<string, string> = {
   "/teacher": "Testlar",
   "/teacher/groups": "Guruhlarim",
+  "/teacher/courses": "Kurslar",
   "/teacher/rating": "Reyting",
   "/teacher/billing": "Obuna",
   "/student": "Testlar",
@@ -271,7 +274,9 @@ export function AppShell() {
 
       <main className={cn(isRoot && "pb-24")}>
         <ShellSlot.Provider value={isRoot ? slot : null}>
-          <Outlet />
+          <ErrorBoundary resetKey={pathname}>
+            <Outlet />
+          </ErrorBoundary>
         </ShellSlot.Provider>
       </main>
 

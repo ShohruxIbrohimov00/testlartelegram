@@ -1,0 +1,127 @@
+import { useCallback, useEffect, useMemo, useState } from "react"
+import { useNavigate } from "react-router-dom"
+import { BookOpen, GraduationCap, Layers, Lock, Plus, Radio, Route, Sparkles, Trophy, Users } from "lucide-react"
+import { Screen } from "@/components/Screen"
+import { CourseCard, CreateCourseSheet } from "@/components/course/CourseKit"
+import { Button } from "@/components/ui/button"
+import { ListSkeleton } from "@/components/ui/feedback"
+import * as api from "@/lib/api"
+import type { CourseSummary, Group } from "@/lib/types"
+
+type Item = { group: Group; courses: CourseSummary[] }
+
+/** /teacher/courses — o'qituvchining barcha kurslari (guruh va kanallar bo'yicha) */
+export function TeacherCourses() {
+  const navigate = useNavigate()
+  const [data, setData] = useState<Item[] | null>(null)
+  const [create, setCreate] = useState<{ groupId?: string } | null>(null)
+  const load = useCallback(() => {
+    api
+      .getTeacherCourses()
+      .then((r) => setData(r.groups))
+      .catch(() => setData([]))
+  }, [])
+  useEffect(load, [load])
+
+  const all = useMemo(() => (data ?? []).flatMap((x) => x.courses), [data])
+  const groups = useMemo(() => (data ?? []).map((x) => x.group), [data])
+  const stat = {
+    courses: all.length,
+    live: all.filter((s) => s.course.published).length,
+    started: all.reduce((n, s) => n + (s.started ?? 0), 0),
+    finished: all.reduce((n, s) => n + (s.finishers ?? 0), 0),
+  }
+
+  return (
+    <Screen subtitle="Telegram guruh va kanallaringiz uchun bosqichma-bosqich onlayn kurslar.">
+      {!data ? (
+        <ListSkeleton rows={3} />
+      ) : all.length === 0 ? (
+        <Intro hasGroups={groups.length > 0} onCreate={() => setCreate({})} />
+      ) : (
+        <>
+          <section className="rounded-card bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 p-5 text-white shadow-card">
+            <div className="grid grid-cols-4 gap-2 text-center">
+              <Stat v={stat.courses} l="kurs" />
+              <Stat v={stat.live} l="e'londa" />
+              <Stat v={stat.started} l="boshlagan" />
+              <Stat v={stat.finished} l="tugatgan" />
+            </div>
+            <Button size="lg" className="mt-4 bg-white text-indigo-700 hover:brightness-100" onClick={() => setCreate({})}>
+              <Plus size={19} /> Yangi kurs
+            </Button>
+          </section>
+
+          {(data ?? []).map(({ group: g, courses }) => (
+            <section key={g.id} className="space-y-2.5">
+              <div className="flex items-center gap-2 px-1">
+                <span className="grid h-7 w-7 place-items-center rounded-full bg-pen-soft text-pen">{g.kind === "channel" ? <Radio size={14} /> : <Users size={14} />}</span>
+                <h2 className="min-w-0 flex-1 truncate text-[15px] font-bold">{g.name}</h2>
+                <button type="button" className="text-[13px] font-semibold text-pen" onClick={() => setCreate({ groupId: g.id })} disabled={!g.subject}>
+                  + Kurs
+                </button>
+              </div>
+              {courses.length === 0 ? (
+                <button
+                  type="button"
+                  onClick={() => (g.subject ? setCreate({ groupId: g.id }) : navigate(`/teacher/groups/${g.id}`))}
+                  className="w-full rounded-card border-2 border-dashed border-line p-4 text-left text-[14px] text-hint"
+                >
+                  {g.subject ? "Bu yerda hali kurs yo'q — birinchisini yarating" : "Avval guruh fanini tanlang"}
+                </button>
+              ) : (
+                courses.map((s) => <CourseCard key={s.course.id} s={s} onClick={() => navigate(`/teacher/course/${s.course.id}`)} />)
+              )}
+            </section>
+          ))}
+        </>
+      )}
+
+      <CreateCourseSheet open={!!create} groups={groups} groupId={create?.groupId} onClose={() => setCreate(null)} />
+    </Screen>
+  )
+}
+
+function Stat({ v, l }: { v: number; l: string }) {
+  return (
+    <div>
+      <div className="text-[24px] font-black leading-none tabular">{v}</div>
+      <div className="mt-1 text-[11.5px] font-medium opacity-85">{l}</div>
+    </div>
+  )
+}
+
+/** Kurs hali yo'q: nima qilish mumkinligi va bitta aniq harakat */
+function Intro({ hasGroups, onCreate }: { hasGroups: boolean; onCreate: () => void }) {
+  const items = [
+    { icon: <BookOpen size={18} />, t: "Darslar", d: "Kanalingizdagi videodars, PDF va rasmlar — Telegram'da ochiladi" },
+    { icon: <Layers size={18} />, t: "Topshiriqlar", d: "Testlar, yozma javob, moslashtirish, flesh-kartalar" },
+    { icon: <Lock size={18} />, t: "Tartib va cheklov", d: "Masalan, 80% to'plamaguncha keyingi bosqich ochilmaydi" },
+    { icon: <Trophy size={18} />, t: "Musobaqa", d: "Yulduzlar, XP, nishonlar va guruh peshqadamlari" },
+  ]
+  return (
+    <section className="overflow-hidden rounded-card bg-card shadow-card">
+      <div className="relative bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 px-5 pb-6 pt-5 text-white">
+        <Route size={120} strokeWidth={1} className="absolute -right-6 -top-4 opacity-15" />
+        <GraduationCap size={30} />
+        <h2 className="mt-2 text-[22px] font-bold leading-tight">Guruhingizni onlayn kursga aylantiring</h2>
+        <p className="mt-1 text-[14px] opacity-90">O'quvchilar /test_ishlaylik yoki kurs tugmasi orqali kirib, bosqichma-bosqich o'tadi.</p>
+      </div>
+      <div className="space-y-3 p-5">
+        {items.map((x) => (
+          <div key={x.t} className="flex gap-3">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-pen-soft text-pen">{x.icon}</span>
+            <div>
+              <div className="text-[15px] font-semibold">{x.t}</div>
+              <div className="text-[13px] leading-snug text-hint">{x.d}</div>
+            </div>
+          </div>
+        ))}
+        <Button size="lg" className="mt-2" disabled={!hasGroups} onClick={onCreate}>
+          <Sparkles size={18} /> Birinchi kursni yaratish
+        </Button>
+        {!hasGroups && <p className="text-center text-[13px] text-hint">Avval botni guruh yoki kanalingizga admin qilib qo'shing.</p>}
+      </div>
+    </section>
+  )
+}

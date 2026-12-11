@@ -3,6 +3,7 @@ import { Reorder, useDragControls } from "motion/react"
 import { useNavigate, useParams } from "react-router-dom"
 import {
   BookOpen,
+  Check,
   Clapperboard,
   FileText,
   GripVertical,
@@ -43,6 +44,7 @@ import { Checkbox } from "@/components/ui/switch"
 import { ChipTabs, ChoiceChips, Tabs } from "@/components/ui/tabs"
 import { haptic } from "@/lib/telegram"
 import { useMyGroups } from "@/store/teacherData"
+import { courseTone } from "@/components/course/CourseKit"
 import { Textarea } from "@/components/ui/textarea"
 import { toast } from "@/components/ui/toast"
 import * as api from "@/lib/api"
@@ -98,20 +100,20 @@ export function CourseEditor() {
 
   if (error)
     return (
-      <Screen back="/teacher/groups">
+      <Screen back="/teacher/courses">
         <EmptyState icon={<SearchX size={26} />} title="Kurs ochilmadi" text={error} />
       </Screen>
     )
   if (!resp)
     return (
-      <Screen back="/teacher/groups" title="Kurs">
+      <Screen back="/teacher/courses" title="Kurs">
         <PageSkeleton />
       </Screen>
     )
 
   const sum = resp.course
-  const c = sum.course
-  const backTo = `/teacher/groups/${c.groupId}?tab=courses`
+  const c = { ...sum.course, steps: sum.course.steps ?? [] }
+  const backTo = "/teacher/courses"
 
   const saveSteps = async (steps: CourseStep[], msg?: string) => {
     setSaving(true)
@@ -155,25 +157,43 @@ export function CourseEditor() {
         </Button>
       }
     >
-      <div className="flex items-center gap-3 rounded-card bg-card p-4 shadow-card">
-        <span className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-[14px]", c.published ? "bg-success/12 text-success" : "bg-warning/14 text-warning")}>
-          <Megaphone size={21} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="font-semibold">{c.published ? "E'lon qilingan" : "Qoralama"}</div>
-          <div className="text-[13px] text-hint">{c.published ? "O'quvchilar ko'radi va o'tmoqda" : "Tayyor bo'lsa — e'lon qiling, guruhga xabar boradi"}</div>
+      <section className="overflow-hidden rounded-card bg-card shadow-card">
+        <div className={cn("relative bg-gradient-to-br px-5 pb-5 pt-4 text-white", courseTone(c.id))}>
+          <Route size={110} strokeWidth={1} className="absolute -right-5 -top-3 opacity-15" />
+          <div className="text-[12px] font-semibold uppercase tracking-wider opacity-85">{resp.group}</div>
+          <div className="mt-1 text-[22px] font-bold leading-tight">{c.title}</div>
+          {c.desc && <p className="mt-1 line-clamp-2 text-[13.5px] opacity-90">{c.desc}</p>}
+          <div className="mt-3 flex flex-wrap gap-1.5 text-[12px] font-semibold">
+            <span className="rounded-full bg-white/20 px-2.5 py-1">{c.steps.length} bosqich</span>
+            <span className="rounded-full bg-white/20 px-2.5 py-1">{c.sequential ? "Bosqichma-bosqich" : "Erkin tartib"}</span>
+            {(c.linked?.length ?? 0) > 0 && <span className="rounded-full bg-white/20 px-2.5 py-1">+{c.linked!.length} kanal</span>}
+          </div>
         </div>
-        <Switch checked={c.published} onChange={publish} label="E'lon qilish" disabled={c.steps.length === 0} />
-      </div>
+        <div className="flex items-center gap-3 p-4">
+          <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-[13px]", c.published ? "bg-success/12 text-success" : "bg-warning/14 text-warning")}>
+            <Megaphone size={19} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="font-semibold">{c.published ? "E'lon qilingan" : "Qoralama"}</div>
+            <div className="text-[13px] text-hint">
+              {c.published ? "O'quvchilar ko'radi va o'tmoqda" : c.steps.length ? "Tayyor bo'lsa — e'lon qiling, guruhga xabar boradi" : "Avval bosqich qo'shing"}
+            </div>
+          </div>
+          <Switch checked={c.published} onChange={publish} label="E'lon qilish" disabled={c.steps.length === 0} />
+        </div>
+        {!c.published && <Readiness steps={c.steps} />}
+      </section>
 
-      <StatStrip
-        items={[
-          { label: "Bosqich", value: c.steps.length },
-          { label: "Boshlagan", value: sum.started ?? 0 },
-          { label: "Tugatgan", value: sum.finishers ?? 0, tone: "green" },
-          { label: "O'rtacha", value: `${sum.avgPct ?? 0}%` },
-        ]}
-      />
+      {c.published && (
+        <StatStrip
+          items={[
+            { label: "Bosqich", value: c.steps.length },
+            { label: "Boshlagan", value: sum.started ?? 0 },
+            { label: "Tugatgan", value: sum.finishers ?? 0, tone: "green" },
+            { label: "O'rtacha", value: `${sum.avgPct ?? 0}%` },
+          ]}
+        />
+      )}
 
       <Tabs
         value={tab}
@@ -187,11 +207,17 @@ export function CourseEditor() {
       {tab === "steps" ? (
         <>
           {c.steps.length === 0 ? (
-            <EmptyState
-              icon={<Route size={24} />}
-              title="Kursga bosqich qo'shing"
-              text="Dars (matn yoki video havola), savolli test (bir/ko'p javobli, yozma, juftlash, bo'sh joy...) yoki flesh-kartalar."
-            />
+            <div className="space-y-2">
+              <p className="px-1 text-[13px] font-semibold text-hint">Birinchi bosqichni qo'shing</p>
+              <StartTile
+                icon={<BookOpen size={20} />}
+                title="Dars"
+                text="Kanaldagi videodars, PDF yoki rasm, yoki matn"
+                onClick={() => setEdit({ step: { id: "", kind: "lesson", title: "", body: "", link: "", passPct: 0 }, index: -1 })}
+              />
+              <StartTile icon={<ListChecks size={20} />} title="Tayyor testlardan" text="Guruh testlari, boshqa guruhlaringiz yoki tayyor testlar bazasi — bir nechtasini birdan" onClick={() => setPickOpen(true)} />
+              <StartTile icon={<Sparkles size={20} />} title="Yangi topshiriq" text="Test, yozma javob, moslashtirish yoki flesh-kartalar yarating" onClick={newTask} />
+            </div>
           ) : (
             <StepList
               steps={c.steps}
@@ -202,9 +228,11 @@ export function CourseEditor() {
               onReorder={(next) => void saveSteps(next, "Tartib saqlandi")}
             />
           )}
-          <Button size="lg" variant="secondary" onClick={() => setAddOpen(true)}>
-            <Plus size={19} /> Bosqich qo'shish
-          </Button>
+          {c.steps.length > 0 && (
+            <Button size="lg" variant="secondary" onClick={() => setAddOpen(true)}>
+              <Plus size={19} /> Bosqich qo'shish
+            </Button>
+          )}
         </>
       ) : (
         <StudentsTab rows={resp.students} steps={c.steps} onOpen={setStudent} />
@@ -1014,5 +1042,49 @@ function MaterialPicker({
         Fayl Telegram'da qoladi: o'quvchi darsni bosganda post Telegram pleyerida ochiladi. Yopiq kanalni faqat a'zolar ko'radi; "Kontentni saqlashni taqiqlash" yoqilsa, yuklab olinmaydi.
       </p>
     </Sheet>
+  )
+}
+
+/** Bo'sh kursda: aniq birinchi harakatlar */
+function StartTile({ icon, title, text, onClick }: { icon: React.ReactNode; title: string; text: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        haptic.tap()
+        onClick()
+      }}
+      className="flex w-full items-center gap-3 rounded-card bg-card p-4 text-left shadow-card transition active:scale-[0.99]"
+    >
+      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-pen-soft text-pen">{icon}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold">{title}</span>
+        <span className="block text-[13px] leading-snug text-hint">{text}</span>
+      </span>
+      <Plus size={18} className="shrink-0 text-pen" />
+    </button>
+  )
+}
+
+/** E'longacha: kurs tayyorligi ro'yxati */
+function Readiness({ steps }: { steps: CourseStep[] }) {
+  const tasks = steps.filter((s) => s.kind === "test").length
+  const items = [
+    { ok: steps.length > 0, t: "Kamida bitta bosqich" },
+    { ok: tasks > 0, t: "Kamida bitta topshiriq (test yoki kartalar)" },
+    { ok: steps.length >= 3, t: "3+ bosqich — o'quvchiga yo'l ko'rinadi" },
+  ]
+  return (
+    <div className="space-y-1.5 border-t border-line px-4 py-3">
+      <div className="text-[12px] font-semibold uppercase tracking-wide text-hint">Kurs tayyorligi</div>
+      {items.map((x) => (
+        <div key={x.t} className="flex items-center gap-2 text-[13.5px]">
+          <span className={cn("grid h-5 w-5 place-items-center rounded-full", x.ok ? "bg-success text-white" : "bg-raised text-hint")}>
+            {x.ok ? <Check size={12} strokeWidth={3} /> : null}
+          </span>
+          <span className={x.ok ? "text-ink" : "text-hint"}>{x.t}</span>
+        </div>
+      ))}
+    </div>
   )
 }

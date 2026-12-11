@@ -123,7 +123,7 @@ type CourseProgress struct {
 
 func (c *Course) clone() *Course {
 	x := *c
-	x.Steps = append([]CourseStep(nil), c.Steps...)
+	x.Steps = append(make([]CourseStep, 0, len(c.Steps)), c.Steps...) // bo'sh kurs ham [] bo'lsin (null — ilova qulaydi)
 	for i := range x.Steps {
 		if v := c.Steps[i].OpensAt; v != nil {
 			o := *v

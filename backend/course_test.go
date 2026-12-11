@@ -269,3 +269,39 @@ func TestCourseLinkedChannel(t *testing.T) {
 		t.Fatalf("mening kurslarim: %v", list)
 	}
 }
+
+// Yangi (bo'sh) kurs: steps — [] (null bo'lsa ilova qora ekran bo'lardi)
+func TestEmptyCourseStepsArray(t *testing.T) {
+	srv, _ := newTestServer(t)
+	h := srv.routes()
+	_, b := do(t, h, teacher, "POST", "/api/groups/g1/courses", map[string]any{"title": "Fizika"})
+	co := b["course"].(map[string]any)
+	if _, ok := co["steps"].([]any); !ok {
+		t.Fatalf("create: steps = %v", co["steps"])
+	}
+	_, g := do(t, h, teacher, "GET", "/api/courses/"+co["id"].(string), nil)
+	if _, ok := g["course"].(map[string]any)["course"].(map[string]any)["steps"].([]any); !ok {
+		t.Fatalf("get: %v", g["course"])
+	}
+}
+
+func TestTeacherCoursesList(t *testing.T) {
+	srv, _ := newTestServer(t)
+	h := srv.routes()
+	do(t, h, teacher, "POST", "/api/groups/g1/courses", map[string]any{"title": "Fizika"})
+	c, b := do(t, h, teacher, "GET", "/api/teacher/courses", nil)
+	if c != 200 {
+		t.Fatal(c)
+	}
+	found := false
+	for _, g := range b["groups"].([]any) {
+		for _, x := range g.(map[string]any)["courses"].([]any) {
+			if x.(map[string]any)["course"].(map[string]any)["title"] == "Fizika" {
+				found = true
+			}
+		}
+	}
+	if !found {
+		t.Fatalf("kurs ro'yxatda yo'q: %v", b)
+	}
+}

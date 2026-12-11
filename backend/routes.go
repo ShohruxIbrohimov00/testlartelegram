@@ -57,6 +57,7 @@ func (s *Server) routes() http.Handler {
 	mux.HandleFunc("GET /api/courses/{id}/sources", authed(s.handleCourseSources))
 	mux.HandleFunc("POST /api/groups/{id}/courses/sample", authed(s.handleSampleCourse))
 	mux.HandleFunc("GET /api/groups/{id}/materials", authed(s.handleMaterials))
+	mux.HandleFunc("GET /api/teacher/courses", authed(s.handleTeacherCourses))
 	mux.HandleFunc("POST /api/courses/{id}/steps/{sid}/read", authed(s.handleCourseRead))
 
 	mux.HandleFunc("GET /api/tests/{id}/practice", authed(s.handleGetPractice))

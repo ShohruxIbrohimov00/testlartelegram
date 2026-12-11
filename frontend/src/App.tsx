@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react"
-import { Navigate, Route, Routes } from "react-router-dom"
+import { Navigate, Route, Routes, useLocation } from "react-router-dom"
+import { ErrorBoundary } from "@/components/ErrorBoundary"
 import { AppShell } from "@/components/AppShell"
 import { useSession } from "@/store/session"
 import { Spinner } from "@/components/ui/spinner"
@@ -41,6 +42,7 @@ const Invite = lazy(() => import("@/pages/Invite").then((m) => ({ default: m.Inv
 const Join = lazy(() => import("@/pages/Join").then((m) => ({ default: m.Join })))
 const CoursePage = lazy(() => import("@/pages/student/Course").then((m) => ({ default: m.CoursePage })))
 const CoursesPage = lazy(() => import("@/pages/student/Course").then((m) => ({ default: m.CoursesPage })))
+const TeacherCourses = lazy(() => import("@/pages/teacher/Courses").then((m) => ({ default: m.TeacherCourses })))
 const CourseEditor = lazy(() => import("@/pages/teacher/CourseEditor").then((m) => ({ default: m.CourseEditor })))
 const PracticePage = lazy(() => import("@/pages/student/Practice").then((m) => ({ default: m.PracticePage })))
 
@@ -50,7 +52,9 @@ function RootRedirect() {
 }
 
 export default function App() {
+  const { pathname } = useLocation()
   return (
+    <ErrorBoundary resetKey={pathname}>
     <Suspense fallback={<div className="grid min-h-dvh place-items-center text-pen"><Spinner size={26} /></div>}>
     <Routes>
       {/* Test ishlash: to'liq ekran, yon panelsiz */}
@@ -70,6 +74,7 @@ export default function App() {
         <Route path="/teacher" element={<TeacherHome />} />
         <Route path="/teacher/groups" element={<TeacherGroups />} />
         <Route path="/teacher/groups/:id" element={<GroupDetail />} />
+        <Route path="/teacher/courses" element={<TeacherCourses />} />
         <Route path="/teacher/course/:id" element={<CourseEditor />} />
         <Route path="/course/:id" element={<CoursePage />} />
         <Route path="/courses" element={<CoursesPage />} />
@@ -104,5 +109,6 @@ export default function App() {
       </Route>
     </Routes>
     </Suspense>
+    </ErrorBoundary>
   )
 }

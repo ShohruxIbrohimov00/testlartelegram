@@ -299,6 +299,7 @@ import type { Material,
 export const sendSpeaking = (id: string, sid: string) => post<{ sent: number }>(`/tests/${id}/speaking/${sid}/send`)
 export const getMaterials = (gid: string) => get<{ materials: Material[]; bot: string }>(`/groups/${gid}/materials`)
 export const getCourseSources = (id: string) => get<{ tests: Test[] }>(`/courses/${id}/sources`)
+  export const getTeacherCourses = () => get<{ groups: { group: Group; courses: CourseSummary[] }[] }>(`/teacher/courses`)
   export const createSampleCourse = (gid: string) => post<CourseSummary>(`/groups/${gid}/courses/sample`)
   export const saveCourse = (id: string, body: { title?: string; desc?: string; sequential?: boolean; steps?: CourseStep[]; linked?: string[] }) =>
     put<CourseSummary>(`/courses/${id}`, body)

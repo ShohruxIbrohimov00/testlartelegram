@@ -499,3 +499,29 @@ func runSampleCourse(dbPath string, args []string) error {
 	log.Printf("✅ Namunaviy kurs: %s «%s», %d bosqich — guruh %s", c.ID, c.Title, len(c.Steps), gid)
 	return nil
 }
+
+// GET /api/teacher/courses — o'qituvchining barcha guruh/kanallaridagi kurslar ("Kurslar" bo'limi)
+func (s *Server) handleTeacherCourses(w http.ResponseWriter, r *http.Request) {
+	me := identityFrom(r)
+	groups := s.adminGroupsOf(me)
+	type groupCourses struct {
+		Group   Group           `json:"group"`
+		Courses []CourseSummary `json:"courses"`
+	}
+	out := []groupCourses{}
+	s.store.mu.RLock()
+	defer s.store.mu.RUnlock()
+	for _, g := range groups {
+		if g.Staff {
+			continue
+		}
+		gc := groupCourses{Group: g, Courses: []CourseSummary{}}
+		for _, c := range s.store.sortedCoursesLocked(g.ID) {
+			if c.GroupID == g.ID {
+				gc.Courses = append(gc.Courses, s.store.courseTeacherSummaryLocked(c))
+			}
+		}
+		out = append(out, gc)
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"groups": out})
+}
