@@ -45,7 +45,7 @@ export function Join() {
     )
   return (
     <Screen title="TestAI">
-      <section className="overflow-hidden rounded-card bg-gradient-to-br from-pen to-indigo-700 p-6 text-white shadow-card">
+      <section className="overflow-hidden rounded-card bg-gradient-to-br from-hero to-hero-2 p-6 text-white shadow-card">
         <span className="grid h-12 w-12 place-items-center rounded-2xl bg-white/15">
           <Gift size={24} />
         </span>

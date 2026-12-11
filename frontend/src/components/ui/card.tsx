@@ -123,3 +123,57 @@ export function StatStrip({
     </div>
   )
 }
+
+const PROMO_TONE = {
+  pen: "bg-pen-soft text-pen",
+  green: "bg-success/12 text-success",
+  amber: "bg-warning/12 text-warning",
+  red: "bg-danger/10 text-danger",
+  violet: "bg-[#8b5cf6]/12 text-[#7c3aed] dark:text-[#a78bfa]",
+} as const
+
+/**
+ * Tinch taklif/havola qatori: oq karta, rangli belgi, sarlavha va izoh.
+ * Baqiroq gradient bannerlar o'rniga — sahifani shovqinsiz qoldiradi.
+ */
+export function PromoRow({
+  icon,
+  title,
+  text,
+  tone = "pen",
+  trailing,
+  onClick,
+  disabled,
+  className,
+}: {
+  icon: React.ReactNode
+  title: React.ReactNode
+  text?: React.ReactNode
+  tone?: keyof typeof PROMO_TONE
+  trailing?: React.ReactNode
+  onClick?: () => void
+  disabled?: boolean
+  className?: string
+}) {
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={() => {
+        haptic.tap()
+        onClick?.()
+      }}
+      className={cn(
+        "group flex w-full items-center gap-3 rounded-card bg-card p-3.5 text-left shadow-card transition-[transform,background-color] duration-150 hover:bg-raised/50 active:scale-[0.99] disabled:opacity-60",
+        className,
+      )}
+    >
+      <span className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-[14px]", PROMO_TONE[tone])}>{icon}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[15px] font-semibold leading-tight tracking-[-0.01em]">{title}</span>
+        {text && <span className="mt-0.5 block text-[13px] leading-snug text-hint">{text}</span>}
+      </span>
+      {trailing ?? <ChevronRight size={18} className="shrink-0 text-hint/70 transition-transform group-hover:translate-x-0.5" />}
+    </button>
+  )
+}

@@ -82,10 +82,24 @@ export function SubjectSheet({
  */
 export function SubjectGate() {
   const groups = useMyGroups()
-  const [skipped, setSkipped] = useState<string[]>([])
-  const next = useMemo(() => groups.find((g) => !g.subject && !skipped.includes(g.id)) ?? null, [groups, skipped])
+  // "Keyinroq" bir kun eslab qolinadi — har sahifa ochilganda qayta chiqib, xalaqit bermasin
+  const [skipped, setSkipped] = useState<Record<string, number>>(() => {
+    try {
+      return JSON.parse(localStorage.getItem("subject-skip") || "{}") || {}
+    } catch {
+      return {}
+    }
+  })
+  const fresh = (id: string) => (skipped[id] ?? 0) > Date.now() - 24 * 3600_000
+  const next = useMemo(() => groups.find((g) => !g.subject && !fresh(g.id)) ?? null, [groups, skipped]) // eslint-disable-line react-hooks/exhaustive-deps
+  const skip = () => {
+    if (!next) return
+    const v = { ...skipped, [next.id]: Date.now() }
+    localStorage.setItem("subject-skip", JSON.stringify(v))
+    setSkipped(v)
+  }
 
-  return <SubjectSheet group={next} open={!!next} later onClose={() => next && setSkipped((s) => [...s, next.id])} />
+  return <SubjectSheet group={next} open={!!next} later onClose={skip} />
 }
 
 /** Fani tanlanmagan guruhlar soni — ogohlantirish uchun */

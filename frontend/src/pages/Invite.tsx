@@ -61,7 +61,7 @@ function TeacherInvite({ v, reload }: { v: ReferralView; reload: () => void }) {
 
   return (
     <>
-      <section className="overflow-hidden rounded-card bg-gradient-to-br from-amber-500 to-orange-600 p-5 text-white shadow-card">
+      <section className="overflow-hidden rounded-card bg-gradient-to-br from-hero to-hero-2 p-5 text-white shadow-card">
         <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-wider opacity-90">
           <Gift size={15} /> Taklif dasturi
         </div>
@@ -261,7 +261,7 @@ function StudentInvite({ v }: { v: ReferralView }) {
   const teacherText = `Assalomu alaykum! Biz guruhimizda testlarni TestAI orqali ishlaymiz — juda qulay: Telegram'da test, reyting va natijalar. Sizning guruhingizda ham bo'lsa zo'r bo'lardi 👇`
   return (
     <>
-      <section className="overflow-hidden rounded-card bg-gradient-to-br from-violet-600 to-fuchsia-600 p-5 text-white shadow-card">
+      <section className="overflow-hidden rounded-card bg-gradient-to-br from-hero to-hero-2 p-5 text-white shadow-card">
         <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-wider opacity-90">
           <UserPlus size={15} /> Do'stlar
         </div>

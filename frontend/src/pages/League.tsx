@@ -63,7 +63,7 @@ export function LeaguePage() {
 
   return (
     <Screen back={back} title="Haftalik liga" subtitle={lg.group.group.name}>
-      <section className="overflow-hidden rounded-card bg-gradient-to-br from-pen to-[#7b5cff] p-5 text-white shadow-card">
+      <section className="overflow-hidden rounded-card bg-gradient-to-br from-hero to-hero-2 p-5 text-white shadow-card">
         <div className="flex items-center justify-between text-[13px] font-semibold text-white/80">
           <span>{lg.group.group.subject || "Fan"} ligasi</span>
           <span className="flex items-center gap-1">
@@ -187,7 +187,7 @@ function ChampionCard({ lg }: { lg: GroupLeague }) {
   const subj = lg.group.group.subject || "Fan"
   const who = lg.centerName ? `${lg.centerName} · ${lg.group.group.name}` : lg.group.group.name
   return (
-    <section className="space-y-3 rounded-card bg-gradient-to-br from-amber-400 to-orange-500 p-5 text-white shadow-card">
+    <section className="space-y-3 rounded-card bg-gradient-to-br from-hero to-hero-2 p-5 text-white shadow-card">
       <div className="flex items-center gap-3">
         <span className="text-[40px] leading-none">🏆</span>
         <div className="min-w-0">

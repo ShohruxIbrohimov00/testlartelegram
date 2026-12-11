@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
-import { Link, useNavigate } from "react-router-dom"
+import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import { ChevronRight, ClipboardPaste, FileImage, FileText, Layers, Library, PencilRuler, ScanLine, Sparkles, UploadCloud, X } from "lucide-react"
 import { TypePicker } from "@/components/question/QuestionEditor"
 import { emptyQuestion, newId } from "@/lib/questions"
@@ -27,7 +27,10 @@ type Tab = "manual" | "ai" | "sheet" | "paste" | "cards"
 export function NewTest() {
   const draft = useDraft()
   const navigate = useNavigate()
-  const [tab, setTab] = useState<Tab>("manual")
+  const [sp] = useSearchParams()
+  const m = sp.get("m")
+  // Bosh sahifadagi tezkor tugmadan kelsa — shu usul darhol ochiq
+  const [tab, setTab] = useState<Tab>(m === "ai" || m === "paste" || m === "cards" || m === "sheet" ? m : "paste")
   // Oddiy test yaratilayotganda oldingi imtihon formati qolib ketmasin
   useEffect(() => {
     if (draft.format || draft.origin) draft.set({ format: null, sections: [], booklet: [], examMinutes: 0, origin: null })
@@ -48,9 +51,9 @@ export function NewTest() {
       <button
         type="button"
         onClick={() => navigate("/teacher/catalog")}
-        className="group flex w-full items-center gap-3.5 rounded-card bg-gradient-to-r from-amber-500 to-orange-600 p-4 text-left text-white shadow-card transition-transform active:scale-[0.985]"
+        className="group flex w-full items-center gap-3.5 rounded-card bg-card p-4 text-left shadow-card transition-transform active:scale-[0.985]"
       >
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/20">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-warning/12 text-warning">
           <Library size={22} />
         </span>
         <span className="min-w-0 flex-1">
@@ -82,9 +85,9 @@ export function NewTest() {
           value={tab}
           onChange={setTab}
           items={[
-            { value: "manual", label: "Qo'lda", icon: <PencilRuler size={15} /> },
-            { value: "ai", label: "Fayldan", icon: <Sparkles size={15} /> },
             { value: "paste", label: "Matndan", icon: <ClipboardPaste size={15} /> },
+            { value: "ai", label: "Fayldan", icon: <Sparkles size={15} /> },
+            { value: "manual", label: "Qo'lda", icon: <PencilRuler size={15} /> },
             { value: "sheet", label: "Varaq", icon: <FileImage size={15} /> },
             { value: "cards", label: "Flesh-kartalar", icon: <Layers size={15} /> },
           ]}

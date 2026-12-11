@@ -2,7 +2,7 @@ import { hashStr } from "@/lib/exam"
 
 // Yumshoq, bir-biridan farqli fonlar; harflar to'q rangda — ikkala temada ham o'qiladi
 const palettes = [
-  ["#dbe4ff", "#2443d6"],
+  ["#e0e7ff", "#4338ca"],
   ["#d3f4e4", "#0f7a4b"],
   ["#ffe8c7", "#9a5a00"],
   ["#f1defa", "#7a2fa3"],

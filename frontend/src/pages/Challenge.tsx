@@ -100,7 +100,7 @@ function Intro({ v, home, onStart }: { v: ChallengeView; home: string; onStart: 
   return (
     <div className="min-h-dvh bg-paper pb-32">
       <div className="mx-auto max-w-[640px] space-y-5 px-4 pt-6">
-        <section className="overflow-hidden rounded-card bg-gradient-to-br from-rose-500 to-orange-500 p-6 text-white shadow-card">
+        <section className="overflow-hidden rounded-card bg-gradient-to-br from-hero to-hero-2 p-6 text-white shadow-card">
           <span className="grid h-12 w-12 place-items-center rounded-2xl bg-white/20">
             <Swords size={24} />
           </span>

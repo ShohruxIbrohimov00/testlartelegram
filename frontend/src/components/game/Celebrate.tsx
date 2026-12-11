@@ -87,7 +87,7 @@ function XpToast({ g }: { g: Gains }) {
   )
 }
 
-const CONFETTI = ["#2443d6", "#f2b705", "#12925a", "#e0362c", "#b04dff", "#38b6f0"]
+const CONFETTI = ["#4f46e5", "#f2b705", "#12925a", "#e0362c", "#b04dff", "#38b6f0"]
 
 function Confetti() {
   const reduce = useReducedMotion()

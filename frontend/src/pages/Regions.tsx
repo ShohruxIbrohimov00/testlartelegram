@@ -45,7 +45,7 @@ export function RegionsPage() {
       ) : (
         <>
           {rep.me ? (
-            <section className="flex items-center gap-4 rounded-card bg-gradient-to-br from-emerald-500 to-teal-600 p-5 text-white shadow-card">
+            <section className="flex items-center gap-4 rounded-card bg-gradient-to-br from-hero to-hero-2 p-5 text-white shadow-card">
               <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/20 text-2xl font-black tabular">{rep.me.regionRank}</div>
               <div className="min-w-0">
                 <div className="text-[13px] font-semibold opacity-90">{rep.me.regionName} bo'yicha o'rningiz</div>

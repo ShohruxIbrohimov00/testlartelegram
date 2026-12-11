@@ -3,48 +3,49 @@
 @import "@fontsource-variable/onest";
 
 /*
- * Dizayn g'oyasi: imtihon varag'i.
+ * Dizayn g'oyasi: toza o'quv daftari — bitta asosiy rang (indigo),
+ * ingichka chegarali oq kartalar, rang faqat ma'no uchun.
  * Ko'k sharikli ruchka — o'quvchi belgisi (asosiy rang),
  * qizil ruchka — ustoz tekshiruvi (xato), yashil — to'g'ri,
  * sariq marker — e'tibor qaratiladigan joy.
  */
 :root {
-  --c-paper: #eef1f6;
+  --c-paper: #f4f5f8;
   --c-card: #ffffff;
-  --c-raised: #f6f8fb;
-  --c-ink: #161a23;
-  --c-hint: #687086;
-  --c-line: rgba(22, 26, 35, 0.09);
-  --c-pen: #2443d6;
+  --c-raised: #f0f1f5;
+  --c-ink: #12141c;
+  --c-hint: #6a6f80;
+  --c-line: rgba(18, 20, 28, 0.08);
+  --c-pen: #4f46e5;
   --c-pen-fg: #ffffff;
-  --c-pen-soft: rgba(36, 67, 214, 0.1);
-  --c-red: #e0362c;
-  --c-green: #12925a;
-  --c-amber: #c97f00;
-  --c-marker: #ffe14d;
-  --c-overlay: rgba(10, 14, 24, 0.42);
-  --shadow-card: 0 1px 0 rgba(22, 26, 35, 0.04), 0 1px 2px rgba(22, 26, 35, 0.04);
-  --shadow-float: 0 10px 30px -12px rgba(16, 24, 48, 0.28), 0 2px 6px rgba(16, 24, 48, 0.06);
+  --c-pen-soft: rgba(79, 70, 229, 0.09);
+  --c-red: #e5484d;
+  --c-green: #0e9a62;
+  --c-amber: #d97706;
+  --c-marker: #ffe066;
+  --c-overlay: rgba(12, 14, 22, 0.44);
+  --shadow-card: 0 0 0 1px rgba(18, 20, 28, 0.06), 0 1px 2px rgba(18, 20, 28, 0.04);
+  --shadow-float: 0 12px 32px -12px rgba(30, 27, 75, 0.22), 0 0 0 1px rgba(18, 20, 28, 0.05);
   color-scheme: light;
 }
 
 :root[data-theme="dark"] {
-  --c-paper: #0e1016;
-  --c-card: #181b24;
-  --c-raised: #20242f;
-  --c-ink: #eef0f6;
-  --c-hint: #8c93a7;
-  --c-line: rgba(238, 240, 246, 0.08);
-  --c-pen: #6f87ff;
-  --c-pen-fg: #0b0e1a;
-  --c-pen-soft: rgba(111, 135, 255, 0.14);
-  --c-red: #ff5d52;
-  --c-green: #36c47f;
-  --c-amber: #f0a73a;
+  --c-paper: #0c0d12;
+  --c-card: #16181f;
+  --c-raised: #1e2129;
+  --c-ink: #eceef4;
+  --c-hint: #8d92a3;
+  --c-line: rgba(236, 238, 244, 0.08);
+  --c-pen: #8b84ff;
+  --c-pen-fg: #0c0d12;
+  --c-pen-soft: rgba(139, 132, 255, 0.14);
+  --c-red: #ff6369;
+  --c-green: #3dd68c;
+  --c-amber: #f5a524;
   --c-marker: #e6c934;
-  --c-overlay: rgba(0, 0, 0, 0.6);
-  --shadow-card: none;
-  --shadow-float: 0 14px 40px -12px rgba(0, 0, 0, 0.7);
+  --c-overlay: rgba(0, 0, 0, 0.62);
+  --shadow-card: 0 0 0 1px rgba(236, 238, 244, 0.06);
+  --shadow-float: 0 14px 40px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(236, 238, 244, 0.06);
   color-scheme: dark;
 }
 
@@ -69,8 +70,11 @@
   --color-warning: var(--c-amber);
   --color-marker: var(--c-marker);
   --color-overlay: var(--c-overlay);
+  /* Sahifa boshidagi urg'u bloki: ikkala mavzuda bir xil, oq matn bilan */
+  --color-hero: #4338ca;
+  --color-hero-2: #312e81;
 
-  --radius-card: 20px;
+  --radius-card: 18px;
   --shadow-card: var(--shadow-card);
   --shadow-float: var(--shadow-float);
 
@@ -178,7 +182,7 @@
 
 /* Moslashtirish savolidagi iplar: bir-biridan aniq ajraladigan, ikkala mavzuda o'qiladigan ranglar */
 :root {
-  --thread-1: #2443d6;
+  --thread-1: #4f46e5;
   --thread-2: #0b8f7f;
   --thread-3: #d0530f;
   --thread-4: #8a3ffc;

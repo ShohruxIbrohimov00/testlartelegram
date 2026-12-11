@@ -250,9 +250,9 @@ export function AppShell() {
   return (
     <div className="min-h-dvh">
       {isRoot && (
-        <header className="sticky top-0 z-20 bg-paper/85 backdrop-blur-xl">
-          <div className="mx-auto flex h-14 max-w-[640px] items-center gap-2 px-4">
-            <h1 className="min-w-0 flex-1 truncate text-[22px] font-bold tracking-[-0.025em]">{title}</h1>
+        <header className="sticky top-0 z-20 border-b border-transparent bg-paper/80 backdrop-blur-xl backdrop-saturate-150">
+          <div className="mx-auto flex h-[60px] max-w-[640px] items-center gap-2 px-4">
+            <h1 className="min-w-0 flex-1 truncate text-[26px] font-bold tracking-[-0.03em]">{title}</h1>
             <div ref={setSlot} className="flex shrink-0 items-center gap-2" />
             <button
               type="button"
@@ -261,16 +261,15 @@ export function AppShell() {
                 haptic.tap()
                 setAccount(true)
               }}
-              className="flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-card pl-1 pr-1 text-[13px] font-semibold shadow-card transition active:scale-95 min-[380px]:pr-3"
+              className="shrink-0 rounded-full ring-2 ring-card transition active:scale-95"
             >
-              <Avatar name={name || "Siz"} size={32} />
-              <span className="hidden min-[380px]:inline">{role === "teacher" ? "O'qituvchi" : "O'quvchi"}</span>
+              <Avatar name={name || "Siz"} size={36} />
             </button>
           </div>
         </header>
       )}
 
-      <main className={cn(isRoot && "pb-28")}>
+      <main className={cn(isRoot && "pb-24")}>
         <ShellSlot.Provider value={isRoot ? slot : null}>
           <Outlet />
         </ShellSlot.Provider>
@@ -279,10 +278,10 @@ export function AppShell() {
       {isRoot && (
         <nav
           aria-label="Asosiy bo'limlar"
-          className="fixed inset-x-0 bottom-0 z-30 px-3 pb-[max(10px,env(safe-area-inset-bottom))]"
+          className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150"
         >
           <div
-            className="mx-auto grid max-w-[440px] rounded-[26px] border border-line bg-card/85 p-1.5 shadow-float backdrop-blur-xl"
+            className="mx-auto grid max-w-[560px] px-2"
             style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
           >
             {items.map(({ to, label, icon: Icon, end }) => (
@@ -293,22 +292,24 @@ export function AppShell() {
                 onClick={() => haptic.select()}
                 className={({ isActive }) =>
                   cn(
-                    "relative flex flex-col items-center gap-0.5 rounded-[20px] py-2 text-[11px] font-semibold transition-colors",
-                    isActive ? "text-pen" : "text-hint",
+                    "flex flex-col items-center gap-1 pb-2 pt-2 text-[11px] font-semibold transition-colors",
+                    isActive ? "text-pen" : "text-hint hover:text-ink",
                   )
                 }
               >
                 {({ isActive }) => (
                   <>
-                    {isActive && (
-                      <motion.span
-                        layoutId="tab-pill"
-                        className="absolute inset-0 rounded-[20px] bg-pen-soft"
-                        transition={{ type: "spring", stiffness: 500, damping: 38 }}
-                      />
-                    )}
-                    <Icon size={22} strokeWidth={isActive ? 2.3 : 1.9} className="relative" />
-                    <span className="relative">{label}</span>
+                    <span className="relative grid h-8 w-14 place-items-center">
+                      {isActive && (
+                        <motion.span
+                          layoutId="tab-pill"
+                          className="absolute inset-0 rounded-full bg-pen-soft"
+                          transition={{ type: "spring", stiffness: 520, damping: 40 }}
+                        />
+                      )}
+                      <Icon size={21} strokeWidth={isActive ? 2.3 : 1.9} className="relative" />
+                    </span>
+                    <span>{label}</span>
                   </>
                 )}
               </NavLink>

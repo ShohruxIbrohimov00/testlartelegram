@@ -67,7 +67,7 @@ export function TeacherProfilePage() {
 
   return (
     <Screen back="/teacher" title="Ochiq profil" subtitle="Ota-onalar va yangi o'quvchilar uchun sahifangiz">
-      <div className="space-y-3 rounded-card bg-gradient-to-br from-pen to-violet-600 p-5 text-white shadow-card">
+      <div className="space-y-3 rounded-card bg-gradient-to-br from-hero to-hero-2 p-5 text-white shadow-card">
         <div className="flex items-center gap-3">
           <span className="grid h-11 w-11 place-items-center rounded-2xl bg-white/20">
             <Globe size={22} />

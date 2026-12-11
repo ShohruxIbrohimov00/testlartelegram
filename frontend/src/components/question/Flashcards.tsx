@@ -60,6 +60,7 @@ export function Flashcards({
   })
   const [flipped, setFlipped] = useState(false)
   const [again, setAgain] = useState(0)
+  const [skipped, setSkipped] = useState<string[]>([])
   const [exit, setExit] = useState<1 | -1>(1)
 
   const byId = useMemo(() => new Map(cards.map((c) => [c.id, c])), [cards])
@@ -125,12 +126,10 @@ export function Flashcards({
         haptic.warning()
         setAgain((n) => n + 1)
         setSaved((s) => ({ ...s, hard: { ...s.hard, [cur.id]: (s.hard[cur.id] ?? 0) + 1 } }))
-        // bilinmagan karta 3 ta kartadan keyin qayta chiqadi
-        setQueue((q) => {
-          const rest = q.slice(1)
-          const at = Math.min(rest.length, 3)
-          return [...rest.slice(0, at), cur.id, ...rest.slice(at)]
-        })
+        // Imtihon emas: "Bilmadim" deyish mumkin — karta shu raundda qayta chiqmaydi,
+        // raund oxirida "Bilmaganlarni takrorlash" yoki "Tugatish" tanlanadi
+        setSkipped((k) => (k.includes(cur.id) ? k : [...k, cur.id]))
+        setQueue((q) => q.slice(1))
       }
       setFlipped(false)
     },
@@ -159,9 +158,11 @@ export function Flashcards({
     const ids = cards.map((c) => c.id)
     if (onlyUnknown) {
       setQueue(ids.filter((id) => !known.has(id)))
+      setSkipped([])
     } else {
       setSaved((s) => ({ ...s, known: [] }))
       setQueue(ids)
+      setSkipped([])
     }
     setAgain(0)
     setFlipped(false)
@@ -183,7 +184,7 @@ export function Flashcards({
         <div className="flex items-center justify-between text-[13px] font-semibold">
           <span className="text-success">{known.size} ta o'rganildi</span>
           <span className="tabular text-hint">
-            {queue.length} ta qoldi{again ? ` · ${again} takror` : ""}
+            {queue.length} ta qoldi{skipped.length ? ` · ${skipped.length} bilmadim` : ""}
           </span>
         </div>
         <div className="h-2 overflow-hidden rounded-full bg-line">
@@ -213,7 +214,7 @@ export function Flashcards({
 
           <div className="mx-auto grid max-w-[440px] grid-cols-2 gap-2.5">
             <Button size="lg" variant="quiet" className="bg-warning/12 text-warning hover:bg-warning/20" onClick={() => answer(false)}>
-              <X size={19} /> Takrorlash
+              <X size={19} /> Bilmadim
             </Button>
             <Button size="lg" className="bg-success text-white hover:bg-success/90" onClick={() => answer(true)}>
               <Check size={19} /> Bilaman
@@ -233,7 +234,7 @@ export function Flashcards({
               on={saved.reverse}
             />
           </div>
-          <p className="hidden text-center text-[13px] text-hint sm:block">Klaviatura: bo'sh joy — aylantirish, → bilaman, ← takrorlash</p>
+          <p className="hidden text-center text-[13px] text-hint sm:block">Klaviatura: bo'sh joy — aylantirish, → bilaman, ← bilmadim</p>
         </>
       ) : (
         <motion.div
@@ -245,10 +246,10 @@ export function Flashcards({
             <PartyPopper size={30} />
           </span>
           <h2 className="mt-4 text-[22px] font-bold tracking-[-0.02em]">
-            {known.size === total ? "Hammasini o'rgandingiz!" : "Navbat tugadi"}
+            {known.size === total ? "Hammasini o'rgandingiz!" : "Raund tugadi — yaxshi ish!"}
           </h2>
           <p className="mt-1 text-[15px] text-hint">
-            {total} ta kartadan {known.size} tasini bilasiz{again ? `, ${again} marta takrorladingiz` : ""}.
+            {total} ta kartadan {known.size} tasini bilasiz{skipped.length ? `, ${skipped.length} tasini keyinroq takrorlaysiz` : ""}. Natija saqlandi — istalgan payt davom ettirasiz.
           </p>
           <div className="mt-6 flex w-full max-w-[320px] flex-col gap-2">
             {known.size < total && (
@@ -329,7 +330,7 @@ function SwipeCard({
         style={{ opacity: no }}
         className="pointer-events-none absolute right-5 top-5 rounded-xl border-2 border-warning px-3 py-1 text-sm font-bold uppercase tracking-wide text-warning"
       >
-        Takrorlash
+        Bilmadim
       </motion.span>
     </motion.div>
   )

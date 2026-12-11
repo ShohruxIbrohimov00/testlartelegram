@@ -1,3 +1,4 @@
+import { PromoRow } from "@/components/ui/card"
 import { useEffect, useState } from "react"
 import { celebrate } from "@/components/game/Celebrate"
 import { useNavigate, useParams } from "react-router-dom"
@@ -200,20 +201,14 @@ function ChallengeButton({ testId, title }: { testId: string; title: string }) {
     }
   }
   return (
-    <button
-      type="button"
+    <PromoRow
+      tone="red"
       onClick={go}
       disabled={busy}
-      className="flex w-full items-center gap-3 rounded-card bg-gradient-to-r from-rose-500 to-orange-500 p-4 text-left text-white shadow-card transition-transform active:scale-[0.985] disabled:opacity-70"
-    >
-      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/20">
-        {busy ? <Spinner size={20} /> : <Swords size={22} />}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-[16px] font-bold leading-tight">Do'stni chaqirish</span>
-        <span className="block text-[13px] opacity-90">Guruhda bo'lmasa ham ishlay oladi — kim kuchli?</span>
-      </span>
-      <Send size={18} className="shrink-0 opacity-90" />
-    </button>
+      icon={busy ? <Spinner size={20} /> : <Swords size={21} />}
+      title="Do'stni chaqirish"
+      text="Guruhda bo'lmasa ham ishlay oladi — kim kuchli?"
+      trailing={<Send size={17} className="shrink-0 text-hint" />}
+    />
   )
 }

@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { InviteBanner } from "@/components/growth/InviteBanner"
 import { useNavigate } from "react-router-dom"
-import { BookOpen, CalendarClock, ChevronRight, ClipboardList, Copy, CopyPlus, Eye, Layers, Library, MoreHorizontal, Play, Plus, Radar, Sparkles, Trash2, Zap } from "lucide-react"
+import { BookOpen, CalendarClock, ChevronRight, ClipboardList, ClipboardPaste, Copy, CopyPlus, Eye, Layers, Library, MoreHorizontal, Play, Plus, Radar, ScanLine, Trash2, Zap } from "lucide-react"
 import { Screen } from "@/components/Screen"
 import { StatusBadge } from "@/components/StatusBadge"
 import { ConfirmModal } from "@/components/ConfirmModal"
@@ -116,34 +116,7 @@ export function TeacherHome() {
         </Button>
       }
     >
-      <button
-        type="button"
-        onClick={() => navigate("/teacher/new")}
-        className="group flex w-full items-center gap-3.5 rounded-card bg-pen p-4 text-left text-primary-fg shadow-float transition-transform active:scale-[0.985]"
-      >
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/15">
-          <Sparkles size={22} />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-[17px] font-semibold leading-tight">Yangi test yaratish</span>
-          <span className="block text-[13px] opacity-80">Rasm, PDF yoki matndan — bir daqiqada</span>
-        </span>
-        <ChevronRight size={20} className="shrink-0 opacity-80 transition-transform group-hover:translate-x-0.5" />
-      </button>
-      <button
-        type="button"
-        onClick={() => navigate("/teacher/catalog")}
-        className="group flex w-full items-center gap-3.5 rounded-card bg-gradient-to-r from-amber-500 to-orange-600 p-4 text-left text-white shadow-card transition-transform active:scale-[0.985]"
-      >
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/20">
-          <Library size={22} />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-[17px] font-semibold leading-tight">Tayyor testlar</span>
-          <span className="block text-[13px] opacity-90">DTM, sertifikat, IELTS, CEFR va maktab fanlari — bir bosishda</span>
-        </span>
-        <ChevronRight size={20} className="shrink-0 opacity-90 transition-transform group-hover:translate-x-0.5" />
-      </button>
+      <CreateHub />
 
       <StatStrip
         items={[
@@ -422,5 +395,46 @@ function TestCard({
         </div>
       )}
     </article>
+  )
+}
+
+/** Yangi test yaratishning eng tez yo'llari — bosh sahifadan bir bosishda */
+function CreateHub() {
+  const navigate = useNavigate()
+  const ways = [
+    { to: "/teacher/new?m=paste", icon: <ClipboardPaste size={20} />, title: "Matndan", sub: "Nusxa olib qo'ying", tone: "bg-pen-soft text-pen" },
+    { to: "/teacher/new?m=ai", icon: <ScanLine size={20} />, title: "Fayldan", sub: "Rasm, PDF, Word", tone: "bg-[#0ea5e9]/12 text-[#0284c7] dark:text-[#38bdf8]" },
+    { to: "/teacher/catalog", icon: <Library size={20} />, title: "Tayyor testlar", sub: "DTM, IELTS, maktab", tone: "bg-warning/12 text-warning" },
+    { to: "/teacher/new?m=cards", icon: <Layers size={20} />, title: "Flesh-karta", sub: "So'z — tarjima", tone: "bg-success/12 text-success" },
+  ]
+  return (
+    <section className="rounded-card bg-card p-3 shadow-card">
+      <div className="flex items-center justify-between px-1.5 pb-2.5 pt-1">
+        <h2 className="text-[17px] font-bold tracking-[-0.015em]">Yangi test</h2>
+        <button
+          type="button"
+          onClick={() => navigate("/teacher/new")}
+          className="flex items-center gap-0.5 text-[13px] font-semibold text-pen"
+        >
+          Barcha usullar <ChevronRight size={15} />
+        </button>
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        {ways.map((w) => (
+          <button
+            key={w.to}
+            type="button"
+            onClick={() => navigate(w.to)}
+            className="flex items-center gap-2.5 rounded-2xl bg-raised/70 p-2.5 text-left transition-[transform,background-color] hover:bg-raised active:scale-[0.97]"
+          >
+            <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-xl", w.tone)}>{w.icon}</span>
+            <span className="min-w-0">
+              <span className="block truncate text-[14px] font-semibold leading-tight">{w.title}</span>
+              <span className="block truncate text-[12px] text-hint">{w.sub}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+    </section>
   )
 }
