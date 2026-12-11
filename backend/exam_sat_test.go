@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"math"
 	"net/http"
 	"testing"
 )
@@ -165,5 +166,71 @@ func TestCatalogPooledRasch(t *testing.T) {
 	}
 	if len(srv.store.calibPoolLocked(tx)) != 1 {
 		t.Fatal("o'zgartirilgan test alohida")
+	}
+}
+
+func TestSATCalibrationFromResults(t *testing.T) {
+	tt := &Test{Format: FmtSAT, Questions: 30, Sections: []ExamSection{
+		{ID: "a", Skill: SkRW, Count: 10, Module: 1},
+		{ID: "e", Skill: SkRW, Count: 10, Module: 2, Route: "easy"},
+		{ID: "h", Skill: SkRW, Count: 10, Module: 2, Route: "hard"},
+	}}
+	// Haqiqiy qiyinlik: 1-modul -1.5..+1.5, oson -2..0, qiyin 0.5..2.5
+	trueB := make([]float64, 30)
+	for i := 0; i < 10; i++ {
+		trueB[i] = -1.5 + 3*float64(i)/9
+		trueB[10+i] = -2 + 2*float64(i)/9
+		trueB[20+i] = 0.5 + 2*float64(i)/9
+	}
+	rng := uint64(7)
+	rnd := func() float64 {
+		rng = rng*6364136223846793005 + 1442695040888963407
+		return float64(rng>>11) / float64(1<<53)
+	}
+	var rows [][]bool
+	for p := 0; p < 400; p++ {
+		th := -2.5 + 5*rnd()
+		x := make([]bool, 30)
+		got := 0
+		for i := 0; i < 10; i++ {
+			x[i] = rnd() < logistic(th-trueB[i])
+			if x[i] {
+				got++
+			}
+		}
+		from := 10
+		if satRoute(float64(got), 10) == "hard" {
+			from = 20
+		}
+		for i := from; i < from+10; i++ {
+			x[i] = rnd() < logistic(th-trueB[i])
+		}
+		rows = append(rows, x)
+	}
+	if b, _ := satCalibrate(tt, rows[:5]); b != nil {
+		t.Fatal("kam natija bilan kalibrlanmasligi kerak")
+	}
+	b, used := satCalibrate(tt, rows)
+	if b == nil || used < 300 {
+		t.Fatalf("kalibrlanmadi: %d", used)
+	}
+	// Tartib va o'rtachalar haqiqiyga yaqin
+	mean := func(f, to int, v []float64) float64 {
+		s := 0.0
+		for i := f; i < to; i++ {
+			s += v[i]
+		}
+		return s / float64(to-f)
+	}
+	if mean(20, 30, b) <= mean(0, 10, b) || mean(10, 20, b) >= mean(0, 10, b) {
+		t.Fatalf("modullar tartibi: m1 %.2f oson %.2f qiyin %.2f", mean(0, 10, b), mean(10, 20, b), mean(20, 30, b))
+	}
+	for _, r := range [][2]int{{0, 10}, {10, 20}, {20, 30}} {
+		if d := math.Abs(mean(r[0], r[1], b) - mean(r[0], r[1], trueB)); d > 0.45 {
+			t.Fatalf("modul %v o'rtacha xato %.2f (b=%v)", r, d, b[r[0]:r[1]])
+		}
+	}
+	if b[9] <= b[0] || b[29] <= b[20] {
+		t.Fatalf("savollar ichida tartib: %v", b)
 	}
 }

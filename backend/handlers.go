@@ -1010,7 +1010,7 @@ func (st *Store) submitLocked(test *Test, sess *ExamSession, me Identity, answer
 	rows[idx] = newRow
 	st.Data.Results[test.ID] = rows
 	test.Submitted = len(rows)
-	if test.Format == FmtCert && raschCheckpoints[st.calibPoolCountLocked(test)] && st.recalibrateLocked(test) {
+	if (test.Format == FmtCert || test.Format == FmtSAT) && raschCheckpoints[st.calibPoolCountLocked(test)] && st.recalibrateLocked(test) {
 		// Qayta kalibrlash natijalar tartibini o'zgartiradi — o'rinni qayta topamiz
 		rows = st.Data.Results[test.ID]
 		for i := range rows {

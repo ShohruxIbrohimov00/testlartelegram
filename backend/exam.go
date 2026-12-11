@@ -578,6 +578,9 @@ var raschCheckpoints = map[int]bool{5: true, 10: true, 20: true, 35: true, 50: t
 
 // recalibrateLocked: sertifikat testi uchun Rasch kalibrlash va barcha natijalarni qayta baholash.
 func (st *Store) recalibrateLocked(t *Test) bool {
+	if t.Format == FmtSAT {
+		return st.recalibrateSATLocked(t)
+	}
 	if t.Format != FmtCert {
 		return false
 	}
@@ -731,12 +734,16 @@ func (s *Server) handleRecalibrate(w http.ResponseWriter, r *http.Request) {
 	s.store.mu.Lock()
 	defer s.store.mu.Unlock()
 	t := s.store.testPtrLocked(test.ID)
-	if t == nil || t.Format != FmtCert {
-		writeErr(w, http.StatusBadRequest, "Rasch faqat Milliy sertifikat formatida")
+	if t == nil || (t.Format != FmtCert && t.Format != FmtSAT) {
+		writeErr(w, http.StatusBadRequest, "Rasch faqat Milliy sertifikat va SAT formatida")
 		return
 	}
 	if !s.store.recalibrateLocked(t) {
-		writeErr(w, http.StatusConflict, "Kalibrlash uchun kamida 5 ta topshirish kerak (hammasi to'liq yoki nol bo'lmasin)")
+		need := 5
+		if t.Format == FmtSAT {
+			need = satMinPersons
+		}
+		writeErr(w, http.StatusConflict, fmt.Sprintf("Kalibrlash uchun kamida %d ta topshirish kerak (hammasi to'liq yoki nol bo'lmasin)", need))
 		return
 	}
 	s.store.touch("test", t.ID)

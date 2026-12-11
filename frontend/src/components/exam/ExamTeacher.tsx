@@ -60,10 +60,12 @@ export function ExamReportPanel({ test, onChanged }: { test: Test; onChanged: ()
         </div>
         <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] opacity-90">
           <span>{r.n} ta natija</span>
-          {test.format === "cert" && <span>{r.rasch ? `Rasch: ${r.rasch} ishtirokchi` : "Rasch hali kalibrlanmagan (5+ kerak)"}</span>}
+          {(test.format === "cert" || test.format === "sat") && (
+            <span>{r.rasch ? `Rasch: ${r.rasch} ishtirokchi` : `Rasch hali kalibrlanmagan (${test.format === "sat" ? 10 : 5}+ kerak)`}</span>
+          )}
           {r.pending > 0 && <span>{r.pending} ta ish baholanmagan</span>}
         </div>
-        {test.format === "cert" && (
+        {(test.format === "cert" || test.format === "sat") && (
           <Button size="sm" variant="secondary" className="mt-3 bg-white/20 text-white" loading={busy} onClick={recal}>
             <RefreshCw size={14} /> Rasch'ni qayta hisoblash
           </Button>
@@ -74,7 +76,7 @@ export function ExamReportPanel({ test, onChanged }: { test: Test; onChanged: ()
         <Section title={test.format === "ielts" ? "Band taqsimoti" : "Darajalar"}>
           <div className="space-y-2 p-4">
             {grades
-              .filter((g) => r.grades[g] !== undefined || ORDER[test.format!])
+              .filter((g) => r.grades[g] !== undefined || (ORDER[test.format!] && test.format !== "sat"))
               .map((g) => (
                 <div key={g} className="flex items-center gap-3">
                   <span className="w-20 text-[13px] font-bold">{g}</span>
@@ -92,7 +94,7 @@ export function ExamReportPanel({ test, onChanged }: { test: Test; onChanged: ()
         <Section
           title="Eng qiyin savollar"
           footer={
-            test.format === "cert" && r.rasch
+            (test.format === "cert" || test.format === "sat") && r.rasch
               ? "b — Rasch qiyinligi (logit): 0 — o'rtacha, musbat — qiyin. Hisobot natijalar asosida."
               : "To'g'ri javob berganlar ulushi bo'yicha."
           }

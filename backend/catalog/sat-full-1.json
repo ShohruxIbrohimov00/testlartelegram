@@ -1,0 +1,1785 @@
+{
+ "id": "sat-full-1",
+ "category": "sat",
+ "subject": "Ingliz tili va Matematika",
+ "level": "To'liq imtihon",
+ "minutes": 134,
+ "format": "sat",
+ "title": "SAT Practice Test 1 (to'liq, moslashuvchan)",
+ "desc": "Digital SAT tuzilmasidagi to'liq mashq imtihoni: Reading and Writing (2 × 27 savol, 32 daqiqadan) va Math (2 × 22 savol, 35 daqiqadan) — jami 98 savol, 134 daqiqa. 2-modul 1-modul natijasiga qarab oson yoki qiyin beriladi. Ball 400–1600; 10+ o'quvchi topshirgach savollar qiyinligi natijalardan hisoblanadi (Rasch). Savollar original (TestAI), rasmiy College Board testi emas.",
+ "sections": [
+  {
+   "id": "rw1",
+   "title": "Reading and Writing — 1-modul",
+   "skill": "rw",
+   "count": 27,
+   "minutes": 32,
+   "module": 1,
+   "intro": "Har savoldagi matnni o'qing va eng to'g'ri javobni tanlang. Barcha savollar bitta to'g'ri javobga ega."
+  },
+  {
+   "id": "rw2e",
+   "title": "Reading and Writing — 2-modul (oson)",
+   "skill": "rw",
+   "count": 27,
+   "minutes": 32,
+   "module": 2,
+   "route": "easy"
+  },
+  {
+   "id": "rw2h",
+   "title": "Reading and Writing — 2-modul (qiyin)",
+   "skill": "rw",
+   "count": 27,
+   "minutes": 32,
+   "module": 2,
+   "route": "hard"
+  },
+  {
+   "id": "m1",
+   "title": "Math — 1-modul",
+   "skill": "math",
+   "count": 22,
+   "minutes": 35,
+   "module": 1,
+   "intro": "Kalkulyatordan foydalanish mumkin. Yozma javobli savollarda faqat sonni kiriting (kasr yoki o'nli son)."
+  },
+  {
+   "id": "m2e",
+   "title": "Math — 2-modul (oson)",
+   "skill": "math",
+   "count": 22,
+   "minutes": 35,
+   "module": 2,
+   "route": "easy"
+  },
+  {
+   "id": "m2h",
+   "title": "Math — 2-modul (qiyin)",
+   "skill": "math",
+   "count": 22,
+   "minutes": 35,
+   "module": 2,
+   "route": "hard"
+  }
+ ],
+ "questions": [
+  {
+   "type": "single",
+   "text": "Marine biologist Ayana Johnson's research is ______: it combines ecology, economics, and policy to propose practical solutions to overfishing.\n\nWhich choice completes the text with the most logical and precise word or phrase?",
+   "options": [
+    "superficial",
+    "inconclusive",
+    "redundant",
+    "interdisciplinary"
+   ],
+   "correct": 3,
+   "id": "q1"
+  },
+  {
+   "type": "single",
+   "text": "Because the old bridge had become structurally ______, city engineers closed it until repairs could be completed.\n\nWhich choice completes the text with the most logical and precise word or phrase?",
+   "options": [
+    "unsound",
+    "stable",
+    "prominent",
+    "ornate"
+   ],
+   "correct": 0,
+   "id": "q2"
+  },
+  {
+   "type": "single",
+   "text": "The poet's later work is notably ______: she replaced the elaborate imagery of her early collections with plain, direct language.\n\nWhich choice completes the text with the most logical and precise word or phrase?",
+   "options": [
+    "spare",
+    "ornamental",
+    "verbose",
+    "archaic"
+   ],
+   "correct": 0,
+   "id": "q3"
+  },
+  {
+   "type": "single",
+   "text": "Researchers found the results ______, since the same pattern appeared in three independent experiments.\n\nWhich choice completes the text with the most logical and precise word or phrase?",
+   "options": [
+    "trivial",
+    "dubious",
+    "compelling",
+    "anecdotal"
+   ],
+   "correct": 2,
+   "id": "q4"
+  },
+  {
+   "type": "single",
+   "text": "Although the company's first product sold poorly, the founders were ______ and quickly released an improved version.\n\nWhich choice completes the text with the most logical and precise word or phrase?",
+   "options": [
+    "indifferent",
+    "hesitant",
+    "complacent",
+    "resilient"
+   ],
+   "correct": 3,
+   "id": "q5"
+  },
+  {
+   "type": "single",
+   "text": "The historian argues that the treaty did not end the conflict so much as ______ it, delaying hostilities for only a decade.\n\nWhich choice completes the text with the most logical and precise word or phrase?",
+   "options": [
+    "celebrate",
+    "resolve",
+    "postpone",
+    "document"
+   ],
+   "correct": 2,
+   "id": "q6"
+  },
+  {
+   "type": "single",
+   "text": "Mangrove roots ______ coastlines by trapping sediment and reducing the force of incoming waves.\n\nWhich choice completes the text with the most logical and precise word or phrase?",
+   "options": [
+    "decorate",
+    "erode",
+    "stabilize",
+    "flood"
+   ],
+   "correct": 2,
+   "id": "q7"
+  },
+  {
+   "type": "single",
+   "text": "Researchers studying urban birds noticed that great tits in noisy cities sing at higher pitches than those in quiet forests. Because low-frequency traffic noise masks low notes, higher songs are more likely to be heard by other birds.\n\nWhich choice best states the main idea of the text?",
+   "options": [
+    "City birds may adjust their songs so that they can be heard over traffic noise.",
+    "Birds in forests sing more often than birds in cities.",
+    "Great tits prefer forests to cities.",
+    "Traffic noise has no effect on bird behavior."
+   ],
+   "correct": 0,
+   "id": "q8"
+  },
+  {
+   "type": "single",
+   "text": "In 1928, Alexander Fleming noticed that mold contaminating one of his bacterial cultures had killed the surrounding bacteria. Rather than discarding the plate, he investigated the mold, eventually identifying the substance later known as penicillin.\n\nBased on the text, what can most reasonably be inferred about Fleming?",
+   "options": [
+    "He intentionally added mold to his cultures.",
+    "He recognized the significance of an unexpected observation.",
+    "He was trying to grow mold as food.",
+    "He discarded most of his experiments."
+   ],
+   "correct": 1,
+   "id": "q9"
+  },
+  {
+   "type": "single",
+   "text": "A survey of 200 students found that 64% read for pleasure at least once a week, while 22% read for pleasure less than once a month.\n\nWhich choice most accurately describes the data?",
+   "options": [
+    "All of the students read at least once a month.",
+    "Fewer than half of the students read for pleasure weekly.",
+    "Most of the surveyed students read for pleasure at least weekly.",
+    "22% of the students read every day."
+   ],
+   "correct": 2,
+   "id": "q10"
+  },
+  {
+   "type": "single",
+   "text": "A researcher claims that bilingual children are better at switching between tasks than monolingual children are.\n\nWhich finding, if true, would most directly support the researcher's claim?",
+   "options": [
+    "Both groups of children were the same age.",
+    "In a sorting game, bilingual children adapted to a rule change faster than monolingual children of the same age.",
+    "Bilingual children had larger vocabularies in their first language.",
+    "Monolingual children said they enjoyed the sorting game more."
+   ],
+   "correct": 1,
+   "id": "q11"
+  },
+  {
+   "type": "single",
+   "text": "Scientists once believed that the human brain stops forming new neurons after childhood. In the 1990s, however, studies found new neurons developing in the adult hippocampus, a region linked to memory.\n\nWhich choice best describes the overall structure of the text?",
+   "options": [
+    "It argues that memory cannot be improved.",
+    "It describes a biological process step by step.",
+    "It presents an earlier belief and then describes findings that challenged it.",
+    "It compares two regions of the brain."
+   ],
+   "correct": 2,
+   "id": "q12"
+  },
+  {
+   "type": "single",
+   "text": "The Great Wall of China is often said to be visible from space with the naked eye. Astronauts, however, report that the wall is extremely difficult to see from low Earth orbit because it is narrow and similar in color to the land around it.\n\nWhich choice best describes the main purpose of the text?",
+   "options": [
+    "To correct a common misconception",
+    "To explain why the wall is narrow",
+    "To describe how the wall was built",
+    "To praise the work of astronauts"
+   ],
+   "correct": 0,
+   "id": "q13"
+  },
+  {
+   "type": "single",
+   "text": "The collection of rare manuscripts ______ kept in a climate-controlled room.\n\nWhich choice completes the text so that it conforms to the conventions of Standard English?",
+   "options": [
+    "have been",
+    "were",
+    "are",
+    "is"
+   ],
+   "correct": 3,
+   "id": "q14"
+  },
+  {
+   "type": "single",
+   "text": "Maria Montessori opened her first school in Rome in ______ her teaching methods soon spread around the world.\n\nWhich choice completes the text so that it conforms to the conventions of Standard English?",
+   "options": [
+    "1907 that",
+    "1907",
+    "1907,",
+    "1907;"
+   ],
+   "correct": 3,
+   "id": "q15"
+  },
+  {
+   "type": "single",
+   "text": "Each of the volunteers ______ given a badge on the first day of the festival.\n\nWhich choice completes the text so that it conforms to the conventions of Standard English?",
+   "options": [
+    "was",
+    "were",
+    "are",
+    "have been"
+   ],
+   "correct": 0,
+   "id": "q16"
+  },
+  {
+   "type": "single",
+   "text": "The engineers tested three ______ aluminum, and carbon fiber.\n\nWhich choice completes the text so that it conforms to the conventions of Standard English?",
+   "options": [
+    "materials: steel,",
+    "materials; steel,",
+    "materials, steel",
+    "materials steel,"
+   ],
+   "correct": 0,
+   "id": "q17"
+  },
+  {
+   "type": "single",
+   "text": "When the orchestra finished ______ final piece, the audience rose and applauded.\n\nWhich choice completes the text so that it conforms to the conventions of Standard English?",
+   "options": [
+    "their",
+    "they're",
+    "it's",
+    "its"
+   ],
+   "correct": 3,
+   "id": "q18"
+  },
+  {
+   "type": "single",
+   "text": "By the time the rescue team arrived, the hikers ______ for two days.\n\nWhich choice completes the text so that it conforms to the conventions of Standard English?",
+   "options": [
+    "are waiting",
+    "will wait",
+    "had waited",
+    "wait"
+   ],
+   "correct": 2,
+   "id": "q19"
+  },
+  {
+   "type": "single",
+   "text": "Walking through the ancient city of Bukhara, ______\n\nWhich choice completes the text so that it conforms to the conventions of Standard English?",
+   "options": [
+    "the doors, carved from wood, were admired.",
+    "the travelers admired the carved wooden doors.",
+    "the carved wooden doors impressed the travelers.",
+    "admiration for the carved doors grew."
+   ],
+   "correct": 1,
+   "id": "q20"
+  },
+  {
+   "type": "single",
+   "text": "Solar panels have become far cheaper over the last decade. ______, more households can now afford to install them.\n\nWhich choice completes the text with the most logical transition?",
+   "options": [
+    "Nevertheless",
+    "In contrast",
+    "As a result",
+    "For instance"
+   ],
+   "correct": 2,
+   "id": "q21"
+  },
+  {
+   "type": "single",
+   "text": "Honeybees are essential pollinators for many crops. ______, their populations have declined sharply in some regions.\n\nWhich choice completes the text with the most logical transition?",
+   "options": [
+    "However",
+    "Therefore",
+    "Similarly",
+    "In other words"
+   ],
+   "correct": 0,
+   "id": "q22"
+  },
+  {
+   "type": "single",
+   "text": "Octopuses can change color in milliseconds. ______, they can alter the texture of their skin to resemble rocks or coral.\n\nWhich choice completes the text with the most logical transition?",
+   "options": [
+    "Moreover",
+    "Instead",
+    "Nonetheless",
+    "Consequently"
+   ],
+   "correct": 0,
+   "id": "q23"
+  },
+  {
+   "type": "single",
+   "text": "Early maps of North America were often inaccurate. ______, several seventeenth-century maps showed California as an island.\n\nWhich choice completes the text with the most logical transition?",
+   "options": [
+    "For example",
+    "However",
+    "Meanwhile",
+    "Thus"
+   ],
+   "correct": 0,
+   "id": "q24"
+  },
+  {
+   "type": "single",
+   "text": "While researching a topic, a student has taken the following notes:\n• The Aral Sea was once the fourth-largest lake in the world.\n• In the 1960s, the rivers feeding it were diverted for irrigation.\n• By 2010, it had shrunk to about 10% of its original size.\n\nThe student wants to explain the cause of the Aral Sea's decline. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
+   "options": [
+    "By 2010, the Aral Sea was about 10% of its original size.",
+    "Because the rivers feeding it were diverted for irrigation in the 1960s, the Aral Sea shrank dramatically.",
+    "The Aral Sea was once the fourth-largest lake in the world.",
+    "The Aral Sea is a lake that once had rivers flowing into it."
+   ],
+   "correct": 1,
+   "id": "q25"
+  },
+  {
+   "type": "single",
+   "text": "While researching a topic, a student has taken the following notes:\n• Ulugh Beg was a fifteenth-century ruler of Samarkand.\n• He built a large observatory in the 1420s.\n• His star catalogue listed the positions of more than 1,000 stars.\n\nThe student wants to emphasize Ulugh Beg's scientific achievement. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
+   "options": [
+    "Ulugh Beg lived during the fifteenth century.",
+    "Ulugh Beg's star catalogue recorded the positions of more than 1,000 stars.",
+    "Ulugh Beg ruled Samarkand in the fifteenth century.",
+    "Samarkand was ruled by Ulugh Beg."
+   ],
+   "correct": 1,
+   "id": "q26"
+  },
+  {
+   "type": "single",
+   "text": "The first draft of the essay was far longer than the word limit allowed. ______, the author cut nearly half of it.\n\nWhich choice completes the text with the most logical transition?",
+   "options": [
+    "Likewise",
+    "Nevertheless",
+    "On the other hand",
+    "Accordingly"
+   ],
+   "correct": 3,
+   "id": "q27"
+  },
+  {
+   "type": "single",
+   "text": "The instructions were so ______ that everyone understood them right away.\n\nWhich choice completes the text with the most logical and precise word or phrase?",
+   "options": [
+    "lengthy",
+    "clear",
+    "confusing",
+    "hidden"
+   ],
+   "correct": 1,
+   "id": "q28"
+  },
+  {
+   "type": "single",
+   "text": "After running the marathon, Dilnoza felt ______ and went straight to sleep.\n\nWhich choice completes the text with the most logical and precise word or phrase?",
+   "options": [
+    "exhausted",
+    "energetic",
+    "cheerful",
+    "curious"
+   ],
+   "correct": 0,
+   "id": "q29"
+  },
+  {
+   "type": "single",
+   "text": "The library is a ______ place, so visitors speak softly.\n\nWhich choice completes the text with the most logical and precise word or phrase?",
+   "options": [
+    "quiet",
+    "noisy",
+    "crowded",
+    "busy"
+   ],
+   "correct": 0,
+   "id": "q30"
+  },
+  {
+   "type": "single",
+   "text": "The scientist kept a careful ______ of the plant's growth each day.\n\nWhich choice completes the text with the most logical and precise word or phrase?",
+   "options": [
+    "guess",
+    "record",
+    "mistake",
+    "joke"
+   ],
+   "correct": 1,
+   "id": "q31"
+  },
+  {
+   "type": "single",
+   "text": "Farmers must ______ their crops regularly during dry weather.\n\nWhich choice completes the text with the most logical and precise word or phrase?",
+   "options": [
+    "water",
+    "paint",
+    "ignore",
+    "sell"
+   ],
+   "correct": 0,
+   "id": "q32"
+  },
+  {
+   "type": "single",
+   "text": "Because the road was ______, drivers moved slowly and carefully.\n\nWhich choice completes the text with the most logical and precise word or phrase?",
+   "options": [
+    "new",
+    "wide",
+    "empty",
+    "icy"
+   ],
+   "correct": 3,
+   "id": "q33"
+  },
+  {
+   "type": "single",
+   "text": "The teacher ______ the class for its hard work on the project.\n\nWhich choice completes the text with the most logical and precise word or phrase?",
+   "options": [
+    "forgot",
+    "blamed",
+    "praised",
+    "ignored"
+   ],
+   "correct": 2,
+   "id": "q34"
+  },
+  {
+   "type": "single",
+   "text": "Camels can travel long distances without drinking water. They store fat in their humps, which provides energy when food is scarce.\n\nWhich choice best states the main idea of the text?",
+   "options": [
+    "Camel humps are filled with water.",
+    "Camels need to drink water every hour.",
+    "Camels have features that help them survive in harsh conditions.",
+    "Camels cannot travel far."
+   ],
+   "correct": 2,
+   "id": "q35"
+  },
+  {
+   "type": "single",
+   "text": "Aziz planted tomato seeds in April. By July, his garden was full of ripe tomatoes, which he shared with his neighbors.\n\nAccording to the text, what did Aziz do with the tomatoes?",
+   "options": [
+    "He planted them in July.",
+    "He shared them with his neighbors.",
+    "He sold them at a market.",
+    "He gave them to his school."
+   ],
+   "correct": 1,
+   "id": "q36"
+  },
+  {
+   "type": "single",
+   "text": "A class recorded the temperature each morning for one week: Monday 12°C, Tuesday 14°C, Wednesday 15°C, Thursday 17°C, Friday 18°C.\n\nWhich choice best describes the data?",
+   "options": [
+    "The morning temperature rose each day.",
+    "The temperature stayed the same all week.",
+    "Monday was the warmest day.",
+    "The morning temperature fell each day."
+   ],
+   "correct": 0,
+   "id": "q37"
+  },
+  {
+   "type": "single",
+   "text": "Many people think goldfish have a memory of only three seconds. In experiments, however, goldfish learned to press a lever for food and remembered how to do it for months.\n\nWhich choice best describes the main purpose of the text?",
+   "options": [
+    "To describe the colors of goldfish",
+    "To show that a popular belief about goldfish is wrong",
+    "To argue that goldfish should live in rivers",
+    "To explain how to feed goldfish"
+   ],
+   "correct": 1,
+   "id": "q38"
+  },
+  {
+   "type": "single",
+   "text": "Recycling one aluminum can saves enough energy to run a television for about three hours.\n\nWhich choice best states what the text suggests?",
+   "options": [
+    "Aluminum cannot be recycled.",
+    "Televisions are made of aluminum.",
+    "Watching television saves energy.",
+    "Recycling aluminum can save a significant amount of energy."
+   ],
+   "correct": 3,
+   "id": "q39"
+  },
+  {
+   "type": "single",
+   "text": "The Registan in Samarkand is a public square surrounded by three madrasas. Built between the fifteenth and seventeenth centuries, the madrasas are decorated with colorful tiles.\n\nAccording to the text, how many madrasas surround the Registan?",
+   "options": [
+    "Two",
+    "Fifteen",
+    "Four",
+    "Three"
+   ],
+   "correct": 3,
+   "id": "q40"
+  },
+  {
+   "type": "single",
+   "text": "Every morning, my sister ______ to school with her friends.\n\nWhich choice completes the text so that it conforms to the conventions of Standard English?",
+   "options": [
+    "have walked",
+    "walking",
+    "walks",
+    "walk"
+   ],
+   "correct": 2,
+   "id": "q41"
+  },
+  {
+   "type": "single",
+   "text": "The neighbors' dogs ______ barking loudly last night.\n\nWhich choice completes the text so that it conforms to the conventions of Standard English?",
+   "options": [
+    "were",
+    "was",
+    "be",
+    "is"
+   ],
+   "correct": 0,
+   "id": "q42"
+  },
+  {
+   "type": "single",
+   "text": "Tashkent is the ______ city in Uzbekistan.\n\nWhich choice completes the text so that it conforms to the conventions of Standard English?",
+   "options": [
+    "larger",
+    "more larger",
+    "largest",
+    "most large"
+   ],
+   "correct": 2,
+   "id": "q43"
+  },
+  {
+   "type": "single",
+   "text": "The students handed in ______ homework on time.\n\nWhich choice completes the text so that it conforms to the conventions of Standard English?",
+   "options": [
+    "there",
+    "their",
+    "they're",
+    "its"
+   ],
+   "correct": 1,
+   "id": "q44"
+  },
+  {
+   "type": "single",
+   "text": "Yesterday evening, we ______ a documentary about volcanoes.\n\nWhich choice completes the text so that it conforms to the conventions of Standard English?",
+   "options": [
+    "watching",
+    "watched",
+    "will watch",
+    "watch"
+   ],
+   "correct": 1,
+   "id": "q45"
+  },
+  {
+   "type": "single",
+   "text": "Have you finished reading the book ______\n\nWhich choice completes the text so that it conforms to the conventions of Standard English?",
+   "options": [
+    "yet;",
+    "yet.",
+    "yet?",
+    "yet,"
+   ],
+   "correct": 2,
+   "id": "q46"
+  },
+  {
+   "type": "single",
+   "text": "The museum has paintings, ______ and ancient coins.\n\nWhich choice completes the text so that it conforms to the conventions of Standard English?",
+   "options": [
+    "sculptures:",
+    "sculptures.",
+    "sculptures,",
+    "sculptures;"
+   ],
+   "correct": 2,
+   "id": "q47"
+  },
+  {
+   "type": "single",
+   "text": "It started to rain heavily. ______, we opened our umbrellas.\n\nWhich choice completes the text with the most logical transition?",
+   "options": [
+    "Although",
+    "So",
+    "However",
+    "Instead"
+   ],
+   "correct": 1,
+   "id": "q48"
+  },
+  {
+   "type": "single",
+   "text": "Cats often sleep for most of the day. ______, many dogs need long walks and lots of exercise.\n\nWhich choice completes the text with the most logical transition?",
+   "options": [
+    "Similarly",
+    "In contrast",
+    "As a result",
+    "Therefore"
+   ],
+   "correct": 1,
+   "id": "q49"
+  },
+  {
+   "type": "single",
+   "text": "Apples are good for your health. ______, they contain fiber and several vitamins.\n\nWhich choice completes the text with the most logical transition?",
+   "options": [
+    "Instead",
+    "Otherwise",
+    "However",
+    "For example"
+   ],
+   "correct": 3,
+   "id": "q50"
+  },
+  {
+   "type": "single",
+   "text": "First, mix the flour and the sugar. ______, add the eggs and stir well.\n\nWhich choice completes the text with the most logical transition?",
+   "options": [
+    "For example",
+    "In contrast",
+    "However",
+    "Next"
+   ],
+   "correct": 3,
+   "id": "q51"
+  },
+  {
+   "type": "single",
+   "text": "The museum was closed on Monday. ______, we visited it on Tuesday.\n\nWhich choice completes the text with the most logical transition?",
+   "options": [
+    "For example",
+    "However",
+    "Similarly",
+    "Therefore"
+   ],
+   "correct": 3,
+   "id": "q52"
+  },
+  {
+   "type": "single",
+   "text": "While researching a topic, a student has taken the following notes:\n• The Amu Darya is a river in Central Asia.\n• It is about 2,400 km long.\n\nThe student wants to state the length of the river. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
+   "options": [
+    "The Amu Darya is about 2,400 km long.",
+    "The Amu Darya is a river in Central Asia.",
+    "Central Asia has many rivers.",
+    "Rivers are important in Central Asia."
+   ],
+   "correct": 0,
+   "id": "q53"
+  },
+  {
+   "type": "single",
+   "text": "Lola practiced the piano every day for a year. ______, she won first prize at the national competition.\n\nWhich choice completes the text with the most logical transition?",
+   "options": [
+    "Otherwise",
+    "Eventually",
+    "Instead",
+    "In contrast"
+   ],
+   "correct": 1,
+   "id": "q54"
+  },
+  {
+   "type": "single",
+   "text": "The diplomat's statement was deliberately ______, allowing both sides to interpret it as support for their own positions.\n\nWhich choice completes the text with the most logical and precise word or phrase?",
+   "options": [
+    "incendiary",
+    "ambiguous",
+    "unequivocal",
+    "verbose"
+   ],
+   "correct": 1,
+   "id": "q55"
+  },
+  {
+   "type": "single",
+   "text": "Far from being ______, the scientist's conclusions were the product of years of painstaking measurement.\n\nWhich choice completes the text with the most logical and precise word or phrase?",
+   "options": [
+    "meticulous",
+    "conjectural",
+    "empirical",
+    "rigorous"
+   ],
+   "correct": 1,
+   "id": "q56"
+  },
+  {
+   "type": "single",
+   "text": "The architect's design is ______ of traditional Central Asian forms: its domes and arches recall Timurid buildings without copying them.\n\nWhich choice completes the text with the most logical and precise word or phrase?",
+   "options": [
+    "evocative",
+    "dismissive",
+    "ignorant",
+    "derivative"
+   ],
+   "correct": 0,
+   "id": "q57"
+  },
+  {
+   "type": "single",
+   "text": "Critics found the film's plot ______, its many twists so improbable that they undermined the story's emotional impact.\n\nWhich choice completes the text with the most logical and precise word or phrase?",
+   "options": [
+    "understated",
+    "contrived",
+    "plausible",
+    "linear"
+   ],
+   "correct": 1,
+   "id": "q58"
+  },
+  {
+   "type": "single",
+   "text": "Rather than ______ the earlier theory entirely, the researchers refined it to account for the new observations.\n\nWhich choice completes the text with the most logical and precise word or phrase?",
+   "options": [
+    "reiterate",
+    "corroborate",
+    "embellish",
+    "discard"
+   ],
+   "correct": 3,
+   "id": "q59"
+  },
+  {
+   "type": "single",
+   "text": "The economist's forecast proved ______: within a year, inflation had risen almost exactly as she had predicted.\n\nWhich choice completes the text with the most logical and precise word or phrase?",
+   "options": [
+    "erroneous",
+    "tentative",
+    "perfunctory",
+    "prescient"
+   ],
+   "correct": 3,
+   "id": "q60"
+  },
+  {
+   "type": "single",
+   "text": "Although the bacterium is ______ in soils worldwide, it was not identified until advanced genetic sequencing became available.\n\nWhich choice completes the text with the most logical and precise word or phrase?",
+   "options": [
+    "extinct",
+    "scarce",
+    "conspicuous",
+    "ubiquitous"
+   ],
+   "correct": 3,
+   "id": "q61"
+  },
+  {
+   "type": "single",
+   "text": "Ecologists long assumed that species richness declines steadily from the equator toward the poles. A 2020 survey of marine plankton, however, found that richness peaked not at the equator but in mid-latitude waters, where seasonal mixing brings nutrients to the surface. The authors suggest that nutrient availability, rather than temperature alone, may govern plankton diversity.\n\nWhich choice best describes the function of the final sentence in the text?",
+   "options": [
+    "It restates the assumption that ecologists long held.",
+    "It offers a possible explanation for the unexpected pattern the survey revealed.",
+    "It questions the accuracy of the survey's methods.",
+    "It describes how the survey was conducted."
+   ],
+   "correct": 1,
+   "id": "q62"
+  },
+  {
+   "type": "single",
+   "text": "Historians of the eighteenth century note that writers often invoked \"common sense\" not as a neutral standard but as a political tool, claiming that the judgment of ordinary people could challenge the authority of elites.\n\nBased on the text, these historians would most likely agree with which statement?",
+   "options": [
+    "Common sense was rarely discussed in the eighteenth century.",
+    "Appeals to common sense could be used to question established authority.",
+    "Elites invented the idea of common sense to protect their power.",
+    "Eighteenth-century writers treated common sense as politically neutral."
+   ],
+   "correct": 1,
+   "id": "q63"
+  },
+  {
+   "type": "single",
+   "text": "A team of researchers hypothesized that crows can plan for future needs.\n\nWhich finding, if true, would most strongly support the researchers' hypothesis?",
+   "options": [
+    "Crows preferred food that was easy to reach.",
+    "Crows chose a tool they would need to obtain food the next day, ignoring a more attractive object offered at the same time.",
+    "Crows recognized individual human faces.",
+    "Crows used tools more often in winter than in summer."
+   ],
+   "correct": 1,
+   "id": "q64"
+  },
+  {
+   "type": "single",
+   "text": "In a memory study, participants who slept 8 hours recalled 78% of a word list, participants who slept 6 hours recalled 61%, and participants who slept 4 hours recalled 49%. The researchers concluded that ______\n\nWhich choice most effectively uses data from the study to complete the statement?",
+   "options": [
+    "participants who slept 4 hours recalled more than half of the list.",
+    "sleep had no measurable effect on recall.",
+    "recall declined as the amount of sleep decreased.",
+    "sleeping 6 hours produced the best recall."
+   ],
+   "correct": 2,
+   "id": "q65"
+  },
+  {
+   "type": "single",
+   "text": "The novelist never states directly that the protagonist regrets leaving home. Instead, she describes how he lingers over old letters and still carries the key to a house he no longer owns.\n\nWhich choice best describes the novelist's approach as presented in the text?",
+   "options": [
+    "She conveys the character's feelings indirectly through his actions.",
+    "She criticizes the character for leaving home.",
+    "She explains the character's regret in direct statements.",
+    "She focuses mainly on the history of the house."
+   ],
+   "correct": 0,
+   "id": "q66"
+  },
+  {
+   "type": "single",
+   "text": "Text 1: Some economists argue that remote work reduces productivity because spontaneous collaboration between colleagues declines.\nText 2: A 2023 study of software teams found that remote workers completed slightly more tasks than office workers, although they reported fewer informal conversations with colleagues.\n\nBased on the texts, how would the authors of the study in Text 2 most likely respond to the economists in Text 1?",
+   "options": [
+    "By arguing that collaboration is unimportant in all industries",
+    "By agreeing that remote work clearly reduces productivity",
+    "By noting that fewer informal conversations did not lower task completion in their study",
+    "By claiming that remote workers have more conversations than office workers"
+   ],
+   "correct": 2,
+   "id": "q67"
+  },
+  {
+   "type": "single",
+   "text": "The data collected by the two research stations ______ that the glacier is retreating faster than predicted.\n\nWhich choice completes the text so that it conforms to the conventions of Standard English?",
+   "options": [
+    "is suggesting",
+    "suggests",
+    "suggest",
+    "has suggested"
+   ],
+   "correct": 2,
+   "id": "q68"
+  },
+  {
+   "type": "single",
+   "text": "The sculptor Barbara Hepworth, whose abstract forms ______ British modernism, often carved directly into stone and wood.\n\nWhich choice completes the text so that it conforms to the conventions of Standard English?",
+   "options": [
+    "helped define",
+    "to help define",
+    "having helped defining",
+    "helping define"
+   ],
+   "correct": 0,
+   "id": "q69"
+  },
+  {
+   "type": "single",
+   "text": "Ibn Sina's Canon of Medicine was used in European universities for ______ its influence on medical education was profound.\n\nWhich choice completes the text so that it conforms to the conventions of Standard English?",
+   "options": [
+    "centuries;",
+    "centuries",
+    "centuries,",
+    "centuries, and,"
+   ],
+   "correct": 0,
+   "id": "q70"
+  },
+  {
+   "type": "single",
+   "text": "Neither the director nor the actors ______ aware that the camera was still recording.\n\nWhich choice completes the text so that it conforms to the conventions of Standard English?",
+   "options": [
+    "has been",
+    "was",
+    "were",
+    "is"
+   ],
+   "correct": 2,
+   "id": "q71"
+  },
+  {
+   "type": "single",
+   "text": "The committee reviewed the proposals and selected the one ______ budget was the most realistic.\n\nWhich choice completes the text so that it conforms to the conventions of Standard English?",
+   "options": [
+    "which",
+    "whose",
+    "who's",
+    "that's"
+   ],
+   "correct": 1,
+   "id": "q72"
+  },
+  {
+   "type": "single",
+   "text": "In 1961, Yuri Gagarin became the first human to orbit ______ flight lasted 108 minutes.\n\nWhich choice completes the text so that it conforms to the conventions of Standard English?",
+   "options": [
+    "Earth, his",
+    "Earth, which his",
+    "Earth; his",
+    "Earth his"
+   ],
+   "correct": 2,
+   "id": "q73"
+  },
+  {
+   "type": "single",
+   "text": "Having analyzed thousands of satellite images, ______\n\nWhich choice completes the text so that it conforms to the conventions of Standard English?",
+   "options": [
+    "it was concluded that the forest had shrunk.",
+    "a 12 percent decline in the forest was concluded.",
+    "the researchers concluded that the forest had shrunk by 12 percent.",
+    "the forest was found to have shrunk by 12 percent."
+   ],
+   "correct": 2,
+   "id": "q74"
+  },
+  {
+   "type": "single",
+   "text": "The new vaccine was highly effective in clinical trials. ______, distributing it to remote regions proved difficult because it required constant refrigeration.\n\nWhich choice completes the text with the most logical transition?",
+   "options": [
+    "Nevertheless",
+    "Consequently",
+    "Specifically",
+    "Likewise"
+   ],
+   "correct": 0,
+   "id": "q75"
+  },
+  {
+   "type": "single",
+   "text": "Early telescopes produced blurry images because different colors of light focused at different points. ______, Isaac Newton designed a telescope that used a curved mirror instead of a lens.\n\nWhich choice completes the text with the most logical transition?",
+   "options": [
+    "Similarly",
+    "To address this problem",
+    "In contrast to this",
+    "For instance"
+   ],
+   "correct": 1,
+   "id": "q76"
+  },
+  {
+   "type": "single",
+   "text": "The city's population doubled between 1990 and 2010. ______, the number of public schools barely changed, and classrooms became overcrowded.\n\nWhich choice completes the text with the most logical transition?",
+   "options": [
+    "For example",
+    "Likewise",
+    "Therefore",
+    "However"
+   ],
+   "correct": 3,
+   "id": "q77"
+  },
+  {
+   "type": "single",
+   "text": "Some deep-sea fish produce their own light. ______, the anglerfish uses a glowing lure to attract prey in the darkness.\n\nWhich choice completes the text with the most logical transition?",
+   "options": [
+    "Nonetheless",
+    "For instance",
+    "Thus",
+    "Conversely"
+   ],
+   "correct": 1,
+   "id": "q78"
+  },
+  {
+   "type": "single",
+   "text": "While researching a topic, a student has taken the following notes:\n• Al-Khwarizmi was a ninth-century scholar.\n• His book on calculation introduced systematic methods for solving equations.\n• The word \"algorithm\" comes from the Latin form of his name.\n• The word \"algebra\" comes from the title of his book.\n\nThe student wants to emphasize Al-Khwarizmi's lasting influence on modern vocabulary. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
+   "options": [
+    "Al-Khwarizmi lived and worked in the ninth century.",
+    "Al-Khwarizmi was a ninth-century scholar who wrote about calculation.",
+    "Al-Khwarizmi's book introduced methods for solving equations.",
+    "Both \"algorithm\" and \"algebra\" derive from Al-Khwarizmi's name and work."
+   ],
+   "correct": 3,
+   "id": "q79"
+  },
+  {
+   "type": "single",
+   "text": "While researching a topic, a student has taken the following notes:\n• Study A had 30 participants; meditation reduced stress scores by 20%.\n• Study B had 600 participants; meditation reduced stress scores by 8%.\n\nThe student wants to contrast the sample sizes and results of the two studies. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
+   "options": [
+    "While Study A, with 30 participants, found a 20% reduction in stress, the much larger Study B (600 participants) found only an 8% reduction.",
+    "Meditation reduced stress scores by 20% in Study A.",
+    "Study B had 600 participants.",
+    "Both studies found that meditation reduced stress."
+   ],
+   "correct": 0,
+   "id": "q80"
+  },
+  {
+   "type": "single",
+   "text": "The theory was elegant and widely admired. ______, it failed to predict the results of the very experiment designed to confirm it.\n\nWhich choice completes the text with the most logical transition?",
+   "options": [
+    "Accordingly",
+    "Ironically",
+    "Furthermore",
+    "Similarly"
+   ],
+   "correct": 1,
+   "id": "q81"
+  },
+  {
+   "type": "single",
+   "text": "If 2x − 12 = -6, what is the value of x?",
+   "options": [
+    "4",
+    "-3",
+    "3",
+    "6"
+   ],
+   "correct": 2,
+   "id": "q82"
+  },
+  {
+   "type": "single",
+   "text": "A line in the xy-plane passes through the points (-4, 0) and (2, 18). What is the slope of the line?",
+   "options": [
+    "4",
+    "-3",
+    "1/3",
+    "3"
+   ],
+   "correct": 3,
+   "id": "q83"
+  },
+  {
+   "type": "text",
+   "text": "The function f is defined by f(x) = 4x² + 9. What is the value of f(-2)?",
+   "accept": [
+    "25"
+   ],
+   "hint": "Javobni son bilan yozing (masalan: 12, -3, 0.5 yoki 1/2)",
+   "correct": -1,
+   "id": "q84"
+  },
+  {
+   "type": "single",
+   "text": "What is 20% of 160?",
+   "options": [
+    "32",
+    "52",
+    "128",
+    "64"
+   ],
+   "correct": 0,
+   "id": "q85"
+  },
+  {
+   "type": "text",
+   "text": "The price of an item increased from $40 to $44. By what percent did the price increase?",
+   "accept": [
+    "10"
+   ],
+   "hint": "Javobni son bilan yozing (masalan: 12, -3, 0.5 yoki 1/2)",
+   "correct": -1,
+   "id": "q86"
+  },
+  {
+   "type": "single",
+   "text": "x + y = 4\n3x − y = 8\n\nIf (x, y) is the solution to the system of equations above, what is the value of x?",
+   "options": [
+    "4",
+    "1",
+    "6",
+    "3"
+   ],
+   "correct": 3,
+   "id": "q87"
+  },
+  {
+   "type": "text",
+   "text": "A taxi charges a fixed fee of $5 plus $4 per kilometer. A ride cost $37. How many kilometers long was the ride?",
+   "accept": [
+    "8"
+   ],
+   "hint": "Javobni son bilan yozing (masalan: 12, -3, 0.5 yoki 1/2)",
+   "correct": -1,
+   "id": "q88"
+  },
+  {
+   "type": "single",
+   "text": "What is the least integer value of x that satisfies 2x + 11 > 24?",
+   "options": [
+    "13",
+    "7",
+    "6",
+    "8"
+   ],
+   "correct": 1,
+   "id": "q89"
+  },
+  {
+   "type": "text",
+   "text": "The mean of five numbers is 14. Four of the numbers are 16, 14, 10, 18. What is the fifth number?",
+   "accept": [
+    "12"
+   ],
+   "hint": "Javobni son bilan yozing (masalan: 12, -3, 0.5 yoki 1/2)",
+   "correct": -1,
+   "id": "q90"
+  },
+  {
+   "type": "single",
+   "text": "What is the median of the data set 24, 19, 17, 33, 23, 25, 8?",
+   "options": [
+    "19",
+    "23",
+    "21",
+    "24"
+   ],
+   "correct": 1,
+   "id": "q91"
+  },
+  {
+   "type": "single",
+   "text": "A triangle has a base of 10 centimeters and a height of 11 centimeters. What is the area of the triangle, in square centimeters?",
+   "options": [
+    "110",
+    "55",
+    "42",
+    "21"
+   ],
+   "correct": 1,
+   "id": "q92"
+  },
+  {
+   "type": "single",
+   "text": "A right triangle has legs of length 9 and 12. What is the length of the hypotenuse?",
+   "options": [
+    "21",
+    "3",
+    "15",
+    "16"
+   ],
+   "correct": 2,
+   "id": "q93"
+  },
+  {
+   "type": "text",
+   "text": "What is the sum of the solutions to the equation x² − 25 = 0?",
+   "accept": [
+    "0"
+   ],
+   "hint": "Javobni son bilan yozing (masalan: 12, -3, 0.5 yoki 1/2)",
+   "correct": -1,
+   "id": "q94"
+  },
+  {
+   "type": "text",
+   "text": "If a^3 · a^6 = a^k for all positive values of a, what is the value of k?",
+   "accept": [
+    "9"
+   ],
+   "hint": "Javobni son bilan yozing (masalan: 12, -3, 0.5 yoki 1/2)",
+   "correct": -1,
+   "id": "q95"
+  },
+  {
+   "type": "single",
+   "text": "The ratio of boys to girls in a club is 2 to 3. If there are 9 girls in the club, how many boys are there?",
+   "options": [
+    "5",
+    "7",
+    "15",
+    "6"
+   ],
+   "correct": 3,
+   "id": "q96"
+  },
+  {
+   "type": "single",
+   "text": "A circle has a radius of 7. What is the area of the circle?",
+   "options": [
+    "196π",
+    "14π",
+    "49π",
+    "7π"
+   ],
+   "correct": 2,
+   "id": "q97"
+  },
+  {
+   "type": "single",
+   "text": "A bag contains 14 red, 7 blue, and 10 green marbles. If one marble is chosen at random, what is the probability that it is blue?",
+   "options": [
+    "7/31",
+    "7/24",
+    "14/31",
+    "24/31"
+   ],
+   "correct": 0,
+   "id": "q98"
+  },
+  {
+   "type": "single",
+   "text": "Which expression is equivalent to 3(x + 7) − 5x?",
+   "options": [
+    "3x + 16",
+    "-2x + 7",
+    "-2x + 21",
+    "8x + 21"
+   ],
+   "correct": 2,
+   "id": "q99"
+  },
+  {
+   "type": "text",
+   "text": "The function g is defined by g(x) = 3x² − 18x + 18. For what value of x does g(x) reach its minimum?",
+   "accept": [
+    "3"
+   ],
+   "hint": "Javobni son bilan yozing (masalan: 12, -3, 0.5 yoki 1/2)",
+   "correct": -1,
+   "id": "q100"
+  },
+  {
+   "type": "single",
+   "text": "The graph of 5x + 4y = 40 crosses the y-axis at the point (0, k). What is the value of k?",
+   "options": [
+    "-10",
+    "40",
+    "10",
+    "8"
+   ],
+   "correct": 2,
+   "id": "q101"
+  },
+  {
+   "type": "single",
+   "text": "A population of bacteria starts at 1,000 and is multiplied by 3 every hour. What will the population be after 3 hours?",
+   "options": [
+    "81,000",
+    "27,000",
+    "9,000",
+    "1,009"
+   ],
+   "correct": 1,
+   "id": "q102"
+  },
+  {
+   "type": "single",
+   "text": "x + y = 4\n2x − y = 14\n\nIf (x, y) is the solution to the system of equations above, what is the value of x − y?",
+   "options": [
+    "11",
+    "9",
+    "6",
+    "8"
+   ],
+   "correct": 3,
+   "id": "q103"
+  },
+  {
+   "type": "single",
+   "text": "What is 20% of 300?",
+   "options": [
+    "120",
+    "240",
+    "60",
+    "80"
+   ],
+   "correct": 2,
+   "id": "q104"
+  },
+  {
+   "type": "single",
+   "text": "If 3x − 14 = 10, what is the value of x?",
+   "options": [
+    "24",
+    "8",
+    "-8",
+    "9"
+   ],
+   "correct": 1,
+   "id": "q105"
+  },
+  {
+   "type": "single",
+   "text": "A triangle has a base of 12 centimeters and a height of 9 centimeters. What is the area of the triangle, in square centimeters?",
+   "options": [
+    "54",
+    "42",
+    "21",
+    "108"
+   ],
+   "correct": 0,
+   "id": "q106"
+  },
+  {
+   "type": "single",
+   "text": "The ratio of boys to girls in a club is 4 to 7. If there are 63 girls in the club, how many boys are there?",
+   "options": [
+    "36",
+    "11",
+    "99",
+    "59"
+   ],
+   "correct": 0,
+   "id": "q107"
+  },
+  {
+   "type": "single",
+   "text": "How many meters are in 7.5 kilometers? (1 kilometer = 1,000 meters)",
+   "options": [
+    "7,500",
+    "750",
+    "75",
+    "75,000"
+   ],
+   "correct": 0,
+   "id": "q108"
+  },
+  {
+   "type": "single",
+   "text": "A circle has a radius of 9. What is the area of the circle?",
+   "options": [
+    "18π",
+    "324π",
+    "81π",
+    "9π"
+   ],
+   "correct": 2,
+   "id": "q109"
+  },
+  {
+   "type": "text",
+   "text": "The mean of five numbers is 13. Four of the numbers are 17, 8, 19, 4. What is the fifth number?",
+   "accept": [
+    "17"
+   ],
+   "hint": "Javobni son bilan yozing (masalan: 12, -3, 0.5 yoki 1/2)",
+   "correct": -1,
+   "id": "q110"
+  },
+  {
+   "type": "single",
+   "text": "What is the median of the data set 20, 3, 34, 6, 12, 27, 24?",
+   "options": [
+    "12",
+    "18",
+    "24",
+    "20"
+   ],
+   "correct": 3,
+   "id": "q111"
+  },
+  {
+   "type": "text",
+   "text": "A taxi charges a fixed fee of $15 plus $4 per kilometer. A ride cost $39. How many kilometers long was the ride?",
+   "accept": [
+    "6"
+   ],
+   "hint": "Javobni son bilan yozing (masalan: 12, -3, 0.5 yoki 1/2)",
+   "correct": -1,
+   "id": "q112"
+  },
+  {
+   "type": "single",
+   "text": "A right triangle has legs of length 6 and 8. What is the length of the hypotenuse?",
+   "options": [
+    "14",
+    "10",
+    "11",
+    "2"
+   ],
+   "correct": 1,
+   "id": "q113"
+  },
+  {
+   "type": "single",
+   "text": "A bag contains 13 red, 6 blue, and 6 green marbles. If one marble is chosen at random, what is the probability that it is blue?",
+   "options": [
+    "6/25",
+    "19/25",
+    "6/19",
+    "13/25"
+   ],
+   "correct": 0,
+   "id": "q114"
+  },
+  {
+   "type": "single",
+   "text": "Which expression is equivalent to 4(x + 1) − 6x?",
+   "options": [
+    "-2x + 1",
+    "4x + -2",
+    "-2x + 4",
+    "10x + 4"
+   ],
+   "correct": 2,
+   "id": "q115"
+  },
+  {
+   "type": "single",
+   "text": "A line in the xy-plane passes through the points (0, 3) and (4, 15). What is the slope of the line?",
+   "options": [
+    "1/3",
+    "3",
+    "4",
+    "-3"
+   ],
+   "correct": 1,
+   "id": "q116"
+  },
+  {
+   "type": "text",
+   "text": "The function f is defined by f(x) = 2x² + 6. What is the value of f(3)?",
+   "accept": [
+    "24"
+   ],
+   "hint": "Javobni son bilan yozing (masalan: 12, -3, 0.5 yoki 1/2)",
+   "correct": -1,
+   "id": "q117"
+  },
+  {
+   "type": "text",
+   "text": "If a^4 · a^6 = a^k for all positive values of a, what is the value of k?",
+   "accept": [
+    "10"
+   ],
+   "hint": "Javobni son bilan yozing (masalan: 12, -3, 0.5 yoki 1/2)",
+   "correct": -1,
+   "id": "q118"
+  },
+  {
+   "type": "single",
+   "text": "What is 15% of 300?",
+   "options": [
+    "60",
+    "90",
+    "255",
+    "45"
+   ],
+   "correct": 3,
+   "id": "q119"
+  },
+  {
+   "type": "single",
+   "text": "If 6x − 10 = 8, what is the value of x?",
+   "options": [
+    "4",
+    "-3",
+    "18",
+    "3"
+   ],
+   "correct": 3,
+   "id": "q120"
+  },
+  {
+   "type": "single",
+   "text": "What is the least integer value of x that satisfies 4x + 2 > 20?",
+   "options": [
+    "18",
+    "5",
+    "6",
+    "4"
+   ],
+   "correct": 1,
+   "id": "q121"
+  },
+  {
+   "type": "single",
+   "text": "The ratio of boys to girls in a club is 3 to 5. If there are 20 girls in the club, how many boys are there?",
+   "options": [
+    "32",
+    "8",
+    "17",
+    "12"
+   ],
+   "correct": 3,
+   "id": "q122"
+  },
+  {
+   "type": "text",
+   "text": "A taxi charges a fixed fee of $5 plus $2 per kilometer. A ride cost $39. How many kilometers long was the ride?",
+   "accept": [
+    "17"
+   ],
+   "hint": "Javobni son bilan yozing (masalan: 12, -3, 0.5 yoki 1/2)",
+   "correct": -1,
+   "id": "q123"
+  },
+  {
+   "type": "text",
+   "text": "The mean of five numbers is 15. Four of the numbers are 12, 13, 7, 15. What is the fifth number?",
+   "accept": [
+    "28"
+   ],
+   "hint": "Javobni son bilan yozing (masalan: 12, -3, 0.5 yoki 1/2)",
+   "correct": -1,
+   "id": "q124"
+  },
+  {
+   "type": "single",
+   "text": "A triangle has a base of 12 centimeters and a height of 5 centimeters. What is the area of the triangle, in square centimeters?",
+   "options": [
+    "30",
+    "17",
+    "34",
+    "60"
+   ],
+   "correct": 0,
+   "id": "q125"
+  },
+  {
+   "type": "text",
+   "text": "In the system below, k is a constant.\n4x + y = 7\n8x + 2y = 20\nFor what value of k does the system have no solution?",
+   "accept": [
+    "8"
+   ],
+   "hint": "Javobni son bilan yozing (masalan: 12, -3, 0.5 yoki 1/2)",
+   "correct": -1,
+   "id": "q126"
+  },
+  {
+   "type": "single",
+   "text": "For what value of c does the equation x² + 10x + c = 0 have exactly one real solution?",
+   "options": [
+    "35",
+    "25",
+    "10",
+    "20"
+   ],
+   "correct": 1,
+   "id": "q127"
+  },
+  {
+   "type": "text",
+   "text": "The equation of a circle in the xy-plane is x² + y² + 6x − 16 = 0. What is the radius of the circle?",
+   "accept": [
+    "5"
+   ],
+   "hint": "Javobni son bilan yozing (masalan: 12, -3, 0.5 yoki 1/2)",
+   "correct": -1,
+   "id": "q128"
+  },
+  {
+   "type": "single",
+   "text": "The value of an investment is modeled by V(t) = 1,200(1.06)^t, where t is the number of years. Which statement best describes the model?",
+   "options": [
+    "The value increases by 6% each year.",
+    "The value increases by $6 each year.",
+    "The value decreases by 6% each year.",
+    "The value increases by 60% each year."
+   ],
+   "correct": 0,
+   "id": "q129"
+  },
+  {
+   "type": "text",
+   "text": "In right triangle ABC, angle C is the right angle, BC = 7, AC = 24, and AB = 25. What is the value of sin A?",
+   "accept": [
+    "7/25",
+    "0.28"
+   ],
+   "hint": "Javobni son bilan yozing (masalan: 12, -3, 0.5 yoki 1/2)",
+   "correct": -1,
+   "id": "q130"
+  },
+  {
+   "type": "text",
+   "text": "f(x) = 3x − 3 and g(x) = x² + 2. What is the value of f(g(1))?",
+   "accept": [
+    "6"
+   ],
+   "hint": "Javobni son bilan yozing (masalan: 12, -3, 0.5 yoki 1/2)",
+   "correct": -1,
+   "id": "q131"
+  },
+  {
+   "type": "text",
+   "text": "If (x² − 16)/(x − 4) = 11 and x ≠ 4, what is the value of x?",
+   "accept": [
+    "7"
+   ],
+   "hint": "Javobni son bilan yozing (masalan: 12, -3, 0.5 yoki 1/2)",
+   "correct": -1,
+   "id": "q132"
+  },
+  {
+   "type": "single",
+   "text": "A right circular cylinder has a radius of 4 and a height of 8. What is its volume?",
+   "options": [
+    "128π",
+    "64π",
+    "32π",
+    "256π"
+   ],
+   "correct": 0,
+   "id": "q133"
+  },
+  {
+   "type": "single",
+   "text": "Data set A: 10, 10, 10, 10, 10\nData set B: 2, 6, 10, 14, 18\nWhich statement about the two data sets is true?",
+   "options": [
+    "Set A has a greater mean than set B.",
+    "Set A has a greater standard deviation than set B.",
+    "They have the same mean, and set B has a greater standard deviation.",
+    "They have the same mean and the same standard deviation."
+   ],
+   "correct": 2,
+   "id": "q134"
+  },
+  {
+   "type": "text",
+   "text": "What is the sum of all solutions to the equation |x − 4| = 4?",
+   "accept": [
+    "8"
+   ],
+   "hint": "Javobni son bilan yozing (masalan: 12, -3, 0.5 yoki 1/2)",
+   "correct": -1,
+   "id": "q135"
+  },
+  {
+   "type": "single",
+   "text": "A candle is 45 cm tall and burns at a constant rate of 2 cm per hour. Which equation gives the height h, in centimeters, after t hours?",
+   "options": [
+    "h = 45 − 2t",
+    "h = 45t − 2",
+    "h = 2 − 45t",
+    "h = 45 + 2t"
+   ],
+   "correct": 0,
+   "id": "q136"
+  },
+  {
+   "type": "single",
+   "text": "A price is increased by 20% and then the new price is decreased by 20%. The final price is what percent of the original price?",
+   "options": [
+    "96%",
+    "110%",
+    "80%",
+    "100%"
+   ],
+   "correct": 0,
+   "id": "q137"
+  },
+  {
+   "type": "single",
+   "text": "The graph of y = (x − 2)² + 2 is a parabola. What are the coordinates of its vertex?",
+   "options": [
+    "(0, 2)",
+    "(2, 2)",
+    "(2, -2)",
+    "(-2, 2)"
+   ],
+   "correct": 1,
+   "id": "q138"
+  },
+  {
+   "type": "text",
+   "text": "In a random sample of 250 students at a university, 45 said they cycle to class. Based on the sample, about how many of the university's 12,000 students would be expected to cycle to class?",
+   "accept": [
+    "2160"
+   ],
+   "hint": "Javobni son bilan yozing (masalan: 12, -3, 0.5 yoki 1/2)",
+   "correct": -1,
+   "id": "q139"
+  },
+  {
+   "type": "single",
+   "text": "x + y = 7\n3x − y = 9\n\nIf (x, y) is the solution to the system of equations above, what is the value of x?",
+   "options": [
+    "4",
+    "5",
+    "7",
+    "2"
+   ],
+   "correct": 0,
+   "id": "q140"
+  },
+  {
+   "type": "text",
+   "text": "What is the sum of the solutions to the equation x² + 6x + 5 = 0?",
+   "accept": [
+    "-6"
+   ],
+   "hint": "Javobni son bilan yozing (masalan: 12, -3, 0.5 yoki 1/2)",
+   "correct": -1,
+   "id": "q141"
+  },
+  {
+   "type": "text",
+   "text": "The function g is defined by g(x) = 3x² − 30x + 81. For what value of x does g(x) reach its minimum?",
+   "accept": [
+    "5"
+   ],
+   "hint": "Javobni son bilan yozing (masalan: 12, -3, 0.5 yoki 1/2)",
+   "correct": -1,
+   "id": "q142"
+  },
+  {
+   "type": "text",
+   "text": "The price of an item increased from $250 to $400. By what percent did the price increase?",
+   "accept": [
+    "60"
+   ],
+   "hint": "Javobni son bilan yozing (masalan: 12, -3, 0.5 yoki 1/2)",
+   "correct": -1,
+   "id": "q143"
+  },
+  {
+   "type": "single",
+   "text": "A population of bacteria starts at 800 and is multiplied by 3 every hour. What will the population be after 3 hours?",
+   "options": [
+    "64,800",
+    "7,200",
+    "21,600",
+    "809"
+   ],
+   "correct": 2,
+   "id": "q144"
+  },
+  {
+   "type": "single",
+   "text": "The graph of 3x + 2y = 18 crosses the y-axis at the point (0, k). What is the value of k?",
+   "options": [
+    "-9",
+    "6",
+    "9",
+    "18"
+   ],
+   "correct": 2,
+   "id": "q145"
+  },
+  {
+   "type": "text",
+   "text": "In right triangle ABC, angle C is the right angle, BC = 8, AC = 15, and AB = 17. What is the value of sin A?",
+   "accept": [
+    "8/17",
+    "0.4705",
+    "0.4706"
+   ],
+   "hint": "Javobni son bilan yozing (masalan: 12, -3, 0.5 yoki 1/2)",
+   "correct": -1,
+   "id": "q146"
+  },
+  {
+   "type": "text",
+   "text": "The equation of a circle in the xy-plane is x² + y² + 10x + 10y + 41 = 0. What is the radius of the circle?",
+   "accept": [
+    "3"
+   ],
+   "hint": "Javobni son bilan yozing (masalan: 12, -3, 0.5 yoki 1/2)",
+   "correct": -1,
+   "id": "q147"
+  }
+ ]
+}

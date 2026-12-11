@@ -6,9 +6,14 @@ import (
 	"math"
 	"net/http"
 	"strings"
+	"time"
 )
 
 // SAT (Digital SAT) va IELTS General Training.
+//
+// Kalibrlash (satCalibrate): satMinPersons+ topshirishdan keyin savollar qiyinligi natijalardan hisoblanadi
+// (JML, faqat o'quvchiga berilgan savollar bo'yicha; 1-modul o'rtachasi 0 ga bog'lanadi). Kam javob olgan
+// savol (masalan, qiyin variantni hali kam odam ishlagan) dastlabki qiymatida qoladi.
 //
 // SAT: ikki bo'lim — Reading and Writing (RW) va Math, har biri 2 moduldan. 2-modul moslashuvchan:
 // 1-modulda ≥ satHardPct to'g'ri bo'lsa — qiyin (hard), aks holda — oson (easy) variant beriladi.
@@ -170,6 +175,9 @@ func scoreSAT(t *Test, qs []qScore, calib *ExamCalib, es *ExamScore) {
 	}
 	es.Score, es.Max = fp(total), max
 	es.Grade = satGrade(total, max)
+	if calib != nil && len(calib.B) == len(qs) {
+		es.Rasch = calib.Persons
+	}
 }
 
 // satScale: berilgan savollar bo'yicha θ (Rasch) -> 200–800
@@ -347,4 +355,213 @@ func verifyCatalogID(t *Test, bank []Question) {
 func qSig(q Question) string {
 	b, _ := json.Marshal([]any{q.Kind(), strings.TrimSpace(q.Text), q.Options, q.Correct, q.Corrects, q.Accept, q.Gaps, q.Items, q.Points()})
 	return string(b)
+}
+
+const satMinPersons = 10
+
+// satAdministered: o'quvchiga berilgan savollar (1-modul + yo'nalishiga mos 2-modul) — natija qatoridan
+func satAdministered(t *Test, x []bool) []bool {
+	adm := make([]bool, len(x))
+	start := make([]int, len(t.Sections))
+	k := 0
+	for i, s := range t.Sections {
+		start[i] = k
+		k += s.Count
+	}
+	for _, sk := range []string{SkRW, SkMath} {
+		route := ""
+		if satAdaptive(t, sk) {
+			got, n := 0.0, 0.0
+			for i, s := range t.Sections {
+				if s.Skill == sk && s.Module == 1 {
+					for j := start[i]; j < start[i]+s.Count && j < len(x); j++ {
+						n++
+						if x[j] {
+							got++
+						}
+					}
+				}
+			}
+			route = satRoute(got, n)
+		}
+		for i, s := range t.Sections {
+			if s.Skill == sk && (s.Route == "" || s.Route == route) {
+				for j := start[i]; j < start[i]+s.Count && j < len(x); j++ {
+					adm[j] = true
+				}
+			}
+		}
+	}
+	return adm
+}
+
+// satCalibrate: savollar qiyinligi (logit). Qaytaradi: b (har savol) va kalibrlashga kirgan o'quvchilar soni.
+func satCalibrate(t *Test, rows [][]bool) ([]float64, int) {
+	n := t.Questions
+	if len(rows) < satMinPersons || n == 0 {
+		return nil, 0
+	}
+	b := make([]float64, n)
+	skillOf := make([]string, n)
+	m1 := make([]bool, n)
+	k := 0
+	for _, s := range t.Sections {
+		prior := 0.0
+		switch s.Route {
+		case "easy":
+			prior = satBEasy
+		case "hard":
+			prior = satBHard
+		}
+		for j := k; j < k+s.Count && j < n; j++ {
+			b[j], skillOf[j], m1[j] = prior, s.Skill, s.Module == 1
+		}
+		k += s.Count
+	}
+	used := 0
+	for _, sk := range []string{SkRW, SkMath} {
+		type person struct {
+			items []int
+			r     float64
+			x     []bool
+		}
+		var ps []person
+		for _, x := range rows {
+			if len(x) != n {
+				continue
+			}
+			adm := satAdministered(t, x)
+			p := person{x: x}
+			for j := 0; j < n; j++ {
+				if skillOf[j] == sk && adm[j] {
+					p.items = append(p.items, j)
+					if x[j] {
+						p.r++
+					}
+				}
+			}
+			if p.r > 0 && p.r < float64(len(p.items)) { // to'liq va nol ballilar kirmaydi
+				ps = append(ps, p)
+			}
+		}
+		if len(ps) < satMinPersons/2 {
+			continue
+		}
+		used = max(used, len(ps))
+		cnt := make([]float64, n) // savolni ishlaganlar
+		sum := make([]float64, n) // to'g'ri javob berganlar
+		for _, p := range ps {
+			for _, j := range p.items {
+				cnt[j]++
+				if p.x[j] {
+					sum[j]++
+				}
+			}
+		}
+		upd := make([]bool, n)
+		for j := 0; j < n; j++ {
+			upd[j] = skillOf[j] == sk && cnt[j] >= 3
+			if upd[j] {
+				sum[j] = math.Max(0.5, math.Min(cnt[j]-0.5, sum[j]))
+			}
+		}
+		th := make([]float64, len(ps))
+		for it := 0; it < 60; it++ {
+			for i, p := range ps {
+				w := make([]float64, len(p.items))
+				bb := make([]float64, len(p.items))
+				for q, j := range p.items {
+					w[q], bb[q] = 1, b[j]
+				}
+				th[i] = thetaFor(p.r, w, bb)
+			}
+			e := make([]float64, n)
+			v := make([]float64, n)
+			for i, p := range ps {
+				for _, j := range p.items {
+					q := logistic(th[i] - b[j])
+					e[j] += q
+					v[j] += q * (1 - q)
+				}
+			}
+			maxd := 0.0
+			for j := 0; j < n; j++ {
+				if !upd[j] || v[j] < 1e-9 {
+					continue
+				}
+				d := math.Max(-1, math.Min(1, (e[j]-sum[j])/v[j]))
+				b[j] += d
+				maxd = math.Max(maxd, math.Abs(d))
+			}
+			// Shkala: 1-modul savollari o'rtachasi 0 (dastlabki qiymatlar bilan mos)
+			mean, c := 0.0, 0.0
+			for j := 0; j < n; j++ {
+				if upd[j] && m1[j] {
+					mean += b[j]
+					c++
+				}
+			}
+			if c > 0 {
+				mean /= c
+				for j := 0; j < n; j++ {
+					if upd[j] {
+						b[j] -= mean
+					}
+				}
+			}
+			if maxd < 1e-3 {
+				break
+			}
+		}
+	}
+	if used == 0 {
+		return nil, 0
+	}
+	for j := range b {
+		b[j] = math.Round(b[j]*1000) / 1000
+	}
+	return b, used
+}
+
+// recalibrateSATLocked: SAT savollari qiyinligini natijalardan hisoblab, barcha ballarni qayta hisoblaydi
+func (st *Store) recalibrateSATLocked(t *Test) bool {
+	pool := st.calibPoolLocked(t)
+	var xs [][]bool
+	for _, pt := range pool {
+		for _, r := range st.Data.Results[pt.ID] {
+			if len(r.Answers) == pt.Questions {
+				xs = append(xs, r.Answers)
+			}
+		}
+	}
+	b, used := satCalibrate(t, xs)
+	if b == nil {
+		return false
+	}
+	c := &ExamCalib{B: b, Persons: used, At: time.Now().UnixMilli(), Pooled: len(pool) > 1}
+	for _, pt := range pool {
+		cc := *c
+		st.Data.Calib[pt.ID] = &cc
+		rows := st.Data.Results[pt.ID]
+		for i := range rows {
+			if rows[i].Exam == nil || len(rows[i].Answers) != len(b) {
+				continue
+			}
+			qs := make([]qScore, len(b))
+			for j, ok := range rows[i].Answers {
+				qs[j] = qScore{max: 1}
+				if ok {
+					qs[j] = qScore{got: 1, max: 1, full: true}
+				}
+			}
+			es := &ExamScore{Format: FmtSAT, Parts: []ExamPart{}}
+			scoreSAT(pt, qs, &cc, es)
+			rows[i].Exam = es
+			rows[i].Pct = es.pct()
+		}
+		sortResults(rows)
+		st.touch("calib", pt.ID)
+		st.touch("result", pt.ID)
+	}
+	return true
 }

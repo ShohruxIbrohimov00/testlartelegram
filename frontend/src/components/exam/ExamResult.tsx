@@ -89,7 +89,10 @@ export function ExamScoreCard({ es, compact }: { es: ExamScore; compact?: boolea
         <div className="flex gap-2 border-t border-line bg-raised px-4 py-3 text-[13px] text-hint">
           <Info size={16} className="mt-0.5 shrink-0" />
           <span>
-            Taxminiy ball (Rasch/IRT). Qiyin 2-modulga o'tganlar yuqoriroq ball oladi; oson modulda maksimum {650}. Rasmiy SAT jadvali e'lon qilinmaydi.
+            {es.rasch
+              ? `Savollar qiyinligi ${es.rasch} ta ishtirokchi natijasidan hisoblangan (Rasch/IRT). `
+              : "Dastlabki ball: 10+ o'quvchi topshirgach, savollar qiyinligi natijalardan hisoblanib, ball aniqlashtiriladi. "}
+            Qiyin 2-modulga o'tganlar yuqoriroq ball oladi; oson modulda maksimum 650. Ball taxminiy — rasmiy SAT jadvali e'lon qilinmaydi.
           </span>
         </div>
       )}
