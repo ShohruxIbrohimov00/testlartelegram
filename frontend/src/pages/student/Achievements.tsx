@@ -2,11 +2,11 @@ import { useEffect, useMemo, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { Snowflake, Trophy } from "lucide-react"
 import { Screen } from "@/components/Screen"
-import { BadgeMedal, TIER } from "@/components/game/Badge"
+import { BadgeViewer } from "@/components/game/BadgeViewer"
+import { BadgeMedal } from "@/components/game/Badge"
 import { LevelRing, StreakCalendar, StreakFlame, XpBar } from "@/components/game/Parts"
 import { Row, Section } from "@/components/ui/card"
 import { EmptyState, PageSkeleton } from "@/components/ui/feedback"
-import { Sheet } from "@/components/ui/modal"
 import { ChipTabs } from "@/components/ui/tabs"
 import type { GameBadgeState, GameProfile, MyLeague } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -186,43 +186,13 @@ function Badges({ p }: { p: GameProfile }) {
             </span>
             {!b.at && b.goal > 1 && (
               <span className="text-[11px] text-hint tabular">
-                {b.progress}/{b.goal}
+                {b.scale ? `${b.progress / b.scale}/${b.goal / b.scale}` : `${b.progress}/${b.goal}`}
               </span>
             )}
           </button>
         ))}
       </div>
-      <Sheet open={!!open} onClose={() => setOpen(null)} title={open && (open.secret && !open.at ? "Maxfiy nishon" : open.title)}>
-        {open && (
-          <div className="flex flex-col items-center gap-3 pb-5 text-center">
-            <BadgeMedal
-              icon={open.secret && !open.at ? "❓" : open.icon}
-              tier={open.tier}
-              locked={!open.at}
-              progress={open.at ? 1 : open.progress / open.goal}
-              size={112}
-            />
-            <div className="text-sm font-semibold" style={{ color: TIER[open.tier].ring }}>
-              {TIER[open.tier].name}
-            </div>
-            <p className="max-w-[300px] text-[15px]">{open.desc}</p>
-            {open.at ? (
-              <p className="text-sm text-hint">
-                Olingan: {new Date(open.at).toLocaleDateString("uz-UZ", { day: "numeric", month: "long", year: "numeric" })}
-              </p>
-            ) : (
-              <div className="w-full max-w-[260px]">
-                <div className="h-2 overflow-hidden rounded-full bg-line">
-                  <div className="h-full rounded-full bg-pen" style={{ width: `${(open.progress / open.goal) * 100}%` }} />
-                </div>
-                <p className="mt-1 text-sm text-hint tabular">
-                  {open.progress} / {open.goal}
-                </p>
-              </div>
-            )}
-          </div>
-        )}
-      </Sheet>
+      <BadgeViewer badge={open} onClose={() => setOpen(null)} />
     </section>
   )
 }

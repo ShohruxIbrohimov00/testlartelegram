@@ -118,6 +118,7 @@ func (s *Server) onSpeakClip(m *tgMsg) bool {
 		rec.Clips = append(rec.Clips, SpeakClip{MsgID: m.MessageID, Duration: f.Duration, At: time.Now().UnixMilli()})
 		n++
 		s.store.touch("speaking", key)
+		s.store.awardLocked(p.studentID, GameEvent{Kind: "speaking"})
 	}
 	s.store.mu.Unlock()
 	if s.tg != nil {

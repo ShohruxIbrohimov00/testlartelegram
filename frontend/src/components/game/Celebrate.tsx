@@ -5,6 +5,7 @@ import { create } from "zustand"
 import { Flame, Snowflake } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { BadgeMedal, TIER } from "@/components/game/Badge"
+import { BadgeViewer, type ViewerBadge } from "@/components/game/BadgeViewer"
 import { haptic } from "@/lib/telegram"
 import type { Gains } from "@/lib/types"
 
@@ -121,6 +122,7 @@ function Confetti() {
 }
 
 function BigCelebration({ g, onClose }: { g: Gains; onClose: () => void }) {
+  const [view, setView] = useState<ViewerBadge | null>(null)
   const navigate = useNavigate()
   const head = g.levelUp
     ? { emoji: "🎉", title: `${g.level}-daraja!`, text: `Yangi unvon: ${g.levelTitle}` }
@@ -177,9 +179,11 @@ function BigCelebration({ g, onClose }: { g: Gains; onClose: () => void }) {
         {g.badges.length > 0 && (
           <div className="mt-5 space-y-3">
             {g.badges.slice(0, 4).map((b, i) => (
-              <motion.div
+              <motion.button
+                type="button"
+                onClick={() => setView(b)}
                 key={b.id}
-                className="flex items-center gap-3 rounded-2xl bg-raised p-3 text-left"
+                className="flex w-full items-center gap-3 rounded-2xl bg-raised p-3 text-left active:scale-[0.98]"
                 initial={{ x: -20, opacity: 0 }}
                 animate={{ x: 0, opacity: 1 }}
                 transition={{ delay: 0.3 + i * 0.15 }}
@@ -192,9 +196,10 @@ function BigCelebration({ g, onClose }: { g: Gains; onClose: () => void }) {
                     {TIER[b.tier].name}
                   </div>
                 </div>
-              </motion.div>
+              </motion.button>
             ))}
             {g.badges.length > 4 && <p className="text-sm text-hint">yana {g.badges.length - 4} ta…</p>}
+            <BadgeViewer badge={view} onClose={() => setView(null)} />
           </div>
         )}
 

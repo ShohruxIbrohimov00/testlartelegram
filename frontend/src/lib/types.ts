@@ -748,6 +748,8 @@ export interface BadgeDef {
   category: string
   goal: number
   secret?: boolean
+  /** progress/goal shu songa bo'lib ko'rsatiladi (IELTS 65 -> 6.5) */
+  scale?: number
 }
 
 export interface BadgeView extends BadgeDef {

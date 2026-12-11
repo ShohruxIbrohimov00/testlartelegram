@@ -125,13 +125,15 @@ type BadgeDef struct {
 	Counter  string    `json:"-"`
 	Goal     int       `json:"goal"`
 	Secret   bool      `json:"secret,omitempty"` // olinmaguncha shartini ko'rsatmaymiz
+	// Scale: ko'rsatishda progress/goal shu songa bo'linadi (IELTS band 6.5 -> 65 saqlanadi)
+	Scale int `json:"scale,omitempty"`
 }
 
 // Kategoriyalar (frontend shu tartibda ko'rsatadi)
 var badgeCategories = []struct{ ID, Title string }{
 	{"streak", "Seriya"}, {"tests", "Testlar"}, {"mastery", "Mahorat"}, {"live", "Jonli musobaqa"},
 	{"practice", "Mashq"}, {"cards", "Flesh-kartalar"}, {"team", "Jamoa va liga"}, {"level", "Daraja"},
-	{"friends", "Do'stlar"}, {"course", "Kurslar"},
+	{"friends", "Do'stlar"}, {"course", "Kurslar"}, {"exam", "Imtihonlar"}, {"growth", "O'sish va barqarorlik"},
 	{"special", "Maxsus"},
 }
 
@@ -226,11 +228,50 @@ var gameBadges = []BadgeDef{
 	b("early_5", "Erta qush", "Soat 08:00 gacha 5 marta shug'ullaning", "🐦", TierBronze, "special", "early", 5),
 	b("night_5", "Tungi boyqush", "Soat 22:00 dan keyin 5 marta", "🦉", TierBronze, "special", "night", 5),
 	b("weekend_10", "Dam olishda ham", "Dam olish kunlari 10 marta", "🏖️", TierSilver, "special", "weekend", 10),
+	{ID: "midnight", Title: "Yarim tun olimi", Desc: "Soat 00:00–00:59 da shug'ullaning", Icon: "🌙", Tier: TierSilver, Category: "special", Counter: "midnight", Goal: 1, Secret: true},
+	{ID: "navruz", Title: "Navro'z", Desc: "21-mart kuni shug'ullaning", Icon: "🌷", Tier: TierGold, Category: "special", Counter: "navruz", Goal: 1, Secret: true},
+	{ID: "newyear", Title: "Yangi yil", Desc: "1-yanvar kuni shug'ullaning", Icon: "🎆", Tier: TierGold, Category: "special", Counter: "newyear", Goal: 1, Secret: true},
+	{ID: "independence", Title: "Mustaqillik", Desc: "1-sentabr kuni shug'ullaning", Icon: "🇺🇿", Tier: TierGold, Category: "special", Counter: "independence", Goal: 1, Secret: true},
+	{ID: "teachers_day", Title: "Ustozga hurmat", Desc: "1-oktabr — O'qituvchilar kuni shug'ullaning", Icon: "🍎", Tier: TierSilver, Category: "special", Counter: "teachersday", Goal: 1, Secret: true},
+	// Imtihonlar (natija darajasi bo'yicha — eng yaxshi natija)
+	b("ielts_6", "Band 6.0", "IELTS formatida umumiy 6.0+", "🇬🇧", TierSilver, "exam", "ieltsBest", 60),
+	b("ielts_7", "Band 7.0", "IELTS formatida umumiy 7.0+", "🎡", TierGold, "exam", "ieltsBest", 70),
+	b("ielts_8", "Band 8.0", "IELTS formatida umumiy 8.0+", "👑", TierDiamond, "exam", "ieltsBest", 80),
+	b("sat_1000", "SAT 1000", "SAT formatida 1000+", "🗽", TierSilver, "exam", "satBest", 1000),
+	b("sat_1200", "SAT 1200", "SAT formatida 1200+", "🏙️", TierGold, "exam", "satBest", 1200),
+	b("sat_1400", "SAT 1400", "SAT formatida 1400+", "🌉", TierDiamond, "exam", "satBest", 1400),
+	b("sat_1500", "Ivy darajasi", "SAT formatida 1500+", "🏛️", TierLegend, "exam", "satBest", 1500),
+	b("sat_hard", "Qiyin modul", "SAT'da 2-modulning qiyin variantiga o'ting", "🧗", TierSilver, "exam", "satHard", 1),
+	b("cert_b", "Sertifikat B", "Milliy sertifikat formatida B (55+)", "📄", TierSilver, "exam", "certBest", 550),
+	b("cert_a", "Sertifikat A", "Milliy sertifikat formatida A (65+)", "🏅", TierGold, "exam", "certBest", 650),
+	b("cert_aplus", "Sertifikat A+", "Milliy sertifikat formatida A+ (70+)", "💎", TierDiamond, "exam", "certBest", 700),
+	b("cefr_b2", "CEFR B2", "Multilevel formatida B2", "🗣️", TierSilver, "exam", "cefrBest", 510),
+	b("cefr_c1", "CEFR C1", "Multilevel formatida C1", "🎙️", TierGold, "exam", "cefrBest", 650),
+	b("dtm_150", "DTM 150+", "DTM formatida 150 balldan yuqori", "🎓", TierGold, "exam", "dtmBest", 1500),
+	b("dtm_170", "Grant darajasi", "DTM formatida 170 balldan yuqori", "🏆", TierDiamond, "exam", "dtmBest", 1700),
+	b("speak_1", "Ovozim bor", "Speaking javobini botga yuboring", "🎤", TierBronze, "exam", "speak", 1),
+	b("speak_20", "Notiq", "20 ta Speaking javobi", "🎙️", TierGold, "exam", "speak", 20),
+	// O'sish va barqarorlik
+	b("steady_5", "Barqaror", "Ketma-ket 5 ta test 80%+", "🧱", TierSilver, "growth", "run80Best", 5),
+	b("steady_10", "Tog'dek mustahkam", "Ketma-ket 10 ta test 80%+", "⛰️", TierGold, "growth", "run80Best", 10),
+	b("steady_25", "Sinmas", "Ketma-ket 25 ta test 80%+", "🗻", TierLegend, "growth", "run80Best", 25),
+	b("rise_3", "Yuksalish", "3 ta test ketma-ket oldingisidan yaxshiroq", "📈", TierSilver, "growth", "riseBest", 3),
+	b("rise_5", "Raketa", "5 ta test ketma-ket oldingisidan yaxshiroq", "🚀", TierGold, "growth", "riseBest", 5),
+	b("subject_10", "Fan bilimdoni", "Bitta fandan 10 marta 90%+", "🔬", TierSilver, "growth", "subjectBest", 10),
+	b("subject_30", "Fan ustasi", "Bitta fandan 30 marta 90%+", "🧪", TierDiamond, "growth", "subjectBest", 30),
+	b("fullweek_1", "To'liq hafta", "Dushanbadan yakshanbagacha har kuni shug'ullaning", "📅", TierSilver, "growth", "fullWeek", 1),
+	b("fullweek_4", "Intizom", "4 ta to'liq hafta", "🗓️", TierGold, "growth", "fullWeek", 4),
 	{ID: "comeback_hero", Title: "Qaytish qahramoni", Desc: "Oldingi natijangizdan 30%+ yaxshiroq topshiring", Icon: "🦸", Tier: TierGold, Category: "special", Counter: "leap", Goal: 1, Secret: true},
 	{ID: "lucky_7", Title: "Omadli yetti", Desc: "Soat 7:07 da test topshiring", Icon: "🍀", Tier: TierSilver, Category: "special", Counter: "lucky", Goal: 1, Secret: true},
 }
 
 var badgeByID = func() map[string]BadgeDef {
+	for i := range gameBadges {
+		switch gameBadges[i].Counter {
+		case "ieltsBest", "certBest", "cefrBest", "dtmBest":
+			gameBadges[i].Scale = 10
+		}
+	}
 	m := map[string]BadgeDef{}
 	for _, x := range gameBadges {
 		m[x.ID] = x
@@ -285,8 +326,10 @@ type GameEvent struct {
 	Stars3     int
 	XP         int
 	CourseDone bool
-	Groups     []string
-	At         time.Time
+	// Imtihon natijasi (exam.go) — imtihon nishonlari uchun
+	Exam   *ExamScore
+	Groups []string
+	At     time.Time
 }
 
 type BadgeView struct {
@@ -330,6 +373,8 @@ func (st *Store) gamerLocked(sid string) *Gamer {
 // eventXP: hodisa uchun asosiy XP
 func eventXP(ev GameEvent) int {
 	switch ev.Kind {
+	case "speaking":
+		return 5
 	case "test":
 		xp := 10 + ev.Pct/5 // 10..30
 		if ev.Pct == 100 {
@@ -480,6 +525,8 @@ func (st *Store) awardLocked(sid string, ev GameEvent) *Gains {
 		}
 	case "cards":
 		g.C["cards"]++
+	case "speaking":
+		g.C["speak"]++
 	case "course":
 		g.C["courseSteps"] += ev.Steps
 		g.C["courseStars3"] += ev.Stars3
@@ -498,6 +545,7 @@ func (st *Store) awardLocked(sid string, ev GameEvent) *Gains {
 	if ev.Subject != "" {
 		g.Subjects[ev.Subject] = true
 	}
+	smartCounters(g, ev, local, today)
 	if ev.Kind == "test" || ev.Kind == "live" {
 		p := ev.Pct
 		g.LastPct = &p
@@ -567,7 +615,7 @@ func (st *Store) awardTestLocked(t *Test, row ResultRow, rank int, first bool, a
 	if g := st.Data.Gamers[row.Student.ID]; g != nil && g.LastPct != nil {
 		prev = *g.LastPct
 	}
-	ev := GameEvent{Kind: "test", Subject: t.Subject, Pct: row.Pct, First: first, PrevPct: prev,
+	ev := GameEvent{Kind: "test", Subject: t.Subject, Pct: row.Pct, First: first, PrevPct: prev, Exam: row.Exam,
 		Groups: st.studentGroupsForLocked(row.Student.ID, t.GroupIDs), At: at}
 	if t.Live {
 		ev.Kind, ev.Rank = "live", rank
@@ -1323,4 +1371,95 @@ func (st *Store) demoGameLocked() {
 			st.awardLocked(s.ID, ev)
 		}
 	}
+}
+
+// smartCounters: oddiy sanoqdan tashqari nishonlar — imtihon darajasi, barqarorlik, o'sish, fan mahorati,
+// to'liq hafta va bayram kunlari. awardLocked ichida (g.LastPct yangilanishidan oldin) chaqiriladi.
+func smartCounters(g *Gamer, ev GameEvent, local time.Time, today string) {
+	maxC := func(k string, v int) {
+		if v > g.C[k] {
+			g.C[k] = v
+		}
+	}
+	if ev.Kind == "test" {
+		// Barqarorlik: ketma-ket 80%+
+		if ev.Pct >= 80 {
+			g.C["run80"]++
+		} else {
+			g.C["run80"] = 0
+		}
+		maxC("run80Best", g.C["run80"])
+		// O'sish: har test oldingisidan yaxshiroq
+		if ev.PrevPct >= 0 && ev.Pct > ev.PrevPct {
+			g.C["rise"]++
+		} else {
+			g.C["rise"] = 0
+		}
+		maxC("riseBest", g.C["rise"])
+		// Fan mahorati: bitta fandan 90%+ lar soni
+		if ev.Subject != "" && ev.Pct >= 90 {
+			k := "sx:" + ev.Subject
+			g.C[k]++
+			maxC("subjectBest", g.C[k])
+		}
+	}
+	if es := ev.Exam; es != nil && es.Score != nil && !es.Pending {
+		sc := *es.Score
+		switch es.Format {
+		case FmtIELTS:
+			maxC("ieltsBest", int(math.Round(sc*10)))
+		case FmtSAT:
+			maxC("satBest", int(sc))
+			for _, p := range es.Parts {
+				if p.Route == "hard" {
+					g.C["satHard"] = 1
+				}
+			}
+		case FmtCert:
+			maxC("certBest", int(math.Round(sc*10)))
+		case FmtCEFR:
+			maxC("cefrBest", int(math.Round(sc*10)))
+		case FmtDTM:
+			maxC("dtmBest", int(math.Round(sc*10)))
+		}
+	}
+	// Vaqt va sana
+	if local.Hour() == 0 {
+		g.C["midnight"]++
+	}
+	switch local.Format("01-02") {
+	case "03-21":
+		g.C["navruz"]++
+	case "01-01":
+		g.C["newyear"]++
+	case "09-01":
+		g.C["independence"]++
+	case "10-01":
+		g.C["teachersday"]++
+	}
+	// To'liq hafta: yakshanba kuni dushanbadan beri har kuni faol (g.Days bugungi kunni ham o'z ichiga oladi)
+	if local.Weekday() == time.Sunday && g.C["fullWeekAt"] != dayNum(today) {
+		ok := true
+		for i := 1; i <= 6; i++ {
+			if !containsStr(g.Days, dayKey(local.AddDate(0, 0, -i))) && !containsStr(g.Frozen, dayKey(local.AddDate(0, 0, -i))) {
+				ok = false
+				break
+			}
+		}
+		if ok && containsStr(g.Days, today) {
+			g.C["fullWeek"]++
+			g.C["fullWeekAt"] = dayNum(today)
+		}
+	}
+}
+
+// dayNum: "2026-12-13" -> 20261213
+func dayNum(d string) int {
+	n := 0
+	for _, r := range d {
+		if r >= '0' && r <= '9' {
+			n = n*10 + int(r-'0')
+		}
+	}
+	return n
 }

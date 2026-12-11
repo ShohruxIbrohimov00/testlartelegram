@@ -12,7 +12,7 @@ export const TIER: Record<BadgeTier, { name: string; c: [string, string, string]
 }
 
 // Shakllar 100x100 maydonda
-const SHAPES: Record<BadgeTier, string> = {
+export const SHAPES: Record<BadgeTier, string> = {
   // doira
   bronze: "M50 6a44 44 0 1 1 0 88a44 44 0 1 1 0-88z",
   // olti burchak
