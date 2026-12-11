@@ -292,7 +292,11 @@ import type {
   }
   export type CourseResp = CourseStudentResp | CourseAdminResp | { state: "notmember"; group?: string } | { state: "draft" }
   export const getCourse = (id: string) => get<CourseResp>(`/courses/${encodeURIComponent(id)}`)
-  export const saveCourse = (id: string, body: { title?: string; desc?: string; sequential?: boolean; steps?: CourseStep[] }) =>
+  export const addCourseSteps = (id: string, items: ({ testId: string } | { catalogId: string })[], passPct: number, maxTries: number) =>
+    post<{ added: number; course: CourseSummary }>(`/courses/${id}/steps/add`, { items, passPct, maxTries })
+  export const getCourseSources = (id: string) => get<{ tests: Test[] }>(`/courses/${id}/sources`)
+  export const createSampleCourse = (gid: string) => post<CourseSummary>(`/groups/${gid}/courses/sample`)
+  export const saveCourse = (id: string, body: { title?: string; desc?: string; sequential?: boolean; steps?: CourseStep[]; linked?: string[] }) =>
     put<CourseSummary>(`/courses/${id}`, body)
   export const publishCourse = (id: string, on: boolean, notify = false) => post<CourseSummary>(`/courses/${id}/publish`, { on, notify })
   export const deleteCourse = (id: string) => del<{ ok: boolean }>(`/courses/${id}`)

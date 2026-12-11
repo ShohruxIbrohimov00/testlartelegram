@@ -18,7 +18,7 @@ func (s *Server) handleCardsProgress(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusNotFound, "Flesh-kartalar topilmadi")
 		return
 	}
-	if s.roleIn(me, t.GroupIDs) != MemberMember {
+	if s.testRole(me, t) != MemberMember {
 		writeJSON(w, http.StatusOK, map[string]bool{"ok": true}) // admin yoki begona: hisobga olinmaydi
 		return
 	}

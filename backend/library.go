@@ -210,7 +210,7 @@ func (s *Server) handleGetPractice(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]any{"state": "notfound"})
 		return
 	}
-	role := s.roleIn(me, t.GroupIDs)
+	role := s.testRole(me, t)
 	if role == MemberNone {
 		writeJSON(w, http.StatusOK, map[string]any{"state": "notmember", "test": t})
 		return
@@ -252,7 +252,7 @@ func (s *Server) handlePracticeSubmit(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusNotFound, "Test topilmadi")
 		return
 	}
-	role := s.roleIn(me, t.GroupIDs)
+	role := s.testRole(me, t)
 	if role == MemberNone {
 		writeErr(w, http.StatusForbidden, "Bu test sizning guruhingiz uchun emas")
 		return

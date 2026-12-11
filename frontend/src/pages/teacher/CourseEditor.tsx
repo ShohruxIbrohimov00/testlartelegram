@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { Reorder, useDragControls } from "motion/react"
 import { useNavigate, useParams } from "react-router-dom"
 import {
-  ArrowDown,
-  ArrowUp,
   BookOpen,
+  GripVertical,
+  Radio,
   CalendarClock,
   Layers,
   ListChecks,
@@ -31,12 +32,15 @@ import { Field, Input } from "@/components/ui/input"
 import { Sheet } from "@/components/ui/modal"
 import { Progress } from "@/components/ui/progress"
 import { Switch } from "@/components/ui/switch"
-import { ChoiceChips, Tabs } from "@/components/ui/tabs"
+import { Checkbox } from "@/components/ui/switch"
+import { ChipTabs, ChoiceChips, Tabs } from "@/components/ui/tabs"
+import { haptic } from "@/lib/telegram"
+import { useMyGroups } from "@/store/teacherData"
 import { Textarea } from "@/components/ui/textarea"
 import { toast } from "@/components/ui/toast"
 import * as api from "@/lib/api"
 import { fmtDateTime, toLocalInput } from "@/lib/exam"
-import type { CourseStep, CourseStudentRow, StepState, Test } from "@/lib/types"
+import type { CatalogItem, CourseStep, CourseStudentRow, CourseSummary, StepState, Test } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { useDraft } from "@/store/draft"
 import { Stars } from "@/pages/student/Course"
@@ -107,13 +111,6 @@ export function CourseEditor() {
       setSaving(false)
     }
   }
-  const move = (i: number, d: -1 | 1) => {
-    const j = i + d
-    if (j < 0 || j >= c.steps.length) return
-    const next = [...c.steps]
-    ;[next[i], next[j]] = [next[j], next[i]]
-    void saveSteps(next)
-  }
   const publish = async (on: boolean) => {
     try {
       const s = await api.publishCourse(c.id, on)
@@ -180,36 +177,14 @@ export function CourseEditor() {
               text="Dars (matn yoki video havola), savolli test (bir/ko'p javobli, yozma, juftlash, bo'sh joy...) yoki flesh-kartalar."
             />
           ) : (
-            <Section footer={c.sequential ? "Bosqichma-bosqich: oldingisi o'tilmaguncha keyingisi qulf." : "Erkin tartib: hamma bosqich birdaniga ochiq."}>
-              {c.steps.map((s, i) => {
-                const t = s.testId ? testMap[s.testId] : undefined
-                const Icon = s.kind === "lesson" ? BookOpen : t?.mode === "cards" ? Layers : ListChecks
-                return (
-                  <Row
-                    key={s.id}
-                    onClick={() => setEdit({ step: s, index: i })}
-                    leading={
-                      <span className="relative grid h-10 w-10 place-items-center rounded-full bg-pen-soft text-pen">
-                        <Icon size={18} />
-                        <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-card px-1 text-[11px] font-bold text-ink shadow">{i + 1}</span>
-                      </span>
-                    }
-                    title={s.title}
-                    subtitle={stepSummary(s, t)}
-                    trailing={
-                      <span className="flex items-center gap-0.5">
-                        <Button size="icon-sm" variant="ghost" aria-label="Yuqoriga" disabled={i === 0 || saving} onClick={(e) => { e.stopPropagation(); move(i, -1) }}>
-                          <ArrowUp size={16} />
-                        </Button>
-                        <Button size="icon-sm" variant="ghost" aria-label="Pastga" disabled={i === c.steps.length - 1 || saving} onClick={(e) => { e.stopPropagation(); move(i, 1) }}>
-                          <ArrowDown size={16} />
-                        </Button>
-                      </span>
-                    }
-                  />
-                )
-              })}
-            </Section>
+            <StepList
+              steps={c.steps}
+              testMap={testMap}
+              sequential={c.sequential}
+              saving={saving}
+              onEdit={(s, i) => setEdit({ step: s, index: i })}
+              onReorder={(next) => void saveSteps(next, "Tartib saqlandi")}
+            />
           )}
           <Button size="lg" variant="secondary" onClick={() => setAddOpen(true)}>
             <Plus size={19} /> Bosqich qo'shish
@@ -225,7 +200,7 @@ export function CourseEditor() {
         title="Qanday bosqich?"
         actions={[
           { label: "Yangi topshiriq yaratish (test yoki kartalar)", icon: <Sparkles size={20} />, onSelect: newTask },
-          { label: `Guruhdagi testdan tanlash${free.length ? ` (${free.length})` : ""}`, icon: <ListChecks size={20} />, onSelect: () => setPickOpen(true) },
+          { label: "Tayyor testlardan tanlash (bir nechtasini birdan)", icon: <ListChecks size={20} />, onSelect: () => setPickOpen(true) },
           {
             label: "Dars: matn yoki video havola",
             icon: <BookOpen size={20} />,
@@ -234,13 +209,16 @@ export function CourseEditor() {
         ]}
       />
 
-      <PickTestSheet
+      <PickTestsSheet
         open={pickOpen}
-        tests={free}
+        courseId={c.id}
+        groupTests={free}
         onClose={() => setPickOpen(false)}
-        onPick={(t) => {
+        onAdded={(sum2, n) => {
           setPickOpen(false)
-          setEdit({ step: { id: "", kind: "test", title: t.title, testId: t.id, passPct: t.mode === "cards" ? 80 : 70 }, index: -1 })
+          toast.success(`${n} ta topshiriq qo'shildi`, "Tartibni surib o'zgartiring")
+          setResp({ ...resp, course: sum2 })
+          load()
         }}
         onNew={() => {
           setPickOpen(false)
@@ -444,50 +422,6 @@ function StepSheet({
   )
 }
 
-function PickTestSheet({
-  open,
-  tests,
-  onClose,
-  onPick,
-  onNew,
-}: {
-  open: boolean
-  tests: Test[]
-  onClose: () => void
-  onPick: (t: Test) => void
-  onNew: () => void
-}) {
-  return (
-    <Sheet open={open} onClose={onClose} title="Guruh testlari" description="Yakunlangan, kutubxonadagi testlar va flesh-kartalar. Faol testlar yakunlangach qo'shiladi.">
-      {tests.length === 0 ? (
-        <EmptyState
-          icon={<ListChecks size={22} />}
-          title="Mos test yo'q"
-          text="Kurs uchun yangi topshiriq yarating."
-          action={<Button onClick={onNew}>Yangi topshiriq</Button>}
-        />
-      ) : (
-        <div className="-mx-4 max-h-[60dvh] overflow-y-auto">
-          {tests.map((t) => (
-            <Row
-              key={t.id}
-              onClick={() => onPick(t)}
-              leading={
-                <span className="grid h-10 w-10 place-items-center rounded-full bg-pen-soft text-pen">
-                  {t.mode === "cards" ? <Layers size={18} /> : <ListChecks size={18} />}
-                </span>
-              }
-              title={t.title}
-              subtitle={`${t.questions} ta ${t.mode === "cards" ? "karta" : "savol"}${t.library ? " · kutubxonada" : ""}`}
-              chevron
-            />
-          ))}
-        </div>
-      )}
-    </Sheet>
-  )
-}
-
 function SettingsSheet({
   open,
   course,
@@ -502,18 +436,21 @@ function SettingsSheet({
   const [title, setTitle] = useState(course.title)
   const [desc, setDesc] = useState(course.desc ?? "")
   const [seq, setSeq] = useState(course.sequential)
+  const [linked, setLinked] = useState<string[]>(course.linked ?? [])
   const [busy, setBusy] = useState(false)
+  const chats = useMyGroups().filter((g) => g.id !== course.groupId)
   useEffect(() => {
     if (open) {
       setTitle(course.title)
       setDesc(course.desc ?? "")
       setSeq(course.sequential)
+      setLinked(course.linked ?? [])
     }
   }, [open, course])
   const save = async () => {
     setBusy(true)
     try {
-      onSaved(await api.saveCourse(course.id, { title, desc, sequential: seq }))
+      onSaved(await api.saveCourse(course.id, { title, desc, sequential: seq, linked }))
       toast.success("Saqlandi")
     } catch (e: any) {
       toast.error("Saqlanmadi", e?.message)
@@ -533,6 +470,33 @@ function SettingsSheet({
       }
     >
       <CourseFields title={title} setTitle={setTitle} desc={desc} setDesc={setDesc} seq={seq} setSeq={setSeq} />
+      <div className="mt-5 space-y-2">
+        <h3 className="px-1 text-[13px] font-semibold text-hint">Kanal va guruhlarga ulash</h3>
+        {chats.length === 0 ? (
+          <p className="px-1 text-[13px] leading-snug text-hint">
+            Botni kanalingizga admin qilib qo'shing — kanal shu yerda chiqadi. Ulangan kanal obunachilari ham kursni o'tadi, e'lonlar kanalga ham boradi.
+          </p>
+        ) : (
+          <>
+            <div className="-mx-4">
+              {chats.map((g) => {
+                const on = linked.includes(g.id)
+                return (
+                  <Row
+                    key={g.id}
+                    onClick={() => setLinked(on ? linked.filter((x) => x !== g.id) : [...linked, g.id])}
+                    leading={<Checkbox checked={on} />}
+                    title={g.name}
+                    subtitle={g.kind === "channel" ? "Kanal" : `Guruh · ${g.subject || "fan tanlanmagan"}`}
+                    trailing={g.kind === "channel" ? <Radio size={16} className="text-pen" /> : undefined}
+                  />
+                )
+              })}
+            </div>
+            <p className="px-1 text-[13px] leading-snug text-hint">Obunachilar kursni e'lon postidagi tugma orqali ochadi. Natijalar bitta peshqadamlar jadvalida.</p>
+          </>
+        )}
+      </div>
     </Sheet>
   )
 }
@@ -695,6 +659,219 @@ function StudentSheet({
           </Button>
         </div>
       )}
+    </Sheet>
+  )
+}
+
+/** Bosqichlar: tutqichdan ushlab surib tartiblanadi */
+function StepList({
+  steps,
+  testMap,
+  sequential,
+  saving,
+  onEdit,
+  onReorder,
+}: {
+  steps: CourseStep[]
+  testMap: Record<string, Test>
+  sequential: boolean
+  saving: boolean
+  onEdit: (s: CourseStep, i: number) => void
+  onReorder: (next: CourseStep[]) => void
+}) {
+  const [order, setOrder] = useState(steps)
+  const orderRef = useRef(order)
+  orderRef.current = order
+  useEffect(() => setOrder(steps), [steps])
+  const commit = () => {
+    const next = orderRef.current
+    if (next.some((s, i) => s.id !== steps[i]?.id)) onReorder(next)
+  }
+  return (
+    <section className="space-y-2">
+      <Reorder.Group axis="y" values={order} onReorder={setOrder} className="overflow-hidden rounded-card bg-card shadow-card">
+        {order.map((s, i) => (
+          <StepItem key={s.id} step={s} index={i} test={s.testId ? testMap[s.testId] : undefined} disabled={saving} onEdit={() => onEdit(s, steps.findIndex((x) => x.id === s.id))} onDrop={commit} />
+        ))}
+      </Reorder.Group>
+      <p className="px-1 text-[13px] leading-snug text-hint">
+        ⠿ ni ushlab surib tartibni o'zgartiring. {sequential ? "Bosqichma-bosqich: oldingisi o'tilmaguncha keyingisi qulf." : "Erkin tartib: hamma bosqich birdaniga ochiq."}
+      </p>
+    </section>
+  )
+}
+
+function StepItem({
+  step: s,
+  index: i,
+  test: t,
+  disabled,
+  onEdit,
+  onDrop,
+}: {
+  step: CourseStep
+  index: number
+  test?: Test
+  disabled: boolean
+  onEdit: () => void
+  onDrop: () => void
+}) {
+  const controls = useDragControls()
+  const Icon = s.kind === "lesson" ? BookOpen : t?.mode === "cards" ? Layers : ListChecks
+  return (
+    <Reorder.Item
+      value={s}
+      dragListener={false}
+      dragControls={controls}
+      onDragEnd={onDrop}
+      className="relative flex items-center gap-2 border-b border-line bg-card pl-1 pr-3 last:border-b-0"
+      whileDrag={{ scale: 1.02, boxShadow: "0 12px 30px rgba(0,0,0,0.15)", zIndex: 10 }}
+    >
+      <button
+        type="button"
+        aria-label="Surib tartiblash"
+        disabled={disabled}
+        onPointerDown={(e) => {
+          haptic.select()
+          controls.start(e)
+        }}
+        className="grid h-12 w-9 shrink-0 cursor-grab touch-none place-items-center text-hint/70 active:cursor-grabbing"
+      >
+        <GripVertical size={18} />
+      </button>
+      <button type="button" onClick={onEdit} className="flex min-w-0 flex-1 items-center gap-3 py-3 text-left">
+        <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full bg-pen-soft text-pen">
+          <Icon size={18} />
+          <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-card px-1 text-[11px] font-bold text-ink shadow">{i + 1}</span>
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-medium">{s.title}</span>
+          <span className="block truncate text-[13px] text-hint">{stepSummary(s, t)}</span>
+        </span>
+        <Pencil size={15} className="shrink-0 text-hint/60" />
+      </button>
+    </Reorder.Item>
+  )
+}
+
+type PickSource = "group" | "mine" | "catalog"
+
+/** Bir nechta testni birdan qo'shish: shu guruh, boshqa guruhlarim, tayyor testlar bazasi */
+function PickTestsSheet({
+  open,
+  courseId,
+  groupTests,
+  onClose,
+  onAdded,
+  onNew,
+}: {
+  open: boolean
+  courseId: string
+  groupTests: Test[]
+  onClose: () => void
+  onAdded: (s: CourseSummary, n: number) => void
+  onNew: () => void
+}) {
+  const [src, setSrc] = useState<PickSource>("group")
+  const [mine, setMine] = useState<Test[] | null>(null)
+  const [catalog, setCatalog] = useState<CatalogItem[] | null>(null)
+  const [sel, setSel] = useState<string[]>([])
+  const [pass, setPass] = useState(70)
+  const [tries, setTries] = useState(0)
+  const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    if (!open) return
+    setSel([])
+    if (src === "mine" && !mine) api.getCourseSources(courseId).then((r) => setMine(r.tests)).catch(() => setMine([]))
+    if (src === "catalog" && !catalog) api.getCatalog().then((r) => setCatalog(r.filter((x) => !x.format))).catch(() => setCatalog([]))
+  }, [open, src]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const toggle = (k: string) => {
+    haptic.select()
+    setSel((s) => (s.includes(k) ? s.filter((x) => x !== k) : [...s, k]))
+  }
+  const add = async () => {
+    setBusy(true)
+    try {
+      const items = sel.map((k) => (k.startsWith("c:") ? { catalogId: k.slice(2) } : { testId: k.slice(2) }))
+      const r = await api.addCourseSteps(courseId, items, pass, tries)
+      onAdded(r.course, r.added)
+    } catch (e: any) {
+      toast.error("Qo'shib bo'lmadi", e?.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const list: { key: string; title: string; sub: string; cards?: boolean }[] =
+    src === "group"
+      ? groupTests.map((t) => ({ key: `t:${t.id}`, title: t.title, sub: `${t.questions} ta ${t.mode === "cards" ? "karta" : "savol"}`, cards: t.mode === "cards" }))
+      : src === "mine"
+        ? (mine ?? []).map((t) => ({ key: `t:${t.id}`, title: t.title, sub: `${t.subject} · ${t.questions} ta ${t.mode === "cards" ? "karta" : "savol"} · nusxa olinadi`, cards: t.mode === "cards" }))
+        : (catalog ?? []).map((x) => ({ key: `c:${x.id}`, title: x.title, sub: `${x.subject}${x.level ? ` · ${x.level}` : ""} · ${x.count} ta savol` }))
+  const loading = (src === "mine" && !mine) || (src === "catalog" && !catalog)
+
+  return (
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title="Testlarni tanlang"
+      footer={
+        <div className="space-y-3">
+          {sel.length > 0 && (
+            <>
+              <div className="no-scrollbar flex items-center gap-2 overflow-x-auto">
+                <span className="shrink-0 text-[13px] font-semibold text-hint">O'tish:</span>
+                <ChoiceChips options={PASS_CHOICES} value={pass} onChange={setPass} render={(v) => (v === 0 ? "Shartsiz" : `${v}%`)} className="flex-nowrap" />
+              </div>
+              <div className="no-scrollbar flex items-center gap-2 overflow-x-auto">
+                <span className="shrink-0 text-[13px] font-semibold text-hint">Urinish:</span>
+                <ChoiceChips options={TRIES_CHOICES} value={tries} onChange={setTries} render={(v) => (v === 0 ? "Cheksiz" : String(v))} className="flex-nowrap" />
+              </div>
+            </>
+          )}
+          <Button size="lg" disabled={sel.length === 0} loading={busy} onClick={add}>
+            <Plus size={19} /> {sel.length ? `${sel.length} ta topshiriqni qo'shish` : "Testlarni belgilang"}
+          </Button>
+        </div>
+      }
+    >
+      <ChipTabs
+        value={src}
+        onChange={(v) => setSrc(v)}
+        items={[
+          { value: "group", label: "Shu guruh" },
+          { value: "mine", label: "Boshqa guruhlarim" },
+          { value: "catalog", label: "Tayyor testlar" },
+        ]}
+      />
+      <div className="-mx-4 mt-3 max-h-[46dvh] overflow-y-auto">
+        {loading ? (
+          <div className="px-4">
+            <PageSkeleton />
+          </div>
+        ) : list.length === 0 ? (
+          <EmptyState
+            icon={<ListChecks size={22} />}
+            title="Bu yerda mos test yo'q"
+            text={src === "group" ? "Yakunlangan yoki kutubxonadagi testlar chiqadi. Yangisini yarating." : "Boshqa manbani tanlang."}
+            action={src === "group" ? <Button onClick={onNew}>Yangi topshiriq</Button> : undefined}
+          />
+        ) : (
+          list.map((it) => (
+            <Row
+              key={it.key}
+              onClick={() => toggle(it.key)}
+              highlight={sel.includes(it.key)}
+              leading={<Checkbox checked={sel.includes(it.key)} />}
+              title={it.title}
+              subtitle={it.sub}
+              trailing={it.cards ? <Layers size={16} className="text-hint" /> : undefined}
+            />
+          ))
+        )}
+      </div>
     </Sheet>
   )
 }

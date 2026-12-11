@@ -48,6 +48,8 @@ type Group struct {
 	// Viloyat reytingi (region.go): viloyat kodi va admin roziligi
 	Region       string `json:"region,omitempty"`
 	RegionRating bool   `json:"regionRating,omitempty"`
+	// "channel" — Telegram kanali (a'zolar yozmaydi: kurs va testlar e'lon posti tugmasi orqali ochiladi)
+	Kind string `json:"kind,omitempty"`
 }
 
 type Test struct {

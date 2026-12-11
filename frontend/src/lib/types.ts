@@ -18,6 +18,8 @@ export interface Group {
   weekGoal?: number
   region?: string
   regionRating?: boolean
+  /** "channel" — Telegram kanali */
+  kind?: "channel"
 }
 
 export interface Test {
@@ -1143,6 +1145,8 @@ export interface Course {
   sequential: boolean
   published: boolean
   steps: CourseStep[]
+  /** Ulangan kanal/guruhlar: obunachilari ham kursni o'tadi */
+  linked?: string[]
   createdAt: number
   updatedAt: number
 }

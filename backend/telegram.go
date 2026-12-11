@@ -315,6 +315,9 @@ func (s *Server) handleTelegramWebhook(w http.ResponseWriter, r *http.Request) {
 		switch m.NewChatMember.Status {
 		case "member", "administrator":
 			g := s.upsertGroup(m.Chat.ID, m.Chat.Title)
+			if m.Chat.Type == "channel" {
+				g = s.setGroupKind(m.Chat.ID, "channel")
+			}
 			s.members.Forget(m.Chat.ID)
 			go s.onBotAdded(g, m.From)
 		case "left", "kicked":
@@ -335,9 +338,6 @@ func (s *Server) handleTelegramWebhook(w http.ResponseWriter, r *http.Request) {
 		case isGroup && msg.From != nil && isCommand(msg.Text, "test_ishlaylik"):
 			from := *msg.From
 			go s.onAskCommand(msg.Chat.ID, from)
-		case isGroup && msg.From != nil && isCommand(msg.Text, "kurs"):
-			from := *msg.From
-			go s.onCourseCommand(msg.Chat.ID, from)
 		case msg.MigrateToChatID != 0: // guruh supergroup'ga aylandi — chat ID o'zgaradi
 			s.migrateGroup(msg.Chat.ID, msg.MigrateToChatID)
 		case msg.NewChatTitle != "":
@@ -427,7 +427,11 @@ func (s *Server) onBotAdded(g Group, addedBy TgUser) {
 		st := s.store.EnsureStudentByTg(addedBy.ID, addedBy.FullName())
 		s.members.Status(g, Identity{StudentID: st.ID, TgID: addedBy.ID})
 	}
-	text := fmt.Sprintf("Salom, %s! 👋\n\nEndi bu guruhda test o'tkazish mumkin:\n• Adminlar — ilovani ochib, avval guruh fanini tanlaydi, keyin test yaratadi\n• A'zolar — test chiqqanda tugmani bosib ishlaydi\n• /test_ishlaylik — guruh kursi (bosqichlar, peshqadamlar) va jonli musobaqa\n• /kurs — guruhning onlayn kursi\n\nNatijalar va TOP-3 shu guruhga yuboriladi.", g.Name)
+	if g.Kind == "channel" {
+		s.tg.Post(g.TgChatID, PrioHigh, fmt.Sprintf("📚 %s — endi TestAI bilan onlayn kurs!\n\nKanal adminlari ilovada kurs tuzadi: darslar, testlar va flesh-kartalar bosqichma-bosqich. Har yangi kurs shu kanalga tugma bilan e'lon qilinadi.", g.Name), "📱 Ilovani ochish", s.auth.MiniAppLink)
+		return
+	}
+	text := fmt.Sprintf("Salom, %s! 👋\n\nEndi bu guruhda test o'tkazish mumkin:\n• Adminlar — ilovani ochib, avval guruh fanini tanlaydi, keyin test yaratadi\n• A'zolar — test chiqqanda tugmani bosib ishlaydi\n• /test_ishlaylik — guruh kursi (bosqichlar, peshqadamlar) va jonli musobaqa\n\nNatijalar va TOP-3 shu guruhga yuboriladi.", g.Name)
 	s.tg.Post(g.TgChatID, PrioHigh, text, "📱 Ilovani ochish", s.auth.MiniAppLink)
 }
 

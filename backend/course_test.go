@@ -183,3 +183,89 @@ func TestCourseCreateTaskAndSchedule(t *testing.T) {
 		t.Fatalf("delete: %d", c)
 	}
 }
+
+func TestSampleCourseAndAddSteps(t *testing.T) {
+	srv, _ := newTestServer(t)
+	h := srv.routes()
+	g1 := firstMemberOnlyOf(srv, "g1")
+
+	if c, _ := do(t, h, student(g1), "POST", "/api/groups/g1/courses/sample", nil); c != http.StatusForbidden {
+		t.Fatalf("o'quvchi namuna yaratdi: %d", c)
+	}
+	c, b := do(t, h, teacher, "POST", "/api/groups/g1/courses/sample", nil)
+	if c != http.StatusCreated {
+		t.Fatalf("namuna: %d %v", c, b)
+	}
+	cid := b["course"].(map[string]any)["id"].(string)
+	srv.store.mu.RLock()
+	sc := srv.store.Data.Courses[cid]
+	kinds := map[string]bool{}
+	for _, st := range sc.Steps {
+		if st.Kind == CourseTest {
+			for _, q := range srv.store.GetBank(st.TestID, 0) {
+				kinds[string(q.Kind())] = true
+			}
+		}
+	}
+	srv.store.mu.RUnlock()
+	for _, k := range []string{"single", "multi", "text", "match", "cloze", "passage", "card"} {
+		if !kinds[k] {
+			t.Fatalf("namunada %s turi yo'q: %v", k, kinds)
+		}
+	}
+
+	// Bir yo'la: shu guruh testi + tayyor testlar bazasi + boshqa guruh testi (nusxa)
+	_, own := do(t, h, teacher, "POST", "/api/tests", newQTest("O'z testim", []string{"g1"}, "draft", true))
+	_, other := do(t, h, teacher, "POST", "/api/tests", newQTest("Boshqa guruh", []string{"g2"}, "draft", true))
+	before := len(sc.Steps)
+	c, b = do(t, h, teacher, "POST", "/api/courses/"+cid+"/steps/add", map[string]any{
+		"items":    []map[string]string{{"testId": own["id"].(string)}, {"catalogId": "school-math-algebra"}, {"testId": other["id"].(string)}},
+		"passPct":  60,
+		"maxTries": 2,
+	})
+	if c != 200 || b["added"].(float64) != 3 {
+		t.Fatalf("add: %d %v", c, b)
+	}
+	srv.store.mu.RLock()
+	steps := srv.store.Data.Courses[cid].Steps
+	copied := srv.store.testByIDLocked(steps[len(steps)-1].TestID)
+	srv.store.mu.RUnlock()
+	if len(steps) != before+3 || steps[len(steps)-1].PassPct != 60 || copied.GroupIDs[0] != "g1" || copied.ID == other["id"] {
+		t.Fatalf("qo'shilgan bosqichlar: %+v %+v", steps[len(steps)-1], copied)
+	}
+	// Imtihon formatidagi katalog testi qo'shilmaydi
+	if c, _ := do(t, h, teacher, "POST", "/api/courses/"+cid+"/steps/add", map[string]any{"items": []map[string]string{{"catalogId": "dtm-mat-fiz-1"}}}); c != 400 {
+		t.Fatalf("imtihon qo'shildi: %d", c)
+	}
+}
+
+func TestCourseLinkedChannel(t *testing.T) {
+	srv, _ := newTestServer(t)
+	h := srv.routes()
+	g4 := firstMemberOnlyOf(srv, "g4") // g1 da emas
+	_, own := do(t, h, teacher, "POST", "/api/tests", newQTest("Kanal testi", []string{"g1"}, "draft", true))
+	_, cr := do(t, h, teacher, "POST", "/api/groups/g1/courses", map[string]any{"title": "Kanal kursi"})
+	cid := cr["course"].(map[string]any)["id"].(string)
+	do(t, h, teacher, "PUT", "/api/courses/"+cid, map[string]any{"steps": []map[string]any{{"kind": "test", "testId": own["id"], "passPct": 50}}})
+	do(t, h, teacher, "POST", "/api/courses/"+cid+"/publish", map[string]bool{"on": true})
+	if _, b := do(t, h, student(g4), "GET", "/api/courses/"+cid, nil); b["state"] != "notmember" {
+		t.Fatalf("ulanmagan: %v", b["state"])
+	}
+	if c, b := do(t, h, teacher, "PUT", "/api/courses/"+cid, map[string]any{"linked": []string{"g4"}}); c != 200 {
+		t.Fatalf("link: %d %v", c, b)
+	}
+	if _, b := do(t, h, student(g4), "GET", "/api/courses/"+cid, nil); b["state"] != "ok" {
+		t.Fatalf("ulangan kanal a'zosi ko'rmadi: %v", b)
+	}
+	if _, b := do(t, h, student(g4), "GET", "/api/tests/"+own["id"].(string)+"/practice", nil); b["state"] != "ok" {
+		t.Fatalf("ulangan a'zo mashq qila olmadi: %v", b["state"])
+	}
+	_, res := do(t, h, student(g4), "POST", "/api/tests/"+own["id"].(string)+"/practice", map[string]any{"answers": map[string]any{"a": map[string]any{"c": 1}, "b": map[string]any{"c": 0}}})
+	if cg, _ := res["course"].(map[string]any); cg == nil || cg["finished"] != true {
+		t.Fatalf("kurs tugashi kerak edi: %v", res["course"])
+	}
+	_, list := do(t, h, student(g4), "GET", "/api/courses", nil)
+	if len(list["courses"].([]any)) != 1 {
+		t.Fatalf("mening kurslarim: %v", list)
+	}
+}

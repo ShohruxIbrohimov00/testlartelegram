@@ -645,7 +645,7 @@ func (s *Server) handleGetExam(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	role := s.roleIn(me, t.GroupIDs)
+	role := s.testRole(me, t)
 	// Flesh-kartalar: sessiya yo'q, hamma narsa brauzerda. O'qituvchi ham ko'ra oladi.
 	cardsOpen := (t.Status != StatusDraft && t.Status != StatusScheduled) || t.Library
 	if t.Mode == ModeCards && (role == MemberAdmin || (role == MemberMember && cardsOpen)) {

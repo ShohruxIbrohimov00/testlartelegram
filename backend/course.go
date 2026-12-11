@@ -26,7 +26,7 @@ import (
 //
 // Bosqich o'tilganda XP (yulduzlar bilan), kurs tugaganda katta mukofot va guruhga e'lon.
 // Kurs testlari kutubxonada turadi, lekin qulflangan bosqich testini mashq qilib bo'lmaydi.
-// Guruhda /test_ishlaylik yoki /kurs — kurs tugmasi va peshqadamlar.
+// Guruhda /test_ishlaylik — kurs tugmasi va peshqadamlar.
 
 const (
 	CourseTest   = "test"
@@ -55,6 +55,35 @@ type Course struct {
 	Announced  bool         `json:"announced,omitempty"`
 	// Tugatganlar tartibi (e'lon va "N-bo'lib tugatdi" uchun)
 	Finishers []string `json:"finishers,omitempty"`
+	// Ulangan kanallar/guruhlar: obunachilari ham kursni o'tadi, e'lonlar u yerga ham boradi
+	Linked []string `json:"linked,omitempty"`
+}
+
+// chats: kursning asosiy guruhi va ulangan chatlar
+func (c *Course) chats() []string { return append([]string{c.GroupID}, c.Linked...) }
+
+func courseInChats(c *Course, groups []string) bool {
+	for _, id := range c.chats() {
+		if containsStr(groups, id) {
+			return true
+		}
+	}
+	return false
+}
+
+// courseMembersLocked: kurs chatlarining barcha a'zolari (o'quvchilar)
+func (st *Store) courseMembersLocked(c *Course) []Student {
+	seen := map[string]bool{}
+	out := []Student{}
+	for _, gid := range c.chats() {
+		for _, s := range st.GetGroupMembers(gid) {
+			if !seen[s.ID] {
+				seen[s.ID] = true
+				out = append(out, s)
+			}
+		}
+	}
+	return out
 }
 
 type CourseStep struct {
@@ -92,6 +121,7 @@ func (c *Course) clone() *Course {
 		}
 	}
 	x.Finishers = append([]string(nil), c.Finishers...)
+	x.Linked = append([]string(nil), c.Linked...)
 	return &x
 }
 
@@ -363,7 +393,7 @@ func (st *Store) syncCourseLocked(c *Course, sid string, bot *BotNotifier, now t
 			if medal == "" {
 				medal = "🎓"
 			}
-			bot.recordAndSend([]string{c.GroupID}, "course_finished",
+			bot.recordAndSend(c.chats(), "course_finished",
 				fmt.Sprintf("%s %s «%s» kursini %d-bo'lib tugatdi! Tabriklaymiz 🎉", medal, name, c.Title, g.Place),
 				"📚 Kursni ochish", bot.courseLink(c.ID))
 		}
@@ -387,7 +417,7 @@ func (st *Store) groupSubjectLocked(gid string) string {
 func (st *Store) coursesWithTestLocked(testID string, groups []string) []*Course {
 	out := []*Course{}
 	for _, c := range st.Data.Courses {
-		if !c.Published || !containsStr(groups, c.GroupID) {
+		if !c.Published || !courseInChats(c, groups) {
 			continue
 		}
 		for _, s := range c.Steps {
@@ -503,7 +533,7 @@ type CourseLeader struct {
 // courseLeadersLocked: bosqichlar, keyin yulduzlar, keyin kim oldin tugatgan
 func (st *Store) courseLeadersLocked(c *Course, me string) []CourseLeader {
 	members := map[string]Student{}
-	for _, s := range st.GetGroupMembers(c.GroupID) {
+	for _, s := range st.courseMembersLocked(c) {
 		members[s.ID] = s
 	}
 	rows := []CourseLeader{}
@@ -569,7 +599,7 @@ func (st *Store) courseTeacherSummaryLocked(c *Course) CourseSummary {
 	sum := CourseSummary{Course: *c.clone(), Total: len(c.Steps), Finishers: len(c.Finishers)}
 	sum.Course.Finishers = nil
 	members := map[string]bool{}
-	for _, s := range st.GetGroupMembers(c.GroupID) {
+	for _, s := range st.courseMembersLocked(c) {
 		members[s.ID] = true
 	}
 	total := 0
@@ -631,7 +661,9 @@ func (s *Server) handleGroupCourses(w http.ResponseWriter, r *http.Request) {
 	out := []CourseSummary{}
 	for _, c := range s.store.sortedCoursesLocked(gs[0].ID) {
 		if role == MemberAdmin {
-			out = append(out, s.store.courseTeacherSummaryLocked(c))
+			if c.GroupID == gs[0].ID {
+				out = append(out, s.store.courseTeacherSummaryLocked(c))
+			}
 		} else if c.Published {
 			out = append(out, s.store.courseSummaryLocked(c, me.StudentID, now))
 		}
@@ -642,7 +674,7 @@ func (s *Server) handleGroupCourses(w http.ResponseWriter, r *http.Request) {
 func (st *Store) sortedCoursesLocked(gid string) []*Course {
 	out := []*Course{}
 	for _, c := range st.Data.Courses {
-		if c.GroupID == gid {
+		if c.GroupID == gid || containsStr(c.Linked, gid) {
 			out = append(out, c)
 		}
 	}
@@ -658,11 +690,13 @@ func (s *Server) handleMyCourses(w http.ResponseWriter, r *http.Request) {
 	defer s.store.mu.Unlock()
 	now := time.Now()
 	out := []CourseSummary{}
+	seen := map[string]bool{}
 	for _, g := range memberGroups {
 		for _, c := range s.store.sortedCoursesLocked(g.ID) {
-			if !c.Published {
+			if !c.Published || seen[c.ID] {
 				continue
 			}
+			seen[c.ID] = true
 			s.store.syncCourseLocked(c, me.StudentID, s.bot, now)
 			out = append(out, s.store.courseSummaryLocked(c, me.StudentID, now.UnixMilli()))
 		}
@@ -675,6 +709,7 @@ type courseReq struct {
 	Desc       *string       `json:"desc"`
 	Sequential *bool         `json:"sequential"`
 	Steps      *[]CourseStep `json:"steps"`
+	Linked     *[]string     `json:"linked"`
 }
 
 // POST /api/groups/{id}/courses — yangi kurs (admin)
@@ -737,6 +772,14 @@ func (s *Server) applyCourseReqLocked(c *Course, req courseReq, me Identity) (in
 	}
 	if req.Sequential != nil {
 		c.Sequential = *req.Sequential
+	}
+	if req.Linked != nil { // ruxsat handler'da (lock'dan oldin) tekshirilgan
+		c.Linked = []string{}
+		for _, id := range *req.Linked {
+			if id != c.GroupID && !containsStr(c.Linked, id) {
+				c.Linked = append(c.Linked, id)
+			}
+		}
 	}
 	if req.Steps == nil {
 		return 0, ""
@@ -846,7 +889,7 @@ func (s *Server) handleGetCourse(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	me := identityFrom(r)
-	role := s.members.Status(g, me)
+	role := s.courseRole(c, g, me)
 	now := time.Now()
 	switch role {
 	case MemberNone:
@@ -929,7 +972,7 @@ type StudentCell struct {
 
 func (st *Store) courseMatrixLocked(c *Course, now int64) []CourseStudentRow {
 	rows := []CourseStudentRow{}
-	for _, stu := range st.GetGroupMembers(c.GroupID) {
+	for _, stu := range st.courseMembersLocked(c) {
 		row := CourseStudentRow{Student: stu, Steps: []StudentCell{}}
 		for _, v := range st.courseViewLocked(c, stu.ID, now) {
 			row.Steps = append(row.Steps, StudentCell{State: v.State, Best: v.Best, Tries: v.Tries, TriesLeft: v.TriesLeft})
@@ -976,6 +1019,12 @@ func (s *Server) handleSaveCourse(w http.ResponseWriter, r *http.Request) {
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 2<<20)).Decode(&req); err != nil {
 		writeErr(w, http.StatusBadRequest, "Noto'g'ri format")
 		return
+	}
+	if req.Linked != nil {
+		if msg := s.checkLinked(c, *req.Linked, identityFrom(r)); msg != "" {
+			writeErr(w, http.StatusBadRequest, msg)
+			return
+		}
 	}
 	s.store.mu.Lock()
 	defer s.store.mu.Unlock()
@@ -1085,7 +1134,7 @@ func (s *Server) handleCourseGrant(w http.ResponseWriter, r *http.Request) {
 	}
 	s.store.mu.Lock()
 	defer s.store.mu.Unlock()
-	if s.store.Data.Memberships[req.StudentID][c.GroupID] != MemberMember {
+	if !courseInChats(c, s.store.memberGroupsLocked(req.StudentID)) {
 		writeErr(w, http.StatusNotFound, "O'quvchi bu guruhda emas")
 		return
 	}
@@ -1108,7 +1157,7 @@ func (s *Server) handleCourseRead(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	me := identityFrom(r)
-	if s.members.Status(g, me) != MemberMember {
+	if s.courseRole(c, g, me) != MemberMember {
 		writeJSON(w, http.StatusOK, map[string]any{"ok": true}) // o'qituvchi ko'rib chiqyapti
 		return
 	}
@@ -1184,10 +1233,10 @@ func (b *BotNotifier) NotifyCourse(c Course, pass int) {
 		}
 	}
 	text += "\n⭐ Har bosqich — XP va yulduzlar, kursni tugatganlar guruhda e'lon qilinadi.\n\nGuruhda /test_ishlaylik — kurs va peshqadamlar 👇"
-	b.recordAndSend([]string{c.GroupID}, "course_published", text, "📚 Kursni boshlash", b.courseLink(c.ID))
+	b.recordAndSend(c.chats(), "course_published", text, "📚 Kursni boshlash", b.courseLink(c.ID))
 }
 
-// courseInvite: guruhdagi /test_ishlaylik va /kurs uchun kurs matni va tugmasi. Kurs bo'lmasa — bo'sh.
+// courseInvite: guruhdagi /test_ishlaylik uchun kurs matni va tugmasi. Kurs bo'lmasa — bo'sh.
 func (s *Server) courseInvite(g Group) (string, string, string) {
 	s.store.mu.RLock()
 	defer s.store.mu.RUnlock()
@@ -1228,24 +1277,9 @@ func (s *Server) courseInvite(g Group) (string, string, string) {
 	return text, "📚 Kursni ochish", link
 }
 
-// onCourseCommand: guruhda /kurs
-func (s *Server) onCourseCommand(chatID int64, from TgUser) {
-	g, ok := s.groupByChat(chatID)
-	if !ok || g.Staff || from.IsBot {
-		return
-	}
-	text, btn, link := s.courseInvite(g)
-	if text == "" {
-		s.say(g, "course_reply", "📚 Bu guruhda hali kurs yo'q.\nGuruh admini ilovada Guruhlar → guruh → «Kurslar» bo'limida kurs tuzadi.", "", "")
-		return
-	}
-	s.say(g, "course_reply", text, btn, link)
-}
-
 // groupCommands: guruhlarda "/" bosilganda chiqadigan buyruqlar
 var groupCommands = []map[string]string{
-	{"command": "test_ishlaylik", "description": "Kurs va testlar: bosqichlar, musobaqa"},
-	{"command": "kurs", "description": "Guruh kursi va peshqadamlar"},
+	{"command": "test_ishlaylik", "description": "Kurs, testlar va jonli musobaqa"},
 }
 
 // SetGroupCommands: buyruqlar menyusini Telegram'ga yozadi (ishga tushganda bir marta)

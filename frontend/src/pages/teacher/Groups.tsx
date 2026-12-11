@@ -65,7 +65,7 @@ export function TeacherGroups() {
             onClick={() => navigate(`/teacher/groups/${g.id}`)}
             leading={<Avatar name={(g.subject || "?") + " " + g.name} size={40} />}
             title={g.name}
-            subtitle={g.subject || <span className="font-medium text-warning">Fan tanlanmagan</span>}
+            subtitle={g.subject ? `${g.kind === "channel" ? "Kanal · " : ""}${g.subject}` : <span className="font-medium text-warning">Fan tanlanmagan</span>}
             trailing={<span className="tabular text-sm text-hint">{g.students} ta</span>}
           />
         ))}

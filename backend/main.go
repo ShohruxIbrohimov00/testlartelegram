@@ -35,6 +35,13 @@ func main() {
 	if dbPath == "" {
 		dbPath = "data/testmarkaz.db"
 	}
+	// Namunaviy kurs (server to'xtagan holda): testmarkaz sample-course [guruhID]
+	if len(os.Args) > 1 && os.Args[1] == "sample-course" {
+		if err := runSampleCourse(dbPath, os.Args[2:]); err != nil {
+			log.Fatalf("Namunaviy kurs: %v", err)
+		}
+		return
+	}
 	// Namunaviy testlarni kutubxonaga qo'shish (server to'xtagan holda): testmarkaz seed-samples [guruhID]
 	if len(os.Args) > 1 && os.Args[1] == "seed-samples" {
 		if err := runSeedSamples(dbPath, os.Args[2:]); err != nil {
@@ -92,6 +99,7 @@ func main() {
 	srv.StartGameScheduler()
 	log.Printf("💳 To'lov: Payme=%v, Click=%v", srv.pay.Payme(), srv.pay.Click())
 	log.Printf("🚀 Go Backend Server http://localhost:%s da ishga tushdi (BOT_TOKEN=%v, DEV_AUTH=%v)", port, auth.BotToken != "", auth.DevAuth)
+	go srv.announcePendingCourses()
 	httpSrv := &http.Server{Addr: ":" + port, Handler: srv.routes(), ReadHeaderTimeout: 10 * time.Second}
 	go func() {
 		if err := httpSrv.ListenAndServe(); err != nil && err != http.ErrServerClosed {

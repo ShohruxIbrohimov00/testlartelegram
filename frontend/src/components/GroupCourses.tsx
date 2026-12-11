@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { GraduationCap, Plus, Route } from "lucide-react"
+import { GraduationCap, Plus, Route, Sparkles } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Row, Section } from "@/components/ui/card"
@@ -27,6 +27,19 @@ export function GroupCourses({ groupId, hasSubject }: { groupId: string; hasSubj
       .then((r) => setList(r.courses))
       .catch(() => setList([]))
   }, [groupId])
+
+  const [sampleBusy, setSampleBusy] = useState(false)
+  const sample = async () => {
+    setSampleBusy(true)
+    try {
+      const s = await api.createSampleCourse(groupId)
+      toast.success("Namunaviy kurs tayyor", "Ko'rib chiqing va e'lon qiling")
+      navigate(`/teacher/course/${s.course.id}`)
+    } catch (e: any) {
+      toast.error("Yaratilmadi", e?.message)
+      setSampleBusy(false)
+    }
+  }
 
   const create = async () => {
     setBusy(true)
@@ -86,6 +99,14 @@ export function GroupCourses({ groupId, hasSubject }: { groupId: string; hasSubj
       <Button size="lg" variant={list && list.length > 0 ? "secondary" : "primary"} disabled={!hasSubject} onClick={() => setOpen(true)}>
         <Plus size={19} /> Yangi kurs
       </Button>
+      <Button size="lg" variant="quiet" disabled={!hasSubject || sampleBusy} loading={sampleBusy} onClick={sample}>
+        <Sparkles size={18} /> Namunaviy kurs bilan boshlash
+      </Button>
+      {list && list.length === 0 && hasSubject && (
+        <p className="px-1 text-[13px] leading-snug text-hint">
+          Namunaviy kurs: 3 ta dars, flesh-kartalar va 3 ta test (bir/ko'p javobli, yozma javob, moslashtirish, bo'sh joy, matnli masala), o'tish foizi va urinishlar bilan. Uni o'zingizga moslab o'zgartirasiz.
+        </p>
+      )}
       {!hasSubject && <p className="px-1 text-[13px] text-hint">Avval guruh fanini tanlang.</p>}
 
       <Sheet
