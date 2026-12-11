@@ -98,7 +98,16 @@ export function CdRunner({
     () =>
       allStages.map((s) => {
         const route = st.routes?.[s.skill] ?? ""
-        const parts = s.module === 2 && route ? s.parts.filter((p) => !p.sec.route || p.sec.route === route) : s.parts
+        let parts = s.module === 2 && route ? s.parts.filter((p) => !p.sec.route || p.sec.route === route) : s.parts
+        if (sat) {
+          // SAT: har modulda savollar 1 dan raqamlanadi (haqiqiy imtihondagidek)
+          let n = 0
+          parts = parts.map((p) => {
+            const q = { ...p, from: n }
+            n += p.qs.length
+            return q
+          })
+        }
         return { ...s, parts, minutes: sat ? parts.reduce((n, p) => n + (p.sec.minutes || 0), 0) : s.minutes }
       }),
     [allStages, st.routes, sat],
