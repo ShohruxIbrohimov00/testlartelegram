@@ -1,31 +1,14 @@
 import { useEffect, useMemo, useState } from "react"
 import { AnimatePresence, animate, motion, useReducedMotion } from "motion/react"
 import { useNavigate } from "react-router-dom"
-import { create } from "zustand"
 import { Flame, Snowflake } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { BadgeMedal, TIER } from "@/components/game/Badge"
 import { BadgeViewer, type ViewerBadge } from "@/components/game/BadgeViewer"
 import { haptic } from "@/lib/telegram"
 import type { Gains } from "@/lib/types"
-
-interface CelebrateState {
-  queue: Gains[]
-  push: (g?: Gains | null) => void
-  shift: () => void
-}
-
-/** Faoliyatdan keyin tabrik: celebrate(resp.game) */
-export const useCelebrate = create<CelebrateState>((set) => ({
-  queue: [],
-  push: (g) => {
-    if (!g || g.xp <= 0) return
-    set((s) => ({ queue: [...s.queue, g] }))
-  },
-  shift: () => set((s) => ({ queue: s.queue.slice(1) })),
-}))
-
-export const celebrate = (g?: Gains | null) => useCelebrate.getState().push(g)
+import { useCelebrate } from "./celebrateStore"
+export { celebrate, useCelebrate } from "./celebrateStore"
 
 /** Kichik tabrik (faqat XP) — pastdan chiqib yo'qoladi; katta (nishon/daraja/seriya) — to'liq oyna */
 export function Celebration() {

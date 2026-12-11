@@ -1,15 +1,28 @@
-import { useEffect, useState } from "react"
+import { lazy, Suspense, useEffect, useState } from "react"
 import ReactDOM from "react-dom/client"
 import { BrowserRouter } from "react-router-dom"
-import App from "./App"
+import App, { preloadPage } from "./App"
 import { initApp } from "@/lib/init"
 import { Toaster } from "@/components/ui/toast"
-import { Celebration, celebrate } from "@/components/game/Celebrate"
+import { celebrate, useCelebrate } from "@/components/game/celebrateStore"
 
 // Faqat ishlab chiqishda: tabrik oynasini qo'lda sinash
 if (import.meta.env.DEV) (window as any).__celebrate = celebrate
 import { Spinner } from "@/components/ui/spinner"
 import "./index.css"
+
+// Tabrik oynasi (medal, animatsiya) faqat birinchi tabrikda yuklanadi
+const Celebration = lazy(() => import("@/components/game/Celebrate").then((m) => ({ default: m.Celebration })))
+let celebrationUsed = false // bir marta yuklangach — doim joyida (yopilish animatsiyasi uchun)
+function CelebrationGate() {
+  const has = useCelebrate((s) => s.queue.length > 0)
+  if (has) celebrationUsed = true
+  if (!celebrationUsed) return null
+  return <Suspense fallback={null}><Celebration /></Suspense>
+}
+
+// Ochiladigan sahifa kodi server javobini kutmasdan, parallel yuklana boshlaydi
+preloadPage()
 
 function Root() {
   const [ready, setReady] = useState(false)
@@ -52,7 +65,7 @@ function Root() {
     <BrowserRouter>
       <App />
       <Toaster />
-      <Celebration />
+      <CelebrationGate />
     </BrowserRouter>
   )
 }

@@ -80,7 +80,7 @@ function loadTelegramScript(timeoutMs = insideTelegram() ? 15000 : 1500): Promis
 }
 
 /** start_param: test_<id> — test, practice_<id> — kutubxona mashqi, billing — obuna, schedule_<markaz> — dars jadvali. Ochiladigan sahifa manzilini qaytaradi. */
-function parseStartParam(p?: string | null): string | null {
+export function parseStartParam(p?: string | null): string | null {
   if (!p) return null
   if (p === "billing") return "/teacher/billing"
   if (p === "admin") return "/admin/payments"

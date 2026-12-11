@@ -1,6 +1,6 @@
 import { PromoRow } from "@/components/ui/card"
 import { useEffect, useState } from "react"
-import { celebrate } from "@/components/game/Celebrate"
+import { celebrate } from "@/components/game/celebrateStore"
 import { useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { CourseGainCard } from "@/pages/student/Course"
 import { BookOpen, Lock, RotateCcw, SearchX, Send, Swords, Trophy } from "lucide-react"

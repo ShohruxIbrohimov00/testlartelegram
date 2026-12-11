@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
 import { Gift, Lock, RotateCcw, SearchX, Send, Swords, Timer, Trophy } from "lucide-react"
-import { celebrate } from "@/components/game/Celebrate"
+import { celebrate } from "@/components/game/celebrateStore"
 import { ReviewCard } from "@/components/question/QuestionView"
 import { ScoreRing } from "@/components/ScoreRing"
 import { StateScreen } from "@/components/StateScreen"

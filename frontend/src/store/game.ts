@@ -1,7 +1,7 @@
 import { create } from "zustand"
 import * as api from "@/lib/api"
 import type { GameProfile, MyLeague } from "@/lib/types"
-import { useCelebrate } from "@/components/game/Celebrate"
+import { useCelebrate } from "@/components/game/celebrateStore"
 
 interface GameState {
   profile: GameProfile | null

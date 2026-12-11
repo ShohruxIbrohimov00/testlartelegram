@@ -20,7 +20,7 @@ import {
   XCircle,
 } from "lucide-react"
 import { Avatar } from "@/components/Avatar"
-import { celebrate } from "@/components/game/Celebrate"
+import { celebrate } from "@/components/game/celebrateStore"
 import { Rich } from "@/components/Rich"
 import { Screen } from "@/components/Screen"
 import { StateScreen } from "@/components/StateScreen"
