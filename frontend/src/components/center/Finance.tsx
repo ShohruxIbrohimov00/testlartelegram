@@ -19,6 +19,7 @@ import { monthName, sum, sumShort } from "@/lib/crm"
 import { haptic } from "@/lib/telegram"
 import type { CrmGroupFee, CrmStudentRow, CrmView } from "@/lib/types"
 import { cn } from "@/lib/utils"
+import { DataTable, Pill } from "@/components/ui/table"
 
 type Filter = "all" | "debt" | "paid" | "absent"
 
@@ -94,8 +95,9 @@ function IncomePanel({ centerId }: { centerId: string }) {
   }
 
   return (
-    <div className="space-y-3 lg:grid lg:grid-cols-[380px_minmax(0,1fr)] lg:items-start lg:gap-6 lg:space-y-0 2xl:grid-cols-[440px_minmax(0,1fr)]">
-      <div className="space-y-3 lg:space-y-5">
+    <div className="space-y-3 lg:space-y-6">
+      <div className="space-y-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-5 lg:space-y-0">
+      <div className="space-y-3">
       <section className="rounded-card bg-card p-5 shadow-card">
         <div className="flex items-center justify-between text-[13px] font-semibold text-hint">
           <span>{monthName(v.month)}</span>
@@ -147,6 +149,7 @@ function IncomePanel({ centerId }: { centerId: string }) {
           bot eslatma yuboradi.
         </div>
       )}
+      </div>
 
       <Section title="Guruhlar narxi (oyiga)">
         {v.groups.length === 0 ? (
@@ -190,7 +193,16 @@ function IncomePanel({ centerId }: { centerId: string }) {
       {shown.length === 0 ? (
         <EmptyState icon={<Wallet size={24} />} title="Ro'yxat bo'sh" text="Bu filtrga mos o'quvchi yo'q." />
       ) : (
-        <Section cols>
+        <>
+        <div className="hidden lg:block">
+          <MoneyTable rows={shown.slice(0, limit)} onOpen={(r) => navigate(`/teacher/center/${centerId}/student/${r.student.id}`)} />
+          {shown.length > limit && (
+            <button className="mt-2 w-full py-3 text-center text-[15px] font-semibold text-pen" onClick={() => setLimit(limit + 50)}>
+              Yana ko'rsatish ({shown.length - limit})
+            </button>
+          )}
+        </div>
+        <Section cols className="lg:hidden">
           {shown.slice(0, limit).map((r) => (
             <StudentMoneyRow key={r.student.id} r={r} onClick={() => navigate(`/teacher/center/${centerId}/student/${r.student.id}`)} />
           ))}
@@ -200,6 +212,7 @@ function IncomePanel({ centerId }: { centerId: string }) {
             </button>
           )}
         </Section>
+        </>
       )}
 
       {v.recent.length > 0 && (
@@ -235,6 +248,78 @@ function IncomePanel({ centerId }: { centerId: string }) {
       <FeeSheet centerId={centerId} group={fee} onClose={() => setFee(null)} onDone={load} />
       <CrmSettingsSheet centerId={centerId} view={v} open={settings} onClose={() => setSettings(false)} onDone={load} />
     </div>
+  )
+}
+
+/** Kompyuter: o'quvchilar to'lovi jadvali — guruh, davomat, chegirma, oxirgi to'lov va balans bir qatorda */
+function MoneyTable({ rows, onOpen }: { rows: CrmStudentRow[]; onOpen: (r: CrmStudentRow) => void }) {
+  return (
+    <DataTable<CrmStudentRow>
+      rows={rows}
+      rowKey={(r) => r.student.id}
+      onRowClick={onOpen}
+      columns={[
+        {
+          key: "name",
+          label: "O'quvchi",
+          width: "minmax(0,1.6fr)",
+          sortValue: (r) => r.student.name,
+          render: (r) => (
+            <div className="flex min-w-0 items-center gap-3">
+              <Avatar name={r.student.name} size={34} />
+              <div className="min-w-0">
+                <div className="truncate font-semibold">{r.student.name}</div>
+                {r.flags.includes("absent3") && <div className="text-[12px] font-semibold text-danger">{r.att?.streak} dars ketma-ket kelmadi</div>}
+              </div>
+            </div>
+          ),
+        },
+        { key: "groups", label: "Guruh", width: "minmax(0,1.4fr)", render: (r) => <span className="block truncate text-hint">{r.groups.join(", ") || "guruhda emas"}</span> },
+        {
+          key: "att",
+          label: "Davomat",
+          width: "90px",
+          align: "right",
+          sortValue: (r) => r.att?.pct ?? -1,
+          render: (r) =>
+            r.att?.pct != null ? <span className={cn("tabular", r.att.pct < 70 && "font-semibold text-danger")}>{r.att.pct}%</span> : <span className="text-hint">—</span>,
+        },
+        {
+          key: "disc",
+          label: "Chegirma",
+          width: "96px",
+          align: "center",
+          sortValue: (r) => r.card?.discount ?? 0,
+          render: (r) => (r.card?.discount ? <Pill tone="pen">−{r.card.discount}%</Pill> : <span className="text-hint">—</span>),
+        },
+        {
+          key: "last",
+          label: "Oxirgi to'lov",
+          width: "120px",
+          sortValue: (r) => r.money.lastPaid ?? 0,
+          render: (r) => <span className="tabular text-hint">{r.money.lastPaid ? new Date(r.money.lastPaid).toLocaleDateString("ru-RU") : "—"}</span>,
+        },
+        {
+          key: "bal",
+          label: "Balans",
+          width: "130px",
+          align: "right",
+          sortValue: (r) => r.money.balance,
+          render: (r) => {
+            const b = r.money.balance
+            return b < 0 ? (
+              <Pill tone="red">−{sumShort(-b)}</Pill>
+            ) : b > 0 ? (
+              <Pill tone="green">+{sumShort(b)}</Pill>
+            ) : r.money.charged > 0 ? (
+              <Pill tone="green">To'langan</Pill>
+            ) : (
+              <span className="text-hint">—</span>
+            )
+          },
+        },
+      ]}
+    />
   )
 }
 

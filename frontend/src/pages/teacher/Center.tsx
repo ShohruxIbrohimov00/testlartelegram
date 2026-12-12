@@ -1,6 +1,29 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react"
 import { Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom"
-import { Building2, Check, CreditCard, Link2, Plus, RefreshCw, SearchX, Trophy, Unlink, UserCog, UserPlus, Users } from "lucide-react"
+import {
+  Building2,
+  CalendarCheck,
+  CalendarDays,
+  Check,
+  CreditCard,
+  GraduationCap,
+  LayoutDashboard,
+  Link2,
+  Plus,
+  RefreshCw,
+  SearchX,
+  Trophy,
+  Unlink,
+  UserCog,
+  UserPlus,
+  Users,
+  UsersRound,
+  Wallet,
+  Contact,
+  type LucideIcon,
+} from "lucide-react"
+import { Progress } from "@/components/ui/progress"
+import { DataTable, Pill } from "@/components/ui/table"
 import { Avatar } from "@/components/Avatar"
 import { InviteSheet } from "@/components/center/MemberActions"
 import { AttendanceTab } from "@/components/center/Attendance"
@@ -251,44 +274,115 @@ export function CenterDetail() {
 
   const manager = view.role === "owner" || view.role === "admin"
   const studentCount = view.students?.length ?? view.groups.reduce((s, g) => s + g.students, 0)
-  const tabs: { value: Tab; label: string }[] = [
-    ...(manager ? [{ value: "overview" as Tab, label: "Umumiy" }] : []),
-    ...(manager ? [{ value: "finance" as Tab, label: "Moliya" }] : []),
-    ...(manager ? [{ value: "leads" as Tab, label: "Mijozlar" }] : []),
-    { value: "attendance", label: "Davomat" },
-    { value: "groups", label: "Guruhlar" },
-    ...(manager ? [{ value: "students" as Tab, label: "O'quvchilar" }] : []),
-    { value: "schedule", label: "Jadval" },
-    { value: "staff", label: "Xodimlar" },
+  const tabs: { value: Tab; label: string; icon: LucideIcon; section: string }[] = [
+    ...(manager ? [{ value: "overview" as Tab, label: "Umumiy", icon: LayoutDashboard, section: "Boshqaruv" }] : []),
+    ...(manager ? [{ value: "finance" as Tab, label: "Moliya", icon: Wallet, section: "Boshqaruv" }] : []),
+    ...(manager ? [{ value: "leads" as Tab, label: "Mijozlar", icon: Contact, section: "Boshqaruv" }] : []),
+    { value: "attendance", label: "Davomat", icon: CalendarCheck, section: "O'quv jarayoni" },
+    { value: "schedule", label: "Jadval", icon: CalendarDays, section: "O'quv jarayoni" },
+    { value: "groups", label: "Guruhlar", icon: UsersRound, section: "O'quv jarayoni" },
+    ...(manager ? [{ value: "students" as Tab, label: "O'quvchilar", icon: GraduationCap, section: "O'quv jarayoni" }] : []),
+    { value: "staff", label: "Xodimlar", icon: UserCog, section: "Jamoa" },
   ]
   const cur: Tab = tab && tabs.some((t) => t.value === tab) ? tab : tabs[0].value
+  const sections = [...new Set(tabs.map((t) => t.section))]
+  const counts: Partial<Record<Tab, number>> = {
+    groups: view.groups.length,
+    students: view.students?.length,
+    staff: view.staff.length,
+  }
 
   return (
-    <Screen back="/teacher" title={view.center.name} subtitle={`O'quv markaz · siz: ${ROLE_LABEL[view.role].toLowerCase()}`}>
-      <StatStrip
-        className={cn(cur !== "overview" && "lg:hidden")}
-        items={[
-          { label: "Guruhlar", value: view.groups.length },
-          { label: "O'quvchilar", value: studentCount },
-          { label: "O'rtacha", value: view.avg != null ? `${view.avg}%` : "—" },
-        ]}
-      />
-      {manager && (
-        <div className={cn("grid grid-cols-1 gap-5 lg:grid-cols-2 lg:items-start", cur !== "overview" && "lg:hidden")}>
-          <PlanRow view={view} onClick={() => navigate(`/teacher/center/${view.center.id}/billing`)} />
-          {cur === "overview" && <LeagueVisibility view={view} />}
+    <Screen wide back="/teacher" title={view.center.name} subtitle={`O'quv markaz · siz: ${ROLE_LABEL[view.role].toLowerCase()}`}>
+      <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[232px_minmax(0,1fr)] lg:items-start lg:gap-6">
+        {/* Kompyuter: CRM bo'limlari chap menyuda */}
+        <nav aria-label="Markaz bo'limlari" className="hidden lg:sticky lg:top-6 lg:flex lg:flex-col lg:gap-4">
+          <div className="rounded-card bg-card p-2 shadow-card">
+            {sections.map((sec, i) => (
+              <div key={sec} className={cn(i > 0 && "mt-2 border-t border-line pt-2")}>
+                <div className="px-3 pb-1 pt-1.5 text-[11.5px] font-semibold uppercase tracking-[0.05em] text-hint">{sec}</div>
+                {tabs
+                  .filter((t) => t.section === sec)
+                  .map(({ value, label, icon: Icon }) => (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => {
+                        haptic.select()
+                        setTab(value)
+                      }}
+                      className={cn(
+                        "flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-[14.5px] font-semibold transition-colors",
+                        cur === value ? "bg-pen-soft text-pen" : "text-ink/80 hover:bg-raised",
+                      )}
+                    >
+                      <Icon size={18} strokeWidth={cur === value ? 2.3 : 1.9} className="shrink-0" />
+                      <span className="min-w-0 flex-1 truncate">{label}</span>
+                      {counts[value] != null && <span className="tabular text-[12.5px] font-medium text-hint">{counts[value]}</span>}
+                    </button>
+                  ))}
+              </div>
+            ))}
+          </div>
+          <div className="rounded-card bg-card p-4 shadow-card">
+            <div className="grid grid-cols-3 gap-2 text-center">
+              <MiniStat v={view.groups.length} l="guruh" />
+              <MiniStat v={studentCount} l="o'quvchi" />
+              <MiniStat v={view.avg != null ? `${view.avg}%` : "—"} l="o'rtacha" />
+            </div>
+          </div>
+          {manager && <PlanRow view={view} onClick={() => navigate(`/teacher/center/${view.center.id}/billing`)} />}
+        </nav>
+
+        <div className="flex min-w-0 flex-col gap-5">
+          <StatStrip
+            className={cn("lg:hidden", cur !== "overview" && "hidden")}
+            items={[
+              { label: "Guruhlar", value: view.groups.length },
+              { label: "O'quvchilar", value: studentCount },
+              { label: "O'rtacha", value: view.avg != null ? `${view.avg}%` : "—" },
+            ]}
+          />
+          {manager && cur === "overview" && (
+            <div className="grid grid-cols-1 gap-5">
+              <div className="lg:hidden">
+                <PlanRow view={view} onClick={() => navigate(`/teacher/center/${view.center.id}/billing`)} />
+              </div>
+              <LeagueVisibility view={view} />
+            </div>
+          )}
+          <div className="lg:hidden">
+            <Tabs value={cur} onChange={setTab} items={tabs.map(({ value, label }) => ({ value, label }))} />
+          </div>
+          <h2 className="hidden text-[22px] font-bold tracking-[-0.02em] lg:block">{tabs.find((t) => t.value === cur)?.label}</h2>
+          {cur === "overview" && <OverviewTab view={view} />}
+          {cur === "finance" && manager && <FinanceTab centerId={view.center.id} />}
+          {cur === "leads" && manager && <LeadsTab centerId={view.center.id} />}
+          {cur === "attendance" && <AttendanceTab centerId={view.center.id} />}
+          {cur === "groups" && <GroupsTab view={view} onChanged={load} />}
+          {cur === "students" && manager && <StudentsTab view={view} />}
+          {cur === "schedule" && <ScheduleTab centerId={view.center.id} />}
+          {cur === "staff" && <StaffTab view={view} onChanged={load} />}
         </div>
-      )}
-      <Tabs value={cur} onChange={setTab} items={tabs} />
-      {cur === "overview" && <OverviewTab view={view} />}
-      {cur === "finance" && manager && <FinanceTab centerId={view.center.id} />}
-      {cur === "leads" && manager && <LeadsTab centerId={view.center.id} />}
-      {cur === "attendance" && <AttendanceTab centerId={view.center.id} />}
-      {cur === "groups" && <GroupsTab view={view} onChanged={load} />}
-      {cur === "students" && manager && <StudentsTab view={view} />}
-      {cur === "schedule" && <ScheduleTab centerId={view.center.id} />}
-      {cur === "staff" && <StaffTab view={view} onChanged={load} />}
+      </div>
     </Screen>
+  )
+}
+
+/** Jadvaldagi o'rtacha natija: chiziq va foiz */
+const avgCell = (v?: number) => (v == null ? <span className="text-hint">—</span> : (
+  <div className="flex items-center gap-2.5">
+    <Progress value={v} tone={v >= 80 ? "success" : v < 50 ? "warning" : "primary"} className="h-1.5 flex-1" />
+    <span className="tabular w-10 text-right font-semibold">{v}%</span>
+  </div>
+))
+
+function MiniStat({ v, l }: { v: ReactNode; l: string }) {
+  return (
+    <div className="min-w-0">
+      <div className="tabular text-[18px] font-bold leading-tight tracking-[-0.02em]">{v}</div>
+      <div className="truncate text-[11.5px] text-hint">{l}</div>
+    </div>
   )
 }
 
@@ -394,7 +488,38 @@ function GroupsTab({ view, onChanged }: { view: CenterView; onChanged: () => voi
           text="O'qituvchilar o'zi admin bo'lgan sinf guruhlarini markazga ulaydi."
         />
       ) : (
-        <Section footer="O'rtacha — markazdagi yakunlangan testlar bo'yicha.">
+        <>
+        <div className="hidden lg:block">
+          <DataTable<CenterGroupView>
+            rows={view.groups}
+            rowKey={(g) => g.group.id}
+            onRowClick={setMenu}
+            footer="O'rtacha — markazdagi yakunlangan testlar bo'yicha. Qatorni bosing — amallar."
+            columns={[
+              {
+                key: "name",
+                label: "Guruh",
+                width: "minmax(0,1.8fr)",
+                sortValue: (g) => g.group.name,
+                render: (g) => (
+                  <div className="flex min-w-0 items-center gap-3">
+                    <Avatar name={(g.group.subject || "?") + " " + g.group.name} size={34} />
+                    <span className="truncate font-semibold">{g.group.name}</span>
+                  </div>
+                ),
+              },
+              { key: "subject", label: "Fan", width: "minmax(0,1fr)", sortValue: (g) => g.group.subject || "", render: (g) => <span className="block truncate">{g.group.subject || <span className="text-warning">Tanlanmagan</span>}</span> },
+              { key: "teacher", label: "O'qituvchi", width: "minmax(0,1.2fr)", sortValue: (g) => g.teacher || "", render: (g) => <span className="block truncate">{g.teacher || "—"}</span> },
+              { key: "students", label: "O'quvchi", width: "90px", align: "right", sortValue: (g) => g.students, render: (g) => <span className="tabular">{g.students}</span> },
+              { key: "tests", label: "Testlar", width: "80px", align: "right", sortValue: (g) => g.tests, render: (g) => <span className="tabular">{g.tests}</span> },
+              { key: "avg", label: "O'rtacha", width: "160px", sortValue: (g) => g.avg ?? -1, render: (g) => avgCell(g.avg) },
+              ...(view.plan?.active
+                ? [{ key: "plan", label: "Tarif", width: "120px", render: (g: CenterGroupView) => (g.covered ? <Pill tone="green">Qamralgan</Pill> : <Pill tone="amber">Tashqarida</Pill>) }]
+                : []),
+            ]}
+          />
+        </div>
+        <Section className="lg:hidden" footer="O'rtacha — markazdagi yakunlangan testlar bo'yicha.">
           {view.groups.map((g) => (
             <Row
               key={g.group.id}
@@ -410,8 +535,9 @@ function GroupsTab({ view, onChanged }: { view: CenterView; onChanged: () => voi
             />
           ))}
         </Section>
+        </>
       )}
-      <Button size="lg" variant="secondary" onClick={() => setLinkOpen(true)}>
+      <Button size="lg" variant="secondary" className="lg:w-auto lg:self-start" onClick={() => setLinkOpen(true)}>
         <Link2 size={18} /> Guruhimni ulash
       </Button>
 
@@ -589,7 +715,7 @@ function StudentsTab({ view }: { view: CenterView }) {
   const shown = all.filter((s) => s.student.name.toLowerCase().includes(q.trim().toLowerCase()))
   return (
     <div className="space-y-3">
-      <Button size="lg" variant="secondary" onClick={() => setInvite(Date.now())}>
+      <Button size="lg" variant="secondary" className="lg:w-auto lg:self-start" onClick={() => setInvite(Date.now())}>
         <UserPlus size={18} /> Yangi o'quvchini taklif qilish
       </Button>
       <InviteSheet
@@ -603,7 +729,50 @@ function StudentsTab({ view }: { view: CenterView }) {
       {shown.length === 0 ? (
         <EmptyState icon={<Users size={24} />} title="O'quvchi topilmadi" text="Markaz guruhlaridagi o'quvchilar shu yerda ko'rinadi." />
       ) : (
-        <Section footer="Har bir o'quvchi markazdagi barcha fanlar bo'yicha. Bosing — batafsil tahlil ochiladi.">
+        <>
+        <div className="hidden lg:block">
+          <DataTable
+            rows={shown}
+            rowKey={(r) => r.student.id}
+            onRowClick={(r) => navigate(`/teacher/center/${view.center.id}/student/${r.student.id}`)}
+            footer="Har bir o'quvchi markazdagi barcha fanlar bo'yicha. Sarlavhani bosib saralang, qatorni bosing — batafsil tahlil."
+            columns={[
+              {
+                key: "name",
+                label: "O'quvchi",
+                width: "minmax(0,1.6fr)",
+                sortValue: (r) => r.student.name,
+                render: (r) => (
+                  <div className="flex min-w-0 items-center gap-3">
+                    <Avatar name={r.student.name} size={34} />
+                    <span className="truncate font-semibold">{r.student.name}</span>
+                  </div>
+                ),
+              },
+              { key: "groups", label: "Guruhlari", width: "minmax(0,1.4fr)", render: (r) => <span className="block truncate text-hint">{r.groups.join(", ") || "—"}</span> },
+              {
+                key: "subjects",
+                label: "Fanlar bo'yicha",
+                width: "minmax(0,1.6fr)",
+                render: (r) =>
+                  r.subjects.length ? (
+                    <div className="flex flex-wrap gap-1">
+                      {r.subjects.map((x) => (
+                        <Pill key={x.subject} tone={x.avg >= 80 ? "green" : x.avg < 50 ? "amber" : "muted"}>
+                          {x.subject} {x.avg}%
+                        </Pill>
+                      ))}
+                    </div>
+                  ) : (
+                    <span className="text-hint">hali test yo'q</span>
+                  ),
+              },
+              { key: "tests", label: "Testlar", width: "80px", align: "right", sortValue: (r) => r.tests, render: (r) => <span className="tabular">{r.tests}</span> },
+              { key: "avg", label: "O'rtacha", width: "160px", sortValue: (r) => r.avg ?? -1, render: (r) => avgCell(r.avg) },
+            ]}
+          />
+        </div>
+        <Section className="lg:hidden" footer="Har bir o'quvchi markazdagi barcha fanlar bo'yicha. Bosing — batafsil tahlil ochiladi.">
           {shown.map((s) => (
             <Row
               key={s.student.id}
@@ -620,6 +789,7 @@ function StudentsTab({ view }: { view: CenterView }) {
             />
           ))}
         </Section>
+        </>
       )}
     </div>
   )
@@ -632,7 +802,37 @@ function StaffTab({ view, onChanged }: { view: CenterView; onChanged: () => void
   const [edit, setEdit] = useState<StaffMember | null>(null)
   return (
     <div className="space-y-3">
+      <div className="hidden lg:block">
+        <DataTable<StaffMember>
+          rows={view.staff}
+          rowKey={(m) => m.student.id}
+          onRowClick={manager ? setEdit : undefined}
+          footer={
+            manager
+              ? "Xodim xodimlar guruhiga kirgach yoki ilovani ochgach ro'yxatda paydo bo'ladi. Bosing — fanini belgilang."
+              : "Xodimlar ro'yxati xodimlar guruhidan olinadi."
+          }
+          columns={[
+            {
+              key: "name",
+              label: "Xodim",
+              width: "minmax(0,2fr)",
+              sortValue: (m) => m.student.name,
+              render: (m) => (
+                <div className="flex min-w-0 items-center gap-3">
+                  <Avatar name={m.student.name} size={34} />
+                  <span className="truncate font-semibold">{m.student.name}</span>
+                </div>
+              ),
+            },
+            { key: "role", label: "Lavozim", width: "140px", sortValue: (m) => m.role, render: (m) => <Badge tone={m.role === "teacher" ? "neutral" : "primary"}>{ROLE_LABEL[m.role]}</Badge> },
+            { key: "subject", label: "Fan", width: "minmax(0,1fr)", sortValue: (m) => m.subject || "", render: (m) => <span className="block truncate">{m.subject || <span className="text-hint">Belgilanmagan</span>}</span> },
+            { key: "groups", label: "Guruhlar", width: "100px", align: "right", sortValue: (m) => m.groups, render: (m) => <span className="tabular">{m.groups}</span> },
+          ]}
+        />
+      </div>
       <Section
+        className="lg:hidden"
         footer={
           manager
             ? "Xodim xodimlar guruhiga kirgach yoki ilovani ochgach ro'yxatda paydo bo'ladi. Bosing — fanini belgilang."

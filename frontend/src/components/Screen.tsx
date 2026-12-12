@@ -39,7 +39,10 @@ export function Screen({
   aside,
   asideFirst,
   board,
+  wide,
 }: {
+  /** Kompyuterda keng ish maydoni (CRM, jadval sahifalari): --page-w-wide */
+  wide?: boolean
   /** Telefonda aside kontentdan oldin turadi */
   asideFirst?: boolean
   /** Kompyuterda bo'limlar 2–3 ustunga taqsimlanadi (to'liq kenglikdagisi — span-all) */
@@ -58,7 +61,7 @@ export function Screen({
 }) {
   const { native, go } = useBack(back)
   const slot = useContext(ShellSlot)
-  const width = "max-w-[640px] md:max-w-[var(--page-w)]"
+  const width = wide ? "max-w-[640px] md:max-w-[var(--page-w-wide)]" : "max-w-[640px] md:max-w-[var(--page-w)]"
   const bar = bottom && (
     <div className="fixed bottom-0 left-[var(--side-w,0px)] right-0 z-30 border-t border-line bg-card/90 backdrop-blur-xl">
       <div className={cn("safe-bottom mx-auto flex flex-col gap-2 px-4 pt-3 md:flex-row md:items-center md:justify-end md:px-8 md:pb-3 2xl:px-10 md:[&>button]:w-auto md:[&>button]:min-w-[240px] md:[&>div]:min-w-[440px]", width)}>
