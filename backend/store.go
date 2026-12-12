@@ -76,7 +76,11 @@ type PersistedState struct {
 	// Dars materiallari (material.go): "guruh:xabar" -> kanal/guruh posti
 	Materials map[string]*Material `json:"materials,omitempty"`
 	// IELTS/CEFR Speaking ovozli javoblari (speaking.go): "test:o'quvchi"
-	Speaking   map[string]*SpeakingRec `json:"speaking,omitempty"`
+	Speaking map[string]*SpeakingRec `json:"speaking,omitempty"`
+	// Xatolar ustida ishlash (mistakes.go): o'quvchi -> daftar
+	Mistakes map[string]*MistakeBook `json:"mistakes,omitempty"`
+	// Insho AI tahlili (essay_ai.go): "test:o'quvchi"
+	EssayAI    map[string]*EssayReview `json:"essayAi,omitempty"`
 	LeagueDone string                  `json:"leagueDone,omitempty"`
 	// Viloyatlar reytingi (region.go): kanal va oxirgi e'lon qilingan hafta
 	RatingChannel  *RatingChannel `json:"ratingChannel,omitempty"`
@@ -222,6 +226,12 @@ func (s *Store) ensureMaps() {
 	}
 	if d.Materials == nil {
 		d.Materials = map[string]*Material{}
+	}
+	if d.Mistakes == nil {
+		d.Mistakes = map[string]*MistakeBook{}
+	}
+	if d.EssayAI == nil {
+		d.EssayAI = map[string]*EssayReview{}
 	}
 	if d.Speaking == nil {
 		d.Speaking = map[string]*SpeakingRec{}

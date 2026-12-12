@@ -5,6 +5,7 @@ import { Avatar } from "@/components/Avatar"
 import { InviteSheet } from "@/components/center/MemberActions"
 import { AttendanceTab } from "@/components/center/Attendance"
 import { FinanceTab } from "@/components/center/Finance"
+import { LeadsTab } from "@/components/center/Leads"
 import { OverviewTab } from "@/components/center/Overview"
 import { ScheduleTab } from "@/components/center/Schedule"
 import { Screen } from "@/components/Screen"
@@ -211,7 +212,7 @@ function PickRow({ on, title, subtitle, onClick }: { on: boolean; title: string;
 
 /* ================= /teacher/center/:id ================= */
 
-type Tab = "overview" | "finance" | "attendance" | "groups" | "students" | "schedule" | "staff"
+type Tab = "overview" | "leads" | "finance" | "attendance" | "groups" | "students" | "schedule" | "staff"
 
 export function CenterDetail() {
   const { id = "" } = useParams()
@@ -253,6 +254,7 @@ export function CenterDetail() {
   const tabs: { value: Tab; label: string }[] = [
     ...(manager ? [{ value: "overview" as Tab, label: "Umumiy" }] : []),
     ...(manager ? [{ value: "finance" as Tab, label: "Moliya" }] : []),
+    ...(manager ? [{ value: "leads" as Tab, label: "Mijozlar" }] : []),
     { value: "attendance", label: "Davomat" },
     { value: "groups", label: "Guruhlar" },
     ...(manager ? [{ value: "students" as Tab, label: "O'quvchilar" }] : []),
@@ -275,6 +277,7 @@ export function CenterDetail() {
       <Tabs value={cur} onChange={setTab} items={tabs} />
       {cur === "overview" && <OverviewTab view={view} />}
       {cur === "finance" && manager && <FinanceTab centerId={view.center.id} />}
+      {cur === "leads" && manager && <LeadsTab centerId={view.center.id} />}
       {cur === "attendance" && <AttendanceTab centerId={view.center.id} />}
       {cur === "groups" && <GroupsTab view={view} onChanged={load} />}
       {cur === "students" && manager && <StudentsTab view={view} />}

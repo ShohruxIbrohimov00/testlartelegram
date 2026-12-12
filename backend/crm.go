@@ -75,6 +75,11 @@ type CenterCRM struct {
 	Reminded     map[string]string         `json:"reminded,omitempty"`    // o'quvchi -> oxirgi eslatma sanasi
 	RemindCount  map[string]int            `json:"remindCount,omitempty"` // "oy|o'quvchi" -> soni
 	NextPay      int                       `json:"nextPay"`
+	// Lidlar, xarajatlar va o'qituvchi oyligi (crm_ops.go)
+	Leads    []*Lead                `json:"leads,omitempty"`
+	Expenses []*Expense             `json:"expenses,omitempty"`
+	Salaries map[string]*SalaryRule `json:"salaries,omitempty"` // xodim ID -> qoida
+	NextOp   int                    `json:"nextOp,omitempty"`
 }
 
 func newCRM(centerID string) *CenterCRM {

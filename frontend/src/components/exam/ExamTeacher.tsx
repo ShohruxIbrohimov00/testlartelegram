@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { Mic, RefreshCw, Sigma } from "lucide-react"
+import { Mic, RefreshCw, Sigma, Sparkles } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Section } from "@/components/ui/card"
 import { Sheet } from "@/components/ui/modal"
@@ -8,9 +8,10 @@ import { toast } from "@/components/ui/toast"
 import * as api from "@/lib/api"
 import { FORMATS } from "@/lib/examFormats"
 import { haptic } from "@/lib/telegram"
-import type { EssayView, ExamReport, ExamScore, ResultRow, Test } from "@/lib/types"
+import type { EssayReview, EssayView, ExamReport, ExamScore, ResultRow, Test } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { ExamScoreCard } from "./ExamResult"
+import { EssayReviewCard } from "./EssayReview"
 
 const ORDER: Record<string, string[]> = {
   cert: ["A+", "A", "B+", "B", "C+", "C", "—"],
@@ -133,6 +134,8 @@ export function GradeSheet({
   const [essays, setEssays] = useState<EssayView[] | null>(null)
   const [voice, setVoice] = useState<{ count: number; seconds: number } | null>(null)
   const [sending, setSending] = useState(false)
+  const [ai, setAi] = useState<EssayReview | null>(null)
+  const [aiBusy, setAiBusy] = useState(false)
   const [w, setW] = useState<number | null>(null)
   const [s, setS] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
@@ -142,6 +145,7 @@ export function GradeSheet({
   useEffect(() => {
     if (!row) return
     setEssays(null)
+    setAi(null)
     setW(row.exam?.manual?.writing ?? null)
     setS(row.exam?.manual?.speaking ?? null)
     api
@@ -149,6 +153,7 @@ export function GradeSheet({
       .then((x) => {
         setEssays(x.essays)
         setVoice(x.speaking ?? null)
+        setAi(x.ai ?? null)
       })
       .catch(() => setEssays([]))
   }, [row, test.id])
@@ -220,6 +225,33 @@ export function GradeSheet({
                   </p>
                 </div>
               ))
+            )}
+            {ai ? (
+              <EssayReviewCard review={ai} teacher />
+            ) : (
+              essays?.some((e) => e.text) && (
+                <Button
+                  variant="secondary"
+                  className="w-full"
+                  loading={aiBusy}
+                  onClick={async () => {
+                    if (!row) return
+                    setAiBusy(true)
+                    try {
+                      const r = await api.essayAI(test.id, row.student.id)
+                      setAi(r)
+                      // Taklif faqat baho hali qo'yilmagan bo'lsa to'ldiriladi
+                      setW((old) => old ?? r.score)
+                    } catch (e: any) {
+                      toast.error("AI tahlil bo'lmadi", e?.message)
+                    } finally {
+                      setAiBusy(false)
+                    }
+                  }}
+                >
+                  <Sparkles size={17} /> AI bilan tekshirish (limitdan 1 ta)
+                </Button>
+              )
             )}
             {scoreInput(w, setW)}
           </div>

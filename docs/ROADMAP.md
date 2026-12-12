@@ -330,6 +330,12 @@ Hali o'lchanmagan: 10 000 kishilik **jonli musobaqa** (SSE, har 250 ms'da hammag
 - Speaking (`speaking.go`): o'quvchi `t.me/<bot>?start=speak_<test>` — bot savollarni yuboradi, 3 soat ichidagi ovozli xabarlar yoziladi; o'qituvchi «Telegram'da tinglash» — bot `copyMessage` bilan o'qituvchiga yuboradi.
 - Umumiy Rasch: katalogdan o'zgartirilmasdan olingan sertifikat testi (`Test.CatalogID`, savollar solishtiriladi) — barcha guruhlar natijalari birga kalibrlanadi.
 
+**Tanishtiruv, xatolar, AI insho, CRM davomi (bajarildi, 12-dekabr 2026).**
+- Ochiq sahifalar (`public.go`, `pages/public/`): `/haqida` (kirilmagan brauzerda `/` ham), `/oferta`, `/maxfiylik`. Rekvizitlar `.env`: `LEGAL_NAME`, `LEGAL_STIR`, `LEGAL_PHONE`, `LEGAL_TELEGRAM` — bo'sh bo'lsa ko'rinmaydi.
+- Xatolar ustida ishlash va ball prognozi (`mistakes.go`, `/student/mistakes`): yopilgan test va mashqdagi xatolar, ketma-ket 2 marta to'g'ri — o'rganildi. Bo'lim matniga bog'liq va matnsiz ("N-savol") savollar olinmaydi.
+- AI insho (`essay_ai.go`): IELTS/CEFR, o'qituvchiga taklif; Writing bahosi qo'yilgach o'quvchiga ko'rinadi. Skaner limitidan 1 ta. Groq bepul tarifi daqiqasiga ~1000 chiqish tokeni — taxminan 2 daqiqada bitta tahlil.
+- CRM (`crm_ops.go`): lidlar ("Mijozlar" tabi), xarajat, foyda, o'qituvchi oyligi (foiz / dars / qat'iy).
+
 **Keyingi ish:**
 0. Katalogni kengaytirish (har yo'nalishdan 2–3 variant, IELTS/CEFR Listening audio bilan). Rejadagi o'sish g'oyalari bajarildi.
 1. 5-etap asosiy rejasi bajarildi. Qolgan ixtiyoriy ishlar: kanallarni markazga ulash (qo'shish/chiqarish), o'quvchiga ilovada dars jadvali, superguruh mavzulari (topics) — har fan uchun.

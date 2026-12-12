@@ -516,6 +516,11 @@ func (s *Server) handleDeleteTest(w http.ResponseWriter, r *http.Request) {
 			delete(s.store.Data.Practice, k)
 		}
 	}
+	for k := range s.store.Data.EssayAI {
+		if strings.HasPrefix(k, t.ID+":") {
+			delete(s.store.Data.EssayAI, k)
+		}
+	}
 	for k := range s.store.Data.Cards {
 		if strings.HasPrefix(k, t.ID+":") {
 			delete(s.store.Data.Cards, k)
@@ -729,6 +734,14 @@ func (s *Server) handleGetExam(w http.ResponseWriter, r *http.Request) {
 		for _, row := range s.store.Data.Results[t.ID] {
 			if row.Student.ID == me.StudentID {
 				resp["exam"] = row.Exam
+				// Insho tahlili o'qituvchi Writing bahosini qo'ygandan keyin ko'rinadi
+				if row.Exam != nil {
+					if _, graded := row.Exam.Manual[SkWriting]; graded {
+						if ai := s.store.Data.EssayAI[key]; ai != nil {
+							resp["essayAi"] = ai
+						}
+					}
+				}
 			}
 		}
 	}

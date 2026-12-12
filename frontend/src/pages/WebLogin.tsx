@@ -154,6 +154,9 @@ export function WebLogin() {
         <p className="mt-8 text-center text-xs text-hint">
           Bot tasdiqlashni faqat siz so'ragan bo'lsangiz bosing. Kodni hech kimga bermang.
         </p>
+        <p className="mt-3 text-center text-xs text-hint">
+          Kirish orqali <a className="underline" href="/oferta">oferta</a> va <a className="underline" href="/maxfiylik">maxfiylik siyosati</a>ga rozilik bildirasiz.
+        </p>
       </div>
     </div>
   )

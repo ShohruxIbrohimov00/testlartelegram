@@ -136,6 +136,84 @@ export interface ExamReport {
   n: number
 }
 
+/** AI insho tahlili (o'qituvchiga taklif; baho qo'yilgach o'quvchiga ham ko'rinadi) */
+export interface EssayReview {
+  at: number
+  score: number
+  items: {
+    score: number
+    criteria: { name: string; score: number; comment: string }[]
+    fixes: { wrong: string; right: string; why: string }[]
+    summary: string
+  }[]
+}
+
+export interface Forecast {
+  format: ExamFormat
+  subject: string
+  score: number
+  low: number
+  high: number
+  max: number
+  grade?: string
+  count: number
+  last: number
+}
+
+export type LeadStatus = "new" | "contacted" | "trial" | "joined" | "lost"
+export interface Lead {
+  id: string
+  name: string
+  phone: string
+  subject?: string
+  source?: string
+  status: LeadStatus
+  note?: string
+  nextAt?: string
+  createdAt: number
+}
+export interface LeadsView {
+  leads: Lead[]
+  counts: Partial<Record<LeadStatus, number>>
+  due: number
+  conversion: number
+  today: string
+}
+export interface Expense {
+  id: string
+  cat: string
+  amount: number
+  month: string
+  note?: string
+  teacherId?: string
+  teacher?: string
+  at: number
+  byName: string
+  cancelled?: boolean
+}
+export type SalaryMode = "percent" | "lesson" | "fixed"
+export interface SalaryRow {
+  teacherId: string
+  name: string
+  groups: number
+  rule?: { mode: SalaryMode; value: number }
+  base: number
+  lessons: number
+  earned: number
+  paid: number
+  due: number
+}
+export interface ExpensesView {
+  month: string
+  income: number
+  total: number
+  profit: number
+  byCat: Record<string, number>
+  expenses: Expense[]
+  salaries: SalaryRow[]
+  cats: Record<string, string>
+}
+
 export interface EssayView {
   section: string
   prompt: string

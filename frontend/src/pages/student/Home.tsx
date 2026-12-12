@@ -17,6 +17,7 @@ import type { PracticeStat, Test } from "@/lib/types"
 import { useTests } from "@/store/tests"
 import { knownCount } from "@/components/question/Flashcards"
 import { CheckinBanner } from "@/components/CheckinBanner"
+import { MistakesBanner } from "@/pages/student/Mistakes"
 import { GameSummary } from "@/components/game/GameSummary"
 
 export function StudentHome() {
@@ -40,6 +41,7 @@ export function StudentHome() {
     <Screen title="Testlar" subtitle={active.length ? "Hozir ishlash mumkin bo'lgan testlar" : undefined}>
       <CheckinBanner />
       <GameSummary />
+      <MistakesBanner />
       <InviteBanner />
       {courses.length > 0 && (
         <section className="space-y-2">

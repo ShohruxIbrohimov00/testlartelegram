@@ -790,7 +790,8 @@ func (s *Server) handleExamEssays(w http.ResponseWriter, r *http.Request) {
 			exam = row.Exam
 		}
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"essays": out, "exam": exam, "speaking": s.store.speakingInfoLocked(test.ID, sid)})
+	writeJSON(w, http.StatusOK, map[string]any{"essays": out, "exam": exam, "speaking": s.store.speakingInfoLocked(test.ID, sid),
+		"ai": s.store.Data.EssayAI[test.ID+":"+sid]})
 }
 
 // POST /api/tests/{id}/exam-grade {studentId, scores: {writing: 6.5, speaking: 7}}

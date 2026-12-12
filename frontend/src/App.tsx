@@ -59,6 +59,7 @@ const Radar = lazy(() => import("@/pages/teacher/Radar").then((m) => ({ default:
 const TeacherResults = lazy(() => import("@/pages/teacher/Results").then((m) => ({ default: m.TeacherResults })))
 const TeacherRating = lazy(() => import("@/pages/teacher/Rating").then((m) => ({ default: m.TeacherRating })))
 const StudentHome = lazy(() => loadStudentHome().then((m) => ({ default: m.StudentHome })))
+const MistakesPage = lazy(() => import("@/pages/student/Mistakes").then((m) => ({ default: m.MistakesPage })))
 const StudentRating = lazy(() => import("@/pages/student/Rating").then((m) => ({ default: m.StudentRating })))
 const StudentResults = lazy(() => import("@/pages/student/Results").then((m) => ({ default: m.StudentResults })))
 const TestPage = lazy(() => loadTestPage().then((m) => ({ default: m.TestPage })))
@@ -132,6 +133,7 @@ export default function App() {
         <Route path="/teacher/results/:id" element={<TeacherResults />} />
 
         <Route path="/student" element={<StudentHome />} />
+        <Route path="/student/mistakes" element={<MistakesPage />} />
         <Route path="/student/rating" element={<StudentRating />} />
         <Route path="/student/results" element={<StudentResults />} />
         <Route path="/student/achievements" element={<Achievements />} />

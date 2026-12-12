@@ -28,19 +28,39 @@ function CelebrationGate() {
 // Brauzerdan kirish oynasi (faqat Telegram'siz, kirilmaganda)
 const WebLogin = lazy(() => import("@/pages/WebLogin").then((m) => ({ default: m.WebLogin })))
 
+// Kirishsiz ochiladigan sahifalar: tanishtiruv, oferta, maxfiylik
+const Landing = lazy(() => import("@/pages/public/Landing").then((m) => ({ default: m.Landing })))
+const LegalPage = lazy(() => import("@/pages/public/Legal").then((m) => ({ default: m.LegalPage })))
+const path = window.location.pathname.replace(/\/+$/, "") || "/"
+const PUBLIC_PAGE = path === "/oferta" ? "offer" : path === "/maxfiylik" ? "privacy" : path === "/haqida" ? "about" : null
+
 // Ochiladigan sahifa kodi server javobini kutmasdan, parallel yuklana boshlaydi
-preloadPage()
+if (!PUBLIC_PAGE) preloadPage()
 
 function Root() {
   const [ready, setReady] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [needLogin, setNeedLogin] = useState(false)
+  const [login, setLogin] = useState(path !== "/")
 
   useEffect(() => {
+    if (PUBLIC_PAGE) return
     initApp()
       .then(() => setReady(true))
       .catch((e) => (e instanceof NeedLoginError ? setNeedLogin(true) : setError(e?.message || "Ilovani yuklab bo'lmadi")))
   }, [])
+
+  if (PUBLIC_PAGE || (needLogin && !login)) {
+    return (
+      <Suspense fallback={<div className="grid min-h-dvh place-items-center bg-paper text-pen"><Spinner size={28} /></div>}>
+        {PUBLIC_PAGE === "offer" || PUBLIC_PAGE === "privacy" ? (
+          <LegalPage kind={PUBLIC_PAGE} />
+        ) : (
+          <Landing onLogin={() => (PUBLIC_PAGE ? window.location.assign("/kirish") : setLogin(true))} />
+        )}
+      </Suspense>
+    )
+  }
 
   if (needLogin) {
     return (

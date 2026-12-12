@@ -14,6 +14,12 @@ import type { Material,
     CenterBrief,
     CenterOverview,
     EssayView,
+    EssayReview,
+    ExpensesView,
+    Forecast,
+    Lead,
+    LeadsView,
+    SalaryMode,
     ExamReport,
     ExamScore,
     ExamTemplate,
@@ -289,8 +295,41 @@ import type { Material,
     /** Test kurs bosqichi bo'lsa: o'tdimi, keyingi bosqich, kurs tugadimi */
     course?: CourseGain
   }
+  // ===== Xatolar ustida ishlash =====
+  export interface MistakesView {
+    total: number
+    learned: number
+    goal: number
+    subjects: { subject: string; count: number }[]
+    forecasts: Forecast[]
+  }
+  export interface MistakesResult {
+    bank: Question[]
+    answers: Answers
+    right: number
+    total: number
+    learned: number
+    left: number
+    game?: Gains | null
+  }
+  export const getMistakes = () => get<MistakesView>("/me/mistakes")
+  export const nextMistakes = (subject?: string) =>
+    get<{ questions: SafeQuestion[] }>(`/me/mistakes/next${subject ? `?subject=${encodeURIComponent(subject)}` : ""}`)
+  export const checkMistakes = (keys: string[], answers: Answers) => post<MistakesResult>("/me/mistakes/check", { keys, answers })
+
   export const submitPractice = (id: string, answers: Answers, seconds: number) =>
     post<PracticeResult>(`/tests/${id}/practice`, { answers, seconds })
+
+  // ===== Ochiq sahifalar (kirishsiz) =====
+  export interface PublicPlan { id: string; name: string; price: number; features: string[] }
+  export interface PublicInfo {
+    bot: string
+    plans: PublicPlan[]
+    trial: PublicPlan
+    centerPlans: PublicPlan[]
+    legal: { name: string; stir: string; phone: string; telegram: string }
+  }
+  export const getPublicInfo = () => get<PublicInfo>("/public")
 
   // ===== Kurslar (course.go) =====
   export const getMyCourses = () => get<{ courses: CourseSummary[] }>("/courses")
@@ -350,6 +389,8 @@ export const getCourseSources = (id: string) => get<{ tests: Test[] }>(`/courses
     serverNow?: number
     /** imtihon formati natijasi (topshirilgan bo'lsa) */
     exam?: ExamScore
+    /** AI insho tahlili: Writing bahosi qo'yilgandan keyin */
+    essayAi?: EssayReview
   }
   export const getExam = (id: string, opts?: { state?: string; enforceMembership?: boolean; start?: boolean }) => {
     const p = new URLSearchParams()
@@ -460,7 +501,8 @@ export const getCourseSources = (id: string) => get<{ tests: Test[] }>(`/courses
   export const getExamTemplates = () => get<ExamTemplate[]>("/exam/templates")
   export const getExamReport = (id: string) => get<ExamReport>(`/tests/${id}/exam-report`)
   export const recalibrate = (id: string) => post<{ persons: number }>(`/tests/${id}/rasch`)
-  export const getEssays = (id: string, sid: string) => get<{ essays: EssayView[]; exam?: ExamScore; speaking?: { count: number; seconds: number } }>(`/tests/${id}/essays/${sid}`)
+  export const getEssays = (id: string, sid: string) => get<{ essays: EssayView[]; exam?: ExamScore; speaking?: { count: number; seconds: number }; ai?: EssayReview | null }>(`/tests/${id}/essays/${sid}`)
+  export const essayAI = (id: string, sid: string) => post<EssayReview>(`/tests/${id}/essays/${sid}/ai`)
   export const gradeExam = (id: string, studentId: string, scores: Record<string, number | null>) =>
     post<ResultRow>(`/tests/${id}/exam-grade`, { studentId, scores })
   /** Audio yoki rasm yuklash (o'qituvchi) — /api/media/... havola qaytadi */
@@ -577,6 +619,14 @@ export const getCourseSources = (id: string) => get<{ tests: Test[] }>(`/courses
   export const getGroupLeague = (id: string) => get<GroupLeague>(`/groups/${id}/league`)
   export const getStudentGame = (id: string) => get<GameProfile>(`/students/${id}/game`)
   // ===== CRM =====
+  export const getLeads = (id: string) => get<LeadsView>(`/centers/${id}/crm/leads`)
+  export const saveLead = (id: string, body: Partial<Lead>) => post<Lead>(`/centers/${id}/crm/leads`, body)
+  export const deleteLead = (id: string, lid: string) => del<{ ok: boolean }>(`/centers/${id}/crm/leads/${lid}`)
+  export const getExpenses = (id: string, month?: string) => get<ExpensesView>(`/centers/${id}/crm/expenses${month ? `?month=${month}` : ""}`)
+  export const addExpense = (id: string, body: { cat: string; amount: number; month: string; note?: string; teacherId?: string }) =>
+    post<{ id: string }>(`/centers/${id}/crm/expenses`, body)
+  export const cancelExpense = (id: string, eid: string) => post<{ ok: boolean }>(`/centers/${id}/crm/expenses/${eid}/cancel`)
+  export const setSalary = (id: string, body: { teacherId: string; mode: SalaryMode | ""; value: number }) => post<{ ok: boolean }>(`/centers/${id}/crm/salary`, body)
   export const getCRM = (id: string) => get<CrmView>(`/centers/${id}/crm`)
   export const setCRMSettings = (
     id: string,

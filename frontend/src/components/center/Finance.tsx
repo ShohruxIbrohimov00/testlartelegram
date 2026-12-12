@@ -10,7 +10,8 @@ import { Field, Input, SearchInput } from "@/components/ui/input"
 import { Sheet } from "@/components/ui/modal"
 import { Select } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
-import { ChipTabs, ChoiceChips } from "@/components/ui/tabs"
+import { ChipTabs, ChoiceChips, Tabs } from "@/components/ui/tabs"
+import { ExpensesPanel } from "./Expenses"
 import { Textarea } from "@/components/ui/textarea"
 import { toast } from "@/components/ui/toast"
 import * as api from "@/lib/api"
@@ -21,8 +22,26 @@ import { cn } from "@/lib/utils"
 
 type Filter = "all" | "debt" | "paid" | "absent"
 
-/** Markaz moliyasi: oylik hisob, to'lovlar, qarzdorlar (ega va admin) */
+/** Moliya: o'quvchilar to'lovi | foyda, xarajat va oylik (ega va admin) */
 export function FinanceTab({ centerId }: { centerId: string }) {
+  const [part, setPart] = useState<"income" | "expenses">("income")
+  return (
+    <div className="space-y-3">
+      <Tabs
+        value={part}
+        onChange={setPart}
+        items={[
+          { value: "income", label: "To'lovlar" },
+          { value: "expenses", label: "Xarajat va oylik" },
+        ]}
+      />
+      {part === "income" ? <IncomePanel centerId={centerId} /> : <ExpensesPanel centerId={centerId} />}
+    </div>
+  )
+}
+
+/** Oylik hisob, to'lovlar, qarzdorlar */
+function IncomePanel({ centerId }: { centerId: string }) {
   const navigate = useNavigate()
   const [v, setV] = useState<CrmView | null>(null)
   const [error, setError] = useState<string | null>(null)

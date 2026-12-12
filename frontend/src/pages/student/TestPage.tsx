@@ -35,6 +35,7 @@ import { haptic } from "@/lib/telegram"
 import { useTests } from "@/store/tests"
 import { CdRunner } from "@/components/exam/CdRunner"
 import { ExamScoreCard, SpeakingSubmit } from "@/components/exam/ExamResult"
+import { EssayReviewCard } from "@/components/exam/EssayReview"
 import { OmrRunner } from "@/components/exam/OmrRunner"
 
 /* ======================= Kirish ======================= */
@@ -815,6 +816,7 @@ function ResultView({
           <>
             <p className="text-center text-[13px] font-semibold text-hint">{test.title}</p>
             <ExamScoreCard es={(result.exam ?? resp.exam)!} />
+            {resp.essayAi && <EssayReviewCard review={resp.essayAi} />}
             {(test.sections ?? []).some((x) => x.skill === "speaking") && (
               <SpeakingSubmit testId={test.id} bot={botUsername} done={(result.exam ?? resp.exam)?.manual?.speaking != null} />
             )}

@@ -12,6 +12,7 @@ func (s *Server) routes() http.Handler {
 	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 	})
+	mux.HandleFunc("GET /api/public", s.handlePublicInfo) // tanishtiruv va huquqiy sahifalar (public.go)
 	mux.HandleFunc("GET /api/me", authed(s.handleMe))
 	// Brauzerdan bot orqali kirish (ochiq: tasdiqni bot so'raydi)
 	mux.HandleFunc("POST /api/weblogin/start", s.handleWebLoginStart)
@@ -64,6 +65,11 @@ func (s *Server) routes() http.Handler {
 	mux.HandleFunc("GET /api/teacher/courses", authed(s.handleTeacherCourses))
 	mux.HandleFunc("POST /api/courses/{id}/steps/{sid}/read", authed(s.handleCourseRead))
 
+	// Xatolar ustida ishlash va ball prognozi (mistakes.go)
+	mux.HandleFunc("GET /api/me/mistakes", authed(s.handleMistakes))
+	mux.HandleFunc("GET /api/me/mistakes/next", authed(s.handleMistakesNext))
+	mux.HandleFunc("POST /api/me/mistakes/check", authed(s.handleMistakesCheck))
+
 	mux.HandleFunc("GET /api/tests/{id}/practice", authed(s.handleGetPractice))
 	mux.HandleFunc("POST /api/tests/{id}/practice", authed(s.handlePracticeSubmit))
 
@@ -84,6 +90,7 @@ func (s *Server) routes() http.Handler {
 	mux.HandleFunc("POST /api/tests/{id}/sat-route", authed(s.handleSATRoute))
 	mux.HandleFunc("POST /api/tests/{id}/speaking/{sid}/send", authed(s.handleSpeakingSend))
 	mux.HandleFunc("GET /api/tests/{id}/essays/{sid}", authed(s.handleExamEssays))
+	mux.HandleFunc("POST /api/tests/{id}/essays/{sid}/ai", authed(s.handleEssayAI))
 	mux.HandleFunc("POST /api/tests/{id}/exam-grade", authed(s.handleExamGrade))
 	mux.HandleFunc("GET /api/exam/templates", authed(s.handleExamTemplates))
 	mux.HandleFunc("GET /api/catalog", authed(s.handleCatalog))
@@ -144,6 +151,14 @@ func (s *Server) routes() http.Handler {
 	mux.HandleFunc("DELETE /api/centers/{id}/groups/{gid}", authed(s.handleUnlinkCenterGroup))
 	mux.HandleFunc("GET /api/centers/{id}/overview", authed(s.handleCenterOverview))
 	mux.HandleFunc("GET /api/centers/{id}/crm", authed(s.handleGetCRM))
+	// Lidlar, xarajatlar, oylik (crm_ops.go)
+	mux.HandleFunc("GET /api/centers/{id}/crm/leads", authed(s.handleLeads))
+	mux.HandleFunc("POST /api/centers/{id}/crm/leads", authed(s.handleSaveLead))
+	mux.HandleFunc("DELETE /api/centers/{id}/crm/leads/{lid}", authed(s.handleDeleteLead))
+	mux.HandleFunc("GET /api/centers/{id}/crm/expenses", authed(s.handleExpenses))
+	mux.HandleFunc("POST /api/centers/{id}/crm/expenses", authed(s.handleAddExpense))
+	mux.HandleFunc("POST /api/centers/{id}/crm/expenses/{eid}/cancel", authed(s.handleCancelExpense))
+	mux.HandleFunc("POST /api/centers/{id}/crm/salary", authed(s.handleSalaryRule))
 	mux.HandleFunc("POST /api/centers/{id}/crm/settings", authed(s.handleCRMSettings))
 	mux.HandleFunc("POST /api/centers/{id}/crm/fees", authed(s.handleCRMFee))
 	mux.HandleFunc("GET /api/centers/{id}/crm/students/{sid}", authed(s.handleCRMStudentLedger))

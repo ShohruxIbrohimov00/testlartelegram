@@ -197,6 +197,15 @@ func (s *Store) docLocked(kind, id string) (int64, any) {
 			c := *v
 			return 0, &c
 		}
+	case "mistake":
+		if v, ok := d.Mistakes[id]; ok {
+			return 0, v.clone()
+		}
+	case "essayai":
+		if v, ok := d.EssayAI[id]; ok {
+			c := *v // Items yozilgandan keyin o'zgarmaydi
+			return 0, &c
+		}
 	case "speaking":
 		if v, ok := d.Speaking[id]; ok {
 			c := *v

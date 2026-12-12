@@ -288,7 +288,7 @@ func (s *Server) handlePracticeSubmit(w http.ResponseWriter, r *http.Request) {
 	}
 	bank := s.store.GetBank(t.ID, t.Questions)
 	answers := s.sanitizeAnswers(t, req.Answers)
-	correct, total, _ := gradeBank(bank, answers)
+	correct, total, full := gradeBank(bank, answers)
 	pct := pctOf(correct, total)
 
 	resp := map[string]any{
@@ -315,6 +315,7 @@ func (s *Server) handlePracticeSubmit(w http.ResponseWriter, r *http.Request) {
 			st.Best = pct
 		}
 		s.store.touch("practice", key)
+		s.store.notePracticeLocked(me.StudentID, t, bank, full)
 		resp["stat"] = st
 		resp["game"] = s.store.awardLocked(me.StudentID, GameEvent{
 			Kind: "practice", Subject: t.Subject, Pct: pct,
