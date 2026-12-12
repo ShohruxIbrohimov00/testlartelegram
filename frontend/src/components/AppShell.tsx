@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom"
 import { m as motion } from "motion/react"
-import { Building2, ClipboardList, LogOut, Plus, Library, GraduationCap, CreditCard, Globe, History, Medal, Megaphone, Sparkles, Trophy, Users, type LucideIcon } from "lucide-react"
+import { Building2, ClipboardList, LogOut, Plus, Library, ShieldCheck, GraduationCap, CreditCard, Globe, History, Medal, Megaphone, Sparkles, Trophy, Users, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { haptic } from "@/lib/telegram"
 import * as api from "@/lib/api"
@@ -185,8 +185,22 @@ function AccountSheet({ open, onClose }: { open: boolean; onClose: () => void })
             />
           </Section>
         )}
-        {role === "teacher" && platformAdmin && (
+        {platformAdmin && (
           <Section title="Admin">
+            <Row
+              onClick={() => {
+                onClose()
+                navigate("/admin")
+              }}
+              chevron
+              leading={
+                <span className="grid h-10 w-10 place-items-center rounded-full bg-pen text-primary-fg">
+                  <ShieldCheck size={19} />
+                </span>
+              }
+              title="Admin panel"
+              subtitle="Statistika, o'qituvchilar, obuna sovg'asi"
+            />
             <Row
               onClick={() => {
                 onClose()
@@ -315,7 +329,10 @@ function SideNav({ onAccount }: { onAccount: () => void }) {
   const navigate = useNavigate()
   const { pick, noTeach } = useRoleSwitch()
   const items = NAV[role]
-  const extra = role === "teacher" ? [...TEACHER_EXTRA, ...(platformAdmin ? [{ to: "/admin/payments", label: "To'lov cheklari", icon: CreditCard }] : [])] : []
+  const extra = [
+    ...(role === "teacher" ? TEACHER_EXTRA : []),
+    ...(platformAdmin ? [{ to: "/admin", label: "Admin panel", icon: ShieldCheck }] : []),
+  ]
 
   const body = (compact: boolean) => (
     <div className="flex h-full flex-col">

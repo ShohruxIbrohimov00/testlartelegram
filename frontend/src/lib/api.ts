@@ -538,6 +538,34 @@ export const getCourseSources = (id: string) => get<{ tests: Test[] }>(`/courses
     return URL.createObjectURL(await res.blob())
   }
   export const adminPayments = () => get<AdminPayment[]>("/admin/payments")
+
+  // ===== Platforma admini paneli =====
+  export interface AdminOverview {
+    users: { total: number; teachers: number; telegram: number; parents: number; webSessions: number }
+    groups: { total: number; active: number; channels: number; centers: number }
+    tests: Record<string, number>
+    submissions: number
+    money: { activeSubs: number; byPlan: Record<string, number>; revenue30: number; revenueAll: number; paidOrders: number; pendingReceipts: number }
+    aiScansMonth: number
+    daily: { day: string; tests: number; attempts: number }[]
+  }
+  export interface AdminUser {
+    id: string
+    name: string
+    tgId?: number
+    adminGroups: string[]
+    memberOf: number
+    tests: number
+    results: number
+    paid: number
+    admin?: boolean
+    sub?: { plan: string; name: string; until: number; active: boolean; center?: boolean }
+  }
+  export const adminOverview = () => get<AdminOverview>("/admin/overview")
+  export const adminUsers = (role: "teachers" | "all", q: string) =>
+    get<{ users: AdminUser[]; total: number }>(`/admin/users?role=${role}&q=${encodeURIComponent(q)}`)
+  export const adminGift = (ownerId: string, plan: string, days: number) =>
+    post<{ ok: boolean; until: number; groups: number }>("/admin/gift", { ownerId, plan, days })
   export const adminApprove = (id: string) => post<{ ok: boolean }>(`/admin/payments/${id}/approve`)
   export const adminReject = (id: string, note: string) => post<{ ok: boolean }>(`/admin/payments/${id}/reject`, { note })
   export const demoPay = (orderId: string) => post<BillingView>(`/billing/orders/${orderId}/demo-pay`)

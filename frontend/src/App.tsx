@@ -42,6 +42,7 @@ const AttendanceSheet = lazy(() => import("@/pages/teacher/AttendanceSheet").the
 const ExamBuilder = lazy(() => import("@/pages/teacher/ExamBuilder").then((m) => ({ default: m.ExamBuilder })))
 const TeacherHome = lazy(() => loadTeacherHome().then((m) => ({ default: m.TeacherHome })))
 const TeacherGroups = lazy(() => import("@/pages/teacher/Groups").then((m) => ({ default: m.TeacherGroups })))
+const AdminHome = lazy(() => import("@/pages/admin/AdminHome").then((m) => ({ default: m.AdminHome })))
 const AdminPayments = lazy(() => import("@/pages/admin/Payments").then((m) => ({ default: m.AdminPayments })))
 const CardsStats = lazy(() => import("@/pages/teacher/CardsStats").then((m) => ({ default: m.CardsStats })))
 const GroupDetail = lazy(() => import("@/pages/teacher/GroupDetail").then((m) => ({ default: m.GroupDetail })))
@@ -100,6 +101,7 @@ export default function App() {
       <Route element={<AppShell />}>
         <Route path="/" element={<RootRedirect />} />
 
+        <Route path="/admin" element={<AdminHome />} />
         <Route path="/admin/payments" element={<AdminPayments />} />
         <Route path="/admin/channel" element={<RatingChannelPage />} />
         <Route path="/regions" element={<RegionsPage />} />
