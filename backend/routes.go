@@ -97,6 +97,10 @@ func (s *Server) routes() http.Handler {
 	mux.HandleFunc("GET /api/me/mistakes", authed(s.handleMistakes))
 	mux.HandleFunc("GET /api/me/mistakes/next", authed(s.handleMistakesNext))
 	mux.HandleFunc("POST /api/me/mistakes/check", authed(s.handleMistakesCheck))
+	// Hammaga ochiq mashq: guruh shart emas (open_practice.go)
+	mux.HandleFunc("GET /api/open", authed(s.handleOpenSubjects))
+	mux.HandleFunc("GET /api/open/{code}", authed(s.handleOpenNext))
+	mux.HandleFunc("POST /api/open/{code}", authed(s.handleOpenCheck))
 
 	mux.HandleFunc("GET /api/tests/{id}/practice", authed(s.handleGetPractice))
 	mux.HandleFunc("POST /api/tests/{id}/practice", authed(s.handlePracticeSubmit))

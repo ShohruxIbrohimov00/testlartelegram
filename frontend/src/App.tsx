@@ -85,6 +85,8 @@ const Join = lazy(() => loadJoin().then((m) => ({ default: m.Join })))
 const CoursePage = lazy(() => loadCourse().then((m) => ({ default: m.CoursePage })))
 const CoursesPage = lazy(() => loadCourse().then((m) => ({ default: m.CoursesPage })))
 const CourseEditor = lazy(() => import("@/pages/teacher/CourseEditor").then((m) => ({ default: m.CourseEditor })))
+const OpenPage = lazy(() => import("@/pages/student/Open").then((m) => ({ default: m.OpenPage })))
+const OpenRound = lazy(() => import("@/pages/student/Open").then((m) => ({ default: m.OpenRound })))
 const PracticePage = lazy(() => loadPracticePage().then((m) => ({ default: m.PracticePage })))
 
 function RootRedirect() {
@@ -103,6 +105,8 @@ export default function App() {
       <Route path="/test/:id" element={<TestPage />} />
       {/* Guruh kutubxonasidan mashq */}
       <Route path="/practice/:id" element={<PracticePage />} />
+      <Route path="/open" element={<OpenPage />} />
+      <Route path="/open/:code" element={<OpenRound />} />
       <Route path="/challenge/:code" element={<ChallengePage />} />
       {/* Jonli musobaqa (o'quvchi) */}
       <Route path="/live/:id" element={<LiveRoom />} />

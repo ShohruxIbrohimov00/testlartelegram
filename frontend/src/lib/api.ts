@@ -326,6 +326,19 @@ import type { Material,
     get<{ questions: SafeQuestion[] }>(`/me/mistakes/next${subject ? `?subject=${encodeURIComponent(subject)}` : ""}`)
   export const checkMistakes = (keys: string[], answers: Answers) => post<MistakesResult>("/me/mistakes/check", { keys, answers })
 
+  // ===== Hammaga ochiq mashq (guruh shart emas) =====
+  export interface OpenSubject {
+    code: string
+    name: string
+    count: number
+    best: number
+    attempts: number
+  }
+  export const getOpenSubjects = () => get<{ subjects: OpenSubject[]; round: number }>("/open")
+  export const getOpenRound = (code: string) => get<{ subject: string; questions: SafeQuestion[] }>(`/open/${encodeURIComponent(code)}`)
+  export const checkOpenRound = (code: string, keys: string[], answers: Answers, seconds: number) =>
+    post<PracticeResult>(`/open/${encodeURIComponent(code)}`, { keys, answers, seconds })
+
   export const submitPractice = (id: string, answers: Answers, seconds: number) =>
     post<PracticeResult>(`/tests/${id}/practice`, { answers, seconds })
 

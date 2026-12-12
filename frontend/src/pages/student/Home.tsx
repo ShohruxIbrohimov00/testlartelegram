@@ -6,13 +6,13 @@ import { CheckinBanner } from "@/components/CheckinBanner"
 import { HomeworkRow, WeekBoard, openHomework, type WeekItem } from "@/components/course/HubKit"
 import { HomeTip } from "@/components/HomeTip"
 import { Screen } from "@/components/Screen"
-import { Button } from "@/components/ui/button"
 import { Row, Section } from "@/components/ui/card"
 import { EmptyState, ListSkeleton } from "@/components/ui/feedback"
 import * as api from "@/lib/api"
 import { closesText } from "@/lib/exam"
 import type { BookView, CourseSummary } from "@/lib/types"
 import { CourseCards } from "@/pages/student/Course"
+import { OpenSubjects } from "@/pages/student/Open"
 import { useTests } from "@/store/tests"
 
 /** /student — kurslarim: dars jadvali, uyga vazifa, kurslar va kitoblar */
@@ -93,10 +93,10 @@ export function StudentHome() {
             <EmptyState
               icon={<GraduationCap size={26} />}
               title="Hozircha kursingiz yo'q"
-              text="O'qituvchingiz kurs ochganda u shu yerda paydo bo'ladi: dars jadvali, vazifalar, kitoblar va testlar bilan."
-              action={<Button onClick={() => navigate("/student/tests")}>Testlarni ko'rish</Button>}
+              text="O'qituvchingiz kurs ochganda u shu yerda paydo bo'ladi. Ungacha istalgan fandan mashq qiling."
             />
           )}
+          {list.length === 0 && <OpenSubjects />}
           {books.length > 0 && (
             <section className="space-y-2">
               <h2 className="px-1 text-[13px] font-semibold text-hint">Kitoblarim</h2>

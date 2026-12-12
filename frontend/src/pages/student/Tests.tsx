@@ -17,6 +17,7 @@ import { groupName } from "@/lib/names"
 import { useKept } from "@/lib/nav"
 import type { PracticeStat, Test } from "@/lib/types"
 import { MistakesBanner } from "@/pages/student/Mistakes"
+import { OpenSubjects } from "@/pages/student/Open"
 import { useTests } from "@/store/tests"
 
 /** /student/tests — hozir ishlanadigan testlar, xatolar ustida ishlash va mashq testlari */
@@ -95,10 +96,11 @@ export function StudentTests() {
         <EmptyState
           icon={<BellRing size={24} />}
           title="Hozircha faol test yo'q"
-          text={library.length ? "O'qituvchingiz test boshlaganda xabar keladi. Ungacha quyidagi testlarda mashq qiling." : "O'qituvchingiz test boshlaganda guruhingizga xabar keladi va test shu yerda ochiladi."}
+          text={library.length ? "O'qituvchingiz test boshlaganda xabar keladi. Ungacha quyida mashq qiling." : "O'qituvchingiz test boshlaganda xabar keladi. Ungacha istalgan fandan mashq qiling."}
         />
       )}
       <MistakesBanner />
+      <OpenSubjects />
       {library.length > 6 && <SearchInput value={q} onChange={setQ} placeholder="Test nomi" />}
       {subjects.length > 1 && <ChipTabs value={sub} onChange={setSubject} items={[{ value: "all", label: "Hamma fanlar" }, ...subjects.map((x) => ({ value: x, label: x }))]} />}
       {shown.length > 0 ? <LibraryList tests={shown} practice={practice} /> : library.length > 0 && <p className="py-6 text-center text-sm text-hint">Bunday test topilmadi.</p>}
@@ -115,7 +117,7 @@ function LibraryList({ tests, practice }: { tests: Test[]; practice: Record<stri
   const shown = all ? sorted : sorted.slice(0, 12)
   return (
     <>
-    <Section title="Mashq testlari" footer="Istalgan vaqtda, istalgancha ishlang. Natija reytingga ta'sir qilmaydi.">
+    <Section title="O'qituvchim ochgan mashqlar" footer="Istalgan vaqtda, istalgancha ishlang. Natija reytingga ta'sir qilmaydi.">
       {shown.map((t) => {
         const st = practice[t.id]
         const cards = t.mode === "cards"

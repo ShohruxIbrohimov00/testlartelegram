@@ -83,8 +83,8 @@ export function Join() {
           <Bot size={18} /> O'qituvchiman: botni guruhimga qo'shaman
         </Button>
         {r.claimed && <p className="text-center text-[13px] text-hint">O'qituvchilarga {r.trialDays} kun bepul</p>}
-        <Button size="lg" variant="secondary" onClick={() => navigate(canTeach ? "/teacher" : "/student", { replace: true })}>
-          O'quvchiman: ilovani ochaman
+        <Button size="lg" variant="secondary" onClick={() => navigate(canTeach ? "/teacher" : "/open", { replace: true })}>
+          O'quvchiman: mashqni boshlayman
         </Button>
       </div>
     </Screen>

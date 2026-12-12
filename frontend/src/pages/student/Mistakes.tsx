@@ -138,7 +138,7 @@ export function MistakesPage() {
           icon={<CheckCircle2 size={26} />}
           title={view.learned ? "Barcha xatolar o'rganildi" : "Hozircha xato yo'q"}
           text={view.learned ? `${view.learned} ta savolni o'zlashtirdingiz. Yangi testlardan keyin qaytib keling.` : "Test yopilgandan keyin xato javoblaringiz shu yerda chiqadi."}
-          action={<Button onClick={() => navigate("/student")}>Testlarga o'tish</Button>}
+          action={<Button onClick={() => navigate("/student/tests")}>Testlarga o'tish</Button>}
         />
       )}
 

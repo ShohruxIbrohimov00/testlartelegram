@@ -271,7 +271,7 @@ function StudentInvite({ v }: { v: ReferralView }) {
         </div>
         <h2 className="mt-2 text-[24px] font-black leading-tight tracking-[-0.02em]">Do'stingizni TestAI'ga taklif qiling</h2>
         <p className="mt-2 text-[14px] leading-snug opacity-90">
-          Do'stingiz havolangiz orqali botni ochsa, sizga <b>+{v.rules.startXP} XP</b>. Birinchi testini topshirsa, sizga yana <b>+{v.rules.friendXP} XP</b>, unga <b>+{v.rules.joinXP} XP</b>.
+          Do'stingiz havolangiz orqali botni ochsa, sizga <b>+{v.rules.startXP} XP</b>. Birinchi testini yoki mashqini yaxshi ishlasa, sizga yana <b>+{v.rules.friendXP} XP</b>, unga <b>+{v.rules.joinXP} XP</b>.
         </p>
         <div className="mt-4 flex gap-2">
           <Button

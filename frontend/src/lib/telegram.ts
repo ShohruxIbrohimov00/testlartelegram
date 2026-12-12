@@ -88,6 +88,10 @@ export function parseStartParam(p?: string | null): string | null {
   if (p === "invite") return "/invite"
   if (p === "regions") return "/regions"
   if (p === "courses") return "/courses"
+  // Reklama havolalari: open — fan tanlash, open_matematika — shu fan darrov ochiladi
+  if (p === "open") return "/open"
+  const op = /^open_([a-z]{3,20})$/i.exec(p)
+  if (op) return `/open/${op[1].toLowerCase()}`
   const bk = /^book_([a-z0-9_]{2,24})$/i.exec(p)
   if (bk) return `/book/${bk[1]}`
   const crs = /^course_([a-z0-9]{2,24})$/i.exec(p)

@@ -312,6 +312,11 @@ func (st *Store) onSubmitGrowthLocked(t *Test, sid string, rows int, now int64) 
 	if r == nil || r.JoinedBy == "" || r.JoinRewarded || (r.JoinedGroup != "" && !containsStr(t.GroupIDs, r.JoinedGroup)) {
 		return
 	}
+	st.rewardFriendLocked(r, sid, now)
+}
+
+// rewardFriendLocked: do'st birinchi testini topshirdi — ikkalasiga XP (bir marta)
+func (st *Store) rewardFriendLocked(r *RefAccount, sid string, now int64) {
 	r.JoinRewarded = true
 	st.touch("ref", sid)
 	inv := st.refLocked(r.JoinedBy)
@@ -411,7 +416,7 @@ func (s *Server) onRefStart(chatID int64, from *TgUser, code string, inGroup boo
 	fromStudent := owner != nil && !s.store.isTeacherLocked(owner.OwnerID)
 	s.store.mu.Unlock()
 	if fromStudent {
-		s.tg.Post(chatID, PrioHigh, fmt.Sprintf("Assalomu alaykum! 👋\n\n%s sizni TestAI'ga taklif qildi.\n\n• O'quvchi bo'lsangiz: testlar, flesh-kartalar, reyting va nishonlar shu yerda. O'qituvchingiz guruhga test yuborganda xabar olasiz.\n• O'qituvchi bo'lsangiz: botni guruhingizga admin qilib qo'shing — sizga %d kun bepul.", ownerName, 30+refTrialBonusDays), "📱 Ilovani ochish", s.auth.MiniAppLink)
+		s.tg.Post(chatID, PrioHigh, fmt.Sprintf("Assalomu alaykum! 👋\n\n%s sizni TestAI'ga taklif qildi.\n\n• O'quvchi bo'lsangiz: fan tanlab, hoziroq 10 savollik mashq ishlang. Natija va to'g'ri javoblar darrov chiqadi.\n• O'qituvchi bo'lsangiz: botni guruhingizga admin qilib qo'shing — sizga %d kun bepul.", ownerName, 30+refTrialBonusDays), "📱 Ilovani ochish", s.openLink())
 		return
 	}
 	text := "Salom! 👋\n\nMeni kursingiz Telegram guruhiga admin qilib qo'shing — testlar, reyting va natijalar shu yerda."

@@ -154,6 +154,21 @@ func (st *Store) mistakesLocked(sid string) ([]mistake, int) {
 			out = append(out, mistake{key: key, test: t, q: q, right: m.Right, at: m.At})
 		}
 	}
+	// Ochiq mashqdagi xatolar (open_practice.go): guruhga bog'liq emas
+	if noted[strings.TrimSuffix(openPrefix, "|")] {
+		loadOpen()
+		busy := st.openBusyLocked()
+		for key, m := range states {
+			x, ok := openByKey[key]
+			switch {
+			case !ok || busy[x.Text]:
+			case m.Right >= mistakeGoal:
+				learned++
+			default:
+				out = append(out, mistake{key: key, test: x.Sub, q: x.Q, right: m.Right, at: m.At})
+			}
+		}
+	}
 	// Avval eng uzoq vaqt oldin ko'rilganlari
 	sort.SliceStable(out, func(i, j int) bool { return out[i].at < out[j].at })
 	return out, learned

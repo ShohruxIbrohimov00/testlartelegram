@@ -414,9 +414,7 @@ func (s *Server) handleTelegramWebhook(w http.ResponseWriter, r *http.Request) {
 			go s.onParentStop(msg.Chat.ID)
 		case msg.Chat.Type == "private" && strings.HasPrefix(msg.Text, "/start") && s.tg != nil && msg.From != nil && s.startConnected(msg.Chat.ID, msg.From.ID):
 		case msg.Chat.Type == "private" && strings.HasPrefix(msg.Text, "/start") && s.tg != nil:
-			s.tg.Post(msg.Chat.ID, PrioHigh,
-				"Salom! 👋\n\nMeni kursingiz Telegram guruhiga qo'shing (admin qilib).\n• Guruh adminlari — test yaratadi\n• Guruh a'zolari — test ishlaydi, /test_ishlaylik bilan o'zlari musobaqa so'raydi\n\nTestlar guruhga tugma bilan yuboriladi.",
-				"➕ Guruhga qo'shish", s.addToGroupLink(""))
+			s.sendWelcome(msg.Chat.ID)
 		}
 	}
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
