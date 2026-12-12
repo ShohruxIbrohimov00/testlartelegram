@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { BookOpen, GraduationCap, Layers, Lock, Plus, Radio, Route, Sparkles, Trophy, Users } from "lucide-react"
+import { BookOpen, GraduationCap, Library, Layers, Lock, Plus, Radio, Route, Sparkles, Trophy, Users } from "lucide-react"
 import { Screen } from "@/components/Screen"
 import { CourseCard, CreateCourseSheet } from "@/components/course/CourseKit"
 import { Button } from "@/components/ui/button"
@@ -81,6 +81,19 @@ export function TeacherCourses() {
 
   return (
     <Screen subtitle="Telegram guruh va kanallaringiz uchun bosqichma-bosqich onlayn kurslar." aside={aside}>
+      <Section className="lg:hidden">
+        <Row
+          chevron
+          onClick={() => navigate("/teacher/books")}
+          leading={
+            <span className="grid h-10 w-10 place-items-center rounded-full bg-pen-soft text-pen">
+              <Library size={19} />
+            </span>
+          }
+          title="Kitoblar"
+          subtitle="Darslikni himoyalangan holda bering: izoh, vazifa, kim qancha o'qidi"
+        />
+      </Section>
       {!data ? (
         <ListSkeleton rows={3} />
       ) : all.length === 0 ? (

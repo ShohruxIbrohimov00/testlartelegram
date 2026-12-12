@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import * as api from "@/lib/api"
-import type { CourseSummary } from "@/lib/types"
+import type { BookView, CourseSummary } from "@/lib/types"
+import { BookCard } from "@/components/book/BookKit"
 import { CourseCards } from "@/pages/student/Course"
 import { InviteBanner } from "@/components/growth/InviteBanner"
 import { BellRing, BookOpen, Clock, Zap, FileImage, Layers, ListChecks } from "lucide-react"
@@ -24,6 +25,13 @@ export function StudentHome() {
   const navigate = useNavigate()
   const tests = useTests((s) => s.tests)
   const [courses, setCourses] = useState<CourseSummary[]>([])
+  const [books, setBooks] = useState<BookView[]>([])
+  useEffect(() => {
+    api
+      .getBooks()
+      .then((r) => setBooks(r.books.filter((b) => b.role === "student")))
+      .catch(() => {})
+  }, [])
   useEffect(() => {
     api
       .getMyCourses()
@@ -57,7 +65,17 @@ export function StudentHome() {
           <CourseCards list={courses} />
         </section>
       )}
-      {active.length === 0 && library.length === 0 && courses.length > 0 ? null : active.length === 0 && library.length === 0 ? (
+      {books.length > 0 && (
+        <section className="space-y-2">
+          <h2 className="px-1 text-[13px] font-semibold text-hint">Kitoblarim</h2>
+          <div className="grid gap-3 lg:grid-cols-2">
+            {books.map((b) => (
+              <BookCard key={b.id} b={b} onClick={() => navigate(`/book/${b.id}`)} />
+            ))}
+          </div>
+        </section>
+      )}
+      {active.length === 0 && library.length === 0 && (courses.length > 0 || books.length > 0) ? null : active.length === 0 && library.length === 0 ? (
         <EmptyState
           icon={<BellRing size={24} />}
           title="Hozircha faol test yo'q"

@@ -82,8 +82,10 @@ type PersistedState struct {
 	// Insho AI tahlili (essay_ai.go): "test:o'quvchi"
 	EssayAI map[string]*EssayReview `json:"essayAi,omitempty"`
 	// Sinf makonlari (space.go): makon ID -> yopiq kanal + muhokama guruhi + o'quvchilar ro'yxati
-	Spaces     map[string]*Space `json:"spaces,omitempty"`
-	LeagueDone string            `json:"leagueDone,omitempty"`
+	Spaces     map[string]*Space        `json:"spaces,omitempty"`
+	Books      map[string]*Book         `json:"books,omitempty"`
+	BookProg   map[string]*BookProgress `json:"bookProg,omitempty"`
+	LeagueDone string                   `json:"leagueDone,omitempty"`
 	// Viloyatlar reytingi (region.go): kanal va oxirgi e'lon qilingan hafta
 	RatingChannel  *RatingChannel `json:"ratingChannel,omitempty"`
 	RegionDone     string         `json:"regionDone,omitempty"`
@@ -144,6 +146,7 @@ func NewStore(dbPath string, seedDemo bool, legacyJSON string) (*Store, error) {
 		s.demoExamsLocked()
 		s.demoGrowthLocked()
 		s.demoRegionsLocked()
+		s.demoBooksLocked()
 	}
 	_ = s.save()
 	if err := s.Flush(); err != nil {
@@ -240,6 +243,12 @@ func (s *Store) ensureMaps() {
 	}
 	if d.Spaces == nil {
 		d.Spaces = map[string]*Space{}
+	}
+	if d.Books == nil {
+		d.Books = map[string]*Book{}
+	}
+	if d.BookProg == nil {
+		d.BookProg = map[string]*BookProgress{}
 	}
 	if d.Memberships == nil {
 		// Migratsiya: eski GroupID + ExtraGroups -> Memberships

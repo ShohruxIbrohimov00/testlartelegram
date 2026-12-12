@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom"
 import { m as motion } from "motion/react"
-import { Building2, ClipboardList, LogOut, Plus, Library, ShieldCheck, GraduationCap, CreditCard, Globe, History, Medal, Megaphone, Sparkles, Trophy, Users, type LucideIcon } from "lucide-react"
+import { BookOpen, Building2, ClipboardList, LogOut, Plus, Library, ShieldCheck, GraduationCap, CreditCard, Globe, History, Medal, Megaphone, Sparkles, Trophy, Users, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { haptic } from "@/lib/telegram"
 import * as api from "@/lib/api"
@@ -168,6 +168,24 @@ function AccountSheet({ open, onClose }: { open: boolean; onClose: () => void })
           </Section>
         )}
         {role === "teacher" && (
+          <Section title="Kitoblar">
+            <Row
+              onClick={() => {
+                onClose()
+                navigate("/teacher/books")
+              }}
+              chevron
+              leading={
+                <span className="grid h-10 w-10 place-items-center rounded-full bg-pen-soft text-pen">
+                  <BookOpen size={19} />
+                </span>
+              }
+              title="Kitoblar"
+              subtitle="Darsliklar himoyalangan holda: izoh, vazifa, kim qancha o'qidi"
+            />
+          </Section>
+        )}
+        {role === "teacher" && (
           <Section title="O'quv markaz">
             <Row
               onClick={() => {
@@ -286,6 +304,7 @@ function AccountSheet({ open, onClose }: { open: boolean; onClose: () => void })
 
 /** Kompyuter/planshetdagi qo'shimcha havolalar (telefonda ular profil oynasida) */
 const TEACHER_EXTRA: NavItem[] = [
+  { to: "/teacher/books", label: "Kitoblar", icon: BookOpen },
   { to: "/teacher/catalog", label: "Tayyor testlar", icon: Library },
   { to: "/teacher/center", label: "O'quv markaz", icon: Building2 },
   { to: "/teacher/profile", label: "Mening sahifam", icon: Globe },

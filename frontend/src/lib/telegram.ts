@@ -79,7 +79,7 @@ function loadTelegramScript(timeoutMs = insideTelegram() ? 15000 : 1500): Promis
     })
 }
 
-/** start_param: test_<id> — test, practice_<id> — kutubxona mashqi, billing — obuna, schedule_<markaz> — dars jadvali. Ochiladigan sahifa manzilini qaytaradi. */
+/** start_param: test_<id> — test, book_<id> — kitob, practice_<id> — kutubxona mashqi, billing — obuna, schedule_<markaz> — dars jadvali. Ochiladigan sahifa manzilini qaytaradi. */
 export function parseStartParam(p?: string | null): string | null {
   if (!p) return null
   if (p === "billing") return "/teacher/billing"
@@ -88,6 +88,8 @@ export function parseStartParam(p?: string | null): string | null {
   if (p === "invite") return "/invite"
   if (p === "regions") return "/regions"
   if (p === "courses") return "/courses"
+  const bk = /^book_([a-z0-9_]{2,24})$/i.exec(p)
+  if (bk) return `/book/${bk[1]}`
   const crs = /^course_([a-z0-9]{2,24})$/i.exec(p)
   if (crs) return `/course/${crs[1]}`
   const ch = /^ch_([a-z0-9]{4,16})$/i.exec(p)

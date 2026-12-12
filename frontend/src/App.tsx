@@ -45,6 +45,9 @@ const TeacherGroups = lazy(() => import("@/pages/teacher/Groups").then((m) => ({
 const AdminHome = lazy(() => import("@/pages/admin/AdminHome").then((m) => ({ default: m.AdminHome })))
 const AdminPayments = lazy(() => import("@/pages/admin/Payments").then((m) => ({ default: m.AdminPayments })))
 const CardsStats = lazy(() => import("@/pages/teacher/CardsStats").then((m) => ({ default: m.CardsStats })))
+const TeacherBooks = lazy(() => import("@/pages/teacher/Books").then((m) => ({ default: m.TeacherBooks })))
+const TeacherBook = lazy(() => import("@/pages/teacher/Books").then((m) => ({ default: m.TeacherBook })))
+const BookReader = lazy(() => import("@/pages/BookReader").then((m) => ({ default: m.BookReader })))
 const SpacePage = lazy(() => import("@/pages/teacher/Space").then((m) => ({ default: m.SpacePage })))
 const GroupDetail = lazy(() => import("@/pages/teacher/GroupDetail").then((m) => ({ default: m.GroupDetail })))
 const StudentDetail = lazy(() => import("@/pages/teacher/StudentDetail").then((m) => ({ default: m.StudentDetail })))
@@ -111,6 +114,9 @@ export default function App() {
         <Route path="/teacher/groups" element={<TeacherGroups />} />
         <Route path="/teacher/groups/:id" element={<GroupDetail />} />
         <Route path="/teacher/spaces/:id" element={<SpacePage />} />
+        <Route path="/teacher/books" element={<TeacherBooks />} />
+        <Route path="/teacher/books/:id" element={<TeacherBook />} />
+        <Route path="/book/:id" element={<BookReader />} />
         <Route path="/teacher/courses" element={<TeacherCourses />} />
         <Route path="/teacher/course/:id" element={<CourseEditor />} />
         <Route path="/course/:id" element={<CoursePage />} />

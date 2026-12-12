@@ -1377,3 +1377,75 @@ export interface SpaceOption {
   /** Telegram'da shu kanalga ulangan muhokama guruhi */
   linked?: string
 }
+
+// ===== Kitob =====
+export type BookRole = "owner" | "teacher" | "student"
+export type BookMarkKind = "hl" | "pen" | "note"
+export type BookColor = "yellow" | "green" | "pink" | "blue" | "red"
+
+export interface BookPage {
+  w: number
+  h: number
+}
+
+/** O'qituvchi izohi; koordinatalar sahifaga nisbatan 0..1 */
+export interface BookMark {
+  id: string
+  page: number
+  kind: BookMarkKind
+  color: BookColor
+  x: number
+  y: number
+  w?: number
+  h?: number
+  pts?: number[]
+  text?: string
+  by?: string
+  at: number
+}
+
+export interface BookTask {
+  id: string
+  title: string
+  text?: string
+  from: number
+  to: number
+  due?: number
+  by?: string
+  at: number
+  /** o'quvchi uchun */
+  done?: boolean
+  /** o'qituvchi uchun */
+  doneCount?: number
+}
+
+export interface BookView {
+  id: string
+  title: string
+  author?: string
+  ownerName?: string
+  role: BookRole
+  total: number
+  uploaded: number
+  ready: boolean
+  groups: { id: string; name: string }[]
+  pages?: BookPage[]
+  marks?: BookMark[]
+  tasks: BookTask[]
+  createdAt: number
+  updatedAt: number
+  last?: number
+  seen?: number
+  members?: number
+  readers?: number
+}
+
+export interface BookReader {
+  studentId: string
+  name: string
+  seen: number
+  last?: number
+  lastAt?: number
+  done?: Record<string, number>
+  blocked?: number
+}

@@ -1,5 +1,8 @@
 import type { Material,
   SpaceOption,
+  BookMark,
+  BookReader,
+  BookView,
   SpacePolicy,
   SpaceView,
   RatingChannelView,
@@ -762,3 +765,41 @@ export async function streamLive(
     }
   }
 }
+
+  // ===== Kitoblar =====
+  export const getBooks = () => get<{ books: BookView[] }>("/books")
+  export const createBook = (body: { title: string; author?: string; groups: string[]; total: number; rights: boolean }) =>
+    post<BookView>("/books", body)
+  export const getBook = (id: string) => get<BookView>(`/books/${id}`)
+  export const finishBook = (id: string, notify: boolean) => post<BookView>(`/books/${id}/finish`, { notify })
+  export const setBookSettings = (id: string, body: { title?: string; author?: string; groups?: string[] }) =>
+    post<BookView>(`/books/${id}/settings`, body)
+  export const deleteBook = (id: string) => del<{ ok: boolean }>(`/books/${id}`)
+  export const bookProgress = (id: string, page: number) => post<{ seen: number }>(`/books/${id}/progress`, { page })
+  export const addBookMark = (id: string, m: Omit<BookMark, "id" | "at" | "by">) => post<BookMark>(`/books/${id}/marks`, m)
+  export const deleteBookMark = (id: string, mid: string) => del<{ ok: boolean }>(`/books/${id}/marks/${mid}`)
+  export const addBookTask = (id: string, t: { title: string; text?: string; from: number; to: number; due?: number; notify: boolean }) =>
+    post<BookView>(`/books/${id}/tasks`, t)
+  export const deleteBookTask = (id: string, tid: string) => del<BookView>(`/books/${id}/tasks/${tid}`)
+  export const bookTaskDone = (id: string, tid: string, done: boolean) => post<{ done: boolean }>(`/books/${id}/tasks/${tid}/done`, { done })
+  export const getBookReaders = (id: string) => get<{ readers: BookReader[] }>(`/books/${id}/readers`)
+
+  /** Sahifa rasmi (suv belgili). Sarlavha bilan olinadi — oddiy havola sifatida ochilmaydi. */
+  export async function getBookPage(id: string, n: number, signal?: AbortSignal): Promise<Blob> {
+    const res = await fetch(`${API_BASE}/books/${id}/pages/${n}`, { headers: authHeaders(), signal, cache: "no-store" })
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}))
+      throw new ApiError(res.status, (data as any)?.error || `Xatolik (${res.status})`)
+    }
+    return res.blob()
+  }
+  /** O'qituvchi: bitta sahifa rasmini yuklash */
+  export async function uploadBookPage(id: string, n: number, blob: Blob): Promise<{ uploaded: number; total: number }> {
+    const fd = new FormData()
+    fd.append("file", blob, `${n}.jpg`)
+    const res = await fetch(`${API_BASE}/books/${id}/pages/${n}`, { method: "POST", headers: authHeaders(), body: fd })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok) throw new ApiError(res.status, (data as any)?.error || `Xatolik (${res.status})`)
+    return data as { uploaded: number; total: number }
+  }
+
