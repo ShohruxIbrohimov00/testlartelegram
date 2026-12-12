@@ -51,6 +51,8 @@ CLICK_MERCHANT_ID=
 CLICK_SECRET_KEY=
 # To'lovdan keyin qaytish manzili (bo'sh — MINIAPP_LINK?startapp=billing)
 PAY_RETURN_URL=
+# AI skaner (rasm/PDF/DOCX dan savol o'qish): Groq kaliti (console.groq.com). Bo'sh bo'lsa ANTHROPIC_API_KEY ishlatiladi
+GROQ_API_KEY=
 EOF
   chmod 600 "$APP_DIR/.env"
   chown testmarkaz:testmarkaz "$APP_DIR/.env"
