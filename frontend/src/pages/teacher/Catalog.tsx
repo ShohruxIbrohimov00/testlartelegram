@@ -9,7 +9,10 @@ import { Sheet } from "@/components/ui/modal"
 import { EmptyState, PageSkeleton } from "@/components/ui/feedback"
 import { ChipTabs } from "@/components/ui/tabs"
 import { toast } from "@/components/ui/toast"
+import { SearchInput } from "@/components/ui/input"
+import { Select } from "@/components/ui/select"
 import * as api from "@/lib/api"
+import { useKept } from "@/lib/nav"
 import { FORMATS } from "@/lib/examFormats"
 import { haptic } from "@/lib/telegram"
 import type { CatalogCategory, CatalogItem } from "@/lib/types"
@@ -33,7 +36,9 @@ export function CatalogPage() {
   const draft = useDraft()
   const [items, setItems] = useState<CatalogItem[] | null>(null)
   const [error, setError] = useState("")
-  const [filter, setFilter] = useState<Filter>("all")
+  const [filter, setFilter] = useKept<Filter>("cat-filter", "all")
+  const [subject, setSubject] = useKept("cat-subject", "all")
+  const [q, setQ] = useKept("cat-q", "")
   const [open, setOpen] = useState<CatalogItem | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -88,13 +93,23 @@ export function CatalogPage() {
       </Screen>
     )
 
-  const list = items.filter((i) => filter === "all" || i.category === filter)
-  const total = items.reduce((s, i) => s + i.count, 0)
+  const inCat = items.filter((i) => filter === "all" || i.category === filter)
+  const subjects = [...new Set(inCat.map((i) => i.subject))].sort()
+  const sub = subjects.includes(subject) ? subject : "all"
+  const s = q.trim().toLowerCase()
+  const list = inCat.filter((i) => (sub === "all" || i.subject === sub) && (!s || `${i.title} ${i.subject}`.toLowerCase().includes(s)))
 
   return (
-    <Screen title="Tayyor testlar" subtitle={`${items.length} ta test · ${total} ta savol — TestAI jamoasi tuzgan`}>
+    <Screen title="Tayyor testlar">
       <LibraryTabs value="catalog" />
       <ChipTabs value={filter} onChange={setFilter} items={tabs} />
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <SearchInput value={q} onChange={setQ} placeholder="Test nomi yoki fan" className="min-w-0 flex-1" />
+        {subjects.length > 1 && (
+          <Select title="Fan" className="bg-card shadow-card sm:w-[240px]" value={sub} onChange={setSubject} options={[{ value: "all", label: "Hamma fanlar" }, ...subjects.map((x) => ({ value: x, label: x }))]} />
+        )}
+      </div>
+      {list.length === 0 && <p className="py-8 text-center text-sm text-hint">Bunday test topilmadi.</p>}
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-[repeat(auto-fill,minmax(340px,1fr))]">
         {list.map((it) => (
@@ -127,7 +142,7 @@ export function CatalogPage() {
       </div>
 
       <p className="px-1 text-center text-[12px] leading-snug text-hint">
-        Savollar TestAI jamoasi tomonidan rasmiy formatlarga mos qilib tuzilgan. Olingan testni o'zgartirishingiz, guruhga yuborishingiz yoki kutubxonaga qo'yishingiz mumkin.
+        Savollar TestAI jamoasi tomonidan rasmiy formatlarga mos qilib tuzilgan. Olingan testni o'zgartirishingiz, guruhga yuborishingiz yoki mashq uchun ochishingiz mumkin.
       </p>
 
       <Sheet

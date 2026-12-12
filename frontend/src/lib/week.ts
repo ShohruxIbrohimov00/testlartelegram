@@ -11,6 +11,25 @@ export const hhmm = (ms: number) => new Date(ms).toTimeString().slice(0, 5)
 /** YYYY-MM-DD (qurilma vaqti) */
 export const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
 
+// Dars sanalari Uzbekiston vaqtida (server ham shunday beradi): telefon boshqa vaqt mintaqasida bo'lsa ham kun siljimaydi
+const UZ = 5 * 3_600_000
+export const uzDate = (ms: number) => new Date(ms + UZ).toISOString().slice(0, 10)
+
+/** Hafta kunlari dushanbadan yakshanbagacha. n: 0 — shu hafta, 1 — keyingisi */
+export function weekDays(n = 0) {
+  const now = Date.now() + UZ
+  const today = uzDate(Date.now())
+  const monday = now - ((new Date(now).getUTCDay() || 7) - 1 - n * 7) * 86_400_000
+  return Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(monday + i * 86_400_000)
+    const date = d.toISOString().slice(0, 10)
+    return { day: i + 1, date, num: d.getUTCDate(), month: MONTHS[d.getUTCMonth()], today: date === today, past: date < today }
+  })
+}
+
+/** "1,5 soat", "45 daqiqa" */
+export const spanText = (min: number) => (min < 60 ? `${min} daqiqa` : `${String(Math.round(min / 6) / 10).replace(".", ",")} soat`)
+
 /** Bugundan necha kun keyin (0 — bugun) */
 export const daysFromNow = (ms: number) => Math.round((startOfDay(ms) - startOfDay(Date.now())) / 86_400_000)
 

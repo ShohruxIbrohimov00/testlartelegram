@@ -756,7 +756,7 @@ function StudentsTab({ view }: { view: CenterView }) {
                 sortValue: (r) => r.student.name,
                 render: (r) => (
                   <div className="flex min-w-0 items-center gap-3">
-                    <Avatar name={r.student.name} size={34} />
+                    <Avatar id={r.student.id} name={r.student.name} size={34} />
                     <span className="truncate font-semibold">{r.student.name}</span>
                   </div>
                 ),
@@ -790,7 +790,7 @@ function StudentsTab({ view }: { view: CenterView }) {
               key={s.student.id}
               chevron
               onClick={() => navigate(`/teacher/center/${view.center.id}/student/${s.student.id}`)}
-              leading={<Avatar name={s.student.name} />}
+              leading={<Avatar id={s.student.id} name={s.student.name} />}
               title={s.student.name}
               subtitle={
                 s.subjects.length
@@ -832,7 +832,7 @@ function StaffTab({ view, onChanged }: { view: CenterView; onChanged: () => void
               sortValue: (m) => m.student.name,
               render: (m) => (
                 <div className="flex min-w-0 items-center gap-3">
-                  <Avatar name={m.student.name} size={34} />
+                  <Avatar id={m.student.id} name={m.student.name} size={34} />
                   <span className="truncate font-semibold">{m.student.name}</span>
                 </div>
               ),
@@ -855,7 +855,7 @@ function StaffTab({ view, onChanged }: { view: CenterView; onChanged: () => void
           <Row
             key={m.student.id}
             onClick={manager ? () => setEdit(m) : undefined}
-            leading={<Avatar name={m.student.name} />}
+            leading={<Avatar id={m.student.id} name={m.student.name} />}
             title={m.student.name}
             subtitle={`${m.subject || "Fan belgilanmagan"} · ${m.groups} ta guruh`}
             trailing={<Badge tone={m.role === "teacher" ? "neutral" : "primary"}>{ROLE_LABEL[m.role]}</Badge>}

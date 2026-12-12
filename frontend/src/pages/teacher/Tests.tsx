@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { BookOpen, CalendarClock, ChevronRight, ClipboardList, ClipboardPaste, Copy, CopyPlus, Eye, Layers, Library, MoreHorizontal, Play, Plus, Radar, ScanLine, Trash2, Zap } from "lucide-react"
+import { BookOpen, CalendarClock, ClipboardList, Copy, CopyPlus, Eye, Layers, MoreHorizontal, Play, Plus, Radar, Trash2, Zap } from "lucide-react"
 import { LibraryTabs } from "@/components/LibraryTabs"
 import { Screen } from "@/components/Screen"
 import { StatusBadge } from "@/components/StatusBadge"
@@ -9,9 +9,9 @@ import { DemoToggle } from "@/components/DemoToggle"
 import { ActionSheet } from "@/components/ui/action-sheet"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Row, Section, StatStrip } from "@/components/ui/card"
 import { EmptyState } from "@/components/ui/feedback"
 import { Progress } from "@/components/ui/progress"
+import { Select } from "@/components/ui/select"
 import { ChipTabs } from "@/components/ui/tabs"
 import { SearchInput } from "@/components/ui/input"
 import { toast } from "@/components/ui/toast"
@@ -20,12 +20,22 @@ import { openInEditor } from "@/lib/actions"
 import { teacherTestHref } from "@/lib/testHref"
 import { libraryOnly, practiceOpen } from "@/lib/library"
 import { groupName } from "@/lib/names"
+import { useKept } from "@/lib/nav"
 import type { Test, TestStatus } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { useMyGroups, useMyTests, useTestLink } from "@/store/teacherData"
 import { useTests } from "@/store/tests"
 
 type Filter = "all" | TestStatus | "library"
+
+/** "Hammasi" ko'rinishida testlar holatiga qarab shu tartibda guruhlanadi */
+const PARTS: { id: Exclude<Filter, "all">; title: string }[] = [
+  { id: "active", title: "Hozir ketmoqda" },
+  { id: "scheduled", title: "Rejalashtirilgan" },
+  { id: "draft", title: "Qoralamalar: hali yuborilmagan" },
+  { id: "library", title: "Faqat mashq uchun" },
+  { id: "finished", title: "Tugagan" },
+]
 
 const DEL_TEXT: Record<TestStatus, string> = {
   active: "Test hozir ishlanmoqda. O'chirsangiz, o'quvchilar javoblari ham yo'qoladi.",
@@ -44,30 +54,28 @@ export function TeacherTests() {
   const setLibrary = useTests((s) => s.setLibrary)
   const testLink = useTestLink()
 
-  const [filter, setFilter] = useState<Filter>("all")
-  const [group, setGroup] = useState("all")
-  const [query, setQuery] = useState("")
+  const [filter, setFilter] = useKept<Filter>("lib-filter", "all")
+  const [pickedGroup, setGroup] = useKept("lib-group", "all")
+  const [query, setQuery] = useKept("lib-q", "")
   const [del, setDel] = useState<Test | null>(null)
   const [menu, setMenu] = useState<Test | null>(null)
   const [starting, setStarting] = useState<string | null>(null)
 
+  const group = groups.some((g) => g.id === pickedGroup) ? pickedGroup : "all"
   // Guruh tanlangan bo'lsa — hamma hisob va ro'yxat shu guruh bo'yicha
   const inGroup = group === "all" ? tests : tests.filter((t) => t.groupIds.includes(group))
   // Faqat kutubxona uchun yaratilganlar "Qoralama" emas — alohida "Kutubxona" bo'limida
   const statusOf = (t: Test): Filter => (libraryOnly(t) ? "library" : t.status)
   const count = (s: TestStatus) => inGroup.filter((t) => statusOf(t) === s).length
   const libCount = inGroup.filter((t) => t.library).length
-  const finished = tests.filter((t) => t.status === "finished")
-  const avg = Math.round(finished.reduce((s, t) => s + (t.avg ?? 0), 0) / (finished.length || 1))
-  const students = groups.reduce((s, g) => s + g.students, 0)
 
   const toggleLibrary = async (t: Test) => {
     try {
       const u = await setLibrary(t.id, !t.library)
-      if (!u.library) toast.success("Kutubxonadan olindi")
+      if (!u.library) toast.success("Mashq yopildi")
       else if (u.mode === "questions" && !practiceOpen(u))
-        toast.success("Kutubxonaga qo'shildi", "Test yopilgach o'quvchilar mashq qila oladi")
-      else toast.success("Kutubxonaga qo'shildi", "O'quvchilar istalgan vaqtda mashq qila oladi")
+        toast.success("Mashq uchun ochildi", "Test yopilgach o'quvchilar mashq qila oladi")
+      else toast.success("Mashq uchun ochildi", "O'quvchilar istalgan vaqtda mashq qila oladi")
     } catch (e: any) {
       toast.error("Bo'lmadi", e?.message)
     }
@@ -100,51 +108,24 @@ export function TeacherTests() {
       (!q || t.title.toLowerCase().includes(q) || t.subject.toLowerCase().includes(q)),
   )
 
-  const stats = (
-    <StatStrip
-      items={[
-        { label: "Faol", value: count("active"), tone: count("active") ? "green" : undefined },
-        { label: "O'rtacha natija", value: `${avg}%` },
-        { label: "O'quvchilar", value: students },
-      ]}
-    />
-  )
-
   return (
     <Screen
       title="Testlarim"
-      actions={
-        <Button size="icon" className="lg:hidden" aria-label="Yangi test" onClick={() => navigate("/teacher/new")}>
-          <Plus size={21} strokeWidth={2.5} />
-        </Button>
-      }
-      aside={
-        <div className="hidden flex-col gap-5 lg:flex">
-          {stats}
-          {groups.length > 1 && tests.length > 0 && (
-            <Section title="Guruh bo'yicha">
-              <Row highlight={group === "all"} onClick={() => setGroup("all")} title="Barcha guruhlar" trailing={<span className="tabular text-sm text-hint">{tests.length} test</span>} />
-              {groups.map((g) => (
-                <Row
-                  key={g.id}
-                  highlight={group === g.id}
-                  onClick={() => setGroup(g.id)}
-                  title={g.name}
-                  subtitle={[g.subject, `${g.students} o'quvchi`].filter(Boolean).join(", ")}
-                  trailing={<span className="tabular text-sm text-hint">{tests.filter((t) => t.groupIds.includes(g.id)).length} test</span>}
-                />
-              ))}
-            </Section>
-          )}
-        </div>
-      }
     >
       <LibraryTabs value="library" />
-      <CreateHub />
-
-      <div className="flex flex-col gap-5 lg:hidden">
-        {stats}
-      </div>
+      <button
+        type="button"
+        onClick={() => navigate("/teacher/new")}
+        className="flex w-full items-center gap-3 rounded-card bg-pen p-4 text-left text-primary-fg shadow-card transition hover:brightness-110 active:scale-[0.99] lg:hidden"
+      >
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/18">
+          <Plus size={22} strokeWidth={2.4} />
+        </span>
+        <span className="min-w-0">
+          <span className="block text-[16.5px] font-bold">Yangi test</span>
+          <span className="block text-[13px] opacity-85">Matndan, rasm yoki PDF'dan, imtihon, flesh-karta</span>
+        </span>
+      </button>
 
       {tests.length === 0 ? (
         <EmptyState
@@ -159,28 +140,33 @@ export function TeacherTests() {
         />
       ) : (
         <div className="space-y-3">
-          {groups.length > 1 && (
-            <ChipTabs
-              className="lg:hidden"
-              value={group}
-              onChange={setGroup}
-              items={[
-                { value: "all", label: "Barcha guruhlar" },
-                ...groups.map((g) => ({ value: g.id, label: g.name, count: tests.filter((t) => t.groupIds.includes(g.id)).length })),
-              ]}
-            />
+          {(tests.length > 4 || groups.length > 1) && (
+            <div className="flex flex-col gap-2 sm:flex-row">
+              {tests.length > 4 && <SearchInput value={query} onChange={setQuery} placeholder="Test nomi yoki fan" className="min-w-0 flex-1" />}
+              {groups.length > 1 && (
+                <Select
+                  title="Qaysi guruh testlari?"
+                  className="bg-card shadow-card sm:w-[280px]"
+                  value={group}
+                  onChange={setGroup}
+                  options={[
+                    { value: "all", label: "Barcha guruhlar", hint: `${tests.length} ta test` },
+                    ...groups.map((g) => ({ value: g.id, label: g.name, hint: `${tests.filter((t) => t.groupIds.includes(g.id)).length} ta test` })),
+                  ]}
+                />
+              )}
+            </div>
           )}
-          {tests.length > 6 && <SearchInput value={query} onChange={setQuery} placeholder="Test nomi yoki fan" />}
           <ChipTabs
             value={filter}
             onChange={setFilter}
             items={[
               { value: "all", label: "Hammasi", count: inGroup.length },
-              { value: "active", label: "Faol", count: count("active") },
+              { value: "active", label: "Ketmoqda", count: count("active") },
               { value: "scheduled", label: "Rejada", count: count("scheduled") },
-              { value: "finished", label: "Yakunlangan", count: count("finished") },
+              { value: "finished", label: "Tugagan", count: count("finished") },
               { value: "draft", label: "Qoralama", count: count("draft") },
-              { value: "library", label: "Kutubxona", count: libCount },
+              { value: "library", label: "Mashqda ochiq", count: libCount },
             ].filter((x) => x.value === "all" || x.count > 0) as { value: Filter; label: string; count: number }[]}
           />
 
@@ -188,21 +174,34 @@ export function TeacherTests() {
             <p className="py-8 text-center text-sm text-hint">{q ? `«${query.trim()}» bo'yicha test topilmadi.` : "Bu bo'limda test yo'q."}</p>
           )}
 
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-[repeat(auto-fill,minmax(300px,1fr))] lg:gap-4">
-          {shown.map((t) => (
-            <TestCard
-              key={t.id}
-              t={t}
-              starting={starting === t.id}
-              onOpen={() => {
-                const href = teacherTestHref(t)
-                if (href) navigate(href)
-              }}
-              onStart={() => start(t)}
-              onMenu={() => setMenu(t)}
-            />
-          ))}
-          </div>
+          {PARTS.map((part) => {
+            const list = filter === "all" ? shown.filter((t) => statusOf(t) === part.id) : part.id === filter ? shown : []
+            if (!list.length) return null
+            return (
+              <section key={part.id} className="space-y-2 pt-1">
+                {filter === "all" && (
+                  <h2 className="px-1 text-[13px] font-semibold text-hint">
+                    {part.title} <span className="tabular font-medium">({list.length})</span>
+                  </h2>
+                )}
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-[repeat(auto-fill,minmax(300px,1fr))] lg:gap-4">
+                  {list.map((t) => (
+                    <TestCard
+                      key={t.id}
+                      t={t}
+                      starting={starting === t.id}
+                      onOpen={() => {
+                        const href = teacherTestHref(t)
+                        if (href) navigate(href)
+                      }}
+                      onStart={() => start(t)}
+                      onMenu={() => setMenu(t)}
+                    />
+                  ))}
+                </div>
+              </section>
+            )
+          })}
         </div>
       )}
 
@@ -228,7 +227,7 @@ export function TeacherTests() {
                   onSelect: () => copy(menu.id),
                 },
                 {
-                  label: menu.library ? "Kutubxonadan olish" : "Guruh kutubxonasiga qo'shish",
+                  label: menu.library ? "Mashqni yopish" : "Mashq uchun ochish",
                   icon: <BookOpen size={18} />,
                   hidden: menu.mode === "sheet" || menu.questions === 0,
                   onSelect: () => toggleLibrary(menu),
@@ -318,7 +317,7 @@ function TestCard({
             {libraryOnly(t) ? <Badge tone="primary">Faqat mashq</Badge> : <StatusBadge status={t.status} />}
             {t.library && !libraryOnly(t) && (
               <Badge tone="primary">
-                <BookOpen size={12} /> Kutubxonada
+                <BookOpen size={12} /> Mashqda ochiq
               </Badge>
             )}
             {t.live && (
@@ -408,46 +407,5 @@ function TestCard({
         </div>
       )}
     </article>
-  )
-}
-
-/** Yangi test yaratishning eng tez yo'llari — bosh sahifadan bir bosishda */
-function CreateHub() {
-  const navigate = useNavigate()
-  const ways = [
-    { to: "/teacher/new?m=paste", icon: <ClipboardPaste size={20} />, title: "Matndan", sub: "Nusxa qo'ying", tone: "bg-pen-soft text-pen" },
-    { to: "/teacher/new?m=ai", icon: <ScanLine size={20} />, title: "Fayldan", sub: "Rasm yoki PDF", tone: "bg-[#0ea5e9]/12 text-[#0284c7] dark:text-[#38bdf8]" },
-    { to: "/teacher/new", icon: <Library size={20} />, title: "Imtihon", sub: "DTM, IELTS, CEFR", tone: "bg-warning/12 text-warning" },
-    { to: "/teacher/new?m=cards", icon: <Layers size={20} />, title: "Flesh-karta", sub: "So'z — tarjima", tone: "bg-success/12 text-success" },
-  ]
-  return (
-    <section className="rounded-card bg-card p-3 shadow-card">
-      <div className="flex items-center justify-between px-1.5 pb-2.5 pt-1">
-        <h2 className="text-[17px] font-bold tracking-[-0.015em]">Yangi test</h2>
-        <button
-          type="button"
-          onClick={() => navigate("/teacher/new")}
-          className="flex items-center gap-0.5 text-[13px] font-semibold text-pen"
-        >
-          Barcha usullar <ChevronRight size={15} />
-        </button>
-      </div>
-      <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
-        {ways.map((w) => (
-          <button
-            key={w.to}
-            type="button"
-            onClick={() => navigate(w.to)}
-            className="flex items-center gap-2.5 rounded-2xl bg-raised/70 p-2.5 text-left transition-[transform,background-color] hover:bg-raised active:scale-[0.97]"
-          >
-            <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-xl", w.tone)}>{w.icon}</span>
-            <span className="min-w-0">
-              <span className="block truncate text-[14px] font-semibold leading-tight">{w.title}</span>
-              <span className="block truncate text-[12px] text-hint">{w.sub}</span>
-            </span>
-          </button>
-        ))}
-      </div>
-    </section>
   )
 }

@@ -55,32 +55,35 @@ export function StreakFlame({ p, size = 22 }: { p: GameProfile; size?: number })
   )
 }
 
-const WD = ["Ya", "Du", "Se", "Ch", "Pa", "Ju", "Sh"]
+const WD = ["Du", "Se", "Cho", "Pa", "Ju", "Sha", "Ya"]
 
 /** Oxirgi 28 kun (4 hafta): faol kun — olov, muzlatilgan — qor parchasi. Oxirgi katak — bugun. */
 export function StreakCalendar({ days }: { days: string[] }) {
-  const first = new Date()
-  first.setDate(first.getDate() - (days.length - 1))
-  const labels = Array.from({ length: 7 }, (_, i) => WD[(first.getDay() + i) % 7])
+  // Haftalar dushanbadan: oxirgi 3 to'liq hafta va shu hafta, qolgan kunlar bo'sh
+  const wd = new Date().getDay() || 7
+  const shown = days.slice(-(21 + wd))
   return (
     <div>
       <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold text-hint">
-        {labels.map((d, i) => (
+        {WD.map((d, i) => (
           <div key={i}>{d}</div>
         ))}
       </div>
       <div className="mt-1.5 grid grid-cols-7 gap-1.5">
-        {days.map((d, i) => (
+        {shown.map((d, i) => (
           <div
             key={i}
             className={cn(
               "grid aspect-square place-items-center rounded-xl text-[15px]",
               d === "on" ? "bg-orange-500/15" : d === "frozen" ? "bg-sky-500/15" : "bg-raised",
-              i === days.length - 1 && "ring-2 ring-pen/60",
+              i === shown.length - 1 && "ring-2 ring-pen/60",
             )}
           >
             {d === "on" ? "🔥" : d === "frozen" ? <Snowflake size={15} className="text-sky-500" /> : null}
           </div>
+        ))}
+        {Array.from({ length: 7 - wd }, (_, i) => (
+          <div key={`f${i}`} className="aspect-square rounded-xl border border-dashed border-line" />
         ))}
       </div>
     </div>

@@ -131,7 +131,7 @@ export function GroupDetail() {
           { value: "members", label: `A'zolar` },
           { value: "courses", label: `Kurslar` },
           { value: "tests", label: `Testlar` },
-          { value: "library", label: `Kutubxona` },
+          { value: "library", label: "Mashq" },
         ]}
       />
 
@@ -160,7 +160,7 @@ export function GroupDetail() {
                     sortValue: (m) => m.student.name,
                     render: (m) => (
                       <div className="flex min-w-0 items-center gap-3">
-                        <Avatar name={m.student.name} size={34} />
+                        <Avatar id={m.student.id} name={m.student.name} size={34} />
                         <span className="truncate font-semibold">{m.student.name}</span>
                       </div>
                     ),
@@ -194,7 +194,7 @@ export function GroupDetail() {
                   <Row
                     key={m.student.id}
                     onClick={() => navigate(`/teacher/students/${m.student.id}`)}
-                    leading={<Avatar name={m.student.name} />}
+                    leading={<Avatar id={m.student.id} name={m.student.name} />}
                     title={m.student.name}
                     subtitle={others.length > 0 ? `Yana: ${others.map(groupName).join(", ")}` : `${m.tests} ta test`}
                     trailing={<span className="tabular font-semibold">{m.avg}%</span>}

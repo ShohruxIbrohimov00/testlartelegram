@@ -106,7 +106,7 @@ function CourseLaunch() {
           <ChoiceChips options={TRIES_CHOICES} value={tries} onChange={setTries} render={(v) => (v === 0 ? "Cheksiz" : String(v))} />
         </Field>
       )}
-      <Callout icon={<BookOpen size={18} />}>Topshiriq guruh kutubxonasida turadi, lekin o'quvchi uni faqat kursdagi navbati kelganda ochadi. Guruhga alohida xabar yuborilmaydi.</Callout>
+      <Callout icon={<BookOpen size={18} />}>O'quvchi uni faqat kursdagi navbati kelganda ochadi. Guruhga alohida xabar yuborilmaydi.</Callout>
     </Screen>
   )
 }
@@ -282,10 +282,10 @@ function LaunchTest() {
     try {
       const { bank, sheet } = payload()
       await addTest({ ...base(), id: "", library: true } as Test, bank, sheet, draft.draftId ?? undefined)
-      toast.success("Kutubxonaga qo'shildi", "O'quvchilar istalgan vaqtda mashq qila oladi")
+      toast.success("Mashq uchun ochildi", "O'quvchilar istalgan vaqtda mashq qila oladi")
       finishUp("/teacher/library")
     } catch (e: any) {
-      toast.error("Kutubxonaga qo'shib bo'lmadi", e?.message)
+      toast.error("Mashq uchun ochilmadi", e?.message)
       setLoading(null)
     }
   }
@@ -314,7 +314,7 @@ function LaunchTest() {
           <Button size="lg" className="flex-1" disabled={!canStart} loading={loading === "start"} onClick={start}>
             {onlyLibrary ? (
               <>
-                <Library size={19} /> Kutubxonaga qo'shish
+                <Library size={19} /> Mashq uchun ochish
               </>
             ) : when === "now" ? (
               <>
@@ -470,7 +470,7 @@ function LaunchTest() {
           />
           {onlyLibrary && (
             <p className="px-1 text-[13px] leading-snug text-hint">
-              Test rasmiy o'tkazilmaydi: guruh kutubxonasiga qo'shiladi, o'quvchilar istalgan vaqtda mashq qiladi. Reytingga
+              Test rasmiy o'tkazilmaydi: o'quvchilar uni istalgan vaqtda mashq qiladi. Reytingga
               ta'sir qilmaydi.
             </p>
           )}
@@ -490,9 +490,9 @@ function LaunchTest() {
         <Section footer="Test yopilgach o'quvchilar uni istalgan vaqtda mashq qila oladi. Mashq natijasi reytingga ta'sir qilmaydi.">
           <div className="flex items-center justify-between gap-4 px-4 py-3">
             <span className="flex items-center gap-2.5 font-medium">
-              <BookOpen size={18} className="text-hint" /> Guruh kutubxonasiga qo'shish
+              <BookOpen size={18} className="text-hint" /> Keyin mashq uchun ochiq qolsin
             </span>
-            <Switch checked={library} onChange={setLibrary} label="Guruh kutubxonasiga qo'shish" />
+            <Switch checked={library} onChange={setLibrary} label="Keyin mashq uchun ochiq qolsin" />
           </div>
         </Section>
       )}

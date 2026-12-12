@@ -64,6 +64,9 @@ type Course struct {
 	Cancels   []LessonCancel    `json:"cancels,omitempty"`
 	RemindMin *int              `json:"remindMin,omitempty"`
 	Reminded  map[string]string `json:"reminded,omitempty"`
+	// O'qituvchining o'ziga: darsdan necha daqiqa oldin, ertalabki ro'yxat oxirgi yuborilgan kun
+	TeacherMin *int   `json:"teacherMin,omitempty"`
+	Digest     string `json:"digest,omitempty"`
 }
 
 // chats: kursning asosiy guruhi va ulangan chatlar
@@ -556,7 +559,7 @@ type CourseSummary struct {
 	Pending   int `json:"pending,omitempty"` // makonga qo'shilish so'rovlari
 	Books     int `json:"books,omitempty"`
 	Homework  int `json:"homework,omitempty"` // muddati o'tmagan kitob vazifalari
-	// Yaqin 7 kundagi darslar
+	// Shu va keyingi hafta darslari (dushanbadan)
 	Lessons []CourseOcc `json:"lessons,omitempty"`
 }
 
@@ -632,7 +635,7 @@ func (st *Store) courseSummaryLocked(c *Course, sid string, now int64) CourseSum
 	if p := st.courseProgLocked(c.ID, sid, false); p != nil && p.Finished > 0 {
 		sum.Finished = true
 	}
-	sum.Lessons = st.chatLessonsLocked(c.chats(), time.UnixMilli(now), 7)
+	sum.Lessons = st.courseLessonsLocked(c, weekStart(time.UnixMilli(now)), 14)
 	return sum
 }
 
@@ -663,7 +666,7 @@ func (st *Store) courseTeacherSummaryLocked(c *Course) CourseSummary {
 		sum.AvgPct = int(math.Round(float64(total) / float64(sum.Started)))
 	}
 	now := time.Now()
-	sum.Lessons = st.chatLessonsLocked(c.chats(), now, 7)
+	sum.Lessons = st.courseLessonsLocked(c, weekStart(now), 14)
 	for _, b := range st.courseBooksLocked(c) {
 		sum.Books++
 		for _, t := range b.Tasks {

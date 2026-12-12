@@ -6,13 +6,13 @@ import {
   ChevronLeft,
   Circle,
   Eraser,
-  Hand,
   Highlighter,
   Lightbulb,
   ListChecks,
   ListPlus,
   Lock,
   Minus,
+  MousePointer2,
   PenLine,
   Pencil,
   Plus,
@@ -29,6 +29,7 @@ import {
 } from "lucide-react"
 import { useBack } from "@/components/Screen"
 import { BookTaskSheet, MARK_COLORS, SolutionText, dueText, pagesText } from "@/components/book/BookKit"
+import { GripDot, MarkActions, MarkFrame, fontOf, scaleMark, useMarkDrag } from "@/components/book/markEdit"
 import { Button } from "@/components/ui/button"
 import { EmptyState, PageSkeleton } from "@/components/ui/feedback"
 import { Sheet } from "@/components/ui/modal"
@@ -44,8 +45,8 @@ import { cn } from "@/lib/utils"
 type Tool = "hand" | "erase" | BookMark["kind"]
 type NewMark = Omit<BookMark, "id" | "at" | "by">
 
-const TOOLS: { t: Tool; icon: typeof Hand; label: string }[] = [
-  { t: "hand", icon: Hand, label: "Varaqlash" },
+const TOOLS: { t: Tool; icon: typeof Type; label: string }[] = [
+  { t: "hand", icon: MousePointer2, label: "Tanlash" },
   { t: "hl", icon: Highlighter, label: "Marker" },
   { t: "pen", icon: PenLine, label: "Qalam" },
   { t: "line", icon: Slash, label: "Chiziq" },
@@ -57,9 +58,8 @@ const TOOLS: { t: Tool; icon: typeof Hand; label: string }[] = [
   { t: "erase", icon: Eraser, label: "O'chirish" },
 ]
 const SIZED: Tool[] = ["pen", "line", "arrow", "box", "oval", "text"]
-/** Chiziq qalinligi va yozuv kattaligi: sahifa kengligi 1000 birlik deb olingan */
+/** Chiziq qalinligi: sahifa kengligi 1000 birlik deb olingan */
 const STROKE = [3, 5, 10]
-const FONT = [24, 34, 50]
 
 const GAP = 8
 const PAD = 6
@@ -119,7 +119,7 @@ function clearBitmaps() {
 }
 
 // ---------- Chizilgan belgi (marker, qalam, shakllar) ----------
-function MarkShape({ m, h, onErase }: { m: Pick<BookMark, "kind" | "color" | "x" | "y" | "w" | "h" | "pts" | "s">; h: number; onErase?: () => void }) {
+function MarkShape({ m, h, onErase }: { m: Pick<BookMark, "kind" | "color" | "x" | "y" | "w" | "h" | "pts" | "s">; h: number; onErase?: (e: RPointerEvent | React.MouseEvent) => void }) {
   const fill = MARK_COLORS[m.color].fill
   const sw = STROKE[(m.s || 2) - 1]
   const line = { fill: "none", stroke: fill, strokeWidth: sw, strokeLinecap: "round", strokeLinejoin: "round" } as const
@@ -186,6 +186,10 @@ function PageView({
   onAdd,
   onDelete,
   onWriteAt,
+  editable,
+  selected,
+  onSelect,
+  onChange,
 }: {
   book: BookView
   n: number
@@ -204,6 +208,11 @@ function PageView({
   onAdd: (m: NewMark) => void
   onDelete: (m: BookMark) => void
   onWriteAt: (kind: "note" | "text", page: number, x: number, y: number) => void
+  /** «Tanlash» asbobi: belgini bosib tanlash, surish, o'lchamini o'zgartirish */
+  editable: boolean
+  selected: string | null
+  onSelect: (id: string) => void
+  onChange: (from: BookMark, to: BookMark) => void
 }) {
   const p = book.pages![n - 1]
   const ratio = p.h / Math.max(1, p.w)
@@ -214,6 +223,18 @@ function PageView({
   const [draft, setDraft] = useState<NewMark | null>(null)
   const start = useRef<[number, number]>([0, 0])
   const layerRef = useRef<HTMLDivElement>(null)
+  const pageRef = useRef<HTMLDivElement>(null)
+  const { live, begin } = useMarkDrag(pageRef, pinching, onChange)
+  const shown = live ? marks.map((m) => (m.id === live.id ? live : m)) : marks
+  const chosen = editable ? shown.find((m) => m.id === selected) : undefined
+  /** Belgi bosildi: sichqonchada darrov suriladi, barmoqda avval tanlanadi (varaqlashga xalaqit bermasin) */
+  const press = (m: BookMark) => (e: RPointerEvent) => {
+    if (m.id === selected || e.pointerType === "mouse") {
+      onSelect(m.id)
+      begin(e, marks.find((x) => x.id === m.id) ?? m, "move")
+    }
+  }
+  const grab = editable ? (m: BookMark) => ({ onPointerDown: press(m), onClick: () => onSelect(m.id) }) : () => ({})
 
   useEffect(() => {
     const cv = canvasRef.current
@@ -304,6 +325,7 @@ function PageView({
   const erase = tool === "erase"
   return (
     <div
+      ref={pageRef}
       className="relative mx-auto bg-white"
       style={{ width, height: Math.round(width * ratio), boxShadow: frame ? `0 0 0 4px ${frame}` : "0 1px 4px rgba(15,23,42,0.16)" }}
       data-page={n}
@@ -326,31 +348,43 @@ function PageView({
 
       {/* Marker, qalam va shakllar */}
       <svg className="pointer-events-none absolute inset-0 h-full w-full mix-blend-multiply" viewBox={`0 0 1000 ${H}`} preserveAspectRatio="none">
-        {marks.map((m) => (
-          <MarkShape key={m.id} m={m} h={H} onErase={erase && m.kind !== "note" && m.kind !== "text" ? () => onDelete(m) : undefined} />
-        ))}
+        {shown.map((m) =>
+          m.kind === "note" || m.kind === "text" ? null : (
+            <g key={m.id} data-mark={m.id} {...grab(m)} style={m.id === chosen?.id ? { touchAction: "none" } : undefined}>
+              <MarkShape m={m} h={H} onErase={erase ? () => onDelete(m) : editable ? () => onSelect(m.id) : undefined} />
+            </g>
+          ),
+        )}
         {draft && <MarkShape m={draft} h={H} />}
       </svg>
 
       {/* Sahifadagi yozuvlar */}
-      {marks
+      {shown
         .filter((m) => m.kind === "text")
         .map((m) => (
           <div
             key={m.id}
+            data-mark={m.id}
             onClick={erase ? () => onDelete(m) : undefined}
-            className={cn("absolute whitespace-pre-wrap break-words font-semibold leading-[1.2]", erase ? "cursor-pointer rounded outline-2 outline-dashed outline-red-400" : "pointer-events-none")}
+            {...grab(m)}
+            className={cn(
+              "absolute whitespace-pre-wrap break-words font-semibold leading-[1.2]",
+              erase ? "cursor-pointer rounded outline-2 outline-dashed outline-red-400" : editable ? "cursor-pointer" : "pointer-events-none",
+              m.id === chosen?.id && "z-[15] cursor-move touch-none rounded outline-2 outline-offset-4 outline-dashed outline-[#4f46e5]",
+            )}
             style={{
               left: `${m.x * 100}%`,
               top: `${m.y * 100}%`,
               maxWidth: `${(1 - m.x) * 100}%`,
-              fontSize: (FONT[(m.s || 2) - 1] * width) / 1000,
+              fontSize: (fontOf(m) * width) / 1000,
               color: MARK_COLORS[m.color].fill,
             }}
           >
             {m.text}
+            {m.id === chosen?.id && <GripDot style={{ left: "calc(100% + 4px)", top: "calc(100% + 4px)", cursor: "nwse-resize" }} onPointerDown={(e) => begin(e, marks.find((x) => x.id === m.id) ?? m, "br")} />}
           </div>
         ))}
+      {chosen && <MarkFrame m={chosen} onGrip={(e, g) => begin(e, marks.find((x) => x.id === chosen.id) ?? chosen, g)} />}
 
       {/* Chizish qatlami */}
       <div
@@ -363,18 +397,18 @@ function PageView({
       />
 
       {/* Izoh belgilari */}
-      {marks
+      {shown
         .filter((m) => m.kind === "note")
         .map((m) => {
           const open = openNote === m.id
           const right = m.x > 0.55
           return (
-            <div key={m.id} className="absolute" style={{ left: `${m.x * 100}%`, top: `${m.y * 100}%`, zIndex: open ? 20 : 10 }}>
+            <div key={m.id} data-mark={m.id} onPointerDown={editable ? press(m) : undefined} className={cn("absolute", m.id === chosen?.id && "touch-none")} style={{ left: `${m.x * 100}%`, top: `${m.y * 100}%`, zIndex: open ? 20 : 10 }}>
               <button
                 type="button"
                 aria-label="Izoh"
-                onClick={() => (erase ? onDelete(m) : setOpenNote(open ? null : m.id))}
-                className="grid h-8 w-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-white text-white shadow-[0_3px_8px_rgba(0,0,0,0.3)] transition-transform hover:scale-110"
+                onClick={() => (erase ? onDelete(m) : editable ? onSelect(m.id) : setOpenNote(open ? null : m.id))}
+                className={cn(m.id === chosen?.id && "outline-2 outline-offset-2 outline-dashed outline-[#4f46e5]", "grid h-8 w-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-white text-white shadow-[0_3px_8px_rgba(0,0,0,0.3)] transition-transform hover:scale-110")}
                 style={{ background: MARK_COLORS[m.color].fill }}
               >
                 {erase ? <Trash2 size={14} /> : <StickyNote size={14} />}
@@ -521,7 +555,8 @@ function ReaderPanel({
 }
 
 // ---------- O'qish oynasi ----------
-type Step = { op: "add" | "del"; mark: BookMark }
+/** edit: mark — oldingi holat, next — keyingisi */
+type Step = { op: "add" | "del" | "edit"; mark: BookMark; next?: BookMark }
 
 export function BookReader() {
   const { id = "" } = useParams()
@@ -543,6 +578,9 @@ export function BookReader() {
   const [size, setSize] = useState(2)
   const [noteAt, setNoteAt] = useState<{ kind: "note" | "text"; page: number; x: number; y: number } | null>(null)
   const [noteText, setNoteText] = useState("")
+  const [noteEdit, setNoteEdit] = useState<BookMark | null>(null)
+  const [sel, setSel] = useState<string | null>(null)
+  const onMark = useRef(false)
   const [panel, setPanel] = useState(false)
   const [taskSheet, setTaskSheet] = useState<BookTask | "new" | null>(null)
   const [jump, setJump] = useState(false)
@@ -833,11 +871,41 @@ export function BookReader() {
     haptic.tap()
     const saved = await putMark(m)
     if (saved) record({ op: "add", mark: saved })
+    return saved
   }
   const delMark = async (m: BookMark) => {
     haptic.tap()
     if (await dropMark(m)) record({ op: "del", mark: m })
   }
+  // Surish, o'lcham, rang, matn: darrov ko'rinadi, xato bo'lsa qaytadi
+  const putEdit = async (from: BookMark, to: BookMark) => {
+    if (!book) return false
+    setMarks((list) => list.map((x) => (x.id === to.id ? to : x)))
+    try {
+      await api.updateBookMark(book.id, to)
+      return true
+    } catch (e) {
+      setMarks((list) => list.map((x) => (x.id === from.id ? from : x)))
+      toast.error("O'zgarish saqlanmadi", (e as Error).message)
+      return false
+    }
+  }
+  const editMark = async (from: BookMark, to: BookMark) => {
+    if (from.id.startsWith("tmp") || JSON.stringify(from) === JSON.stringify(to)) return
+    if (await putEdit(from, to)) record({ op: "edit", mark: from, next: to })
+  }
+  const picked = editing && tool === "hand" ? (book?.marks ?? []).find((m) => m.id === sel) : undefined
+  useEffect(() => {
+    if (!picked) return
+    const key = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName
+      if (tag === "INPUT" || tag === "TEXTAREA") return
+      if (e.key === "Delete" || e.key === "Backspace") void delMark(picked)
+      else if (e.key === "Escape") setSel(null)
+    }
+    window.addEventListener("keydown", key)
+    return () => window.removeEventListener("keydown", key)
+  })
   const histBusy = useRef(false)
   /** dir = -1: bekor qilish, 1: qaytarish */
   const travel = async (dir: -1 | 1) => {
@@ -846,13 +914,29 @@ export function BookReader() {
     if (!s || histBusy.current) return
     histBusy.current = true
     haptic.select()
+    if (s.op === "edit") {
+      const [a, b] = dir < 0 ? [s.next!, s.mark] : [s.mark, s.next!]
+      if (await putEdit(a, b)) {
+        src.pop()
+        dst.push(s)
+      }
+      histBusy.current = false
+      bump((v) => v + 1)
+      return
+    }
     const put = (s.op === "add") === dir > 0
     let mark: BookMark | null = s.mark
     if (put) {
-      const { page, kind, color, x, y, w, h, pts, s: size, text } = s.mark
-      mark = await putMark({ page, kind, color, x, y, w, h, pts, s: size, text })
+      const { page, kind, color, x, y, w, h, pts, s: size, f, text } = s.mark
+      mark = await putMark({ page, kind, color, x, y, w, h, pts, s: size, f, text })
       // Qayta qo'yilgan belgi yangi ID oladi: tarixdagi eski ID ham yangilanadi
-      if (mark) for (const x of [...src, ...dst]) if (x.mark.id === s.mark.id && x !== s) x.mark = mark
+      const was = s.mark.id
+      if (mark)
+        for (const x of [...src, ...dst]) {
+          if (x === s) continue
+          if (x.mark.id === was) x.mark = x.op === "edit" ? { ...x.mark, id: mark.id } : mark
+          if (x.next?.id === was) x.next = { ...x.next, id: mark.id }
+        }
     } else if (!(await dropMark(s.mark))) mark = null
     if (mark) {
       src.pop()
@@ -885,11 +969,22 @@ export function BookReader() {
     }
   }
   const saveNote = async () => {
+    if (noteEdit && noteText.trim()) {
+      const m = noteEdit
+      setNoteEdit(null)
+      await editMark(m, { ...m, text: noteText.trim() })
+      return
+    }
     if (!noteAt || !noteText.trim()) return
     const m = { page: noteAt.page, kind: noteAt.kind, color, s: size, x: noteAt.x, y: noteAt.y, text: noteText.trim() }
     setNoteAt(null)
     setNoteText("")
-    await addMark(m)
+    const saved = await addMark(m)
+    // Yozuv qo'yilgach darrov surish va kattalashtirish mumkin bo'lsin
+    if (saved && saved.kind === "text") {
+      setTool("hand")
+      setSel(saved.id)
+    }
   }
 
   if (error)
@@ -944,7 +1039,7 @@ export function BookReader() {
       {/* Yuqori qator */}
       <header className="flex h-14 shrink-0 items-center gap-2 border-b border-black/5 bg-card/95 px-2 backdrop-blur-xl sm:px-4">
         {!back.native && (
-          <Button size="icon" variant="ghost" aria-label="Orqaga" onClick={() => navigate(backTo)}>
+          <Button size="icon" variant="ghost" aria-label="Orqaga" onClick={back.go}>
             <ChevronLeft size={22} />
           </Button>
         )}
@@ -977,6 +1072,7 @@ export function BookReader() {
             aria-pressed={editing}
             onClick={() => {
               setEditing(!editing)
+              setSel(null)
               setTool(editing ? "hand" : "hl")
             }}
           >
@@ -1038,11 +1134,16 @@ export function BookReader() {
           className={cn("relative min-h-0 min-w-0 flex-1 overflow-auto overscroll-contain transition-[filter] duration-150", shield && "blur-2xl")}
           style={{ WebkitTouchCallout: "none" } as React.CSSProperties}
           onDragStart={(e) => e.preventDefault()}
+          // Belgi bosilganda ustida ramka paydo bo'ladi va "click" sahifaga tushadi — shuning uchun bosilgan joy eslab qolinadi
+          onPointerDownCapture={(e) => {
+            onMark.current = !!(e.target as HTMLElement).closest("[data-mark],[data-grip],.cursor-move")
+          }}
           onClick={(e) => {
             if (openNote && !(e.target as HTMLElement).closest("button")) setOpenNote(null)
+            if (sel && !onMark.current) setSel(null)
           }}
           onDoubleClick={(e) => {
-            if (draw !== "hand" || (e.target as HTMLElement).closest("button")) return
+            if (draw !== "hand" || (e.target as HTMLElement).closest("button,[data-mark],[data-grip],.cursor-move")) return
             const r = e.currentTarget.getBoundingClientRect()
             zoomTo(zoom > 1.3 ? 1 : 2, { x: e.clientX - r.left, y: e.clientY - r.top })
           }}
@@ -1065,6 +1166,15 @@ export function BookReader() {
                   setOpenNote={setOpenNote}
                   onAdd={addMark}
                   onDelete={delMark}
+                  editable={editing && tool === "hand"}
+                  selected={sel}
+                  onSelect={(mid) => {
+                    if (mid === sel) return
+                    haptic.select()
+                    setSel(mid)
+                    setOpenNote(null)
+                  }}
+                  onChange={editMark}
                   onWriteAt={(kind, p, x, y) => {
                     setNoteText("")
                     setNoteAt({ kind, page: p, x, y })
@@ -1077,7 +1187,26 @@ export function BookReader() {
 
         {/* Chizish paneli: oynaning qotirilgan qismi — kitob kattalashsa ham joyi va o'lchami o'zgarmaydi */}
         {teacher && editing && (
-          <div className="book-dock shrink-0 border-t border-black/5 bg-[#1f1f26] px-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 text-white">
+          <div className="book-dock relative z-10 shrink-0 border-t border-black/5 bg-[#1f1f26] px-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 text-white">
+            {picked && (
+              <MarkActions
+                m={picked}
+                onScale={(k) => editMark(picked, scaleMark(picked, k))}
+                onText={() => {
+                  setNoteText(picked.text ?? "")
+                  setNoteEdit(picked)
+                }}
+                onCopy={async () => {
+                  const { page, kind, color, x, y, w, h, pts, s, f, text } = picked
+                  const d = 0.03
+                  const c = (v: number) => Math.min(0.97, v + d)
+                  const saved = await addMark({ page, kind, color, x: pts ? x : c(x), y: pts ? y : c(y), w, h, pts: pts?.map(c), s, f, text })
+                  if (saved) setSel(saved.id)
+                }}
+                onDelete={() => void delMark(picked)}
+                onDone={() => setSel(null)}
+              />
+            )}
             <div className="mx-auto flex max-w-[860px] flex-col gap-1.5 xl:flex-row xl:items-center xl:justify-center xl:gap-3">
               <div className="grid grid-cols-10 gap-0.5 xl:flex">
                 {TOOLS.map(({ t, icon: Icon, label }) => (
@@ -1101,14 +1230,20 @@ export function BookReader() {
               <div className="flex items-center justify-between gap-1 xl:justify-start">
                 <div className="flex">
                   {(Object.keys(MARK_COLORS) as BookColor[]).map((c) => (
-                    <button key={c} type="button" aria-label={MARK_COLORS[c].label} aria-pressed={color === c} onClick={() => setColor(c)} className="grid h-10 w-8 place-items-center">
-                      <span className={cn("h-[22px] w-[22px] rounded-full", color === c && "ring-2 ring-white ring-offset-2 ring-offset-[#1f1f26]")} style={{ background: MARK_COLORS[c].fill }} />
+                    <button key={c} type="button" aria-label={MARK_COLORS[c].label} aria-pressed={(picked?.color ?? color) === c} onClick={() => {
+                      setColor(c)
+                      if (picked) void editMark(picked, { ...picked, color: c })
+                    }} className="grid h-10 w-8 place-items-center">
+                      <span className={cn("h-[22px] w-[22px] rounded-full", (picked?.color ?? color) === c && "ring-2 ring-white ring-offset-2 ring-offset-[#1f1f26]")} style={{ background: MARK_COLORS[c].fill }} />
                     </button>
                   ))}
                 </div>
-                <div className={cn("flex rounded-xl bg-white/8 transition-opacity", !SIZED.includes(tool) && "pointer-events-none opacity-35")}>
+                <div className={cn("flex rounded-xl bg-white/8 transition-opacity", !SIZED.includes(picked?.kind ?? tool) && "pointer-events-none opacity-35")}>
                   {[1, 2, 3].map((v) => (
-                    <button key={v} type="button" aria-label={`Qalinlik ${v}`} aria-pressed={size === v} onClick={() => setSize(v)} className={cn("grid h-10 w-8 place-items-center rounded-xl", size === v && "bg-white/20")}>
+                    <button key={v} type="button" aria-label={`Qalinlik ${v}`} aria-pressed={(picked?.s ?? size) === v} onClick={() => {
+                      setSize(v)
+                      if (picked) void editMark(picked, { ...picked, s: v, f: undefined })
+                    }} className={cn("grid h-10 w-8 place-items-center rounded-xl", (picked?.s ?? size) === v && "bg-white/20")}>
                       <span className="rounded-full bg-white" style={{ width: 3 + v * 4, height: 3 + v * 4 }} />
                     </button>
                   ))}
@@ -1153,16 +1288,19 @@ export function BookReader() {
       </Sheet>
 
       <Sheet
-        open={!!noteAt}
-        onClose={() => setNoteAt(null)}
-        title={`${noteAt?.kind === "text" ? "Yozuv" : "Izoh"} · ${noteAt?.page ?? ""}-bet`}
+        open={!!noteAt || !!noteEdit}
+        onClose={() => {
+          setNoteAt(null)
+          setNoteEdit(null)
+        }}
+        title={`${(noteAt ?? noteEdit)?.kind === "text" ? "Yozuv" : "Izoh"} · ${(noteAt ?? noteEdit)?.page ?? ""}-bet`}
         footer={
           <Button size="lg" className="w-full" disabled={!noteText.trim()} onClick={saveNote}>
             Saqlash
           </Button>
         }
       >
-        <Textarea autoFocus value={noteText} onChange={(e) => setNoteText(e.target.value)} maxLength={1000} placeholder={noteAt?.kind === "text" ? "Sahifa ustiga yoziladigan matn" : "O'quvchilar ko'radigan izoh"} />
+        <Textarea autoFocus value={noteText} onChange={(e) => setNoteText(e.target.value)} maxLength={1000} placeholder={(noteAt ?? noteEdit)?.kind === "text" ? "Sahifa ustiga yoziladigan matn" : "O'quvchilar ko'radigan izoh"} />
       </Sheet>
 
       <Sheet

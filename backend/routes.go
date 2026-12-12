@@ -41,6 +41,8 @@ func (s *Server) routes() http.Handler {
 	mux.HandleFunc("DELETE /api/books/{id}", authed(s.handleDeleteBook))
 	mux.HandleFunc("POST /api/books/{id}/progress", authed(s.handleBookProgress))
 	mux.HandleFunc("POST /api/books/{id}/marks", authed(s.handleAddBookMark))
+	mux.HandleFunc("PUT /api/books/{id}/marks/{mid}", authed(s.handleUpdateBookMark))
+	mux.HandleFunc("GET /api/avatar/{sid}", authed(s.handleAvatar))
 	mux.HandleFunc("DELETE /api/books/{id}/marks/{mid}", authed(s.handleDeleteBookMark))
 	mux.HandleFunc("POST /api/books/{id}/tasks", authed(s.handleAddBookTask))
 	mux.HandleFunc("PUT /api/books/{id}/tasks/{tid}", authed(s.handleEditBookTask))

@@ -1090,7 +1090,7 @@ export interface ReferralView {
   friends: number
   groups: FriendGroup[]
   subActive: boolean
-  rules: Record<"trialBonus" | "activated" | "paid" | "activateMin" | "cap" | "studentXP" | "friendXP" | "joinXP", number>
+  rules: Record<"trialBonus" | "activated" | "paid" | "activateMin" | "cap" | "studentXP" | "friendXP" | "joinXP" | "startXP", number>
 }
 export interface ClaimResult {
   by: string
@@ -1285,6 +1285,8 @@ export interface CourseHub {
   lessons: CourseOcc[]
   schedule: CourseSlot[]
   remindMin: number
+  /** O'qituvchining o'ziga shaxsiy eslatma, daqiqa (0 — yo'q) */
+  teacherMin: number
   books: BookView[]
   badges: CourseBadge[]
   newBadges?: string[]
@@ -1470,6 +1472,8 @@ export interface BookMark {
   pts?: number[]
   /** chiziq qalinligi / yozuv kattaligi: 1..3 */
   s?: number
+  /** yozuv o'lchami (sahifa kengligi 1000 birlik); bo'lmasa — s bo'yicha */
+  f?: number
   text?: string
   by?: string
   at: number

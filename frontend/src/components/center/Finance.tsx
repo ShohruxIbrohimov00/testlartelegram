@@ -266,7 +266,7 @@ function MoneyTable({ rows, onOpen }: { rows: CrmStudentRow[]; onOpen: (r: CrmSt
           sortValue: (r) => r.student.name,
           render: (r) => (
             <div className="flex min-w-0 items-center gap-3">
-              <Avatar name={r.student.name} size={34} />
+              <Avatar id={r.student.id} name={r.student.name} size={34} />
               <div className="min-w-0">
                 <div className="truncate font-semibold">{r.student.name}</div>
                 {r.flags.includes("absent3") && <div className="text-[12px] font-semibold text-danger">{r.att?.streak} dars ketma-ket kelmadi</div>}
@@ -329,7 +329,7 @@ function StudentMoneyRow({ r, onClick }: { r: CrmStudentRow; onClick: () => void
     <Row
       chevron
       onClick={onClick}
-      leading={<Avatar name={r.student.name} />}
+      leading={<Avatar id={r.student.id} name={r.student.name} />}
       title={r.student.name}
       subtitle={
         <span className="flex items-center gap-1.5">

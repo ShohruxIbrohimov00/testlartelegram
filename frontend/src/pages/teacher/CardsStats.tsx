@@ -95,7 +95,7 @@ export function CardsStats() {
               return (
                 <Row
                   key={s.student.id}
-                  leading={<Avatar name={s.student.name} size={40} />}
+                  leading={<Avatar id={s.student.id} name={s.student.name} size={40} />}
                   title={s.student.name}
                   subtitle={
                     <span className="flex items-center gap-2">
@@ -114,7 +114,7 @@ export function CardsStats() {
       {notStarted.length > 0 && (
         <Section title={`Hali ochmaganlar (${notStarted.length})`}>
           {notStarted.map((s) => (
-            <Row key={s.id} leading={<Avatar name={s.name} size={36} />} title={s.name} />
+            <Row key={s.id} leading={<Avatar id={s.id} name={s.name} size={36} />} title={s.name} />
           ))}
         </Section>
       )}

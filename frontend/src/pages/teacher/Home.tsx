@@ -41,7 +41,7 @@ export function TeacherHome() {
     return (data ?? []).map((x) => x.group).filter((g) => !busy.has(g.id))
   }, [data, courses])
   const lessons = useMemo<WeekItem[]>(
-    () => courses.flatMap((s) => (s.lessons ?? []).map((o) => ({ ...o, course: courses.length > 1 ? s.course.title : undefined, courseId: s.course.id }))).sort((a, b) => a.at - b.at),
+    () => courses.flatMap((s) => (s.lessons ?? []).map((o) => ({ ...o, course: s.course.title, courseId: s.course.id }))).sort((a, b) => a.at - b.at),
     [courses],
   )
   const running = tests.filter((t) => t.status === "active" || t.status === "scheduled").sort((a, b) => Number(b.status === "active") - Number(a.status === "active"))
@@ -100,7 +100,7 @@ export function TeacherHome() {
 
   return (
     <Screen
-      title="Kurs"
+      title="Kurslar"
       actions={
         courses.length > 0 && free.some((g) => g.subject) ? (
           <Button size="icon" variant="secondary" aria-label="Yangi kurs" onClick={() => setCreate({})}>
@@ -124,7 +124,7 @@ export function TeacherHome() {
         <>
           <section className="space-y-2">
             <h2 className="px-1 text-[13px] font-semibold text-hint">Dars jadvali</h2>
-            <WeekBoard lessons={lessons} onPick={(o) => navigate(`/teacher/course/${o.courseId}?tab=schedule`)} />
+            <WeekBoard summary lessons={lessons} onPick={(o) => navigate(`/teacher/course/${o.courseId}?tab=schedule`)} />
             {courses.some((s) => !(s.course.lessons?.length || s.lessons?.length)) && (
               <Button
                 variant="secondary"

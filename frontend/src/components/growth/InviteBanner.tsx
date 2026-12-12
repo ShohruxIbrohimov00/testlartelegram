@@ -9,8 +9,8 @@ export function InviteBanner({ teacher }: { teacher?: boolean }) {
     <PromoRow
       tone={teacher ? "amber" : "violet"}
       icon={teacher ? <Gift size={21} /> : <UserPlus size={21} />}
-      title={teacher ? "Hamkasbni taklif qiling — +30 kun bepul" : "Do'stingni guruhga chaqir — +100 XP"}
-      text={teacher ? "Har bir to'lov qilgan hamkasb uchun bir oy" : "Havolangni yubor, birga test ishlanglar"}
+      title={teacher ? "Hamkasbni taklif qiling — +30 kun bepul" : "Do'stingizni TestAI'ga taklif qiling"}
+      text={teacher ? "Har bir to'lov qilgan hamkasb uchun bir oy" : "Qo'shilgan har bir do'stingiz uchun XP olasiz"}
       onClick={() => navigate("/invite")}
     />
   )

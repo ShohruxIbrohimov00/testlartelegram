@@ -4,8 +4,11 @@ import { useNavigate, useParams, useSearchParams } from "react-router-dom"
 import {
   ArrowDown,
   ArrowUp,
+  ArrowUpDown,
   BookOpen,
   Check,
+  ChevronDown,
+  ChevronRight,
   Clapperboard,
   FileText,
   GripVertical,
@@ -46,6 +49,7 @@ import { Switch } from "@/components/ui/switch"
 import { Checkbox } from "@/components/ui/switch"
 import { ChipTabs, ChoiceChips } from "@/components/ui/tabs"
 import { haptic, openTgLink } from "@/lib/telegram"
+import { useKept } from "@/lib/nav"
 import { nextLesson } from "@/lib/week"
 import { useMyGroups } from "@/store/teacherData"
 import { courseTone } from "@/components/course/CourseKit"
@@ -81,7 +85,6 @@ export function CourseEditor() {
   const [pickInto, setPickInto] = useState<string | undefined>()
   const [saving, setSaving] = useState(false)
   const [edit, setEdit] = useState<{ step: CourseStep; index: number } | null>(null)
-  const [addOpen, setAddOpen] = useState(false)
   const [pickOpen, setPickOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -271,28 +274,20 @@ export function CourseEditor() {
               saving={saving}
               onEdit={(st, i) => setEdit({ step: st, index: i })}
               onReorder={(next) => void saveSteps(next, "Tartib saqlandi")}
-              onAdd={(sid) => {
+              rows={resp.students}
+              courseId={c.id}
+              onLesson={newLesson}
+              onTest={(sid) => {
                 setPickInto(sid)
-                setAddOpen(true)
+                setPickOpen(true)
               }}
               onSection={(sec, index) => setSection({ sec, index })}
             />
           )}
           {(c.steps.length > 0 || c.sections.length > 0) && (
-            <div className="flex flex-wrap gap-2">
-              <Button
-                className="flex-1 sm:flex-none"
-                onClick={() => {
-                  setPickInto(undefined)
-                  setAddOpen(true)
-                }}
-              >
-                <Plus size={18} /> Bosqich qo'shish
-              </Button>
-              <Button variant="secondary" className="flex-1 sm:flex-none" onClick={newSection}>
-                <FolderPlus size={18} /> Bo'lim
-              </Button>
-            </div>
+            <Button variant="secondary" className="w-full sm:w-auto" onClick={newSection}>
+              <FolderPlus size={18} /> Yangi bo'lim
+            </Button>
           )}
         </>
       )}
@@ -325,21 +320,6 @@ export function CourseEditor() {
         onDelete={async () => {
           if (await saveSteps(undefined, "Bo'lim olib tashlandi", c.sections.filter((_, k) => k !== section!.index))) setSection(null)
         }}
-      />
-
-      <ActionSheet
-        open={addOpen}
-        onClose={() => setAddOpen(false)}
-        title="Qanday bosqich?"
-        actions={[
-          { label: "Yangi topshiriq yaratish (test yoki kartalar)", icon: <Sparkles size={20} />, onSelect: newTask },
-          { label: "Tayyor testlardan tanlash (bir nechtasini birdan)", icon: <ListChecks size={20} />, onSelect: () => setPickOpen(true) },
-          {
-            label: "Dars: videodars, PDF, rasm (kanaldan) yoki matn",
-            icon: <BookOpen size={20} />,
-            onSelect: () => newLesson(pickInto),
-          },
-        ]}
       />
 
       <PickTestsSheet
@@ -422,7 +402,7 @@ export function CourseEditor() {
         open={confirmDel}
         onClose={() => setConfirmDel(false)}
         title="Kursni o'chirasizmi?"
-        text="O'quvchilarning kurs bo'yicha progressi o'chadi. Testlar guruh kutubxonasida qoladi."
+        text="O'quvchilarning kurs bo'yicha progressi o'chadi. Testlar Kutubxonada qoladi."
         confirmLabel="O'chirish"
         danger
         onConfirm={async () => {
@@ -737,7 +717,7 @@ function StudentsTab({ rows, steps, onOpen }: { rows: CourseStudentRow[]; steps:
           <Row
             key={r.student.id}
             onClick={() => onOpen(r)}
-            leading={<Avatar name={r.student.name} />}
+            leading={<Avatar id={r.student.id} name={r.student.name} />}
             title={r.student.name}
             subtitle={
               <span className="mt-1 flex gap-[3px]">
@@ -847,26 +827,148 @@ function StudentSheet({
 }
 
 /** Dastur: bo'lim sarlavhalari va ular ostidagi bosqichlar. Bosqichni boshqa bo'limga ham surib o'tkazsa bo'ladi. */
+/** Dastur: har bo'lim alohida karta — nechta bosqich, guruh qancha o'tgani, shu bo'limga qo'shish tugmalari */
 function StepList({
   steps,
   sections,
   testMap,
-  sequential,
+  rows,
   saving,
+  courseId,
+  sequential,
   onEdit,
   onReorder,
-  onAdd,
+  onLesson,
+  onTest,
   onSection,
 }: {
   steps: CourseStep[]
   sections: CourseSection[]
   testMap: Record<string, Test>
-  sequential: boolean
+  rows: CourseStudentRow[]
   saving: boolean
+  courseId: string
+  sequential: boolean
   onEdit: (s: CourseStep, i: number) => void
   onReorder: (next: CourseStep[]) => void
-  onAdd: (sectionId: string) => void
+  onLesson: (sectionId?: string) => void
+  onTest: (sectionId?: string) => void
   onSection: (s: CourseSection, i: number) => void
+}) {
+  const [sorting, setSorting] = useState(false)
+  const [closed, setClosed] = useKept<string[]>(`course-closed-${courseId}`, [])
+  const n = rows.length
+  const passed = steps.map((_, i) => rows.filter((r) => r.steps[i]?.state === "done").length)
+  const index = new Map(steps.map((s, i) => [s.id, i]))
+  const loose = steps.filter((s) => !s.sectionId || !sections.some((x) => x.id === s.sectionId))
+  const parts: { sec?: CourseSection; k: number; list: CourseStep[] }[] = [
+    ...(loose.length ? [{ k: -1, list: loose }] : []),
+    ...sections.map((sec, k) => ({ sec, k, list: steps.filter((s) => s.sectionId === sec.id) })),
+  ]
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between gap-3 px-1">
+        <p className="min-w-0 text-[13px] leading-snug text-hint">{sequential ? "Oldingi bosqich o'tilmaguncha keyingisi yopiq turadi." : "Hamma bosqich birdaniga ochiq."}</p>
+        {(steps.length > 1 || sections.length > 1) && (
+          <Button size="sm" variant={sorting ? "primary" : "quiet"} className="shrink-0" onClick={() => setSorting(!sorting)}>
+            {sorting ? <Check size={16} /> : <ArrowUpDown size={15} />} {sorting ? "Tayyor" : "Tartiblash"}
+          </Button>
+        )}
+      </div>
+      {sorting ? (
+        <ReorderList steps={steps} sections={sections} testMap={testMap} saving={saving} onReorder={onReorder} />
+      ) : (
+        parts.map(({ sec, k, list }) => {
+          const id = sec?.id ?? "loose"
+          const open = !closed.includes(id)
+          const done = list.reduce((x, s) => x + passed[index.get(s.id)!], 0)
+          const pct = n && list.length ? Math.round((done / (n * list.length)) * 100) : 0
+          return (
+            <section key={id} className="overflow-hidden rounded-card bg-card shadow-card">
+              {sec && (
+                <div className="flex items-center gap-1 py-2 pl-4 pr-2">
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    onClick={() => {
+                      haptic.select()
+                      setClosed(open ? [...closed, id] : closed.filter((x) => x !== id))
+                    }}
+                    className="flex min-w-0 flex-1 items-center gap-3 py-1.5 text-left"
+                  >
+                    <span className="tabular grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-pen text-[15px] font-bold text-primary-fg">{k + 1}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="line-clamp-2 text-[16.5px] font-bold leading-snug">{sec.title}</span>
+                      <span className="block text-[13px] text-hint">{list.length ? `${list.length} ta bosqich${n ? `, guruh ${pct}% o'tgan` : ""}` : "Hali bo'sh"}</span>
+                    </span>
+                    <ChevronDown size={19} className={cn("shrink-0 text-hint transition-transform", open && "rotate-180")} />
+                  </button>
+                  <button type="button" aria-label={`«${sec.title}» bo'limini tahrirlash`} onClick={() => onSection(sec, k)} className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-hint hover:bg-raised hover:text-pen">
+                    <Pencil size={16} />
+                  </button>
+                </div>
+              )}
+              {open && (
+                <>
+                  {list.map((s) => {
+                    const i = index.get(s.id)!
+                    const t = s.testId ? testMap[s.testId] : undefined
+                    const lesson = s.kind === "lesson"
+                    const Icon = lesson ? (s.media?.kind === "video" ? Video : BookOpen) : t?.mode === "cards" ? Layers : ListChecks
+                    return (
+                      <button key={s.id} type="button" disabled={saving} onClick={() => onEdit(s, i)} className="flex w-full items-center gap-3 border-t border-line px-4 py-3 text-left transition-colors hover:bg-raised/60 active:bg-raised">
+                        <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-xl", lesson ? "bg-[#0ea5e9]/12 text-[#0284c7] dark:text-[#38bdf8]" : "bg-pen-soft text-pen")}>
+                          <Icon size={18} />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="line-clamp-2 text-[15px] font-semibold leading-snug">
+                            {i + 1}. {s.title}
+                          </span>
+                          <span className="mt-0.5 block truncate text-[13px] text-hint">{stepSummary(s, t)}</span>
+                        </span>
+                        {n > 0 && (
+                          <span className="w-14 shrink-0 text-right" aria-label={`${n} o'quvchidan ${passed[i]} tasi o'tgan`}>
+                            <span className="tabular block text-[13px] font-semibold">
+                              {passed[i]}/{n}
+                            </span>
+                            <Progress value={(passed[i] / n) * 100} tone="success" className="mt-1 h-1" />
+                          </span>
+                        )}
+                        <ChevronRight size={17} className="shrink-0 text-hint/60" />
+                      </button>
+                    )
+                  })}
+                  <div className="grid grid-cols-2 gap-2 border-t border-line p-2">
+                    <Button size="sm" variant="quiet" onClick={() => onLesson(sec?.id)}>
+                      <Plus size={16} /> Dars
+                    </Button>
+                    <Button size="sm" variant="quiet" onClick={() => onTest(sec?.id)}>
+                      <Plus size={16} /> Test
+                    </Button>
+                  </div>
+                </>
+              )}
+            </section>
+          )
+        })
+      )}
+    </div>
+  )
+}
+
+/** Tartiblash rejimi: bo'lim va bosqichlar bitta ro'yxatda suriladi */
+function ReorderList({
+  steps,
+  sections,
+  testMap,
+  saving,
+  onReorder,
+}: {
+  steps: CourseStep[]
+  sections: CourseSection[]
+  testMap: Record<string, Test>
+  saving: boolean
+  onReorder: (next: CourseStep[]) => void
 }) {
   // Bitta yassi ro'yxat: "m:bo'lim", "s:bosqich"
   const flat = useMemo(
@@ -903,29 +1005,19 @@ function StepList({
             const count = steps.filter((s) => s.sectionId === sec.id).length
             return (
               <Reorder.Item key={k} value={k} dragListener={false} className="flex items-center gap-2 border-b border-line bg-raised/70 py-2 pl-4 pr-2">
-                <button type="button" onClick={() => onSection(sec, i)} className="group flex min-w-0 flex-1 items-center gap-2 py-1 text-left">
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[15.5px] font-bold">{sec.title}</span>
-                    <span className="block text-[12.5px] text-hint">
-                      {i + 1}-bo'lim, {count ? `${count} ta bosqich` : "hali bo'sh"}
-                    </span>
-                  </span>
-                  <Pencil size={14} className="shrink-0 text-hint/60 group-hover:text-pen" />
-                </button>
-                <button type="button" aria-label={`«${sec.title}» bo'limiga qo'shish`} onClick={() => onAdd(sec.id)} className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-pen transition hover:bg-pen-soft">
-                  <Plus size={20} />
-                </button>
+                <span className="min-w-0 flex-1 truncate py-1 text-[15.5px] font-bold">
+                  {i + 1}. {sec.title}
+                </span>
+                <span className="pr-2 text-[12.5px] text-hint">{count} ta</span>
               </Reorder.Item>
             )
           }
           const s = byId.get(k.slice(2))
           if (!s) return null
-          return <StepItem key={k} value={k} step={s} index={n++} test={s.testId ? testMap[s.testId] : undefined} disabled={saving} onEdit={() => onEdit(s, steps.findIndex((x) => x.id === s.id))} onDrop={commit} />
+          return <StepItem key={k} value={k} step={s} index={n++} test={s.testId ? testMap[s.testId] : undefined} disabled={saving} onDrop={commit} />
         })}
       </Reorder.Group>
-      <p className="px-1 text-[13px] leading-snug text-hint">
-        Chapdagi tutqichdan ushlab surib tartibni o'zgartiring. {sequential ? "Oldingi bosqich o'tilmaguncha keyingisi qulf turadi." : "Hamma bosqich birdaniga ochiq."}
-      </p>
+      <p className="px-1 text-[13px] leading-snug text-hint">Chapdagi tutqichdan ushlab suring. Bosqichni boshqa bo'lim ostiga ham o'tkazsa bo'ladi, har surishda o'zi saqlanadi.</p>
     </section>
   )
 }
@@ -994,7 +1086,6 @@ function StepItem({
   index: i,
   test: t,
   disabled,
-  onEdit,
   onDrop,
 }: {
   value: string
@@ -1002,7 +1093,6 @@ function StepItem({
   index: number
   test?: Test
   disabled: boolean
-  onEdit: () => void
   onDrop: () => void
 }) {
   const controls = useDragControls()
@@ -1028,7 +1118,7 @@ function StepItem({
       >
         <GripVertical size={18} />
       </button>
-      <button type="button" onClick={onEdit} className="flex min-w-0 flex-1 items-center gap-3 py-3 text-left">
+      <div className="flex min-w-0 flex-1 items-center gap-3 py-2.5">
         <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full bg-pen-soft text-pen">
           <Icon size={18} />
           <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-card px-1 text-[11px] font-bold text-ink shadow">{i + 1}</span>
@@ -1038,8 +1128,7 @@ function StepItem({
           <span className="block truncate text-[13px] text-hint">{stepSummary(s, t)}</span>
         </span>
         <TagPill tag={s.tag} className="max-sm:hidden" />
-        <Pencil size={15} className="shrink-0 text-hint/60" />
-      </button>
+      </div>
     </Reorder.Item>
   )
 }
@@ -1147,7 +1236,7 @@ function PickTestsSheet({
           <EmptyState
             icon={<ListChecks size={22} />}
             title="Bu yerda mos test yo'q"
-            text={src === "group" ? "Yakunlangan yoki kutubxonadagi testlar chiqadi. Yangisini yarating." : "Boshqa manbani tanlang."}
+            text={src === "group" ? "Tugagan yoki mashq uchun ochilgan testlar chiqadi. Yangisini yarating." : "Boshqa manbani tanlang."}
             action={src === "group" ? <Button onClick={onNew}>Yangi topshiriq</Button> : undefined}
           />
         ) : (

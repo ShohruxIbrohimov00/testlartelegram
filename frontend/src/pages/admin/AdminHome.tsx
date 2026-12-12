@@ -211,7 +211,7 @@ function UserList({ role }: { role: "teachers" | "all" }) {
               className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-b border-line px-4 py-3 last:border-0 lg:grid-cols-[minmax(0,2fr)_minmax(0,2fr)_90px_90px_minmax(0,1.4fr)_110px]"
             >
               <div className="flex min-w-0 items-center gap-3">
-                <Avatar name={u.name} size={36} />
+                <Avatar id={u.id} name={u.name} size={36} />
                 <div className="min-w-0">
                   <p className="flex items-center gap-1.5 truncate text-[14.5px] font-semibold">
                     <span className="truncate">{u.name}</span>

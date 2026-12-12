@@ -42,7 +42,7 @@ function Item({ row, me, onSelect }: { row: RatingRow; me: boolean; onSelect?: (
       }
     >
       <RankMark n={row.rank} />
-      <Avatar name={row.student.name} />
+      <Avatar id={row.student.id} name={row.student.name} />
       <div className="min-w-0 flex-1">
         <p className="truncate font-medium">
           {row.student.name}
@@ -154,7 +154,7 @@ export function Podium({ rows, onSelect }: { rows: RatingRow[]; onSelect?: (stud
             className="group flex min-w-0 flex-col items-center text-center"
           >
             <div className="relative">
-              <Avatar name={r.student.name} size={i === 1 ? 64 : 52} />
+              <Avatar id={r.student.id} name={r.student.name} size={i === 1 ? 64 : 52} />
               <span className="absolute -bottom-1 -right-1">
                 <RankMark n={place} />
               </span>

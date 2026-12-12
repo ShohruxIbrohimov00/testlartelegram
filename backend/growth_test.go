@@ -177,6 +177,14 @@ func TestReferralAPI(t *testing.T) {
 	if len(groups) != 1 {
 		t.Fatalf("guruhlar: %v", v["groups"])
 	}
+	// Yopiq kurs guruhiga o'quvchi odam qo'sha olmaydi
+	if code, _ := do(t, h, student(sid), "POST", "/api/groups/g1/friend-link", nil); code != 409 {
+		t.Fatalf("kurs guruhiga havola berildi: %d", code)
+	}
+	srv.store.mu.Lock()
+	clear(srv.store.Data.Courses)
+	clear(srv.store.Data.Spaces)
+	srv.store.mu.Unlock()
 	code, l := do(t, h, student(sid), "POST", "/api/groups/g1/friend-link", nil)
 	if code != 200 || !strings.HasPrefix(l["url"].(string), "https://t.me/+") {
 		t.Fatalf("friend-link: %d %v", code, l)

@@ -1,5 +1,7 @@
 import { RegionsBanner } from "@/components/RegionsBanner"
 import { useEffect, useMemo, useState } from "react"
+import { RatingTabs } from "@/components/RatingTabs"
+import { useKept } from "@/lib/nav"
 import { Trophy, Users } from "lucide-react"
 import { Screen } from "@/components/Screen"
 import { RatingList } from "@/components/RatingList"
@@ -13,14 +15,14 @@ import { useTests } from "@/store/tests"
 
 /** O'quvchi reytingi: faqat o'zi a'zo bo'lgan guruh (kurs) ichida */
 export function StudentRating() {
-  const [period, setPeriod] = useState<Period>("month")
+  const [period, setPeriod] = useKept<Period>("st-period", "month")
   const meId = useSession((s) => s.studentId)
   const allGroups = useTests((s) => s.groups)
   const adminIds = useTests((s) => s.adminGroupIds)
   const myGroups = useMemo(() => allGroups.filter((g) => !adminIds.includes(g.id)), [allGroups, adminIds])
 
-  const [gid, setGid] = useState("")
-  const groupId = gid || myGroups[0]?.id || ""
+  const [gid, setGid] = useKept("st-rating-group", "")
+  const groupId = (myGroups.some((g) => g.id === gid) && gid) || myGroups[0]?.id || ""
 
   const [data, setData] = useState<api.RatingResponse | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -35,6 +37,7 @@ export function StudentRating() {
   if (!groupId)
     return (
       <Screen title="Reyting">
+        <RatingTabs value="rating" />
         <EmptyState
           icon={<Users size={24} />}
           title="Hali guruhingiz yo'q"
@@ -48,7 +51,8 @@ export function StudentRating() {
   const groupName = myGroups.find((g) => g.id === groupId)?.name ?? ""
 
   return (
-    <Screen title="Reyting" subtitle="Yakunlangan testlardagi natijalaringiz yig'iladi.">
+    <Screen title="Reyting">
+      <RatingTabs value="rating" />
       {myGroups.length > 1 && (
         <Select
           title="Guruhni tanlang"
@@ -57,7 +61,6 @@ export function StudentRating() {
           options={myGroups.map((g) => ({ value: g.id, label: g.name, hint: g.subject }))}
         />
       )}
-      <RegionsBanner />
       <Tabs
         value={period}
         onChange={setPeriod}
@@ -108,6 +111,7 @@ export function StudentRating() {
           ) : (
             <RatingList rows={rows.slice(0, 10)} meId={meId} extra={meRow} />
           )}
+          <RegionsBanner />
         </>
       )}
     </Screen>

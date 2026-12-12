@@ -123,7 +123,7 @@ export function LeaguePage() {
                 key={m.student.id}
                 leading={
                   <div className="relative">
-                    <Avatar name={m.student.name} />
+                    <Avatar id={m.student.id} name={m.student.name} />
                     {i < 3 && <span className="absolute -bottom-1 -right-1 text-[15px]">{MEDAL[i]}</span>}
                   </div>
                 }

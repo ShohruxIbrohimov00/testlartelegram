@@ -4,6 +4,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary"
 import { AppShell } from "@/components/AppShell"
 import { useSession } from "@/store/session"
 import { Spinner } from "@/components/ui/spinner"
+import { useNavTracker } from "@/lib/nav"
 import { parseStartParam } from "@/lib/telegram"
 
 // Tez-tez birinchi ochiladigan sahifalar: preloadPage() ularni sessiya so'rovi bilan parallel yuklaydi
@@ -67,6 +68,7 @@ const TeacherRating = lazy(() => import("@/pages/teacher/Rating").then((m) => ({
 const StudentHome = lazy(() => loadStudentHome().then((m) => ({ default: m.StudentHome })))
 const MistakesPage = lazy(() => import("@/pages/student/Mistakes").then((m) => ({ default: m.MistakesPage })))
 const StudentRating = lazy(() => import("@/pages/student/Rating").then((m) => ({ default: m.StudentRating })))
+const StudentTests = lazy(() => import("@/pages/student/Tests").then((m) => ({ default: m.StudentTests })))
 const StudentResults = lazy(() => import("@/pages/student/Results").then((m) => ({ default: m.StudentResults })))
 const TestPage = lazy(() => loadTestPage().then((m) => ({ default: m.TestPage })))
 const LiveRoom = lazy(() => import("@/pages/student/LiveRoom").then((m) => ({ default: m.LiveRoom })))
@@ -91,6 +93,7 @@ function RootRedirect() {
 }
 
 export default function App() {
+  useNavTracker()
   const { pathname } = useLocation()
   return (
     <ErrorBoundary resetKey={pathname}>
@@ -144,6 +147,7 @@ export default function App() {
         <Route path="/teacher/results/:id" element={<TeacherResults />} />
 
         <Route path="/student" element={<StudentHome />} />
+        <Route path="/student/tests" element={<StudentTests />} />
         <Route path="/student/mistakes" element={<MistakesPage />} />
         <Route path="/student/rating" element={<StudentRating />} />
         <Route path="/student/results" element={<StudentResults />} />

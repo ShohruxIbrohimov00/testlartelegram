@@ -376,7 +376,7 @@ export const getCourseSources = (id: string) => get<{ tests: Test[] }>(`/courses
   export const saveCourse = (id: string, body: { title?: string; desc?: string; sequential?: boolean; steps?: CourseStep[]; sections?: CourseSection[]; linked?: string[] }) =>
     put<CourseSummary>(`/courses/${id}`, body)
   export const publishCourse = (id: string, on: boolean, notify = false) => post<CourseSummary>(`/courses/${id}/publish`, { on, notify })
-  export const saveCourseSchedule = (id: string, body: { lessons: CourseSlot[]; remindMin: number; notify: boolean }) =>
+  export const saveCourseSchedule = (id: string, body: { lessons: CourseSlot[]; remindMin: number; teacherMin?: number; notify: boolean }) =>
     put<CourseHub>(`/courses/${id}/schedule`, body)
   export const cancelCourseLesson = (id: string, body: { lessonId: string; date: string; reason?: string; undo?: boolean }) =>
     post<CourseHub>(`/courses/${id}/schedule/cancel`, body)
@@ -534,7 +534,6 @@ export const getCourseSources = (id: string) => get<{ tests: Test[] }>(`/courses
   export const getReferral = () => get<ReferralView>("/referral")
   export const claimReferral = (code: string) => post<ClaimResult>("/referral/claim", { code })
   export const redeemReferral = (groupIds: string[]) => post<{ until: number }>("/referral/redeem", { groupIds })
-  export const friendLink = (groupId: string) => post<{ url: string; group: string }>(`/groups/${encodeURIComponent(groupId)}/friend-link`, {})
   export async function uploadShareImage(blob: Blob): Promise<string> {
     const fd = new FormData()
     fd.append("file", blob, "result.png")
@@ -789,6 +788,7 @@ export async function streamLive(
   export const deleteBook = (id: string) => del<{ ok: boolean }>(`/books/${id}`)
   export const bookProgress = (id: string, page: number) => post<{ seen: number }>(`/books/${id}/progress`, { page })
   export const addBookMark = (id: string, m: Omit<BookMark, "id" | "at" | "by">) => post<BookMark>(`/books/${id}/marks`, m)
+  export const updateBookMark = (id: string, m: BookMark) => put<BookMark>(`/books/${id}/marks/${m.id}`, m)
   export const deleteBookMark = (id: string, mid: string) => del<{ ok: boolean }>(`/books/${id}/marks/${mid}`)
   export interface BookTaskInput {
     title: string
@@ -805,6 +805,11 @@ export async function streamLive(
   export const getBookReaders = (id: string) => get<{ readers: BookReader[] }>(`/books/${id}/readers`)
 
   /** Sahifa rasmi. Sarlavha bilan olinadi — oddiy havola sifatida ochilmaydi. */
+  /** Telegram profil rasmi; yo'q yoki yopiq bo'lsa null */
+  export async function getAvatar(id: string): Promise<Blob | null> {
+    const res = await fetch(`${API_BASE}/avatar/${encodeURIComponent(id)}`, { headers: authHeaders() })
+    return res.status === 200 ? res.blob() : null
+  }
   export async function getBookPage(id: string, n: number, signal?: AbortSignal): Promise<Blob> {
     const res = await fetch(`${API_BASE}/books/${id}/pages/${n}`, { headers: authHeaders(), signal, cache: "no-store" })
     if (!res.ok) {

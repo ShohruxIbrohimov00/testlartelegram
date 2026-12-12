@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
-import { Check, Copy, Gift, Link2, Send, UserPlus, Users } from "lucide-react"
+import { Check, Copy, Gift, Send, UserPlus, Users } from "lucide-react"
+import { Avatar } from "@/components/Avatar"
 import { Screen } from "@/components/Screen"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -9,7 +10,7 @@ import { Sheet } from "@/components/ui/modal"
 import { toast } from "@/components/ui/toast"
 import * as api from "@/lib/api"
 import { haptic, shareToChat } from "@/lib/telegram"
-import type { BillingGroup, FriendGroup, ReferralView } from "@/lib/types"
+import type { BillingGroup, ReferralView } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { useSession } from "@/store/session"
 
@@ -21,7 +22,7 @@ const dateLabel = (ms: number) => {
 
 const FRIEND_GOALS = [1, 5, 15, 50]
 
-/** O'sish: o'qituvchi — hamkasblarni taklif qilib bepul kunlar; o'quvchi — do'stlarni guruhga chaqirib XP */
+/** O'sish: o'qituvchi — hamkasblarni taklif qilib bepul kunlar; o'quvchi — do'stlarni botga taklif qilib XP */
 export function Invite() {
   const role = useSession((s) => s.role)
   const [v, setV] = useState<ReferralView | null>(null)
@@ -159,7 +160,6 @@ function TeacherInvite({ v, reload }: { v: ReferralView; reload: () => void }) {
         <p className="px-1 text-[13px] text-hint">Bu yil yana {v.capLeft} kungacha bonus olish mumkin.</p>
       )}
 
-      {v.groups.length > 0 && <FriendGroups v={v} />}
       <RedeemSheet open={redeem} bank={v.bank} onClose={() => setRedeem(false)} onDone={reload} />
     </>
   )
@@ -256,43 +256,57 @@ function RedeemSheet({ open, bank, onClose, onDone }: { open: boolean; bank: num
 
 /* ---------------- O'quvchi ---------------- */
 
+/** O'quvchi yopiq kurs guruhiga odam qo'sha olmaydi — u botning o'ziga taklif qiladi */
 function StudentInvite({ v }: { v: ReferralView }) {
   const next = FRIEND_GOALS.find((g) => g > v.friends) ?? v.friends
-  const teacherText = `Assalomu alaykum! Biz guruhimizda testlarni TestAI orqali ishlaymiz — juda qulay: Telegram'da test, reyting va natijalar. Sizning guruhingizda ham bo'lsa zo'r bo'lardi 👇`
+  // Bot havolasi: do'sti «Start» bosadi va botning xabarlarini oladigan bo'ladi
+  const link = v.botLink || v.appLink
+  const text = "Assalomu alaykum! Men testlarni TestAI'da ishlayapman: natija darrov chiqadi, xatolar tushuntiriladi, reyting va nishonlar bor. Siz ham qo'shiling 👇"
+  const teacherText = "Assalomu alaykum! Biz testlarni TestAI orqali ishlaymiz: test Telegram guruhida ishlanadi, tekshirish va reyting avtomatik. Sizga ham qulay bo'ladi 👇"
   return (
     <>
       <section className="overflow-hidden rounded-card bg-gradient-to-br from-hero to-hero-2 p-5 text-white shadow-card">
         <div className="flex items-center gap-2 text-[13px] font-semibold opacity-90">
           <UserPlus size={15} /> Do'stlar
         </div>
-        <h2 className="mt-2 text-[24px] font-black leading-tight tracking-[-0.02em]">Do'stingni guruhga chaqir</h2>
+        <h2 className="mt-2 text-[24px] font-black leading-tight tracking-[-0.02em]">Do'stingizni TestAI'ga taklif qiling</h2>
         <p className="mt-2 text-[14px] leading-snug opacity-90">
-          Do'sting havolang bilan qo'shilib, birinchi testini ishlasa — senga <b>+{v.rules.friendXP} XP</b>, unga{" "}
-          <b>+{v.rules.joinXP} XP</b>.
+          Do'stingiz havolangiz orqali botni ochsa, sizga <b>+{v.rules.startXP} XP</b>. Birinchi testini topshirsa, sizga yana <b>+{v.rules.friendXP} XP</b>, unga <b>+{v.rules.joinXP} XP</b>.
         </p>
-        <div className="mt-4">
+        <div className="mt-4 flex gap-2">
+          <Button
+            size="lg"
+            className="flex-1 bg-white text-orange-700 hover:brightness-95"
+            disabled={!link}
+            onClick={() => {
+              haptic.tap()
+              shareToChat(link, text)
+            }}
+          >
+            <Send size={18} /> Do'stimga yuborish
+          </Button>
+          <CopyButton text={link} className="bg-white/20 text-white" />
+        </div>
+        <div className="mt-5">
           <div className="flex justify-between text-[13px] font-semibold opacity-90">
-            <span>{v.friends} ta do'st</span>
-            <span>
-              keyingi nishon: {next} ta
-            </span>
+            <span>{v.friends} ta do'stingiz test ishladi</span>
+            <span>keyingi nishon: {next} ta</span>
           </div>
           <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/25">
-            <div className="h-full rounded-full bg-white" style={{ width: `${Math.min(100, (v.friends / next) * 100)}%` }} />
+            <div className="h-full rounded-full bg-white" style={{ width: `${Math.min(100, (v.friends / Math.max(1, next)) * 100)}%` }} />
           </div>
         </div>
       </section>
 
-      {v.groups.length > 0 ? (
-        <FriendGroups v={v} />
-      ) : (
-        <EmptyState icon={<Users size={24} />} title="Guruh yo'q" text="Avval biror guruhga a'zo bo'ling." />
+      {v.invited.length > 0 && (
+        <Section title={`Qo'shilganlar (${v.invited.length})`}>
+          {v.invited.slice(0, 30).map((x, i) => (
+            <Row key={i} leading={<Avatar name={x.name} />} title={x.name} subtitle={`${dateLabel(x.at)} kuni qo'shildi`} />
+          ))}
+        </Section>
       )}
 
-      <Section
-        title="O'qituvchilarga tavsiya qiling"
-        footer={`Tavsiyangiz bilan boshqa o'qituvchi TestAI'dan foydalana boshlasa — sizga +${v.rules.studentXP} XP va «Targ'ibotchi» nishoni.`}
-      >
+      <Section title="O'qituvchingizga tavsiya qiling" footer={`Siz tavsiya qilgan o'qituvchi TestAI'dan foydalana boshlasa, sizga +${v.rules.studentXP} XP va «Targ'ibotchi» nishoni beriladi.`}>
         <Row
           chevron
           onClick={() => shareToChat(v.appLink || v.botLink, teacherText)}
@@ -301,46 +315,10 @@ function StudentInvite({ v }: { v: ReferralView }) {
               <Gift size={18} />
             </span>
           }
-          title="Boshqa o'qituvchimga yuborish"
+          title="O'qituvchimga yuborish"
           subtitle="Repetitor, maktab yoki kurs o'qituvchisi"
         />
       </Section>
     </>
-  )
-}
-
-function FriendGroups({ v }: { v: ReferralView }) {
-  const [busy, setBusy] = useState("")
-  const share = async (g: FriendGroup) => {
-    setBusy(g.id)
-    try {
-      const { url } = await api.friendLink(g.id)
-      haptic.tap()
-      shareToChat(url, `«${g.name}» guruhimizga qo'shil! Testlarni birga ishlaymiz, reytingda bellashamiz 🔥`)
-    } catch (e: any) {
-      toast.error("Havola olinmadi", e?.message)
-    } finally {
-      setBusy("")
-    }
-  }
-  return (
-    <Section title="Guruhimga taklif havolasi" footer="Havola shaxsiy: kim qo'shilganini bot o'zi aniqlaydi. 30 kun amal qiladi.">
-      {v.groups.map((g) => (
-        <Row
-          key={g.id}
-          leading={
-            <span className="grid h-10 w-10 place-items-center rounded-full bg-pen-soft text-pen">
-              <Link2 size={18} />
-            </span>
-          }
-          title={g.name}
-          trailing={
-            <Button size="sm" loading={busy === g.id} onClick={() => share(g)}>
-              <Send size={14} /> Yuborish
-            </Button>
-          }
-        />
-      ))}
-    </Section>
   )
 }

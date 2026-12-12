@@ -65,7 +65,7 @@ export function PracticePage() {
       <StateScreen
         icon={<Lock size={34} />}
         title="Bu test boshqa guruh uchun"
-        text="Kutubxona faqat guruh a'zolariga ochiq."
+        text="Mashq faqat guruh a'zolariga ochiq."
         action={back}
       />
     )
@@ -89,7 +89,7 @@ export function PracticePage() {
         tone="amber"
         icon={<BookOpen size={34} />}
         title="Hozircha mashq qilib bo'lmaydi"
-        text="Test kutubxonada emas yoki hozir rasmiy o'tkazilyapti. Test yopilgach mashq ochiladi."
+        text="Test mashq uchun ochilmagan yoki hozir rasmiy o'tkazilyapti. Test yopilgach mashq ochiladi."
         action={back}
       />
     )

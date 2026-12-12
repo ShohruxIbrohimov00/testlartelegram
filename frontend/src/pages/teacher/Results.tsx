@@ -243,7 +243,7 @@ export function TeacherResults() {
               leading={
                 <div className="flex items-center gap-2">
                   <span className="tabular w-5 text-right text-[13px] text-hint">{idx + 1}</span>
-                  <Avatar name={r.student.name} size={36} />
+                  <Avatar id={r.student.id} name={r.student.name} size={36} />
                 </div>
               }
               title={r.student.name}

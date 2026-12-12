@@ -71,6 +71,7 @@ type BookMark struct {
 	H     float64   `json:"h,omitempty"`
 	Pts   []float64 `json:"pts,omitempty"` // pen: x1,y1,x2,y2,...
 	S     int       `json:"s,omitempty"`   // chiziq qalinligi / yozuv kattaligi: 1..3
+	F     float64   `json:"f,omitempty"`   // yozuv o'lchami (sahifa kengligi 1000 birlik); 0 — S bo'yicha
 	Text  string    `json:"text,omitempty"`
 	By    string    `json:"by,omitempty"`
 	At    int64     `json:"at"`
@@ -751,6 +752,63 @@ func clamp01(v float64) float64 {
 	return float64(int(v*10000+0.5)) / 10000 // JSON ixcham bo'lsin
 }
 
+// cleanBookMark: belgini tekshiradi va keraksiz maydonlarni tozalaydi; xato matni yoki bo'sh satr
+func cleanBookMark(m *BookMark, total int) string {
+	if m.Page < 1 || m.Page > total {
+		return "Sahifa raqami noto'g'ri"
+	}
+	if !bookColors[m.Color] {
+		m.Color = "yellow"
+	}
+	m.X, m.Y, m.W, m.H = clamp01(m.X), clamp01(m.Y), clamp01(m.W), clamp01(m.H)
+	m.Text = strings.TrimSpace(m.Text)
+	m.S = min(3, max(1, m.S))
+	if m.Kind != "text" || m.F <= 0 {
+		m.F = 0
+	} else {
+		m.F = min(160, max(10, m.F))
+	}
+	if len([]rune(m.Text)) > 1000 {
+		return "Izoh 1000 belgidan oshmasin"
+	}
+	switch m.Kind {
+	case "hl":
+		if m.W < 0.005 || m.H < 0.003 {
+			return "Belgilangan joy juda kichik"
+		}
+		m.Pts, m.Text = nil, ""
+	case "pen":
+		if len(m.Pts) < 4 || len(m.Pts)%2 != 0 || len(m.Pts) > 4000 {
+			return "Chiziq noto'g'ri"
+		}
+		for i := range m.Pts {
+			m.Pts[i] = clamp01(m.Pts[i])
+		}
+		m.W, m.H, m.Text = 0, 0, ""
+	case "line", "arrow":
+		if len(m.Pts) != 4 {
+			return "Chiziq noto'g'ri"
+		}
+		for i := range m.Pts {
+			m.Pts[i] = clamp01(m.Pts[i])
+		}
+		m.X, m.Y, m.W, m.H, m.Text = 0, 0, 0, 0, ""
+	case "box", "oval":
+		if m.W < 0.005 || m.H < 0.003 {
+			return "Belgilangan joy juda kichik"
+		}
+		m.Pts, m.Text = nil, ""
+	case "note", "text":
+		if m.Text == "" {
+			return "Izoh matnini yozing"
+		}
+		m.W, m.H, m.Pts = 0, 0, nil
+	default:
+		return "Noma'lum izoh turi"
+	}
+	return ""
+}
+
 // POST /api/books/{id}/marks {page, kind, color, x, y, w, h, pts, text}
 func (s *Server) handleAddBookMark(w http.ResponseWriter, r *http.Request) {
 	me := identityFrom(r)
@@ -767,59 +825,8 @@ func (s *Server) handleAddBookMark(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusBadRequest, "bad json")
 		return
 	}
-	if m.Page < 1 || m.Page > b.Total {
-		writeErr(w, http.StatusBadRequest, "Sahifa raqami noto'g'ri")
-		return
-	}
-	if !bookColors[m.Color] {
-		m.Color = "yellow"
-	}
-	m.X, m.Y, m.W, m.H = clamp01(m.X), clamp01(m.Y), clamp01(m.W), clamp01(m.H)
-	m.Text = strings.TrimSpace(m.Text)
-	m.S = min(3, max(1, m.S))
-	if len([]rune(m.Text)) > 1000 {
-		writeErr(w, http.StatusBadRequest, "Izoh 1000 belgidan oshmasin")
-		return
-	}
-	switch m.Kind {
-	case "hl":
-		if m.W < 0.005 || m.H < 0.003 {
-			writeErr(w, http.StatusBadRequest, "Belgilangan joy juda kichik")
-			return
-		}
-		m.Pts, m.Text = nil, ""
-	case "pen":
-		if len(m.Pts) < 4 || len(m.Pts)%2 != 0 || len(m.Pts) > 4000 {
-			writeErr(w, http.StatusBadRequest, "Chiziq noto'g'ri")
-			return
-		}
-		for i := range m.Pts {
-			m.Pts[i] = clamp01(m.Pts[i])
-		}
-		m.W, m.H, m.Text = 0, 0, ""
-	case "line", "arrow":
-		if len(m.Pts) != 4 {
-			writeErr(w, http.StatusBadRequest, "Chiziq noto'g'ri")
-			return
-		}
-		for i := range m.Pts {
-			m.Pts[i] = clamp01(m.Pts[i])
-		}
-		m.X, m.Y, m.W, m.H, m.Text = 0, 0, 0, 0, ""
-	case "box", "oval":
-		if m.W < 0.005 || m.H < 0.003 {
-			writeErr(w, http.StatusBadRequest, "Belgilangan joy juda kichik")
-			return
-		}
-		m.Pts, m.Text = nil, ""
-	case "note", "text":
-		if m.Text == "" {
-			writeErr(w, http.StatusBadRequest, "Izoh matnini yozing")
-			return
-		}
-		m.W, m.H, m.Pts = 0, 0, nil
-	default:
-		writeErr(w, http.StatusBadRequest, "Noma'lum izoh turi")
+	if msg := cleanBookMark(&m, b.Total); msg != "" {
+		writeErr(w, http.StatusBadRequest, msg)
 		return
 	}
 	m.ID = newCourseID("mk")
@@ -840,6 +847,49 @@ func (s *Server) handleAddBookMark(w http.ResponseWriter, r *http.Request) {
 	cur.UpdatedAt = m.At
 	s.store.touch("book", cur.ID)
 	writeJSON(w, http.StatusOK, m)
+}
+
+// PUT /api/books/{id}/marks/{mid} — belgini surish, o'lchamini, rangini yoki matnini o'zgartirish (turi o'zgarmaydi)
+func (s *Server) handleUpdateBookMark(w http.ResponseWriter, r *http.Request) {
+	b, role, ok := s.loadBook(w, r)
+	if !ok {
+		return
+	}
+	if !canEditBook(role) {
+		writeErr(w, http.StatusForbidden, "Izohni faqat o'qituvchi o'zgartiradi")
+		return
+	}
+	var m BookMark
+	if err := json.NewDecoder(io.LimitReader(r.Body, 256<<10)).Decode(&m); err != nil {
+		writeErr(w, http.StatusBadRequest, "bad json")
+		return
+	}
+	mid := r.PathValue("mid")
+	s.store.mu.Lock()
+	defer s.store.mu.Unlock()
+	cur := s.store.Data.Books[b.ID]
+	if cur == nil {
+		writeErr(w, http.StatusNotFound, "Kitob topilmadi")
+		return
+	}
+	for i, old := range cur.Marks {
+		if old.ID != mid {
+			continue
+		}
+		m.ID, m.Kind, m.Page, m.By, m.At = old.ID, old.Kind, old.Page, old.By, old.At
+		if msg := cleanBookMark(&m, cur.Total); msg != "" {
+			writeErr(w, http.StatusBadRequest, msg)
+			return
+		}
+		// Yangi slice: eski ro'yxatni o'qiyotganlar (diskka yozish) buzilmasin
+		cur.Marks = append([]BookMark(nil), cur.Marks...)
+		cur.Marks[i] = m
+		cur.UpdatedAt = time.Now().UnixMilli()
+		s.store.touch("book", cur.ID)
+		writeJSON(w, http.StatusOK, m)
+		return
+	}
+	writeErr(w, http.StatusNotFound, "Izoh topilmadi")
 }
 
 // DELETE /api/books/{id}/marks/{mid}

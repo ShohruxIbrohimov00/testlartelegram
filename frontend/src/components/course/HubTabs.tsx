@@ -36,10 +36,10 @@ export function ScheduleTab({ courseId, hub, onHub }: { courseId: string; hub: C
   const [busy, setBusy] = useState(false)
   const slots = hub.schedule
 
-  const save = async (lessons: CourseSlot[], remindMin: number, notify: boolean, msg: string) => {
+  const save = async (lessons: CourseSlot[], remindMin: number, notify: boolean, msg: string, teacherMin = hub.teacherMin) => {
     setBusy(true)
     try {
-      onHub(await api.saveCourseSchedule(courseId, { lessons, remindMin, notify }))
+      onHub(await api.saveCourseSchedule(courseId, { lessons, remindMin, teacherMin, notify }))
       toast.success(msg)
       return true
     } catch (e) {
@@ -53,7 +53,7 @@ export function ScheduleTab({ courseId, hub, onHub }: { courseId: string; hub: C
 
   return (
     <div className="space-y-5">
-      <WeekBoard lessons={hub.lessons} onPick={setPick} empty="Jadval hali tuzilmagan" />
+      <WeekBoard lessons={hub.lessons} onPick={(o) => o.endAt > Date.now() && setPick(o)} empty="Jadval hali tuzilmagan" />
       {slots.length === 0 ? (
         <EmptyState
           icon={<CalendarPlus size={24} />}
@@ -96,6 +96,14 @@ export function ScheduleTab({ courseId, hub, onHub }: { courseId: string; hub: C
               options={REMIND}
               value={hub.remindMin}
               onChange={(v) => void save(slots, v, false, v ? "Eslatma saqlandi" : "Eslatma o'chirildi")}
+              render={(v) => (v === 0 ? "Yo'q" : v < 60 ? `${v} daqiqa` : `${v / 60} soat`)}
+            />
+          </Field>
+          <Field label="O'zimga shaxsiy eslatma" hint="Bot sizga darsdan oldin va har kuni ertalab bugungi darslar ro'yxatini yozadi">
+            <ChoiceChips
+              options={REMIND}
+              value={hub.teacherMin}
+              onChange={(v) => void save(slots, hub.remindMin, false, v ? "Eslatma saqlandi" : "Eslatma o'chirildi", v)}
               render={(v) => (v === 0 ? "Yo'q" : v < 60 ? `${v} daqiqa` : `${v / 60} soat`)}
             />
           </Field>

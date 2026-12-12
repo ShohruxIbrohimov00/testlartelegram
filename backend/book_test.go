@@ -179,6 +179,16 @@ func TestBookFlow(t *testing.T) {
 	if mk.X != 0 || mk.Color != "green" || mk.ID == "" {
 		t.Fatalf("marker: %+v", mk)
 	}
+	// Belgini surish: turi o'zgarmaydi, o'quvchiga ruxsat yo'q
+	if code, _ := do(who{"student", stu}, "PUT", base+"/marks/"+mk.ID, mk); code != 403 {
+		t.Fatalf("o'quvchi belgini surdi: %d", code)
+	}
+	code, body = do(teacher, "PUT", base+"/marks/"+mk.ID, map[string]any{"kind": "pen", "page": 2, "color": "red", "x": 0.3, "y": 0.4, "w": 0.2, "h": 0.1})
+	var moved BookMark
+	_ = json.Unmarshal(body, &moved)
+	if code != 200 || moved.Kind != "hl" || moved.Page != 1 || moved.X != 0.3 || moved.ID != mk.ID {
+		t.Fatalf("surish %d %+v", code, moved)
+	}
 
 	// Vazifa: sahifa oralig'i tekshiriladi; o'quvchi bajardi -> o'qituvchi soni ko'radi
 	if code, _ := do(teacher, "POST", base+"/tasks", map[string]any{"title": "O'qing", "from": 2, "to": 5}); code != 400 {

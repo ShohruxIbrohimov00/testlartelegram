@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { Snowflake, Sparkles, Trophy } from "lucide-react"
+import { RatingTabs } from "@/components/RatingTabs"
 import { Screen } from "@/components/Screen"
 import { BadgeViewer } from "@/components/game/BadgeViewer"
 import { BadgeMedal } from "@/components/game/Badge"
@@ -21,22 +22,29 @@ export function Achievements() {
   if (error && !profile) return <Screen title="Yutuqlar"><EmptyState title="Yuklab bo'lmadi" text={error} /></Screen>
   if (!profile)
     return (
-      <Screen title="Yutuqlar">
+      <Screen title="Reyting">
+        <RatingTabs value="achievements" />
         <PageSkeleton />
       </Screen>
     )
   return (
     <Screen
-      title="Yutuqlar"
-      asideFirst
+      title="Reyting"
       aside={
         <>
-          <Hero p={profile} />
-          <StreakCard p={profile} />
+          <div className="hidden flex-col gap-5 lg:flex">
+            <Hero p={profile} />
+            <StreakCard p={profile} />
+          </div>
           {leagues.length > 0 && <Leagues leagues={leagues} />}
         </>
       }
     >
+      <RatingTabs value="achievements" />
+      <div className="contents lg:hidden">
+        <Hero p={profile} />
+        <StreakCard p={profile} />
+      </div>
       <Badges p={profile} />
     </Screen>
   )
@@ -102,7 +110,7 @@ function StreakCard({ p }: { p: GameProfile }) {
         >
           {msg}
           {!p.today && (
-            <button className="mt-1 block font-semibold text-pen" onClick={() => navigate("/student")}>
+            <button className="mt-1 block font-semibold text-pen" onClick={() => navigate("/student/tests")}>
               Mashq qilish
             </button>
           )}

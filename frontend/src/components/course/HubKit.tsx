@@ -1,11 +1,11 @@
-import { useMemo, useState } from "react"
-import { BookOpen, CalendarDays, Check, ClipboardCheck, Footprints, Gem, GraduationCap, MapPin, Medal, Mountain, Shield, Star, Trophy, type LucideIcon } from "lucide-react"
+import { useEffect, useMemo, useState } from "react"
+import { BookOpen, CalendarDays, Check, ClipboardCheck, Footprints, Gem, GraduationCap, MapPin, Medal, Mountain, Shield, Star, TriangleAlert, Trophy, type LucideIcon } from "lucide-react"
 import { dueText, pagesText } from "@/components/book/BookKit"
 import { Progress } from "@/components/ui/progress"
 import { haptic, openLink } from "@/lib/telegram"
 import type { BookTask, BookView, CourseBadge, CourseOcc, StepTag } from "@/lib/types"
 import { cn } from "@/lib/utils"
-import { DAY_FULL, DAY_SHORT, dayText, daysFromNow, isoDay, startOfDay } from "@/lib/week"
+import { DAY_FULL, DAY_SHORT, dayText, spanText, weekDays } from "@/lib/week"
 
 /** Bosqich turi yorlig'i (oddiy dars/topshiriqda yo'q) */
 export const TAG_LABEL: Record<Exclude<StepTag, "">, string> = {
@@ -62,96 +62,251 @@ function Place({ o }: { o: WeekItem }) {
   )
 }
 
-/**
- * Yaqin 7 kun. Telefonda: kunlar qatori va tanlangan kun darslari; keng ekranda: 7 ustunli hafta.
- */
-export function WeekBoard({ lessons, onPick, empty }: { lessons: WeekItem[]; onPick?: (o: WeekItem) => void; empty?: string }) {
-  const days = useMemo(() => {
-    const t0 = new Date(startOfDay(Date.now()))
-    return Array.from({ length: 7 }, (_, i) => {
-      const d = new Date(t0)
-      d.setDate(d.getDate() + i)
-      return { i, d, list: lessons.filter((o) => daysFromNow(o.at) === i) }
-    })
-  }, [lessons])
-  const [sel, setSel] = useState<number | null>(null)
-  const cur = sel ?? days.find((x) => x.list.some((o) => !o.cancelled))?.i ?? 0
+// Har kurs o'z rangida: bir nechta kurs jadvalda adashmasin
+const COLORS = ["#4f46e5", "#0d9488", "#ea580c", "#db2777", "#0284c7", "#65a30d", "#9333ea", "#b45309"]
+const minOf = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5))
+const HOUR = 46
 
-  const item = (o: WeekItem, compact: boolean) => {
-    const Comp = onPick ? "button" : "div"
-    return (
-      <Comp
-        key={`${o.lessonId}-${o.at}`}
-        type={onPick ? "button" : undefined}
-        onClick={
-          onPick
-            ? () => {
-                haptic.select()
-                onPick(o)
-              }
-            : undefined
-        }
-        className={cn(
-          "block w-full min-w-0 rounded-xl border-l-[3px] px-2.5 py-2 text-left",
-          o.cancelled ? "border-hint/30 bg-raised/60 text-hint" : "border-pen bg-pen-soft",
-          onPick && "transition hover:brightness-[0.97] active:scale-[0.99]",
-        )}
-      >
-        <span className={cn("tabular block font-bold", compact ? "text-[13.5px]" : "text-[15px]", o.cancelled && "line-through")}>
-          {o.start}–{o.end}
-        </span>
-        {o.course && <span className="block truncate text-[12.5px] font-medium">{o.course}</span>}
-        {o.cancelled ? <span className="block truncate text-[12.5px]">Bekor qilingan{o.reason ? `: ${o.reason}` : ""}</span> : <Place o={o} />}
-      </Comp>
-    )
+/**
+ * Hafta jadvali, doim dushanbadan boshlanadi. Telefonda — kunlar qatori va tanlangan kun darslari,
+ * kompyuterda — soatlar bo'yicha to'r. Bir nechta kurs bo'lsa har biri o'z rangida, ustma-ust darslar belgilanadi.
+ */
+export function WeekBoard({ lessons, onPick, empty, summary }: { lessons: WeekItem[]; onPick?: (o: WeekItem) => void; empty?: string; summary?: boolean }) {
+  const inWeek = (n: number) => {
+    const dates = new Set(weekDays(n).map((d) => d.date))
+    return lessons.filter((o) => dates.has(o.date))
   }
+  // Shu haftaning darslari tugagan bo'lsa — keyingi hafta ochiladi
+  const [pickedWeek, setWeek] = useState<0 | 1 | null>(null)
+  const week = pickedWeek ?? (!inWeek(0).some((o) => o.endAt > Date.now()) && inWeek(1).length ? 1 : 0)
+  const [sel, setSel] = useState<number | null>(null)
+  const [now, setNow] = useState(Date.now())
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 60_000)
+    return () => clearInterval(t)
+  }, [])
+
+  const color = useMemo(() => {
+    const ids = [...new Set(lessons.map((o) => o.courseId ?? ""))].sort()
+    return (o: WeekItem) => COLORS[Math.max(0, ids.indexOf(o.courseId ?? "")) % COLORS.length]
+  }, [lessons])
+  const list = inWeek(week)
+  const days = weekDays(week).map((d) => ({ ...d, list: list.filter((o) => o.date === d.date) }))
+  const live = list.filter((o) => !o.cancelled)
+  const clash = (o: WeekItem) => !o.cancelled && live.some((x) => x !== o && x.at < o.endAt && o.at < x.endAt)
+  const clashes = live.filter(clash)
+  const cur = days.find((d) => d.day === sel) ?? days.find((d) => d.list.some((o) => !o.cancelled && o.endAt > now)) ?? days.find((d) => d.today) ?? days[0]
+
+  const from = Math.floor(Math.min(...list.map((o) => minOf(o.start)), 24 * 60) / 60)
+  const to = Math.max(from + 3, Math.ceil(Math.max(...list.map((o) => minOf(o.start) + (o.endAt - o.at) / 60_000), 0) / 60))
+  const pick = (o: WeekItem) => {
+    if (!onPick) return
+    haptic.select()
+    onPick(o)
+  }
+  const label = (o: WeekItem) => `${DAY_FULL[o.day]}, ${o.start}–${o.end}${o.course ? `, ${o.course}` : ""}${o.cancelled ? ", bekor qilingan" : ""}`
 
   return (
-    <section className="rounded-card bg-card p-3 shadow-card">
-      <div className="grid grid-cols-7 gap-1 md:hidden">
-        {days.map(({ i, d, list }) => {
-          const on = i === cur
-          const live = list.filter((o) => !o.cancelled).length
-          return (
+    <section className="overflow-hidden rounded-card bg-card shadow-card">
+      <div className="flex items-center gap-2 px-3 pt-3">
+        <span className="min-w-0 flex-1 pl-1">
+          <span className="block truncate text-[15px] font-bold">
+            {days[0].month === days[6].month ? `${days[0].num}–${days[6].num}-${days[6].month}` : `${days[0].num}-${days[0].month.slice(0, 3)} – ${days[6].num}-${days[6].month.slice(0, 3)}`}
+          </span>
+          {summary && live.length > 0 && (
+            <span className="block text-[12.5px] text-hint">
+              {live.length} ta dars, {spanText(live.reduce((n, o) => n + (o.endAt - o.at) / 60_000, 0))}
+            </span>
+          )}
+        </span>
+        <span className="flex shrink-0 rounded-xl bg-raised p-0.5">
+          {([0, 1] as const).map((n) => (
             <button
-              key={i}
+              key={n}
               type="button"
-              aria-pressed={on}
-              aria-label={`${DAY_FULL[isoDay(d)]}, ${d.getDate()}: ${live} ta dars`}
+              aria-pressed={week === n}
               onClick={() => {
                 haptic.select()
-                setSel(i)
+                setWeek(n)
+                setSel(null)
               }}
-              className={cn("flex flex-col items-center gap-0.5 rounded-xl py-2 transition-colors", on ? "bg-pen text-primary-fg" : live ? "bg-pen-soft text-pen" : "text-hint")}
+              className={cn("h-8 rounded-[10px] px-2.5 text-[12.5px] font-semibold transition-colors", week === n ? "bg-card text-ink shadow-sm" : "text-hint")}
             >
-              <span className="text-[11.5px] font-semibold">{i === 0 ? "Bugun" : DAY_SHORT[isoDay(d)]}</span>
-              <span className={cn("tabular text-[17px] font-bold leading-none", !on && !live && "text-ink/60")}>{d.getDate()}</span>
-              <span className="flex h-1.5 gap-0.5">
-                {Array.from({ length: Math.min(3, live) }, (_, k) => (
-                  <span key={k} className="h-1.5 w-1.5 rounded-full bg-current" />
-                ))}
-              </span>
+              {n ? "Keyingisi" : "Shu hafta"}
             </button>
-          )
-        })}
+          ))}
+        </span>
       </div>
-      <div className="mt-2.5 space-y-1.5 md:hidden">
-        {days[cur].list.length ? days[cur].list.map((o) => item(o, false)) : <p className="py-2 text-center text-[13.5px] text-hint">{lessons.length ? "Bu kuni dars yo'q" : (empty ?? "Yaqin 7 kunda dars yo'q")}</p>}
+      {summary && clashes.length > 0 && (
+        <p className="mx-3 mt-2.5 flex items-start gap-2 rounded-xl bg-danger/10 px-3 py-2 text-[13px] font-medium text-danger">
+          <TriangleAlert size={16} className="mt-px shrink-0" /> {DAY_FULL[clashes[0].day]} {clashes[0].start} da ikki dars ustma-ust tushgan
+        </p>
+      )}
+
+      {/* Telefon */}
+      <div className="p-3 md:hidden">
+        <div className="grid grid-cols-7 gap-1">
+          {days.map((d) => {
+            const on = d.day === cur.day
+            const own = d.list.filter((o) => !o.cancelled)
+            return (
+              <button
+                key={d.day}
+                type="button"
+                aria-pressed={on}
+                aria-label={`${DAY_FULL[d.day]}, ${d.num}: ${own.length} ta dars`}
+                onClick={() => {
+                  haptic.select()
+                  setSel(d.day)
+                }}
+                className={cn(
+                  "flex flex-col items-center gap-0.5 rounded-xl py-2 transition-colors",
+                  on ? "bg-pen text-primary-fg" : own.length ? "bg-pen-soft text-pen" : "text-hint",
+                  !on && d.past && "opacity-55",
+                )}
+              >
+                <span className="text-[11.5px] font-semibold">{DAY_SHORT[d.day]}</span>
+                <span className={cn("tabular text-[17px] font-bold leading-none", d.today && "underline decoration-2 underline-offset-4")}>{d.num}</span>
+                <span className="flex h-1.5 gap-0.5 pt-px">
+                  {own.slice(0, 4).map((o) => (
+                    <span key={`${o.lessonId}-${o.at}`} className="h-1.5 w-1.5 rounded-full" style={{ background: on ? "#fff" : color(o) }} />
+                  ))}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+        <div className="mt-3 space-y-1.5">
+          <p className="px-1 text-[13px] font-semibold text-hint">
+            {cur.today ? "Bugun" : DAY_FULL[cur.day]}, {cur.num}-{cur.month}
+          </p>
+          {cur.list.length === 0 && <p className="px-1 py-1.5 text-[14px] text-hint">{lessons.length ? "Bu kuni dars yo'q" : (empty ?? "Dars yo'q")}</p>}
+          {cur.list.map((o, i) => {
+            const prev = cur.list[i - 1]
+            const gap = prev && !prev.cancelled && !o.cancelled ? Math.round((o.at - prev.endAt) / 60_000) : 0
+            const over = o.endAt <= now
+            const Comp = onPick ? "button" : "div"
+            return (
+              <div key={`${o.lessonId}-${o.at}`}>
+                {summary && gap >= 20 && <p className="py-1 pl-[74px] text-[12.5px] text-hint">{spanText(gap)} bo'sh</p>}
+                <Comp
+                  type={onPick ? "button" : undefined}
+                  aria-label={label(o)}
+                  onClick={onPick ? () => pick(o) : undefined}
+                  className={cn("flex w-full items-stretch gap-3 rounded-xl bg-raised/60 p-2.5 text-left", (over || o.cancelled) && "opacity-60", onPick && "transition active:scale-[0.99]")}
+                >
+                  <span className="tabular w-[52px] shrink-0 pl-1 leading-tight">
+                    <span className={cn("block text-[15.5px] font-bold", o.cancelled && "line-through")}>{o.start}</span>
+                    <span className="block text-[13px] text-hint">{o.end}</span>
+                  </span>
+                  <span className="w-1 shrink-0 rounded-full" style={{ background: o.cancelled ? "#94a3b8" : color(o) }} />
+                  <span className="min-w-0 flex-1 self-center">
+                    {o.course && <span className="block truncate text-[15px] font-semibold">{o.course}</span>}
+                    {o.cancelled ? (
+                      <span className="block truncate text-[13px] text-hint">Bekor qilingan{o.reason ? `: ${o.reason}` : ""}</span>
+                    ) : o.room || o.note ? (
+                      <Place o={o} />
+                    ) : (
+                      <span className="text-[13px] text-hint">{spanText((o.endAt - o.at) / 60_000)}</span>
+                    )}
+                    {!o.cancelled && o.at <= now && !over && <span className="block text-[12.5px] font-semibold text-success">Hozir dars ketmoqda</span>}
+                    {summary && clash(o) && <span className="block text-[12.5px] font-semibold text-danger">Boshqa dars bilan ustma-ust</span>}
+                  </span>
+                </Comp>
+              </div>
+            )
+          })}
+        </div>
       </div>
 
-      <div className="hidden grid-cols-7 gap-2 md:grid">
-        {days.map(({ i, d, list }) => (
-          <div key={i} className="min-w-0">
-            <div className={cn("mb-1.5 flex items-baseline justify-center gap-1 rounded-lg py-1 text-[12.5px]", i === 0 ? "bg-pen font-bold text-primary-fg" : "font-semibold text-hint")}>
-              {DAY_SHORT[isoDay(d)]} <span className="tabular text-[15px]">{d.getDate()}</span>
+      {/* Kompyuter: soatlar to'ri */}
+      <div className="hidden p-3 md:block">
+        <div className="grid grid-cols-[44px_repeat(7,minmax(0,1fr))]">
+          <span />
+          {days.map((d) => (
+            <div key={d.day} className={cn("pb-2 text-center text-[12.5px] font-semibold", d.today ? "text-pen" : d.past ? "text-hint/60" : "text-hint")}>
+              {DAY_SHORT[d.day]}{" "}
+              <span className={cn("tabular ml-0.5 inline-grid h-7 min-w-7 place-items-center rounded-full px-1 text-[14.5px] font-bold", d.today ? "bg-pen text-primary-fg" : !d.past && "text-ink")}>{d.num}</span>
             </div>
-            <div className="min-h-[64px] space-y-1.5">{list.map((o) => item(o, true))}</div>
+          ))}
+        </div>
+        {list.length === 0 ? (
+          <p className="border-t border-line py-7 text-center text-[14px] text-hint">{lessons.length ? "Bu haftada dars yo'q" : (empty ?? "Dars yo'q")}</p>
+        ) : (
+          <div className="grid grid-cols-[44px_repeat(7,minmax(0,1fr))] pb-1 pt-2">
+            <div className="relative" style={{ height: (to - from) * HOUR }}>
+              {Array.from({ length: to - from + 1 }, (_, i) => (
+                <span key={i} className="tabular absolute right-2 -translate-y-1/2 text-[11.5px] text-hint" style={{ top: i * HOUR }}>
+                  {String((from + i) % 24).padStart(2, "0")}:00
+                </span>
+              ))}
+            </div>
+            {days.map((d) => {
+              const nowMin = (now + 5 * 3_600_000) / 60_000 % 1440
+              return (
+                <div key={d.day} className={cn("relative border-l border-line", d.today && "bg-pen-soft/40")} style={{ height: (to - from) * HOUR }}>
+                  {Array.from({ length: to - from + 1 }, (_, i) => (
+                    <span key={i} className="absolute inset-x-0 border-t border-line/70" style={{ top: i * HOUR }} />
+                  ))}
+                  {lanes(d.list).map(({ o, lane, of }) => {
+                    const h = ((o.endAt - o.at) / 3_600_000) * HOUR
+                    const c = o.cancelled ? "#94a3b8" : color(o)
+                    const Comp = onPick ? "button" : "div"
+                    return (
+                      <Comp
+                        key={`${o.lessonId}-${o.at}`}
+                        type={onPick ? "button" : undefined}
+                        title={label(o)}
+                        aria-label={label(o)}
+                        onClick={onPick ? () => pick(o) : undefined}
+                        className={cn("absolute overflow-hidden rounded-lg border-l-[3px] px-1.5 py-1 text-left leading-tight", (o.endAt <= now || o.cancelled) && "opacity-55", onPick && "transition hover:z-10 hover:brightness-95")}
+                        style={{
+                          top: ((minOf(o.start) - from * 60) / 60) * HOUR + 1,
+                          height: Math.max(22, h - 2),
+                          left: `calc(${(lane / of) * 100}% + 2px)`,
+                          width: `calc(${100 / of}% - 4px)`,
+                          borderColor: c,
+                          background: `color-mix(in srgb, ${c} 15%, var(--color-card))`,
+                        }}
+                      >
+                        <span className={cn("tabular block truncate text-[12px] font-bold", o.cancelled && "line-through")}>
+                          {o.start}
+                          {of === 1 && <span className="max-xl:hidden">–{o.end}</span>}
+                        </span>
+                        {o.course && h > 34 && <span className={cn("text-[12.5px] font-semibold", h > 60 ? "line-clamp-2" : "line-clamp-1")}>{o.course}</span>}
+                        {h > 56 && (o.cancelled ? <span className="block truncate text-[12px]">Bekor qilingan</span> : <Place o={o} />)}
+                      </Comp>
+                    )
+                  })}
+                  {d.today && nowMin >= from * 60 && nowMin <= to * 60 && <span className="pointer-events-none absolute inset-x-0 z-10 border-t-2 border-danger" style={{ top: ((nowMin - from * 60) / 60) * HOUR }} />}
+                </div>
+              )
+            })}
           </div>
-        ))}
+        )}
       </div>
-      {lessons.length === 0 && empty && <p className="hidden pb-1 text-center text-[13.5px] text-hint md:block">{empty}</p>}
     </section>
   )
+}
+
+/** Ustma-ust darslar yonma-yon ustunlarga bo'linadi */
+function lanes(list: WeekItem[]) {
+  const out: { o: WeekItem; lane: number; of: number }[] = []
+  let group: typeof out = []
+  let end = 0
+  for (const o of [...list].sort((a, b) => a.at - b.at)) {
+    if (o.at >= end) group = []
+    const used = new Set(group.filter((x) => x.o.endAt > o.at).map((x) => x.lane))
+    let lane = 0
+    while (used.has(lane)) lane++
+    const it = { o, lane, of: 1 }
+    group.push(it)
+    out.push(it)
+    const of = Math.max(...group.map((x) => x.lane)) + 1
+    for (const x of group) x.of = of
+    end = Math.max(end, o.endAt)
+  }
+  return out
 }
 
 /** Bitta qator: keyingi dars */

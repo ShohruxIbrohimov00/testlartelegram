@@ -174,7 +174,7 @@ export function AttendanceSheet() {
         ) : (
           v.students.map((s) => (
             <div key={s.student.id} className="flex items-center gap-3 px-4 py-2.5">
-              <Avatar name={s.student.name} size={36} />
+              <Avatar id={s.student.id} name={s.student.name} size={36} />
               <div className="min-w-0 flex-1">
                 <div className="truncate font-medium">{s.student.name}</div>
                 <div className="text-[12px] text-hint tabular">

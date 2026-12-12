@@ -38,7 +38,7 @@ export function GroupLibrary({
     setBusy(t.id)
     try {
       await setLibrary(t.id, on)
-      toast.success(on ? "Kutubxonaga qo'shildi" : "Kutubxonadan olindi")
+      toast.success(on ? "Mashq uchun ochildi" : "Mashq yopildi")
       onChanged()
     } catch (e: any) {
       toast.error("Bo'lmadi", e?.message)
@@ -75,8 +75,8 @@ export function GroupLibrary({
       {items.length === 0 ? (
         <EmptyState
           icon={<BookOpen size={24} />}
-          title="Kutubxona bo'sh"
-          text="Kutubxonadagi testlarni o'quvchilar istalgan vaqtda mashq qiladi. Natija reytingga ta'sir qilmaydi."
+          title="Mashq testlari yo'q"
+          text="Mashq uchun ochilgan testlarni o'quvchilar istalgan vaqtda mashq qiladi. Natija reytingga ta'sir qilmaydi."
           action={addButton || undefined}
         />
       ) : (
@@ -138,7 +138,7 @@ export function GroupLibrary({
                     ]
                   : []),
                 {
-                  label: "Kutubxonadan olish",
+                  label: "Mashqni yopish",
                   icon: <Trash2 size={18} />,
                   danger: true,
                   onSelect: () => toggle(menu, false),
@@ -151,7 +151,7 @@ export function GroupLibrary({
       <Sheet
         open={adding}
         onClose={() => setAdding(false)}
-        title="Kutubxonaga qo'shish"
+        title="Mashq uchun ochish"
         description="Guruhga xabar boradi: o'quvchilar testni istalgan vaqtda mashq qila oladi."
       >
         <div className="-mx-2 pb-3">

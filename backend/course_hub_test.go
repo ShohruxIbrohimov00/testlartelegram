@@ -61,7 +61,7 @@ func TestCourseHub(t *testing.T) {
 	}
 	var last map[string]any
 	for _, x := range hub["lessons"].([]any)[2:] {
-		if m := x.(map[string]any); m["center"] == nil {
+		if m := x.(map[string]any); m["center"] == nil && m["at"].(float64) > float64(time.Now().UnixMilli()) {
 			last = m
 			break
 		}
@@ -157,5 +157,38 @@ func TestCourseLessonReminder(t *testing.T) {
 	}
 	if st.checkCourseLessonsLocked(srv.bot, day.Add(time.Minute)) {
 		t.Fatal("eslatma ikki marta yuborildi")
+	}
+	if st.Data.Courses["kx"].Reminded["t:l"] == "" {
+		t.Fatal("o'qituvchining o'ziga eslatma belgilanmadi")
+	}
+	// Ertalabki ro'yxat: kuniga bir marta
+	am := time.Date(now.Year(), now.Month(), now.Day(), 7, 5, 0, 0, uzTime)
+	st.Data.Courses["kx"].CreatedBy = "x"
+	if !st.teacherDigestLocked(srv.bot, am) || st.teacherDigestLocked(srv.bot, am.Add(time.Minute)) {
+		t.Fatal("ertalabki ro'yxat bir marta yuborilishi kerak")
+	}
+}
+
+// Har kurs faqat o'z darslarini ko'rsatadi: eski bitta guruhdagi ikkinchi kurs va markaz jadvali aralashmaydi
+func TestCourseLessonsOwn(t *testing.T) {
+	srv, _ := newTestServer(t)
+	st := srv.store
+	st.mu.Lock()
+	defer st.mu.Unlock()
+	now := time.Date(2026, 12, 12, 23, 0, 0, 0, uzTime) // shanba
+	a := &Course{ID: "ka", GroupID: "gz", Lessons: []Lesson{{ID: "a", Days: []int{1, 3}, Start: "14:00", DurationMin: 90}}}
+	b := &Course{ID: "kb", GroupID: "gz", Lessons: []Lesson{{ID: "b", Days: []int{2}, Start: "09:00", DurationMin: 60}}}
+	e := &Course{ID: "ke", GroupID: "gz"}
+	st.Data.Courses["ka"], st.Data.Courses["kb"], st.Data.Courses["ke"] = a, b, e
+	st.Data.Centers["cz"] = &Center{ID: "cz", Lessons: []Lesson{{ID: "z", GroupID: "gz", Days: []int{1}, Start: "16:00", DurationMin: 60}}}
+	week := st.courseLessonsLocked(a, weekStart(now), 7)
+	if len(week) != 2 || week[0].Date != "2026-12-07" || week[0].Day != 1 || week[1].Day != 3 {
+		t.Fatalf("hafta dushanbadan emas yoki begona dars aralashdi: %+v", week)
+	}
+	if l := st.courseLessonsLocked(e, weekStart(now), 7); len(l) != 1 || !l[0].Center {
+		t.Fatalf("jadvalsiz kurs markaz jadvalini olishi kerak: %+v", l)
+	}
+	if l := st.chatLessonsLocked([]string{"gz"}, weekStart(now), 7); len(l) != 3 {
+		t.Fatalf("kitob uchun darslar: %+v", l)
 	}
 }

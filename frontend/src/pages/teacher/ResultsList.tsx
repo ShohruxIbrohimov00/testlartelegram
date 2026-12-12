@@ -7,9 +7,10 @@ import { Row, Section, StatStrip } from "@/components/ui/card"
 import { EmptyState } from "@/components/ui/feedback"
 import { SearchInput } from "@/components/ui/input"
 import { Progress } from "@/components/ui/progress"
-import { ChipTabs } from "@/components/ui/tabs"
+import { Select } from "@/components/ui/select"
 import * as api from "@/lib/api"
 import { groupName } from "@/lib/names"
+import { useKept } from "@/lib/nav"
 import type { CourseSummary } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { useMyGroups, useMyTests } from "@/store/teacherData"
@@ -20,8 +21,8 @@ export function TeacherResultsList() {
   const tests = useMyTests()
   const groups = useMyGroups()
   const [courses, setCourses] = useState<CourseSummary[]>([])
-  const [pick, setPick] = useState("all")
-  const [q, setQ] = useState("")
+  const [pickedId, setPick] = useKept("res-pick", "all")
+  const [q, setQ] = useKept("res-q", "")
   useEffect(() => {
     api
       .getTeacherCourses()
@@ -36,6 +37,7 @@ export function TeacherResultsList() {
     return [...cs, ...groups.filter((g) => !busy.has(g.id)).map((g) => ({ id: g.id, label: g.name, chats: [g.id] }))]
   }, [courses, groups])
   const done = useMemo(() => tests.filter((t) => t.status === "finished" && t.mode !== "cards"), [tests])
+  const pick = filters.some((f) => f.id === pickedId) ? pickedId : "all"
   const chats = filters.find((f) => f.id === pick)?.chats
   const inPick = chats ? done.filter((t) => t.groupIds.some((g) => chats.includes(g))) : done
   const s = q.trim().toLowerCase()
@@ -50,12 +52,12 @@ export function TeacherResultsList() {
     <Screen title="Natijalar">
       <StatStrip
         items={[
-          { label: "Yakunlangan test", value: inPick.length },
+          { label: "Tugagan test", value: inPick.length },
           { label: "O'rtacha natija", value: `${avg}%`, tone: avg >= 70 ? "green" : undefined },
           { label: "Qatnashish", value: `${of ? Math.round((joined / of) * 100) : 0}%` },
         ]}
       />
-      {filters.length > 1 && <ChipTabs value={pick} onChange={setPick} items={[{ value: "all", label: "Hammasi" }, ...filters.map((f) => ({ value: f.id, label: f.label }))]} />}
+      {filters.length > 1 && <Select title="Qaysi kurs yoki guruh?" className="bg-card shadow-card md:max-w-[380px]" value={pick} onChange={setPick} options={[{ value: "all", label: "Barcha kurs va guruhlar" }, ...filters.map((f) => ({ value: f.id, label: f.label }))]} />}
 
       {shownCourses.length > 0 && (
         <Section title="Kurs bo'yicha o'zlashtirish">

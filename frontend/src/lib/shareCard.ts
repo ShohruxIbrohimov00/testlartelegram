@@ -187,7 +187,7 @@ export async function drawResultCard(d: CardData): Promise<Blob> {
   ctx.fillText(wrap(ctx, d.name, 560, 1)[0] ?? "", 140, 1702)
   ctx.font = f(600, 38)
   ctx.globalAlpha = 0.85
-  ctx.fillText("Sen ham sinab ko'r 👇", 140, 1762)
+  ctx.fillText("Siz ham sinab ko'ring 👇", 140, 1762)
   ctx.globalAlpha = 1
   ctx.textAlign = "right"
   ctx.font = f(800, 44)

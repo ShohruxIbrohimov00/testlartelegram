@@ -45,7 +45,7 @@ func pairs(text, explain string, lr ...string) Question {
 }
 
 func choose(correct int, opts ...string) Gap { return Gap{Options: opts, Correct: correct} }
-func write(accept ...string) Gap          { return Gap{Accept: accept} }
+func write(accept ...string) Gap             { return Gap{Accept: accept} }
 
 func card(front, back string) Question { return Question{Type: QCard, Text: front, Back: back} }
 
@@ -136,9 +136,9 @@ func presentSimpleSet() sampleSet {
 			},
 			Explain: "Hikoyadagi barcha fe'llar Present Simple'da: odatlar (every morning, on Fridays, every evening) va doimiy holatlar (lives, doesn't like). 3-shaxs birlikda fe'lga **-s/-es** qo'shiladi: lives, makes, cooks, visits."},
 		{Type: QCloze,
-			Text: "Robo-Chef .... (not / drink) tea, but it .... (love) the smell of it. Mosh .... (come) to the kitchen every evening, and they .... (watch) the sunset together.",
-			Gaps: []Gap{write("doesn't drink", "does not drink"), write("loves"), write("comes"), write("watch")},
-			Hint: "Fe'lni Present Simple shaklida yozing (inkorda: doesn't + fe'l)",
+			Text:    "Robo-Chef .... (not / drink) tea, but it .... (love) the smell of it. Mosh .... (come) to the kitchen every evening, and they .... (watch) the sunset together.",
+			Gaps:    []Gap{write("doesn't drink", "does not drink"), write("loves"), write("comes"), write("watch")},
+			Hint:    "Fe'lni Present Simple shaklida yozing (inkorda: doesn't + fe'l)",
 			Explain: "It **doesn't drink** — inkorda yordamchi fe'l does oladi, asosiy fe'l -s'siz qoladi. It **loves**, Mosh **comes** — 3-shaxs birlik. They **watch** — ko'plikda -s qo'shilmaydi."},
 		single("My sister ____ to school by bus every day.", 1,
 			"Subject «my sister» = she → 3-shaxs birlik → **goes** (go + es).",

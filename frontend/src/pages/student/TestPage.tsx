@@ -1012,7 +1012,7 @@ function shareData(test: Test, result: api.SubmitResponse, resp: ApiExamResponse
         rank,
         tone: toneFor(0, es.format),
       },
-      text: `Men «${test.title}» imtihonida ${big}${grade ? ` (${grade})` : ""} oldim! 🎯 Sen ham sinab ko'r 👇`,
+      text: `Men «${test.title}» imtihonida ${big}${grade ? ` (${grade})` : ""} oldim! 🎯 Siz ham sinab ko'ring 👇`,
     }
   }
   return {
@@ -1026,6 +1026,6 @@ function shareData(test: Test, result: api.SubmitResponse, resp: ApiExamResponse
       rank,
       tone: toneFor(pct),
     },
-    text: `Men «${test.title}» testidan ${pct}% oldim${result.of > 1 ? `, guruhda ${result.rank}-o'rin` : ""}! 🔥 Sen ham sinab ko'r 👇`,
+    text: `Men «${test.title}» testidan ${pct}% oldim${result.of > 1 ? `, guruhda ${result.rank}-o'rin` : ""}! 🔥 Siz ham sinab ko'ring 👇`,
   }
 }

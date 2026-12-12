@@ -91,7 +91,7 @@ func TestLoad(t *testing.T) {
 	defer ts.Close()
 
 	client := &http.Client{
-		Timeout:   30 * time.Second,
+		Timeout: 30 * time.Second,
 		// Caddy kabi: backendga cheklangan, qayta ishlatiladigan ulanishlar
 		Transport: &http.Transport{MaxIdleConns: 512, MaxIdleConnsPerHost: 512, MaxConnsPerHost: 512},
 	}

@@ -3,6 +3,7 @@ import { createPortal } from "react-dom"
 import { useNavigate } from "react-router-dom"
 import { ChevronLeft } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { goBack } from "@/lib/nav"
 import { haptic, tgBackButton } from "@/lib/telegram"
 
 /**
@@ -11,13 +12,16 @@ import { haptic, tgBackButton } from "@/lib/telegram"
  */
 export const ShellSlot = createContext<HTMLElement | null>(null)
 
-/** Telegram ichida tizimning "Orqaga" tugmasini, brauzerda o'zimiznikini ishlatamiz */
+/**
+ * Telegram ichida tizimning "Orqaga" tugmasini, brauzerda o'zimiznikini ishlatamiz.
+ * to — zaxira manzil: ilova ichidan kelgan odam kelgan joyiga qaytadi (lib/nav.ts).
+ */
 export function useBack(to?: string | true) {
   const navigate = useNavigate()
   const bb = tgBackButton()
   useEffect(() => {
     if (!to || !bb) return
-    const go = () => (to === true ? navigate(-1) : navigate(to))
+    const go = () => goBack(navigate, to)
     bb.onClick(go)
     bb.show()
     return () => {
@@ -25,7 +29,7 @@ export function useBack(to?: string | true) {
       bb.hide()
     }
   }, [to, bb, navigate])
-  return { native: !!bb, go: () => (to === true ? navigate(-1) : to && navigate(to)) }
+  return { native: !!bb, go: () => to && goBack(navigate, to) }
 }
 
 export function Screen({
@@ -51,7 +55,7 @@ export function Screen({
   aside?: ReactNode
   title?: ReactNode
   subtitle?: ReactNode
-  /** Orqaga qaytish manzili; true — tarix bo'yicha */
+  /** Tarix bo'lmasa qaytiladigan manzil */
   back?: string | true
   actions?: ReactNode
   /** Pastda yopishib turadigan asosiy harakat(lar) */

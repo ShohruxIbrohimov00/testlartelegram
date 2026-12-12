@@ -39,6 +39,8 @@ const (
 	refStudentXP      = 300
 	friendInviterXP   = 100
 	friendJoinerXP    = 50
+	friendStartXP     = 20 // yangi odam havola bilan botni ochdi (ko'pi bilan friendStartMax kishi uchun)
+	friendStartMax    = 50
 	friendLinkTTL     = 30 * 24 * time.Hour
 	shareMaxBytes     = 3 << 20
 	shareTTL          = 3 * 24 * time.Hour
@@ -176,6 +178,25 @@ func (st *Store) claimRefLocked(sid, code, via string, now int64) (*RefAccount, 
 	me.By, me.ByAt, me.Via = owner.OwnerID, now, via
 	st.touch("ref", sid)
 	name := st.personNameLocked(sid)
+	if !st.isTeacherLocked(owner.OwnerID) {
+		// O'quvchining taklifi: guruhga emas, botning o'ziga. Faqat hali test ishlamagan odam hisoblanadi.
+		if g := st.Data.Gamers[sid]; me.JoinedBy == "" && (g == nil || g.XP == 0) {
+			me.JoinedBy, me.JoinedGroup, me.JoinedAt = owner.OwnerID, "", now
+			n := 0
+			for _, x := range st.Data.Refs {
+				if x.JoinedBy == owner.OwnerID {
+					n++
+				}
+			}
+			text := fmt.Sprintf("👋 %s sizning havolangiz orqali TestAI'ga qo'shildi!\n\nBirinchi testini topshirsa — sizga +%d XP.", name, friendInviterXP)
+			if n <= friendStartMax {
+				st.bonusXPLocked(owner.OwnerID, friendStartXP, "", time.UnixMilli(now))
+				text = fmt.Sprintf("👋 %s sizning havolangiz orqali TestAI'ga qo'shildi — sizga +%d XP!\n\nBirinchi testini topshirsa, yana +%d XP.", name, friendStartXP, friendInviterXP)
+			}
+			st.noteLocked(owner.OwnerID, text, "🎁 Takliflarim", "invite")
+		}
+		return owner, ""
+	}
 	st.noteLocked(owner.OwnerID, fmt.Sprintf("👋 %s sizning havolangiz orqali TestAI'ga qo'shildi!\n\nGuruhida 5+ o'quvchi test topshirsa — sizga +%d kun, birinchi to'lovidan keyin — yana +%d kun.", name, refActivateDays, refPaidDays), "🎁 Takliflarim", "invite")
 	return owner, ""
 }
@@ -288,7 +309,7 @@ func (st *Store) onSubmitGrowthLocked(t *Test, sid string, rows int, now int64) 
 	}
 	// 2) Do'st taklifi: guruhga havola bilan kirgan o'quvchining shu guruhdagi birinchi testi
 	r := st.Data.Refs[sid]
-	if r == nil || r.JoinedBy == "" || r.JoinRewarded || !containsStr(t.GroupIDs, r.JoinedGroup) {
+	if r == nil || r.JoinedBy == "" || r.JoinRewarded || (r.JoinedGroup != "" && !containsStr(t.GroupIDs, r.JoinedGroup)) {
 		return
 	}
 	r.JoinRewarded = true
@@ -300,7 +321,7 @@ func (st *Store) onSubmitGrowthLocked(t *Test, sid string, rows int, now int64) 
 	at := time.UnixMilli(now)
 	st.bonusXPLocked(r.JoinedBy, friendInviterXP, "friends", at)
 	st.bonusXPLocked(sid, friendJoinerXP, "", at)
-	st.noteLocked(r.JoinedBy, fmt.Sprintf("🤝 Do'stingiz %s guruhda birinchi testini topshirdi — sizga +%d XP!", st.personNameLocked(sid), friendInviterXP), "🏅 Yutuqlarim", "achievements")
+	st.noteLocked(r.JoinedBy, fmt.Sprintf("🤝 Do'stingiz %s birinchi testini topshirdi — sizga +%d XP!", st.personNameLocked(sid), friendInviterXP), "🏅 Yutuqlarim", "achievements")
 }
 
 // applyBankLocked: sinov yoki to'lovda bankdagi kunlar obunaga qo'shiladi
@@ -384,6 +405,13 @@ func (s *Server) onRefStart(chatID int64, from *TgUser, code string, inGroup boo
 		log.Printf("[ref] %d: %s", from.ID, msg)
 	}
 	if s.tg == nil || inGroup {
+		return
+	}
+	s.store.mu.Lock()
+	fromStudent := owner != nil && !s.store.isTeacherLocked(owner.OwnerID)
+	s.store.mu.Unlock()
+	if fromStudent {
+		s.tg.Post(chatID, PrioHigh, fmt.Sprintf("Assalomu alaykum! 👋\n\n%s sizni TestAI'ga taklif qildi.\n\n• O'quvchi bo'lsangiz: testlar, flesh-kartalar, reyting va nishonlar shu yerda. O'qituvchingiz guruhga test yuborganda xabar olasiz.\n• O'qituvchi bo'lsangiz: botni guruhingizga admin qilib qo'shing — sizga %d kun bepul.", ownerName, 30+refTrialBonusDays), "📱 Ilovani ochish", s.auth.MiniAppLink)
 		return
 	}
 	text := "Salom! 👋\n\nMeni kursingiz Telegram guruhiga admin qilib qo'shing — testlar, reyting va natijalar shu yerda."
@@ -516,7 +544,7 @@ func (s *Server) handleReferral(w http.ResponseWriter, r *http.Request) {
 		SubActive: st.Data.Subscriptions[me.StudentID].Active(now),
 		Rules: map[string]int{"trialBonus": refTrialBonusDays, "activated": refActivateDays, "paid": refPaidDays,
 			"activateMin": refActivateMin, "cap": refYearCapDays, "studentXP": refStudentXP,
-			"friendXP": friendInviterXP, "joinXP": friendJoinerXP},
+			"friendXP": friendInviterXP, "joinXP": friendJoinerXP, "startXP": friendStartXP},
 	}
 	v.CapLeft = refYearCapDays - v.Days
 	if s.auth.MiniAppLink != "" {
@@ -657,6 +685,12 @@ func (s *Server) handleFriendLink(w http.ResponseWriter, r *http.Request) {
 		if x.ID == gid {
 			g = x
 		}
+	}
+	// Kurs guruhi yopiq: unga odamni faqat o'qituvchi qo'shadi. O'quvchi botning o'ziga taklif qiladi.
+	if st.courseOfChatLocked(gid, "") != nil || st.spaceOfChatLocked(gid) != nil {
+		st.mu.Unlock()
+		writeErr(w, http.StatusConflict, "Bu yopiq kurs guruhi — unga faqat o'qituvchi qo'shadi")
+		return
 	}
 	ref := st.refLocked(me.StudentID)
 	if l, ok := ref.Links[gid]; ok && l.Exp > now.Add(24*time.Hour).UnixMilli() {

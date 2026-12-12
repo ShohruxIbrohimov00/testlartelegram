@@ -9,13 +9,14 @@ import { BookCard, BookCover, BookTaskSheet, BookUploadSheet, dueText, pagesText
 import { Button } from "@/components/ui/button"
 import { Row, Section, StatStrip } from "@/components/ui/card"
 import { Callout, EmptyState, PageSkeleton } from "@/components/ui/feedback"
-import { Field, Input } from "@/components/ui/input"
+import { Field, Input, SearchInput } from "@/components/ui/input"
 import { Sheet } from "@/components/ui/modal"
 import { Progress } from "@/components/ui/progress"
 import { Tabs } from "@/components/ui/tabs"
 import { DataTable, Pill } from "@/components/ui/table"
 import { toast } from "@/components/ui/toast"
 import * as api from "@/lib/api"
+import { useKept } from "@/lib/nav"
 import type { BookReader, BookView } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { useMyGroups } from "@/store/teacherData"
@@ -43,6 +44,7 @@ export function TeacherBooks() {
   const groups = useMyGroups()
   const [books, setBooks] = useState<BookView[] | null>(null)
   const [upload, setUpload] = useState(false)
+  const [q, setQ] = useKept("books-q", "")
   useEffect(() => {
     api
       .getBooks()
@@ -81,7 +83,6 @@ export function TeacherBooks() {
   return (
     <Screen
       title="Kitoblar"
-      subtitle={books.length ? `${books.length} ta kitob · ${pages} bet` : "Darslik va qo'llanmalaringiz — himoyalangan holda"}
       actions={
         books.length > 0 && (
           <Button size="icon" variant="secondary" aria-label="Kitob yuklash" onClick={() => setUpload(true)} className="lg:hidden">
@@ -106,7 +107,7 @@ export function TeacherBooks() {
               <Upload size={18} /> Kitob yuklash
             </Button>
           )}
-          {protect}
+          <div className={cn(books.length > 0 && "max-lg:hidden")}>{protect}</div>
         </div>
       }
     >
@@ -137,11 +138,16 @@ export function TeacherBooks() {
           </div>
         </section>
       ) : (
-        <div className="grid gap-3 lg:grid-cols-2">
-          {books.map((b) => (
-            <BookCard key={b.id} b={b} onClick={() => navigate(`/teacher/books/${b.id}`)} />
-          ))}
-        </div>
+        <>
+          {books.length > 6 && <SearchInput value={q} onChange={setQ} placeholder="Kitob nomi" />}
+          <div className="grid gap-3 lg:grid-cols-2">
+            {books
+              .filter((b) => books.length <= 6 || b.title.toLowerCase().includes(q.trim().toLowerCase()))
+              .map((b) => (
+                <BookCard key={b.id} b={b} onClick={() => navigate(`/teacher/books/${b.id}`)} />
+              ))}
+          </div>
+        </>
       )}
       <BookUploadSheet
         open={upload}
@@ -303,7 +309,7 @@ export function TeacherBook() {
                     sortValue: (r) => r.name,
                     render: (r) => (
                       <div className="flex min-w-0 items-center gap-3">
-                        <Avatar name={r.name} size={34} />
+                        <Avatar id={r.studentId} name={r.name} size={34} />
                         <span className="truncate font-semibold">{r.name}</span>
                       </div>
                     ),
@@ -345,7 +351,7 @@ export function TeacherBook() {
                 <Row
                   key={r.studentId}
                   onClick={() => navigate(`/teacher/students/${r.studentId}`)}
-                  leading={<Avatar name={r.name} />}
+                  leading={<Avatar id={r.studentId} name={r.name} />}
                   title={r.name}
                   subtitle={
                     r.seen ? `${Math.round((r.seen / total) * 100)}% o'qigan · ${r.last}-bet · ${ago(r.lastAt)}` : <span className="text-hint">Hali ochmagan</span>

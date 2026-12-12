@@ -51,9 +51,7 @@ export function Join() {
         </span>
         <h1 className="mt-4 text-[26px] font-black leading-tight tracking-[-0.02em]">{r.by} sizni TestAI'ga taklif qildi</h1>
         <p className="mt-2 text-[15px] leading-snug opacity-90">
-          {r.claimed
-            ? `Botni kursingiz guruhiga qo'shing — bepul sinov ${r.trialDays} kun.`
-            : "Telegram guruhingizda testlar, reyting va natijalar — bir joyda."}
+          O'quvchilar test ishlab, reyting va nishon yig'adi. O'qituvchilar testni guruhiga yuboradi, tekshirish avtomatik.
         </p>
         {r.claimed && (
           <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-[13px] font-semibold">
@@ -82,10 +80,11 @@ export function Join() {
             openTgLink(r.groupLink)
           }}
         >
-          <Bot size={18} /> Botni guruhimga qo'shish
+          <Bot size={18} /> O'qituvchiman: botni guruhimga qo'shaman
         </Button>
-        <Button size="lg" variant="quiet" onClick={() => navigate(canTeach ? "/teacher" : "/student", { replace: true })}>
-          Ilovani ko'rish
+        {r.claimed && <p className="text-center text-[13px] text-hint">O'qituvchilarga {r.trialDays} kun bepul</p>}
+        <Button size="lg" variant="secondary" onClick={() => navigate(canTeach ? "/teacher" : "/student", { replace: true })}>
+          O'quvchiman: ilovani ochaman
         </Button>
       </div>
     </Screen>

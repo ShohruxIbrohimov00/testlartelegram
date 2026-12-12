@@ -218,7 +218,7 @@ export function CoursePage() {
               leading={
                 <span className="flex items-center gap-2">
                   <span className="tabular w-5 text-center text-[13px] font-bold text-hint">{l.rank <= 3 ? ["🥇", "🥈", "🥉"][l.rank - 1] : l.rank}</span>
-                  <Avatar name={l.name} />
+                  <Avatar id={l.studentId} name={l.name} />
                 </span>
               }
               title={l.me ? `${l.name} (siz)` : l.name}

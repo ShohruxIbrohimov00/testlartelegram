@@ -36,8 +36,8 @@ type Center struct {
 	CreatedAt    int64             `json:"createdAt"`
 	Subjects     map[string]string `json:"subjects"` // xodim ID -> fan
 	// Roles: xodim ID -> qo'shimcha rol (cashier — kassir, registrar — davomatchi)
-	Roles map[string]CenterRole `json:"roles,omitempty"`
-	Groups       []CenterGroup     `json:"groups"`
+	Roles  map[string]CenterRole `json:"roles,omitempty"`
+	Groups []CenterGroup         `json:"groups"`
 	// 5-etap, 3-qadam: dars jadvali (schedule.go)
 	Lessons   []Lesson       `json:"lessons,omitempty"`
 	Cancels   []LessonCancel `json:"cancels,omitempty"`

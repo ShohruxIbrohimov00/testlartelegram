@@ -99,7 +99,7 @@ export function OverviewTab({ view }: { view: CenterView }) {
                 key={r.student.id}
                 chevron
                 onClick={() => navigate(`/teacher/center/${id}/student/${r.student.id}`)}
-                leading={<Avatar name={r.student.name} size={34} />}
+                leading={<Avatar id={r.student.id} name={r.student.name} size={34} />}
                 title={r.student.name}
                 subtitle={<span className="text-danger">{r.reason}</span>}
               />
@@ -170,7 +170,7 @@ export function OverviewTab({ view }: { view: CenterView }) {
           ov.teachers.map((t) => (
             <Row
               key={t.student.id}
-              leading={<Avatar name={t.student.name} />}
+              leading={<Avatar id={t.student.id} name={t.student.name} />}
               title={
                 <span className="flex items-center gap-2">
                   <span className="truncate">{t.student.name}</span>
@@ -269,7 +269,7 @@ function TeacherTable({ rows }: { rows: TeacherStat[] }) {
           sortValue: (t) => t.student.name,
           render: (t) => (
             <div className="flex min-w-0 items-center gap-3">
-              <Avatar name={t.student.name} size={34} />
+              <Avatar id={t.student.id} name={t.student.name} size={34} />
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="truncate font-semibold">{t.student.name}</span>

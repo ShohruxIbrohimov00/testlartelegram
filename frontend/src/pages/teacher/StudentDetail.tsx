@@ -90,7 +90,7 @@ export function StudentDetail() {
   return (
     <Screen board back>
       <div className="span-all flex flex-col items-center pt-2 text-center">
-        <Avatar name={student.name} size={76} />
+        <Avatar id={student.id} name={student.name} size={76} />
         <h1 className="mt-3 text-[24px] font-bold leading-tight tracking-[-0.025em]">{student.name}</h1>
         <div className="mt-2 flex flex-wrap justify-center gap-1.5">
           {detail.groups.map((g) => (

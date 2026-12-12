@@ -218,7 +218,7 @@ function RadarInner({
                   className="relative flex items-center gap-3 px-4 py-3 md:rounded-2xl md:bg-card md:shadow-card md:after:!hidden [&:not(:last-child)]:after:absolute [&:not(:last-child)]:after:bottom-0 [&:not(:last-child)]:after:left-[68px] [&:not(:last-child)]:after:right-0 [&:not(:last-child)]:after:h-px [&:not(:last-child)]:after:bg-line"
                 >
                   <div className={cn(!l.joined && "opacity-50")}>
-                    <Avatar name={l.student.name} />
+                    <Avatar id={l.student.id} name={l.student.name} />
                   </div>
                   <div className="min-w-0 flex-1 space-y-1.5">
                     <div className="flex items-center justify-between gap-2">

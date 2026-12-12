@@ -93,6 +93,13 @@ func (c *Course) remindMin() int {
 	return *c.RemindMin
 }
 
+func (c *Course) teacherMin() int {
+	if c.TeacherMin == nil {
+		return defaultRemindMin
+	}
+	return *c.TeacherMin
+}
+
 // courseOfChatLocked: chat qaysi kursda (asosiy guruh yoki ulangan kanal sifatida)
 func (st *Store) courseOfChatLocked(gid, skip string) *Course {
 	for _, c := range st.sortedCoursesLocked(gid) {
@@ -114,19 +121,81 @@ func (st *Store) chatsBusyLocked(chats []string, skip string) string {
 	return ""
 }
 
-// chatLessonsLocked: shu chatlarning tugamagan darslari (kurs jadvali + markaz jadvali), vaqt bo'yicha
-func (st *Store) chatLessonsLocked(chats []string, now time.Time, days int) []CourseOcc {
+// weekStart: shu haftaning dushanbasi, 00:00 (Uzbekiston vaqti). Jadval ekranda doim dushanbadan boshlanadi.
+func weekStart(t time.Time) time.Time {
+	t = t.In(uzTime)
+	return time.Date(t.Year(), t.Month(), t.Day()-isoDay(t)+1, 0, 0, 0, 0, uzTime)
+}
+
+// courseLessonsLocked: faqat shu kursning darslari — from dan keyin tugaydiganlari, vaqt bo'yicha.
+// Kursning o'z jadvali bo'lmasa, guruhning o'quv markazdagi jadvali olinadi. Ikkalasi birga ko'rsatilmaydi:
+// aks holda bitta dars ikki xil vaqtda ikki marta chiqib qolardi.
+func (st *Store) courseLessonsLocked(c *Course, from time.Time, days int) []CourseOcc {
+	if len(c.Lessons) > 0 {
+		return lessonOccs(nil, c.Lessons, from, days, false, c.cancelOf)
+	}
+	return st.centerLessonsLocked(c.chats(), from, days)
+}
+
+func (st *Store) centerLessonsLocked(chats []string, from time.Time, days int) []CourseOcc {
 	out := []CourseOcc{}
-	today := now.In(uzTime)
-	add := func(l Lesson, center bool, cancel func(lid, date string) *LessonCancel) {
+	for _, c := range st.Data.Centers {
+		own := []Lesson{}
+		for _, l := range c.Lessons {
+			if containsStr(chats, l.GroupID) {
+				own = append(own, l)
+			}
+		}
+		out = lessonOccs(out, own, from, days, true, c.cancelOf)
+	}
+	return out
+}
+
+// chatLessonsLocked: shu chatlardagi hamma darslar (kitob bir nechta guruhga berilgan bo'lishi mumkin)
+func (st *Store) chatLessonsLocked(chats []string, from time.Time, days int) []CourseOcc {
+	out, rest := []CourseOcc{}, append([]string(nil), chats...)
+	for _, c := range st.Data.Courses {
+		if len(c.Lessons) == 0 || !courseInChats(c, chats) {
+			continue
+		}
+		out = append(out, st.courseLessonsLocked(c, from, days)...)
+		left := rest[:0]
+		for _, g := range rest {
+			if !containsStr(c.chats(), g) {
+				left = append(left, g)
+			}
+		}
+		rest = left
+	}
+	out = append(out, st.centerLessonsLocked(rest, from, days)...)
+	sortOccs(out)
+	return out
+}
+
+func sortOccs(list []CourseOcc) {
+	sort.Slice(list, func(i, j int) bool {
+		if list[i].At != list[j].At {
+			return list[i].At < list[j].At
+		}
+		return list[i].LessonID < list[j].LessonID
+	})
+}
+
+// lessonOccs: haftalik darslardan aniq sanalar
+func lessonOccs(out []CourseOcc, list []Lesson, from time.Time, days int, center bool, cancel func(lid, date string) *LessonCancel) []CourseOcc {
+	if out == nil {
+		out = []CourseOcc{}
+	}
+	first := from.In(uzTime)
+	for _, l := range list {
 		for i := 0; i < days; i++ {
-			day := today.AddDate(0, 0, i)
+			day := first.AddDate(0, 0, i)
 			if !l.on(isoDay(day)) {
 				continue
 			}
 			at := l.at(day)
 			end := at.Add(time.Duration(l.DurationMin) * time.Minute)
-			if !now.Before(end) {
+			if !from.Before(end) {
 				continue
 			}
 			o := CourseOcc{LessonID: l.ID, At: at.UnixMilli(), EndAt: end.UnixMilli(), Date: dateKey(day), Day: isoDay(day),
@@ -137,38 +206,8 @@ func (st *Store) chatLessonsLocked(chats []string, now time.Time, days int) []Co
 			out = append(out, o)
 		}
 	}
-	for _, c := range st.Data.Courses {
-		if courseInChats(c, chats) {
-			for _, l := range c.Lessons {
-				add(l, false, c.cancelOf)
-			}
-		}
-	}
-	for _, c := range st.Data.Centers {
-		for _, l := range c.Lessons {
-			if containsStr(chats, l.GroupID) {
-				add(l, true, c.cancelOf)
-			}
-		}
-	}
-	sort.Slice(out, func(i, j int) bool {
-		if out[i].At != out[j].At {
-			return out[i].At < out[j].At
-		}
-		if out[i].Center != out[j].Center {
-			return !out[i].Center // bir vaqtda ikkalasida bo'lsa — kursniki qoladi (o'qituvchi shu yerda boshqaradi)
-		}
-		return out[i].LessonID < out[j].LessonID
-	})
-	// Bir vaqtdagi dars ham kursda, ham markazda yozilgan bo'lsa — bittasi yetadi
-	uniq := out[:0]
-	for _, o := range out {
-		if n := len(uniq); n > 0 && uniq[n-1].At == o.At {
-			continue
-		}
-		uniq = append(uniq, o)
-	}
-	return uniq
+	sortOccs(out)
+	return out
 }
 
 // courseBooksLocked: kurs chatlaridan biriga berilgan kitoblar
@@ -312,14 +351,16 @@ func (st *Store) awardBadgesLocked(c *Course, sid string, now int64) (list []Cou
 // ===================== Kurs markazi ko'rinishi =====================
 
 type CourseHub struct {
-	Lessons   []CourseOcc   `json:"lessons"`  // yaqin darslar
-	Schedule  []Lesson      `json:"schedule"` // kursning haftalik jadvali
-	RemindMin int           `json:"remindMin"`
-	Books     []BookView    `json:"books"`
-	Badges    []CourseBadge `json:"badges"`
-	NewBadges []string      `json:"newBadges,omitempty"`
-	Chats     []CourseChat  `json:"chats"`
-	Space     *CourseSpace  `json:"space,omitempty"`
+	Lessons   []CourseOcc `json:"lessons"`  // yaqin darslar
+	Schedule  []Lesson    `json:"schedule"` // kursning haftalik jadvali
+	RemindMin int         `json:"remindMin"`
+	// O'qituvchining o'ziga shaxsiy eslatma (daqiqa, 0 — yo'q)
+	TeacherMin int           `json:"teacherMin"`
+	Books      []BookView    `json:"books"`
+	Badges     []CourseBadge `json:"badges"`
+	NewBadges  []string      `json:"newBadges,omitempty"`
+	Chats      []CourseChat  `json:"chats"`
+	Space      *CourseSpace  `json:"space,omitempty"`
 }
 
 type CourseChat struct {
@@ -336,8 +377,8 @@ type CourseSpace struct {
 }
 
 func (st *Store) courseHubLocked(c *Course, sid string, teacher bool, now time.Time) CourseHub {
-	h := CourseHub{Lessons: st.chatLessonsLocked(c.chats(), now, courseLessonDays), Schedule: c.Lessons,
-		RemindMin: c.remindMin(), Books: []BookView{}, Chats: []CourseChat{}}
+	h := CourseHub{Lessons: st.courseLessonsLocked(c, weekStart(now), courseLessonDays+7), Schedule: c.Lessons,
+		RemindMin: c.remindMin(), TeacherMin: c.teacherMin(), Books: []BookView{}, Chats: []CourseChat{}}
 	if h.Schedule == nil {
 		h.Schedule = []Lesson{}
 	}
@@ -397,8 +438,9 @@ func (s *Server) handleCourseSchedule(w http.ResponseWriter, r *http.Request) {
 			ID string `json:"id"`
 			lessonInput
 		} `json:"lessons"`
-		RemindMin *int `json:"remindMin"`
-		Notify    bool `json:"notify"`
+		RemindMin  *int `json:"remindMin"`
+		TeacherMin *int `json:"teacherMin"`
+		Notify     bool `json:"notify"`
 	}
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64<<10)).Decode(&req); err != nil {
 		writeErr(w, http.StatusBadRequest, "Noto'g'ri format")
@@ -408,10 +450,13 @@ func (s *Server) handleCourseSchedule(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusBadRequest, fmt.Sprintf("Haftasiga ko'pi bilan %d xil dars vaqti", courseMaxLessons))
 		return
 	}
-	if req.RemindMin != nil {
+	for _, v := range []*int{req.RemindMin, req.TeacherMin} {
+		if v == nil {
+			continue
+		}
 		valid := false
 		for _, m := range remindChoices {
-			valid = valid || m == *req.RemindMin
+			valid = valid || m == *v
 		}
 		if !valid {
 			writeErr(w, http.StatusBadRequest, "Eslatma vaqti noto'g'ri")
@@ -455,6 +500,9 @@ func (s *Server) handleCourseSchedule(w http.ResponseWriter, r *http.Request) {
 	if req.RemindMin != nil {
 		draft.RemindMin = req.RemindMin
 	}
+	if req.TeacherMin != nil {
+		draft.TeacherMin = req.TeacherMin
+	}
 	// Vaqti o'zgargan yoki olib tashlangan darsning bekor qilish va eslatma yozuvlari endi mos emas
 	same := map[string]bool{}
 	for _, l := range out {
@@ -472,7 +520,7 @@ func (s *Server) handleCourseSchedule(w http.ResponseWriter, r *http.Request) {
 	}
 	draft.Cancels = cancels
 	for id := range draft.Reminded {
-		if !same[id] {
+		if !same[strings.TrimPrefix(id, "t:")] {
 			delete(draft.Reminded, id)
 		}
 	}
@@ -537,7 +585,7 @@ func (s *Server) handleCourseCancelLesson(w http.ResponseWriter, r *http.Request
 		return
 	}
 	var occ *CourseOcc
-	for _, o := range s.store.chatLessonsLocked([]string{live.GroupID}, now, courseLessonDays) {
+	for _, o := range s.store.courseLessonsLocked(live, now, courseLessonDays) {
 		if !o.Center && o.LessonID == req.LessonID && o.Date == req.Date {
 			occ = &o
 			break
@@ -577,45 +625,100 @@ func (s *Server) handleCourseCancelLesson(w http.ResponseWriter, r *http.Request
 	writeJSON(w, http.StatusOK, s.store.courseHubLocked(draft, me.StudentID, true, now))
 }
 
-// checkCourseLessonsLocked: darsdan oldin kurs guruhi va kanaliga eslatma (scheduler'dan)
+// checkCourseLessonsLocked: darsdan oldin kurs guruhi va kanaliga, o'qituvchining o'ziga eslatma (scheduler'dan)
 func (st *Store) checkCourseLessonsLocked(bot *BotNotifier, now time.Time) bool {
 	changed := false
 	for _, c := range st.Data.Courses {
-		m := c.remindMin()
-		if m <= 0 || len(c.Lessons) == 0 || !c.Published {
+		if len(c.Lessons) == 0 {
 			continue
 		}
 		for _, l := range c.Lessons {
 			for i := 0; i < 2; i++ {
 				day := now.In(uzTime).AddDate(0, 0, i)
 				date := dateKey(day)
-				if !l.on(isoDay(day)) || c.Reminded[l.ID] == date || c.cancelOf(l.ID, date) != nil {
-					continue
-				}
 				at := l.at(day)
-				if now.Before(at.Add(-time.Duration(m)*time.Minute)) || !now.Before(at) {
+				if !l.on(isoDay(day)) || !now.Before(at) || c.cancelOf(l.ID, date) != nil {
 					continue
 				}
-				if c.Reminded == nil {
-					c.Reminded = map[string]string{}
+				// due: vaqti keldi va bu sana uchun hali yuborilmagan
+				due := func(key string, min int) bool {
+					if min <= 0 || c.Reminded[key] == date || now.Before(at.Add(-time.Duration(min)*time.Minute)) {
+						return false
+					}
+					if c.Reminded == nil {
+						c.Reminded = map[string]string{}
+					}
+					c.Reminded[key] = date
+					changed = true
+					st.touch("course", c.ID)
+					return true
 				}
-				c.Reminded[l.ID] = date
-				changed = true
-				st.touch("course", c.ID)
-				left := int(at.Sub(now).Round(time.Minute) / time.Minute)
-				text := fmt.Sprintf("🔔 Dars eslatmasi\n\n📘 %s — %s %s–%s", c.Title, lessonDayLabel(at, now), l.Start, l.End())
-				if left > 0 {
-					text += fmt.Sprintf(" (%s qoldi)", minutesLabel(left))
+				info := fmt.Sprintf("📘 %s — %s %s–%s", c.Title, lessonDayLabel(at, now), l.Start, l.End())
+				if left := int(at.Sub(now).Round(time.Minute) / time.Minute); left > 0 {
+					info += fmt.Sprintf(" (%s qoldi)", minutesLabel(left))
 				}
 				if l.Room != "" {
-					text += "\n📍 " + l.Room
+					info += "\n📍 " + l.Room
 				}
 				if l.Note != "" {
-					text += "\n📝 " + l.Note
+					info += "\n📝 " + l.Note
 				}
-				bot.recordAndSend(c.chats(), "lesson_reminder", text, "📚 Kursni ochish", bot.courseLink(c.ID))
+				if c.Published && due(l.ID, c.remindMin()) {
+					bot.recordAndSend(c.chats(), "lesson_reminder", "🔔 Dars eslatmasi\n\n"+info, "📚 Kursni ochish", bot.courseLink(c.ID))
+				}
+				if due("t:"+l.ID, c.teacherMin()) {
+					if u, ok := st.studentByID(c.CreatedBy); ok {
+						bot.SendPrivate(u.TgID, "teacher_lesson", "⏰ Darsingiz yaqinlashdi\n\n"+info, "📚 Kursni ochish", bot.courseLink(c.ID))
+					}
+				}
 			}
 		}
+	}
+	return st.teacherDigestLocked(bot, now) || changed
+}
+
+// teacherDigestLocked: ertalab 07:00–10:00 oralig'ida o'qituvchiga bugungi hamma darslari bitta xabarda.
+// Shaxsiy eslatmasi o'chirilgan kurs kirmaydi.
+func (st *Store) teacherDigestLocked(bot *BotNotifier, now time.Time) bool {
+	day := now.In(uzTime)
+	if day.Hour() < 7 || day.Hour() >= 10 {
+		return false
+	}
+	type item struct {
+		at   int64
+		text string
+	}
+	today, byTeacher := dateKey(day), map[string][]item{}
+	changed := false
+	for _, c := range st.Data.Courses {
+		if len(c.Lessons) == 0 || c.Digest == today || c.teacherMin() <= 0 || c.CreatedBy == "" {
+			continue
+		}
+		c.Digest = today
+		changed = true
+		st.touch("course", c.ID)
+		for _, o := range st.courseLessonsLocked(c, now, 1) {
+			if o.Cancelled {
+				continue
+			}
+			t := fmt.Sprintf("🕐 %s–%s · %s", o.Start, o.End, c.Title)
+			if o.Room != "" {
+				t += " · " + o.Room
+			}
+			byTeacher[c.CreatedBy] = append(byTeacher[c.CreatedBy], item{o.At, t})
+		}
+	}
+	for sid, list := range byTeacher {
+		u, ok := st.studentByID(sid)
+		if !ok || u.TgID == 0 {
+			continue
+		}
+		sort.Slice(list, func(i, j int) bool { return list[i].at < list[j].at })
+		text := fmt.Sprintf("☀️ Xayrli tong! Bugun %d ta darsingiz bor:\n", len(list))
+		for _, x := range list {
+			text += "\n" + x.text
+		}
+		bot.SendPrivate(u.TgID, "teacher_day", text, "📅 Jadvalni ochish", bot.miniAppLink)
 	}
 	return changed
 }

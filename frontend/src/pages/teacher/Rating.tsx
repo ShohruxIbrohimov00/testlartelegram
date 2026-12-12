@@ -13,19 +13,21 @@ import { ChipTabs, Tabs } from "@/components/ui/tabs"
 import { DataTable } from "@/components/ui/table"
 import * as api from "@/lib/api"
 import { groupName } from "@/lib/names"
+import { useKept } from "@/lib/nav"
 import type { Period, RatingRow } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { useMyGroups } from "@/store/teacherData"
 
 export function TeacherRating() {
   const navigate = useNavigate()
-  const [tab, setTab] = useState<"students" | "groups">("students")
-  const [period, setPeriod] = useState<Period>("month")
-  const [gid, setGid] = useState("all")
+  const [tab, setTab] = useKept<"students" | "groups">("tr-tab", "students")
+  const [period, setPeriod] = useKept<Period>("tr-period", "month")
+  const [pickedGid, setGid] = useKept("tr-group", "all")
   const [limit, setLimit] = useState(30)
 
   // Faqat men admin bo'lgan guruhlar
   const groups = useMyGroups()
+  const gid = groups.some((g) => g.id === pickedGid) ? pickedGid : "all"
 
   const [data, setData] = useState<api.RatingResponse | null>(null)
 
@@ -179,7 +181,7 @@ function RatingTable({ rows, onSelect }: { rows: RatingRow[]; onSelect: (id: str
           width: "minmax(0,2fr)",
           render: (r) => (
             <div className="flex min-w-0 items-center gap-3">
-              <Avatar name={r.student.name} size={34} />
+              <Avatar id={r.student.id} name={r.student.name} size={34} />
               <span className="truncate font-semibold">{r.student.name}</span>
             </div>
           ),

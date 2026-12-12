@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom"
 import { m as motion } from "motion/react"
-import { Building2, LogOut, Plus, Library, ShieldCheck, GraduationCap, CreditCard, Globe, History, Medal, Megaphone, Sparkles, Trophy, Users, type LucideIcon } from "lucide-react"
+import { Building2, LogOut, Plus, Library, ShieldCheck, GraduationCap, CreditCard, Globe, History, Gift, ListChecks, Megaphone, Sparkles, Trophy, Users, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { haptic } from "@/lib/telegram"
 import * as api from "@/lib/api"
@@ -29,22 +29,22 @@ interface NavItem {
 
 const NAV: Record<Role, NavItem[]> = {
   teacher: [
-    { to: "/teacher", label: "Kurs", icon: GraduationCap, end: true },
+    { to: "/teacher", label: "Kurslar", icon: GraduationCap, end: true },
     { to: "/teacher/library", label: "Kutubxona", icon: Library, also: ["/teacher/books", "/teacher/catalog"] },
     { to: "/teacher/rating", label: "Reyting", icon: Trophy },
     { to: "/teacher/results", label: "Natijalar", icon: History },
   ],
   student: [
-    { to: "/student", label: "Kursim", icon: GraduationCap, end: true },
-    { to: "/student/achievements", label: "Yutuqlar", icon: Medal },
-    { to: "/student/rating", label: "Reyting", icon: Trophy },
+    { to: "/student", label: "Kurslar", icon: GraduationCap, end: true },
+    { to: "/student/tests", label: "Testlar", icon: ListChecks },
+    { to: "/student/rating", label: "Reyting", icon: Trophy, also: ["/student/achievements"] },
     { to: "/student/results", label: "Natijalar", icon: History },
   ],
 }
 
 /** Yuqori qatordagi sarlavha (asosiy bo'limlar) */
 const TITLES: Record<string, string> = {
-  "/teacher": "Kurs",
+  "/teacher": "Kurslar",
   "/teacher/library": "Kutubxona",
   "/teacher/books": "Kutubxona",
   "/teacher/catalog": "Kutubxona",
@@ -52,10 +52,11 @@ const TITLES: Record<string, string> = {
   "/teacher/groups": "Guruhlarim",
   "/teacher/rating": "Reyting",
   "/teacher/billing": "Obuna",
-  "/student": "Kursim",
+  "/student": "Kurslar",
+  "/student/tests": "Testlar",
   "/student/rating": "Reyting",
   "/student/results": "Natijalarim",
-  "/student/achievements": "Yutuqlar",
+  "/student/achievements": "Reyting",
 }
 
 /** Pastki menyu faqat asosiy bo'limlarda ko'rinadi; ichki sahifalarda — "Orqaga" */
@@ -88,7 +89,7 @@ function useRoleSwitch(onDone?: () => void) {
 }
 
 function AccountSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { role, isMock, studentName, platformAdmin } = useSession()
+  const { role, isMock, studentName, studentId, platformAdmin } = useSession()
   const navigate = useNavigate()
   const view = useBilling((s) => s.view)
   const current = currentPlan(view)
@@ -103,6 +104,29 @@ function AccountSheet({ open, onClose }: { open: boolean; onClose: () => void })
   return (
     <Sheet open={open} onClose={onClose} title={studentName || "Profil"}>
       <div className="space-y-5 pb-3">
+        <div className="flex items-center gap-3">
+          <Avatar id={studentId} name={studentName || "Siz"} size={56} />
+          <div className="min-w-0">
+            <div className="truncate text-[17px] font-bold">{studentName || "Profil"}</div>
+            <div className="text-[13px] text-hint">{role === "teacher" ? "O'qituvchi" : "O'quvchi"}</div>
+          </div>
+        </div>
+        <Section>
+          <Row
+            chevron
+            onClick={() => {
+              onClose()
+              navigate("/invite")
+            }}
+            leading={
+              <span className="grid h-10 w-10 place-items-center rounded-full bg-warning/14 text-warning">
+                <Gift size={19} />
+              </span>
+            }
+            title={role === "teacher" ? "Hamkasbingizni taklif qiling" : "Do'stingizni taklif qiling"}
+            subtitle={role === "teacher" ? "Har bir hamkasbingiz uchun bepul kunlar" : "Qo'shilgan har bir do'stingiz uchun XP"}
+          />
+        </Section>
         {true && (
           <Section
             title="Ko'rinish"
@@ -347,6 +371,7 @@ function SideLink({ item, compact }: { item: NavItem; compact: boolean }) {
 function SideNav({ onAccount }: { onAccount: () => void }) {
   const role = useSession((s) => s.role)
   const name = useSession((s) => s.studentName)
+  const meId = useSession((s) => s.studentId)
   const canTeach = useSession((s) => s.canTeach)
   const isMock = useSession((s) => s.isMock)
   const platformAdmin = useSession((s) => s.platformAdmin)
@@ -419,7 +444,7 @@ function SideNav({ onAccount }: { onAccount: () => void }) {
             compact ? "justify-center p-1.5" : "p-2",
           )}
         >
-          <Avatar name={name || "Siz"} size={36} />
+          <Avatar id={meId} name={name || "Siz"} size={36} />
           {!compact && (
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[14px] font-semibold">{name || "Profil"}</span>
@@ -442,6 +467,7 @@ function SideNav({ onAccount }: { onAccount: () => void }) {
 export function AppShell() {
   const role = useSession((s) => s.role)
   const name = useSession((s) => s.studentName)
+  const meId = useSession((s) => s.studentId)
   const items = NAV[role]
   const { pathname } = useLocation()
   const isRoot = ROOTS.has(pathname.replace(/\/$/, "") || "/")
@@ -467,7 +493,7 @@ export function AppShell() {
               }}
               className="shrink-0 rounded-full ring-2 ring-card transition active:scale-95 md:hidden"
             >
-              <Avatar name={name || "Siz"} size={36} />
+              <Avatar id={meId} name={name || "Siz"} size={36} />
             </button>
           </div>
         </header>

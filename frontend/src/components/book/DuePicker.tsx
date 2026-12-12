@@ -81,29 +81,32 @@ export function DuePicker({ value, onChange, lessons }: { value?: number; onChan
 
       {mode === "day" && (
         <>
-          <div className="no-scrollbar -mx-5 flex gap-1.5 overflow-x-auto px-5">
-            {Array.from({ length: 21 }, (_, n) => {
+          <div className="grid grid-cols-7 gap-1">
+            {DAY_SHORT.slice(1).map((x) => (
+              <span key={x} className="text-center text-[11.5px] font-semibold text-hint">
+                {x}
+              </span>
+            ))}
+            {Array.from({ length: 28 }, (_, k) => {
+              const n = k - (isoDay(new Date()) - 1)
               const d = new Date()
               d.setDate(d.getDate() + n)
               const on = picked === n
               const lesson = lessonDates.has(ymd(d))
               return (
                 <button
-                  key={n}
+                  key={k}
                   type="button"
+                  disabled={n < 0}
                   aria-pressed={on}
                   aria-label={dayText(d.getTime())}
                   onClick={() => {
                     haptic.select()
                     onChange(at(n, n === 0 ? "23:59" : time))
                   }}
-                  className={cn(
-                    "relative flex w-[46px] shrink-0 flex-col items-center rounded-2xl pb-3 pt-2 transition-colors",
-                    on ? "bg-pen text-primary-fg" : "bg-raised hover:bg-line",
-                  )}
+                  className={cn("relative grid h-11 place-items-center rounded-xl pb-1 text-[16px] font-bold tabular-nums transition-colors disabled:opacity-30", on ? "bg-pen text-primary-fg" : n === 0 ? "bg-pen-soft text-pen" : "bg-raised hover:bg-line")}
                 >
-                  <span className={cn("text-[11.5px] font-semibold", on ? "opacity-85" : isoDay(d) > 5 ? "text-danger/80" : "text-hint")}>{DAY_SHORT[isoDay(d)]}</span>
-                  <span className="text-[17px] font-bold leading-tight tabular-nums">{d.getDate()}</span>
+                  {d.getDate()}
                   {lesson && <span className={cn("absolute bottom-1.5 h-1 w-1 rounded-full", on ? "bg-white" : "bg-pen")} />}
                 </button>
               )
