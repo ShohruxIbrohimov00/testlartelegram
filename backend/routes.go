@@ -23,6 +23,14 @@ func (s *Server) routes() http.Handler {
 	// Guruhlar va O'quvchilar
 	// Guruh/test bo'yicha ruxsat (admin yoki a'zo) handler ichida tekshiriladi — access.go
 	mux.HandleFunc("GET /api/groups", authed(s.handleGroups))
+	// Sinf makonlari (space.go): ruxsat handler ichida — makon chatlaridan birida admin
+	mux.HandleFunc("GET /api/spaces", authed(s.handleSpaces))
+	mux.HandleFunc("POST /api/spaces", authed(s.handleCreateSpace))
+	mux.HandleFunc("GET /api/spaces/{id}", authed(s.handleSpace))
+	mux.HandleFunc("POST /api/spaces/{id}/settings", authed(s.handleSpaceSettings))
+	mux.HandleFunc("POST /api/spaces/{id}/links", authed(s.handleSpaceLinks))
+	mux.HandleFunc("POST /api/spaces/{id}/members/{sid}", authed(s.handleSpaceMember))
+	mux.HandleFunc("DELETE /api/spaces/{id}", authed(s.handleDeleteSpace))
 	mux.HandleFunc("GET /api/groups/{id}", authed(s.handleGroupDetail))
 	mux.HandleFunc("POST /api/groups/{id}/subject", authed(s.handleSetGroupSubject))
 	mux.HandleFunc("POST /api/groups/{id}/settings", authed(s.handleGroupSettings))

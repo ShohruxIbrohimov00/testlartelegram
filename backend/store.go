@@ -80,8 +80,10 @@ type PersistedState struct {
 	// Xatolar ustida ishlash (mistakes.go): o'quvchi -> daftar
 	Mistakes map[string]*MistakeBook `json:"mistakes,omitempty"`
 	// Insho AI tahlili (essay_ai.go): "test:o'quvchi"
-	EssayAI    map[string]*EssayReview `json:"essayAi,omitempty"`
-	LeagueDone string                  `json:"leagueDone,omitempty"`
+	EssayAI map[string]*EssayReview `json:"essayAi,omitempty"`
+	// Sinf makonlari (space.go): makon ID -> yopiq kanal + muhokama guruhi + o'quvchilar ro'yxati
+	Spaces     map[string]*Space `json:"spaces,omitempty"`
+	LeagueDone string            `json:"leagueDone,omitempty"`
 	// Viloyatlar reytingi (region.go): kanal va oxirgi e'lon qilingan hafta
 	RatingChannel  *RatingChannel `json:"ratingChannel,omitempty"`
 	RegionDone     string         `json:"regionDone,omitempty"`
@@ -235,6 +237,9 @@ func (s *Store) ensureMaps() {
 	}
 	if d.Speaking == nil {
 		d.Speaking = map[string]*SpeakingRec{}
+	}
+	if d.Spaces == nil {
+		d.Spaces = map[string]*Space{}
 	}
 	if d.Memberships == nil {
 		// Migratsiya: eski GroupID + ExtraGroups -> Memberships

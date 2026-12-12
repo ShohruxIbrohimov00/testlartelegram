@@ -201,6 +201,9 @@ func snapshot(d *PersistedState) (map[string]docRow, error) {
 	for id, v := range d.Speaking {
 		put("speaking", id, 0, v)
 	}
+	for id, v := range d.Spaces {
+		put("space", id, 0, v)
+	}
 	for i, l := range d.TgLogs {
 		put("tglog", l.ID, negNum(l.ID, i), l)
 	}
@@ -316,6 +319,7 @@ func (p *SQLPersister) Load(d *PersistedState) error {
 		Speaking:      map[string]*SpeakingRec{},
 		Mistakes:      map[string]*MistakeBook{},
 		EssayAI:       map[string]*EssayReview{},
+		Spaces:        map[string]*Space{},
 	}
 	last := map[string]docRow{}
 	for rows.Next() {
@@ -456,6 +460,10 @@ func (p *SQLPersister) Load(d *PersistedState) error {
 			var v SpeakingRec
 			uerr = json.Unmarshal(b, &v)
 			d.Speaking[id] = &v
+		case "space":
+			var v Space
+			uerr = json.Unmarshal(b, &v)
+			d.Spaces[id] = &v
 		case "tglog":
 			var v TgLogMessage
 			uerr = json.Unmarshal(b, &v)

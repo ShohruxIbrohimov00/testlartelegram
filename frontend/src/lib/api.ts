@@ -1,4 +1,7 @@
 import type { Material,
+  SpaceOption,
+  SpacePolicy,
+  SpaceView,
   RatingChannelView,
   RegionReport,
   ProfileView,
@@ -662,6 +665,17 @@ export const getCourseSources = (id: string) => get<{ tests: Test[] }>(`/courses
     post<{ groups: number; parents: number }>(`/centers/${id}/announce`, body)
   export const createCenter = (groupId: string, name: string) => post<CenterBrief>("/centers", { groupId, name })
   export const getCenter = (id: string) => get<CenterView>(`/centers/${id}`)
+  // ===== Sinf makoni =====
+  export const getSpaces = () => get<{ spaces: SpaceView[]; options: SpaceOption[] }>("/spaces")
+  export const createSpace = (body: { title: string; channelId?: string; chatId?: string; publicId?: string; policy: SpacePolicy }) =>
+    post<{ space: SpaceView; warnings: string[] }>("/spaces", body)
+  export const getSpace = (id: string) => get<{ space: SpaceView; warnings: string[] }>(`/spaces/${id}`)
+  export const setSpaceSettings = (id: string, body: { title?: string; policy?: SpacePolicy }) =>
+    post<{ space: SpaceView; warnings: string[] }>(`/spaces/${id}/settings`, body)
+  export const refreshSpaceLinks = (id: string) => post<{ space: SpaceView; warnings: string[] }>(`/spaces/${id}/links`)
+  export const spaceMemberAction = (id: string, sid: string, action: "approve" | "decline" | "remove") =>
+    post<{ space: SpaceView; warnings: string[] }>(`/spaces/${id}/members/${sid}`, { action })
+  export const deleteSpace = (id: string) => del<{ ok: boolean }>(`/spaces/${id}`)
   export const setCenterLeague = (id: string, isPublic: boolean) => post<{ public: boolean }>(`/centers/${id}/league`, { public: isPublic })
   export const linkCenterGroup = (id: string, groupId: string) => post<{ ok: boolean }>(`/centers/${id}/groups`, { groupId })
   export const unlinkCenterGroup = (id: string, groupId: string) => del<{ ok: boolean }>(`/centers/${id}/groups/${groupId}`)

@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { AlertTriangle, Plus, Radio, Users } from "lucide-react"
 import { Screen } from "@/components/Screen"
@@ -9,9 +9,11 @@ import { Row, Section, StatStrip } from "@/components/ui/card"
 import { DataTable, Pill } from "@/components/ui/table"
 import { Callout } from "@/components/ui/feedback"
 import { Sheet } from "@/components/ui/modal"
+import { CreateSpaceSheet, SpaceCard, SpaceIntro } from "@/components/space/SpaceKit"
+import * as api from "@/lib/api"
 import { useBilling } from "@/store/billing"
 import { useMyGroups } from "@/store/teacherData"
-import type { BillingGroup, Group } from "@/lib/types"
+import type { BillingGroup, Group, SpaceOption, SpaceView } from "@/lib/types"
 
 /** Guruh obunasi holati: jadvaldagi belgi */
 function SubPill({ b }: { b?: BillingGroup }) {
@@ -20,6 +22,59 @@ function SubPill({ b }: { b?: BillingGroup }) {
   if (b.byCenter) return <Pill tone="pen">Markaz: {b.byCenter}</Pill>
   if (b.byOther) return <Pill tone="muted">Boshqa admin</Pill>
   return <Pill tone="amber">Obunasiz</Pill>
+}
+
+/** Sinf makonlari: yopiq kanal + muhokama guruhi (+ ochiq kanal) bitta kurs sifatida */
+function Spaces() {
+  const navigate = useNavigate()
+  const [data, setData] = useState<{ spaces: SpaceView[]; options: SpaceOption[] } | null>(null)
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    api.getSpaces().then(setData).catch(() => setData({ spaces: [], options: [] }))
+  }, [])
+  if (!data) return null
+  const canCreate = data.options.some((o) => o.group.kind === "channel") && data.options.some((o) => o.group.kind !== "channel")
+  const sheet = (
+    <CreateSpaceSheet
+      open={open}
+      onClose={() => setOpen(false)}
+      options={data.options}
+      onCreated={(s) => {
+        setOpen(false)
+        navigate(`/teacher/spaces/${s.id}`)
+      }}
+    />
+  )
+  if (data.spaces.length === 0)
+    return (
+      <>
+        <SpaceIntro onCreate={() => setOpen(true)} disabled={!canCreate} />
+        {!canCreate && (
+          <p className="-mt-2 px-1 text-[13px] leading-snug text-hint">
+            Makon uchun bot admin bo'lgan yopiq kanal va muhokama guruhi kerak — avval ikkalasiga botni qo'shing.
+          </p>
+        )}
+        {sheet}
+      </>
+    )
+  return (
+    <section className="space-y-2.5">
+      <div className="flex items-center justify-between gap-3 px-1">
+        <h2 className="text-[13px] font-semibold uppercase tracking-[0.05em] text-hint">Sinf makonlari</h2>
+        {canCreate && (
+          <Button size="sm" variant="quiet" onClick={() => setOpen(true)}>
+            <Plus size={16} /> Yangi makon
+          </Button>
+        )}
+      </div>
+      <div className="grid gap-3 lg:grid-cols-2">
+        {data.spaces.map((s) => (
+          <SpaceCard key={s.id} s={s} onClick={() => navigate(`/teacher/spaces/${s.id}`)} />
+        ))}
+      </div>
+      {sheet}
+    </section>
+  )
 }
 
 export function TeacherGroups() {
@@ -84,6 +139,8 @@ export function TeacherGroups() {
             : `${uncovered.length} ta guruh obunaga kirmagan — ularga test chiqarib bo'lmaydi.`}
         </Callout>
       )}
+
+      <Spaces />
 
       {/* Telefon (va planshet): ixcham ro'yxat */}
       <Section

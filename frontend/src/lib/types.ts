@@ -1330,3 +1330,50 @@ export interface CourseStudentRow {
   steps: { state: StepState; best: number; tries: number; triesLeft: number }[]
   lastAt?: number
 }
+
+/* ================= Sinf makoni (space.go) ================= */
+
+export type SpaceStatus = "pending" | "active" | "declined" | "removed" | "left"
+export type SpacePolicy = "manual" | "auto"
+
+export interface SpaceMember {
+  studentId: string
+  name: string
+  tgId?: number
+  username?: string
+  status: SpaceStatus
+  /** hozir a'zo bo'lgan yopiq chatlar */
+  in?: string[]
+  /** javob kutayotgan so'rovlar (chat) */
+  req?: string[]
+  bio?: string
+  requestedAt?: number
+  joinedAt?: number
+  changedAt?: number
+  by?: string
+}
+
+export interface SpaceChat {
+  id: string
+  name: string
+  role: "channel" | "chat" | "public"
+  link?: string
+  inactive?: boolean
+}
+
+export interface SpaceView {
+  id: string
+  title: string
+  policy: SpacePolicy
+  createdAt: number
+  owner: boolean
+  chats: SpaceChat[]
+  counts: { pending: number; active: number; left: number; removed: number; declined: number }
+  members?: SpaceMember[]
+}
+
+export interface SpaceOption {
+  group: Group
+  /** Telegram'da shu kanalga ulangan muhokama guruhi */
+  linked?: string
+}

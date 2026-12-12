@@ -331,6 +331,8 @@ type tgUpdate struct {
 			Name string `json:"name"`
 		} `json:"invite_link"`
 	} `json:"chat_member"`
+	// Qo'shilish so'rovi (sinf makoni havolasi orqali) — space.go
+	ChatJoinRequest *tgJoinRequest `json:"chat_join_request"`
 }
 
 // POST /api/telegram/webhook
@@ -355,11 +357,19 @@ func (s *Server) handleTelegramWebhook(w http.ResponseWriter, r *http.Request) {
 	}
 	if m := u.ChatMember; m != nil && (m.Chat.Type == "group" || m.Chat.Type == "supergroup" || m.Chat.Type == "channel") {
 		s.onChatMember(m.Chat.ID, m.NewChatMember)
+		s.spaceOnMember(m.Chat.ID, m.NewChatMember)
 		// Do'st havolasi bilan kirdi (growth.go)
 		was := m.OldChatMember.Status
 		if l := m.InviteLink; l != nil && strings.HasPrefix(l.Name, "ref:") && m.NewChatMember.Status == "member" && (was == "left" || was == "kicked" || was == "") {
 			s.onFriendJoin(m.Chat.ID, m.NewChatMember.User, strings.TrimPrefix(l.Name, "ref:"))
 		}
+	}
+	if jr := u.ChatJoinRequest; jr != nil {
+		req := *jr
+		go s.onJoinRequest(req)
+	}
+	if cb := u.CallbackQuery; cb != nil && (strings.HasPrefix(cb.Data, spaceCbOK) || strings.HasPrefix(cb.Data, spaceCbNo)) {
+		go s.onSpaceCallback(cb)
 	}
 	if p := u.ChannelPost; p != nil && !s.isRatingChannel(p.Chat.ID) && materialFrom(p) != nil {
 		go s.onMediaPost(p, true)

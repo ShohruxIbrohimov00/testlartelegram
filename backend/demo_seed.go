@@ -249,6 +249,38 @@ func (s *Store) seedInitialData() {
 				{ID: "l4", GroupID: "g5", Days: []int{1, 3, 5}, Start: "18:00", DurationMin: 90, Room: "Laboratoriya", CreatedAt: subNow - 30*day},
 			}},
 	}
+	// Sinf makoni: g9 — yopiq kanal + g1 — muhokama guruhi; g1 a'zolari faol, 4 kishi so'rov kutmoqda
+	s.Data.Groups = append(s.Data.Groups, Group{ID: "g9", Name: "Matematika — yopiq kanal", Subject: "Matematika", Kind: "channel"})
+	sp := &Space{ID: "sp1", Title: "Matematika: DTM tayyorlov", OwnerID: "dev-teacher", ChannelID: "g9", ChatID: "g1",
+		Policy: SpacePolicyManual, CreatedAt: subNow - 20*day, Members: map[string]*SpaceMember{},
+		Links: map[string]string{"g9": "https://t.me/+DemoYopiqKanal", "g1": "https://t.me/+DemoMuhokama"}}
+	for i, st := range s.Data.Students {
+		if st.GroupID != "g1" {
+			continue
+		}
+		at := subNow - int64(19-i%19)*day
+		sp.Members[st.ID] = &SpaceMember{StudentID: st.ID, Name: st.Name, Status: SpaceActive, In: []string{"g9", "g1"}, JoinedAt: at, ChangedAt: at}
+	}
+	for i, n := range []string{"Shohjahon Qodirov", "Mohinur Ergasheva", "Abdulloh Nazarov", "Sabina Hamidova", "Islom Sobirov", "Feruza Mirzayeva"} {
+		id := fmt.Sprintf("sq%d", i+1)
+		s.Data.Students = append(s.Data.Students, Student{ID: id, Name: n})
+		m := &SpaceMember{StudentID: id, Name: n, Username: strings.ToLower(strings.Fields(n)[0]) + "_uz"}
+		switch {
+		case i < 4:
+			m.Status, m.Req, m.RequestedAt = SpacePending, []string{"g9"}, subNow-int64(i+1)*3600*1000
+			if i == 0 {
+				m.Bio = "11-sinf, DTM ga tayyorlanyapman"
+			}
+		case i == 4:
+			m.Status, m.By = SpaceRemoved, "Dev O'qituvchi"
+		default:
+			m.Status = SpaceLeft
+		}
+		m.ChangedAt = subNow - int64(i+1)*3600*1000
+		sp.Members[id] = m
+	}
+	s.Data.Spaces = map[string]*Space{"sp1": sp}
+
 	for i := range s.Data.Tests {
 		if s.Data.Tests[i].Status != StatusDraft {
 			s.Data.Tests[i].Charged = true
