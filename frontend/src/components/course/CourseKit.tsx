@@ -42,9 +42,9 @@ export function CourseCard({ s, group, onClick }: { s: CourseSummary; group?: st
         haptic.tap()
         onClick()
       }}
-      className="w-full overflow-hidden rounded-card bg-card text-left shadow-card"
+      className="flex w-full flex-col overflow-hidden rounded-card bg-card text-left shadow-card transition-shadow hover:shadow-float"
     >
-      <div className={cn("relative h-[92px] bg-gradient-to-br p-4 text-white", courseTone(c.id))}>
+      <div className={cn("relative h-[92px] w-full bg-gradient-to-br p-4 text-white", courseTone(c.id))}>
         <Route size={86} strokeWidth={1.2} className="absolute -right-3 -top-2 opacity-20" />
         <span
           className={cn(
@@ -62,7 +62,7 @@ export function CourseCard({ s, group, onClick }: { s: CourseSummary; group?: st
         </span>
         <div className="mt-2 line-clamp-1 text-[19px] font-bold leading-tight">{c.title}</div>
       </div>
-      <div className="space-y-2.5 p-4">
+      <div className="flex w-full flex-1 flex-col gap-2.5 p-4 [&>:last-child]:mt-auto">
         {(group || c.desc) && <p className="line-clamp-1 text-[13px] text-hint">{group ?? c.desc}</p>}
         <div className="flex flex-wrap gap-1.5 text-[12px] font-semibold">
           <Chip icon={<BookOpen size={13} />}>{lessons} dars</Chip>

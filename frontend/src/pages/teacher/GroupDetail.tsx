@@ -14,6 +14,8 @@ import { Row, Section, StatStrip } from "@/components/ui/card"
 import { EmptyState, PageSkeleton } from "@/components/ui/feedback"
 import { SearchInput } from "@/components/ui/input"
 import { Tabs } from "@/components/ui/tabs"
+import { Progress } from "@/components/ui/progress"
+import { DataTable } from "@/components/ui/table"
 import * as api from "@/lib/api"
 import { groupName } from "@/lib/names"
 import { useTests } from "@/store/tests"
@@ -143,7 +145,49 @@ export function GroupDetail() {
           {shown.length === 0 ? (
             <EmptyState icon={<Users size={24} />} title="O'quvchi topilmadi" text="Boshqa ism bilan qidirib ko'ring." />
           ) : (
-            <Section footer="O'quvchini bossangiz, uning barcha natijalari ochiladi.">
+            <>
+            <div className="hidden lg:block">
+              <DataTable
+                rows={shown}
+                rowKey={(m) => m.student.id}
+                onRowClick={(m) => navigate(`/teacher/students/${m.student.id}`)}
+                footer="Sarlavhani bosib saralang. O'quvchini bossangiz, uning barcha natijalari ochiladi."
+                columns={[
+                  {
+                    key: "name",
+                    label: "O'quvchi",
+                    width: "minmax(0,2fr)",
+                    sortValue: (m) => m.student.name,
+                    render: (m) => (
+                      <div className="flex min-w-0 items-center gap-3">
+                        <Avatar name={m.student.name} size={34} />
+                        <span className="truncate font-semibold">{m.student.name}</span>
+                      </div>
+                    ),
+                  },
+                  {
+                    key: "other",
+                    label: "Boshqa guruhlari",
+                    width: "minmax(0,1.4fr)",
+                    render: (m) => <span className="block truncate text-hint">{(m.otherGroups ?? []).map(groupName).join(", ") || "—"}</span>,
+                  },
+                  { key: "tests", label: "Testlar", width: "90px", align: "right", sortValue: (m) => m.tests, render: (m) => <span className="tabular">{m.tests}</span> },
+                  {
+                    key: "avg",
+                    label: "O'rtacha",
+                    width: "170px",
+                    sortValue: (m) => m.avg,
+                    render: (m) => (
+                      <div className="flex items-center gap-2.5">
+                        <Progress value={m.avg} tone={m.avg >= 80 ? "success" : m.avg < 50 ? "warning" : "primary"} className="h-1.5 flex-1" />
+                        <span className="tabular w-10 text-right font-semibold">{m.avg}%</span>
+                      </div>
+                    ),
+                  },
+                ]}
+              />
+            </div>
+            <Section className="lg:hidden" footer="O'quvchini bossangiz, uning barcha natijalari ochiladi.">
               {shown.map((m) => {
                 const others = m.otherGroups ?? []
                 return (
@@ -158,12 +202,28 @@ export function GroupDetail() {
                 )
               })}
             </Section>
+            </>
           )}
         </div>
       ) : gTests.length === 0 ? (
         <EmptyState title="Bu guruhga hali test berilmagan" text="Test yaratib, boshlashda shu guruhni tanlang." />
       ) : (
-        <Section>
+        <>
+        <div className="hidden lg:block">
+          <DataTable
+            rows={gTests}
+            rowKey={(t) => t.id}
+            onRowClick={(t) =>
+              t.status === "finished" ? navigate(`/teacher/results/${t.id}`) : t.status === "active" && navigate(`/teacher/radar/${t.id}`)
+            }
+            columns={[
+              { key: "title", label: "Test", width: "minmax(0,2fr)", sortValue: (t) => t.title, render: (t) => <span className="block truncate font-semibold">{t.title}</span> },
+              { key: "q", label: "Savollar", width: "100px", align: "right", sortValue: (t) => t.questions, render: (t) => <span className="tabular">{t.questions}</span> },
+              { key: "st", label: "Holati", width: "150px", render: (t) => <StatusBadge status={t.status} /> },
+            ]}
+          />
+        </div>
+        <Section className="lg:hidden">
           {gTests.map((t) => (
             <Row
               key={t.id}
@@ -181,6 +241,7 @@ export function GroupDetail() {
             />
           ))}
         </Section>
+        </>
       )}
 
       <GoalSettingsSheet

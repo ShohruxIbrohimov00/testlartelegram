@@ -29,13 +29,24 @@
   color-scheme: light;
 }
 
-/* Sahifa kengligi: telefon 640px, planshet va kompyuter — butun ekran (juda keng monitorda 2400px gacha) */
+/*
+ * Sahifa kengligi. Telefon — 640px. Kompyuterda kontent o'rtada, o'qiladigan kenglikda (1240px,
+ * juda keng monitorda 1400px): bitta qatorli ro'yxat butun ekran bo'ylab cho'zilib ketmaydi.
+ * --page-w-wide — test ishlash kabi yonma-yon ish maydoni kerak bo'lgan sahifalar uchun.
+ */
 :root {
   --page-w: 640px;
+  --page-w-wide: 640px;
 }
 @media (min-width: 768px) {
   :root {
-    --page-w: 2400px;
+    --page-w: 1240px;
+    --page-w-wide: 1600px;
+  }
+}
+@media (min-width: 1800px) {
+  :root {
+    --page-w: 1400px;
   }
 }
 
@@ -285,11 +296,12 @@
 }
 /* Qatorlar ro'yxati: chapdan o'ngga */
 @container (min-width: 820px) {
-  .rows-grid {
+  /* Kam qatorli ro'yxat (7 tadan kam) bitta ustunda qoladi — tarqoq ko'rinmasin */
+  .rows-grid:has(> :nth-child(7)) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .rows-grid > :nth-child(odd) {
+  .rows-grid:has(> :nth-child(7)) > :nth-child(odd) {
     border-right: 1px solid var(--c-line);
   }
   /* Reyting: yuqoridan pastga, keyin keyingi ustun */
@@ -303,13 +315,13 @@
   }
 }
 @container (min-width: 1240px) {
-  .rows-grid {
+  .rows-grid:has(> :nth-child(13)) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .rows-grid > :nth-child(n) {
+  .rows-grid:has(> :nth-child(13)) > :nth-child(n) {
     border-right: 1px solid var(--c-line);
   }
-  .rows-grid > :nth-child(3n) {
+  .rows-grid:has(> :nth-child(13)) > :nth-child(3n) {
     border-right: 0;
   }
 }
@@ -386,7 +398,14 @@
 
 /* Juda keng monitor: ro'yxatlar to'rt ustunda */
 @container (min-width: 1700px) {
-  .rows-grid {
+  .rows-grid:has(> :nth-child(13)) {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+}
+
+/* Jadval (kompyuter): ustunlar sarlavhasi va qatorlar bitta to'rda */
+.dt-row {
+  display: grid;
+  align-items: center;
+  column-gap: 16px;
 }

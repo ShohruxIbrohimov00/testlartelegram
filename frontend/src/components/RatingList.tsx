@@ -131,3 +131,46 @@ export function GroupBattle({
     </div>
   )
 }
+
+/**
+ * Kompyuter: birinchi uchtalik shohsupasi. 2-o'rin chapda, 1-o'rin o'rtada (balandroq), 3-o'rin o'ngda.
+ */
+export function Podium({ rows, onSelect }: { rows: RatingRow[]; onSelect?: (studentId: string) => void }) {
+  const top = rows.slice(0, 3)
+  if (top.length === 0) return null
+  const order = [top[1], top[0], top[2]]
+  const height = ["h-[92px]", "h-[124px]", "h-[72px]"]
+  return (
+    <div className="grid grid-cols-3 items-end gap-4 rounded-card bg-card px-6 pb-0 pt-6 shadow-card">
+      {order.map((r, i) => {
+        if (!r) return <div key={i} />
+        const place = r.rank
+        const Comp = onSelect ? "button" : "div"
+        return (
+          <Comp
+            key={r.student.id}
+            type={onSelect ? "button" : undefined}
+            onClick={onSelect ? () => onSelect(r.student.id) : undefined}
+            className="group flex min-w-0 flex-col items-center text-center"
+          >
+            <div className="relative">
+              <Avatar name={r.student.name} size={i === 1 ? 64 : 52} />
+              <span className="absolute -bottom-1 -right-1">
+                <RankMark n={place} />
+              </span>
+            </div>
+            <p className="mt-2.5 w-full truncate text-[15px] font-semibold group-hover:text-pen">{r.student.name}</p>
+            <p className="w-full truncate text-[12.5px] text-hint">{groupName(r.student.groupId)}</p>
+            <div
+              className={cn("mt-3 flex w-full flex-col items-center justify-start rounded-t-2xl pt-3", height[i])}
+              style={{ background: `color-mix(in srgb, ${MEDAL[Math.min(place, 3) - 1]} 16%, transparent)` }}
+            >
+              <span className="tabular text-[22px] font-bold leading-none tracking-[-0.02em]">{r.points}</span>
+              <span className="tabular mt-1 text-[12px] text-hint">ball · {r.avg}%</span>
+            </div>
+          </Comp>
+        )
+      })}
+    </div>
+  )
+}

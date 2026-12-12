@@ -4,7 +4,7 @@ import { BookOpen, GraduationCap, Layers, Lock, Plus, Radio, Route, Sparkles, Tr
 import { Screen } from "@/components/Screen"
 import { CourseCard, CreateCourseSheet } from "@/components/course/CourseKit"
 import { Button } from "@/components/ui/button"
-import { Row, Section } from "@/components/ui/card"
+import { Row, Section, StatStrip } from "@/components/ui/card"
 import { ListSkeleton } from "@/components/ui/feedback"
 import * as api from "@/lib/api"
 import type { CourseSummary, Group } from "@/lib/types"
@@ -35,15 +35,59 @@ export function TeacherCourses() {
     finished: all.reduce((n, s) => n + (s.finishers ?? 0), 0),
   }
 
+  const hasCourses = !!data && all.length > 0
+  // Kursi yo'q guruhlar — bitta ixcham ro'yxat: har biri uchun alohida bo'sh quti sahifani uzaytirmasin
+  const emptyList = empty.length > 0 && (
+    <Section title="Hali kursi yo'q — bosib, kurs oching">
+      {empty.map(({ group: g }) => (
+        <Row
+          key={g.id}
+          onClick={() => (g.subject ? setCreate({ groupId: g.id }) : navigate(`/teacher/groups/${g.id}`))}
+          leading={g.kind === "channel" ? <Radio size={18} className="text-pen" /> : <Users size={18} className="text-pen" />}
+          title={g.name}
+          subtitle={g.subject || "Avval guruh fanini tanlang"}
+          trailing={g.subject ? <Plus size={18} className="text-pen" /> : undefined}
+          chevron={!g.subject}
+        />
+      ))}
+    </Section>
+  )
+
+  // Kompyuter: statistika, "Yangi kurs" va kursi yo'q guruhlar o'ng ustunda
+  const aside = hasCourses ? (
+    <div className="hidden flex-col gap-5 lg:flex">
+      <section className="space-y-4 rounded-card bg-card p-5 shadow-card">
+        <StatStrip
+          className="bg-raised/60 shadow-none"
+          items={[
+            { label: "kurs", value: stat.courses },
+            { label: "e'londa", value: stat.live, tone: "green" },
+          ]}
+        />
+        <StatStrip
+          className="bg-raised/60 shadow-none"
+          items={[
+            { label: "boshlagan", value: stat.started, tone: "pen" },
+            { label: "tugatgan", value: stat.finished },
+          ]}
+        />
+        <Button className="w-full" onClick={() => setCreate({})}>
+          <Plus size={18} /> Yangi kurs
+        </Button>
+      </section>
+      {emptyList}
+    </div>
+  ) : undefined
+
   return (
-    <Screen subtitle="Telegram guruh va kanallaringiz uchun bosqichma-bosqich onlayn kurslar.">
+    <Screen subtitle="Telegram guruh va kanallaringiz uchun bosqichma-bosqich onlayn kurslar." aside={aside}>
       {!data ? (
         <ListSkeleton rows={3} />
       ) : all.length === 0 ? (
         <Intro hasGroups={groups.length > 0} onCreate={() => setCreate({})} />
       ) : (
         <>
-          <section className="rounded-card bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 p-5 text-white shadow-card">
+          <section className="rounded-card bg-gradient-to-br from-indigo-600 lg:hidden via-violet-600 to-fuchsia-600 p-5 text-white shadow-card">
             <div className="grid grid-cols-4 gap-2 text-center">
               <Stat v={stat.courses} l="kurs" />
               <Stat v={stat.live} l="e'londa" />
@@ -64,28 +108,15 @@ export function TeacherCourses() {
                   + Kurs
                 </button>
               </div>
-              {courses.map((s) => (
-                <CourseCard key={s.course.id} s={s} onClick={() => navigate(`/teacher/course/${s.course.id}`)} />
-              ))}
+              <div className="flex flex-col gap-2.5 lg:grid lg:grid-cols-2 lg:gap-4">
+                {courses.map((s) => (
+                  <CourseCard key={s.course.id} s={s} onClick={() => navigate(`/teacher/course/${s.course.id}`)} />
+                ))}
+              </div>
             </section>
           ))}
 
-          {/* Kursi yo'q guruhlar — bitta ixcham ro'yxat: har biri uchun alohida bo'sh quti sahifani uzaytirmasin */}
-          {empty.length > 0 && (
-            <Section title="Hali kursi yo'q — bosib, kurs oching">
-              {empty.map(({ group: g }) => (
-                <Row
-                  key={g.id}
-                  onClick={() => (g.subject ? setCreate({ groupId: g.id }) : navigate(`/teacher/groups/${g.id}`))}
-                  leading={g.kind === "channel" ? <Radio size={18} className="text-pen" /> : <Users size={18} className="text-pen" />}
-                  title={g.name}
-                  subtitle={g.subject || "Avval guruh fanini tanlang"}
-                  trailing={g.subject ? <Plus size={18} className="text-pen" /> : undefined}
-                  chevron={!g.subject}
-                />
-              ))}
-            </Section>
-          )}
+          {emptyList && <div className="lg:hidden">{emptyList}</div>}
         </>
       )}
 
@@ -119,7 +150,7 @@ function Intro({ hasGroups, onCreate }: { hasGroups: boolean; onCreate: () => vo
         <h2 className="mt-2 text-[22px] font-bold leading-tight">Guruhingizni onlayn kursga aylantiring</h2>
         <p className="mt-1 text-[14px] opacity-90">O'quvchilar /test_ishlaylik yoki kurs tugmasi orqali kirib, bosqichma-bosqich o'tadi.</p>
       </div>
-      <div className="space-y-3 p-5">
+      <div className="space-y-3 p-5 lg:grid lg:grid-cols-2 lg:gap-x-8 lg:gap-y-5 lg:space-y-0 lg:p-6">
         {items.map((x) => (
           <div key={x.t} className="flex gap-3">
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-pen-soft text-pen">{x.icon}</span>
@@ -129,10 +160,10 @@ function Intro({ hasGroups, onCreate }: { hasGroups: boolean; onCreate: () => vo
             </div>
           </div>
         ))}
-        <Button size="lg" className="mt-2" disabled={!hasGroups} onClick={onCreate}>
+        <Button size="lg" className="mt-2 lg:col-span-2 lg:mt-1" disabled={!hasGroups} onClick={onCreate}>
           <Sparkles size={18} /> Birinchi kursni yaratish
         </Button>
-        {!hasGroups && <p className="text-center text-[13px] text-hint">Avval botni guruh yoki kanalingizga admin qilib qo'shing.</p>}
+        {!hasGroups && <p className="text-center lg:col-span-2 lg:text-left text-[13px] text-hint">Avval botni guruh yoki kanalingizga admin qilib qo'shing.</p>}
       </div>
     </section>
   )

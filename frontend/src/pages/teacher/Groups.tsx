@@ -1,15 +1,26 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { AlertTriangle, Plus } from "lucide-react"
+import { AlertTriangle, Plus, Radio, Users } from "lucide-react"
 import { Screen } from "@/components/Screen"
 import { Onboarding } from "@/components/Onboarding"
 import { Avatar } from "@/components/Avatar"
 import { Button } from "@/components/ui/button"
-import { Row, Section } from "@/components/ui/card"
+import { Row, Section, StatStrip } from "@/components/ui/card"
+import { DataTable, Pill } from "@/components/ui/table"
 import { Callout } from "@/components/ui/feedback"
 import { Sheet } from "@/components/ui/modal"
 import { useBilling } from "@/store/billing"
 import { useMyGroups } from "@/store/teacherData"
+import type { BillingGroup, Group } from "@/lib/types"
+
+/** Guruh obunasi holati: jadvaldagi belgi */
+function SubPill({ b }: { b?: BillingGroup }) {
+  if (!b) return <span className="text-hint">—</span>
+  if (b.mine) return <Pill tone="green">Obunada</Pill>
+  if (b.byCenter) return <Pill tone="pen">Markaz: {b.byCenter}</Pill>
+  if (b.byOther) return <Pill tone="muted">Boshqa admin</Pill>
+  return <Pill tone="amber">Obunasiz</Pill>
+}
 
 export function TeacherGroups() {
   const navigate = useNavigate()
@@ -33,9 +44,29 @@ export function TeacherGroups() {
       title="Guruhlarim"
       subtitle={`${groups.length} ta guruh, ${students} ta o'quvchi`}
       actions={
-        <Button size="icon" variant="secondary" aria-label="Guruh qo'shish" onClick={() => setHelp(true)}>
+        <Button size="icon" variant="secondary" aria-label="Guruh qo'shish" onClick={() => setHelp(true)} className="lg:hidden">
           <Plus size={20} strokeWidth={2.4} />
         </Button>
+      }
+      aside={
+        <div className="hidden flex-col gap-5 lg:flex">
+          <StatStrip
+            items={[
+              { label: "Guruh", value: groups.filter((g) => g.kind !== "channel").length },
+              { label: "Kanal", value: groups.filter((g) => g.kind === "channel").length },
+              { label: "O'quvchi", value: students, tone: "pen" },
+            ]}
+          />
+          <section className="rounded-card bg-card p-5 shadow-card">
+            <h2 className="text-[16px] font-bold">Yangi guruh yoki kanal ulash</h2>
+            <p className="mt-1 text-[13.5px] leading-snug text-hint">
+              Botni guruh yoki kanalingizga admin qilib qo'shing — u shu ro'yxatda o'zi paydo bo'ladi.
+            </p>
+            <Button className="mt-4 w-full" onClick={() => setHelp(true)}>
+              <Plus size={18} strokeWidth={2.4} /> Qanday ulanadi
+            </Button>
+          </section>
+        </div>
       }
     >
       {uncovered.length > 0 && (
@@ -54,7 +85,9 @@ export function TeacherGroups() {
         </Callout>
       )}
 
+      {/* Telefon (va planshet): ixcham ro'yxat */}
       <Section
+        className="lg:hidden"
         title={`${groups.length} ta guruh`}
         footer="A'zolar Telegram guruhning o'zida qo'shiladi yoki chiqariladi, ro'yxat shu yerda o'zi yangilanadi."
       >
@@ -70,6 +103,56 @@ export function TeacherGroups() {
           />
         ))}
       </Section>
+
+      {/* Kompyuter: jadval — bir qarashda fan, a'zolar soni va obuna holati */}
+      <div className="hidden space-y-2 lg:block">
+        <DataTable<Group>
+          rows={groups}
+          rowKey={(g) => g.id}
+          onRowClick={(g) => navigate(`/teacher/groups/${g.id}`)}
+          columns={[
+            {
+              key: "name",
+              label: "Guruh / kanal",
+              width: "minmax(0,2.2fr)",
+              render: (g) => (
+                <div className="flex min-w-0 items-center gap-3">
+                  <Avatar name={(g.subject || "?") + " " + g.name} size={36} />
+                  <div className="min-w-0">
+                    <div className="truncate font-semibold">{g.name}</div>
+                    <div className="flex items-center gap-1 text-[12.5px] text-hint">
+                      {g.kind === "channel" ? <Radio size={12} /> : <Users size={12} />}
+                      {g.kind === "channel" ? "Kanal" : "Guruh"}
+                    </div>
+                  </div>
+                </div>
+              ),
+            },
+            {
+              key: "subject",
+              label: "Fan",
+              width: "minmax(0,1fr)",
+              render: (g) => (g.subject ? <span className="truncate">{g.subject}</span> : <span className="font-medium text-warning">Tanlanmagan</span>),
+            },
+            {
+              key: "students",
+              label: "O'quvchilar",
+              width: "110px",
+              align: "right",
+              render: (g) => <span className="tabular font-semibold">{g.students}</span>,
+            },
+            {
+              key: "sub",
+              label: "Obuna",
+              width: "170px",
+              render: (g) => <SubPill b={billing?.groups.find((b) => b.id === g.id)} />,
+            },
+          ]}
+        />
+        <p className="px-1 text-[13px] leading-snug text-hint">
+          A'zolar Telegram guruhning o'zida qo'shiladi yoki chiqariladi, ro'yxat shu yerda o'zi yangilanadi.
+        </p>
+      </div>
 
       <Sheet open={help} onClose={() => setHelp(false)} title="Yangi guruh qo'shish">
         <div className="pb-4">

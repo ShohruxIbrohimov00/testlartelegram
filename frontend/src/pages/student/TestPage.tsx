@@ -476,7 +476,7 @@ export function Runner({
   const allDone = total > 0 && answered >= total
   const header = (
     <header className={cn("sticky top-0 z-30 bg-paper/85 backdrop-blur-xl", test.mode === "questions" && "lg:hidden")}>
-      <div className="mx-auto flex max-w-[640px] items-center gap-2 px-4 pb-2 pt-2.5 md:max-w-[var(--page-w)] md:px-8">
+      <div className="mx-auto flex max-w-[640px] items-center gap-2 px-4 pb-2 pt-2.5 md:max-w-[var(--page-w-wide)] md:px-8">
         <div className="min-w-0 flex-1">
           <p className="truncate text-[15px] font-semibold leading-tight">{test.title}</p>
           <p className="tabular text-[13px] text-hint">
@@ -521,7 +521,7 @@ export function Runner({
           </div>
         )}
       </div>
-      <div className="mx-auto max-w-[640px] px-4 pb-2 md:max-w-[var(--page-w)] md:px-8">
+      <div className="mx-auto max-w-[640px] px-4 pb-2 md:max-w-[var(--page-w-wide)] md:px-8">
         <div className="h-1.5 overflow-hidden rounded-full bg-line">
           <motion.div
             className="h-full rounded-full bg-pen"
@@ -593,7 +593,7 @@ export function Runner({
     return (
       <div className="min-h-dvh bg-paper pb-28">
         {header}
-        <div className="mx-auto max-w-[640px] space-y-3 px-4 pt-3 md:max-w-[var(--page-w)] md:px-8 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_600px] lg:items-start lg:gap-6 lg:space-y-0">
+        <div className="mx-auto max-w-[640px] space-y-3 px-4 pt-3 md:max-w-[var(--page-w-wide)] md:px-8 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_600px] lg:items-start lg:gap-6 lg:space-y-0">
           {warn && <div className="lg:col-span-2">{warn}</div>}
           <div className="overflow-hidden rounded-card bg-card p-2 shadow-card lg:sticky lg:top-24">
             {sheetImageUrl ? (
@@ -643,7 +643,7 @@ export function Runner({
         </div>
 
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/90 backdrop-blur-xl">
-          <div className="safe-bottom mx-auto flex max-w-[640px] flex-col px-4 pt-3 md:max-w-[var(--page-w)] md:items-end md:px-8 md:pb-3 md:[&>button]:w-auto md:[&>button]:min-w-[280px]">
+          <div className="safe-bottom mx-auto flex max-w-[640px] flex-col px-4 pt-3 md:max-w-[var(--page-w-wide)] md:items-end md:px-8 md:pb-3 md:[&>button]:w-auto md:[&>button]:min-w-[280px]">
             <Button size="lg" onClick={() => setConfirm(true)}>
               Yakunlash va topshirish
             </Button>
@@ -724,7 +724,7 @@ export function Runner({
   return (
     <div className="min-h-dvh bg-paper pb-32 lg:pb-0">
       {header}
-      <div className="mx-auto max-w-[640px] px-4 pt-3 md:max-w-[var(--page-w)] md:px-8 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-8 lg:pt-8 2xl:grid-cols-[minmax(0,1fr)_380px] 2xl:gap-10 2xl:px-10">
+      <div className="mx-auto max-w-[640px] px-4 pt-3 md:max-w-[var(--page-w-wide)] md:px-8 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-8 lg:pt-8 2xl:grid-cols-[minmax(0,1fr)_380px] 2xl:gap-10 2xl:px-10">
         <div className="min-w-0 space-y-4 lg:space-y-6 lg:pb-10">
           {warn}
 
@@ -809,7 +809,7 @@ export function Runner({
       </div>
 
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/90 backdrop-blur-xl lg:hidden">
-        <div className="safe-bottom mx-auto flex max-w-[640px] gap-2 px-4 pt-3 md:max-w-[var(--page-w)] md:px-8">{buttons}</div>
+        <div className="safe-bottom mx-auto flex max-w-[640px] gap-2 px-4 pt-3 md:max-w-[var(--page-w-wide)] md:px-8">{buttons}</div>
       </div>
 
       {confirmSheet}
@@ -820,7 +820,7 @@ export function Runner({
 /* ======================= Natija ======================= */
 /** Kompyuterda: chapda ball, o'ngda javoblar tahlili */
 export const RESULT_GRID =
-  "mx-auto max-w-[640px] space-y-5 px-4 pt-6 md:max-w-[var(--page-w)] md:px-8 lg:grid lg:grid-cols-[360px_minmax(0,1fr)] lg:items-start lg:gap-8 lg:space-y-0 lg:pt-8 2xl:grid-cols-[440px_minmax(0,1fr)] 2xl:px-10"
+  "mx-auto max-w-[640px] space-y-5 px-4 pt-6 md:max-w-[var(--page-w-wide)] md:px-8 lg:grid lg:grid-cols-[360px_minmax(0,1fr)] lg:items-start lg:gap-8 lg:space-y-0 lg:pt-8 2xl:grid-cols-[440px_minmax(0,1fr)] 2xl:px-10"
 
 function ResultView({
   test,
@@ -960,7 +960,7 @@ function ResultView({
       </div>
 
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/90 backdrop-blur-xl">
-        <div className="safe-bottom mx-auto flex max-w-[640px] gap-2 px-4 pt-3 md:max-w-[var(--page-w)] md:justify-end md:px-8 md:pb-3 md:[&>button]:min-w-[220px] md:[&>button]:w-auto md:[&>button]:flex-none">
+        <div className="safe-bottom mx-auto flex max-w-[640px] gap-2 px-4 pt-3 md:max-w-[var(--page-w-wide)] md:justify-end md:px-8 md:pb-3 md:[&>button]:min-w-[220px] md:[&>button]:w-auto md:[&>button]:flex-none">
           <Button size="lg" variant="quiet" className="flex-1" onClick={() => navigate("/student")}>
             Testlar
           </Button>
