@@ -19,8 +19,8 @@ import (
 //
 //   O'qituvchi taklifi (referal) — har foydalanuvchida qisqa kod. Havolalar: Mini App (startapp=ref_KOD),
 //     bot (start=ref_KOD) va "guruhga qo'shish" (startgroup=ref_KOD). Taklif qilingan yangi o'qituvchi:
-//     bepul sinov 30 o'rniga 45 kun. Taklif qilgan: yangi o'qituvchi guruhida test 5+ o'quvchi topshirsa — +7 kun,
-//     birinchi to'lov qilsa — +30 kun (o'qituvchi bo'lmasa — XP). Yiliga ko'pi bilan 365 kun.
+//     hammadagidek 7 kun bepul. Taklif qilgan: yangi o'qituvchi birinchi to'lovini qilsa — +7 kun
+//     (o'qituvchi bo'lmasa — XP, guruhida 5+ o'quvchi test topshirganda ham). Yiliga ko'pi bilan 365 kun.
 //     Obuna faol bo'lsa kunlar darhol qo'shiladi, bo'lmasa "bank"da turadi (sinov/to'lovda yoki qo'lda ishlatiladi).
 //   Do'stni guruhga taklif — o'quvchi o'z guruhining shaxsiy havolasini oladi (bot nomli havola yaratadi, "ref:sID").
 //     Do'st shu havola bilan kirib, guruhda birinchi testini topshirsa: taklif qilganga +100 XP, do'stga +50 XP,
@@ -30,21 +30,20 @@ import (
 //   Guruhdagi yakuniy natija xabarida — "o'z guruhingizga qo'shing" havolasi (guruh obunasi egasining kodi bilan).
 
 const (
-	refPrefix         = "ref_"
-	refTrialBonusDays = 15
-	refActivateDays   = 7
-	refPaidDays       = 30
-	refYearCapDays    = 365
-	refActivateMin    = 5 // shuncha o'quvchi topshirgan test — o'qituvchi "faollashdi"
-	refStudentXP      = 300
-	friendInviterXP   = 100
-	friendJoinerXP    = 50
-	friendStartXP     = 20 // yangi odam havola bilan botni ochdi (ko'pi bilan friendStartMax kishi uchun)
-	friendStartMax    = 50
-	friendLinkTTL     = 30 * 24 * time.Hour
-	shareMaxBytes     = 3 << 20
-	shareTTL          = 3 * 24 * time.Hour
-	sharePerDay       = 20
+	refPrefix       = "ref_"
+	refActivateDays = 0 // faollashuv uchun kun berilmaydi (taklif qilgan o'quvchiga XP beriladi)
+	refPaidDays     = 7
+	refYearCapDays  = 365
+	refActivateMin  = 5 // shuncha o'quvchi topshirgan test — o'qituvchi "faollashdi"
+	refStudentXP    = 300
+	friendInviterXP = 100
+	friendJoinerXP  = 50
+	friendStartXP   = 20 // yangi odam havola bilan botni ochdi (ko'pi bilan friendStartMax kishi uchun)
+	friendStartMax  = 50
+	friendLinkTTL   = 30 * 24 * time.Hour
+	shareMaxBytes   = 3 << 20
+	shareTTL        = 3 * 24 * time.Hour
+	sharePerDay     = 20
 )
 
 type RefAccount struct {
@@ -197,7 +196,7 @@ func (st *Store) claimRefLocked(sid, code, via string, now int64) (*RefAccount, 
 		}
 		return owner, ""
 	}
-	st.noteLocked(owner.OwnerID, fmt.Sprintf("👋 %s sizning havolangiz orqali TestAI'ga qo'shildi!\n\nGuruhida 5+ o'quvchi test topshirsa — sizga +%d kun, birinchi to'lovidan keyin — yana +%d kun.", name, refActivateDays, refPaidDays), "🎁 Takliflarim", "invite")
+	st.noteLocked(owner.OwnerID, fmt.Sprintf("👋 %s sizning havolangiz orqali TestAI'ga qo'shildi!\n\nBirinchi to'lovidan keyin obunangizga +%d kun qo'shiladi.", name, refPaidDays), "🎁 Takliflarim", "invite")
 	return owner, ""
 }
 
@@ -340,15 +339,7 @@ func (st *Store) applyBankLocked(sid string, sub *Subscription) {
 	st.touch("ref", sid)
 }
 
-// trialBonusLocked: taklif bilan kelgan o'qituvchining sinovi uzunroq
-func (st *Store) trialBonusLocked(sid string, sub *Subscription) {
-	if r := st.Data.Refs[sid]; r != nil && r.By != "" {
-		sub.Until += refTrialBonusDays * 86400000
-	}
-	st.applyBankLocked(sid, sub)
-}
-
-// onPaidGrowthLocked: birinchi haqiqiy to'lov — taklif qilganga +30 kun
+// onPaidGrowthLocked: birinchi haqiqiy to'lov — taklif qilganga +7 kun
 func (st *Store) onPaidGrowthLocked(o *Order, sub *Subscription, now int64) {
 	if !sub.Center {
 		st.applyBankLocked(o.OwnerID, sub)
@@ -416,12 +407,12 @@ func (s *Server) onRefStart(chatID int64, from *TgUser, code string, inGroup boo
 	fromStudent := owner != nil && !s.store.isTeacherLocked(owner.OwnerID)
 	s.store.mu.Unlock()
 	if fromStudent {
-		s.tg.Post(chatID, PrioHigh, fmt.Sprintf("Assalomu alaykum! 👋\n\n%s sizni TestAI'ga taklif qildi.\n\n• O'quvchi bo'lsangiz: fan tanlab, hoziroq 10 savollik mashq ishlang. Natija va to'g'ri javoblar darrov chiqadi.\n• O'qituvchi bo'lsangiz: botni guruhingizga admin qilib qo'shing — sizga %d kun bepul.", ownerName, 30+refTrialBonusDays), "📱 Ilovani ochish", s.openLink())
+		s.tg.Post(chatID, PrioHigh, fmt.Sprintf("Assalomu alaykum! 👋\n\n%s sizni TestAI'ga taklif qildi.\n\n• O'quvchi bo'lsangiz: fan tanlab, hoziroq 10 savollik mashq ishlang. Natija va to'g'ri javoblar darrov chiqadi.\n• O'qituvchi bo'lsangiz: botni guruhingizga admin qilib qo'shing — sizga %d kun bepul.", ownerName, trialDays), "📱 Ilovani ochish", s.openLink())
 		return
 	}
 	text := "Salom! 👋\n\nMeni kursingiz Telegram guruhiga admin qilib qo'shing — testlar, reyting va natijalar shu yerda."
 	if owner != nil {
-		text = fmt.Sprintf("Salom! 👋\n\n%s sizni TestAI'ga taklif qildi 🎁\n\nBotni kursingiz guruhiga admin qilib qo'shing — bepul sinov 30 emas, %d kun bo'ladi.\n\n• Adminlar — test yaratadi (qo'lda, fayldan, rasmdan AI bilan)\n• O'quvchilar — guruhdagi tugma orqali ishlaydi\n• Natijalar, reyting va ota-onaga hisobot — avtomatik", ownerName, 30+refTrialBonusDays)
+		text = fmt.Sprintf("Salom! 👋\n\n%s sizni TestAI'ga taklif qildi 🎁\n\nBotni kursingiz guruhiga admin qilib qo'shing — kurs ochasiz, %d kun bepul ishlaysiz.\n\n• Adminlar — test yaratadi (qo'lda, fayldan, rasmdan AI bilan)\n• O'quvchilar — guruhdagi tugma orqali ishlaydi\n• Natijalar, reyting va ota-onaga hisobot — avtomatik", ownerName, trialDays)
 	}
 	s.tg.Post(chatID, PrioHigh, text, "➕ Guruhga qo'shish", s.addToGroupLink(code))
 }
@@ -547,7 +538,7 @@ func (s *Server) handleReferral(w http.ResponseWriter, r *http.Request) {
 		Code: ref.Code, Teacher: st.isTeacherLocked(me.StudentID), Bank: ref.Bank, Friends: ref.Friends,
 		Days: ref.earnedDays(now), Invited: []RefInvitee{}, Rewards: []RefReward{}, Groups: []FriendGroup{},
 		SubActive: st.Data.Subscriptions[me.StudentID].Active(now),
-		Rules: map[string]int{"trialBonus": refTrialBonusDays, "activated": refActivateDays, "paid": refPaidDays,
+		Rules: map[string]int{"activated": refActivateDays, "paid": refPaidDays,
 			"activateMin": refActivateMin, "cap": refYearCapDays, "studentXP": refStudentXP,
 			"friendXP": friendInviterXP, "joinXP": friendJoinerXP, "startXP": friendStartXP},
 	}
@@ -606,21 +597,19 @@ func (s *Server) handleReferralClaim(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusNotFound, "Taklif kodi topilmadi")
 		return
 	}
-	resp := map[string]any{"by": s.store.personNameLocked(owner.OwnerID), "trialDays": 30, "groupLink": s.addToGroupLink(owner.Code)}
+	resp := map[string]any{"by": s.store.personNameLocked(owner.OwnerID), "trialDays": trialDays, "groupLink": s.addToGroupLink(owner.Code)}
 	if _, msg := s.store.claimRefLocked(me.StudentID, body.Code, "app", time.Now().UnixMilli()); msg == "" {
 		resp["claimed"] = true
-		resp["trialDays"] = 30 + refTrialBonusDays
 	} else {
 		resp["reason"] = msg
 		if me.StudentID != owner.OwnerID && s.store.Data.Refs[me.StudentID] != nil && s.store.Data.Refs[me.StudentID].By == owner.OwnerID {
 			resp["claimed"] = true // avval shu kod bilan kelgan
-			resp["trialDays"] = 30 + refTrialBonusDays
 		}
 	}
 	writeJSON(w, http.StatusOK, resp)
 }
 
-// POST /api/referral/redeem {groupIds} — bankdagi kunlar bilan "O'qituvchi" tarifi (obuna faol bo'lmasa)
+// POST /api/referral/redeem {groupIds} — bankdagi kunlar bilan "Bitta kurs" tarifi (obuna faol bo'lmasa)
 func (s *Server) handleReferralRedeem(w http.ResponseWriter, r *http.Request) {
 	me := identityFrom(r)
 	var body struct {
@@ -632,15 +621,18 @@ func (s *Server) handleReferralRedeem(w http.ResponseWriter, r *http.Request) {
 	for _, g := range admin {
 		ok[g.ID] = true
 	}
-	plan, _ := GetPlan(PlanTeacher)
+	plan, _ := GetPlan(PlanCourse)
 	groups := []string{}
 	for _, gid := range body.GroupIDs {
 		if ok[gid] && !containsStr(groups, gid) {
 			groups = append(groups, gid)
 		}
 	}
+	s.store.mu.Lock()
+	groups = s.store.courseGroupsLocked(groups)
+	s.store.mu.Unlock()
 	if len(groups) == 0 || len(groups) > plan.Groups {
-		writeErr(w, http.StatusBadRequest, fmt.Sprintf("1–%d ta o'z guruhingizni tanlang", plan.Groups))
+		writeErr(w, http.StatusBadRequest, fmt.Sprintf("O'zingiz admin bo'lgan %d ta kursni tanlang", plan.Groups))
 		return
 	}
 	now := time.Now().UnixMilli()
@@ -662,7 +654,7 @@ func (s *Server) handleReferralRedeem(w http.ResponseWriter, r *http.Request) {
 		st.Data.Subscriptions[me.StudentID] = sub
 	}
 	sub.OwnerTg = me.TgID
-	sub.Plan = PlanTeacher
+	sub.Plan = PlanCourse
 	sub.Until = now + int64(ref.Bank)*86400000
 	sub.GroupIDs = groups
 	sub.Reminded = false

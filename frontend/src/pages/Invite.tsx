@@ -22,7 +22,7 @@ const dateLabel = (ms: number) => {
 
 const FRIEND_GOALS = [1, 5, 15, 50]
 
-/** O'sish: o'qituvchi — hamkasblarni taklif qilib bepul kunlar; o'quvchi — do'stlarni botga taklif qilib XP */
+/** O'sish: o'qituvchi — hamkasbi to'lov qilsa 7 kun; o'quvchi — do'stlarni botga taklif qilib XP */
 export function Invite() {
   const role = useSession((s) => s.role)
   const [v, setV] = useState<ReferralView | null>(null)
@@ -56,9 +56,8 @@ export function Invite() {
 function TeacherInvite({ v, reload }: { v: ReferralView; reload: () => void }) {
   const link = v.appLink || v.botLink
   const [redeem, setRedeem] = useState(false)
-  const shareText = `Assalomu alaykum! O'quvchilarimga testlarni TestAI orqali beraman: Telegram guruhida test, avtomatik tekshirish, reyting, DTM/IELTS formatlari va ota-onaga hisobot. Shu havola orqali qo'shilsangiz, bepul sinov ${30 + v.rules.trialBonus} kun bo'ladi 👇`
+  const shareText = `Assalomu alaykum! O'quvchilarimga testlarni TestAI orqali beraman: Telegram guruhida test, avtomatik tekshirish, reyting, DTM/IELTS formatlari va ota-onaga hisobot. Birinchi hafta bepul, ko'ring 👇`
   const paid = v.invited.filter((x) => x.paid).length
-  const active = v.invited.filter((x) => x.activated).length
 
   return (
     <>
@@ -69,10 +68,10 @@ function TeacherInvite({ v, reload }: { v: ReferralView; reload: () => void }) {
         <h2 className="mt-2 text-[24px] font-black leading-tight tracking-[-0.02em]">
           Hamkasbni taklif qiling,
           <br />
-          bepul oylar oling
+          bepul hafta oling
         </h2>
         <p className="mt-2 text-[14px] leading-snug opacity-90">
-          Har bir hamkasb to'lov qilsa — sizga <b>+{v.rules.paid} kun</b>. Unga esa sinov {30 + v.rules.trialBonus} kun.
+          Taklif qilgan hamkasbingiz birinchi marta to'lov qilsa, obunangizga <b>{v.rules.paid} kun</b> qo'shiladi.
         </p>
         <div className="mt-4 flex gap-2">
           <Button
@@ -111,7 +110,7 @@ function TeacherInvite({ v, reload }: { v: ReferralView; reload: () => void }) {
           }
         >
           <b>{v.bank} kun</b> bonus tayyor.{" "}
-          {v.subActive ? "Obunangizga avtomatik qo'shiladi." : "Obuna yo'q — bonus kunlar bilan «O'qituvchi» tarifini yoqing."}
+          {v.subActive ? "Obunangizga avtomatik qo'shiladi." : "Obuna yo'q — bonus kunlar bilan «Bitta kurs» tarifini yoqing."}
         </Callout>
       )}
 
@@ -120,12 +119,12 @@ function TeacherInvite({ v, reload }: { v: ReferralView; reload: () => void }) {
         <Step
           n={2}
           title={`Hamkasbingiz botni guruhiga qo'shadi`}
-          text={`Bepul sinov unga 30 emas, ${30 + v.rules.trialBonus} kun.`}
+          text="Birinchi haftasi bepul, karta so'ralmaydi."
         />
         <Step
           n={3}
-          title="Siz bepul kunlar olasiz"
-          text={`Guruhida ${v.rules.activateMin}+ o'quvchi test ishlasa — +${v.rules.activated} kun, birinchi to'lovidan keyin — +${v.rules.paid} kun. Yiliga ${v.rules.cap} kungacha.`}
+          title="Siz bepul hafta olasiz"
+          text={`Uning birinchi to'lovi tasdiqlangach ${v.rules.paid} kun qo'shiladi. Nechta hamkasb bo'lsa, shuncha hafta.`}
         />
       </Section>
 
@@ -145,9 +144,9 @@ function TeacherInvite({ v, reload }: { v: ReferralView; reload: () => void }) {
               subtitle={`Qo'shildi: ${dateLabel(x.at)}`}
               trailing={
                 x.paid ? (
-                  <Badge tone="success">To'ladi · +{v.rules.activated + v.rules.paid} kun</Badge>
+                  <Badge tone="success">To'ladi, +{v.rules.paid} kun</Badge>
                 ) : x.activated ? (
-                  <Badge tone="primary">Faol · +{v.rules.activated} kun</Badge>
+                  <Badge tone="primary">Faol</Badge>
                 ) : (
                   <Badge tone="neutral">Sinovda</Badge>
                 )
@@ -156,7 +155,7 @@ function TeacherInvite({ v, reload }: { v: ReferralView; reload: () => void }) {
           ))
         )}
       </Section>
-      {active > 0 && v.capLeft < 60 && (
+      {v.capLeft < 60 && (
         <p className="px-1 text-[13px] text-hint">Bu yil yana {v.capLeft} kungacha bonus olish mumkin.</p>
       )}
 
@@ -206,13 +205,13 @@ function RedeemSheet({ open, bank, onClose, onDone }: { open: boolean; bank: num
     if (open) api.getBilling().then((b) => setGroups(b.groups)).catch(() => {})
   }, [open])
   const toggle = (id: string) =>
-    setPick((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length >= 3 ? p : [...p, id]))
+    setPick((p) => (p.includes(id) ? [] : [id]))
   const go = async () => {
     setBusy(true)
     try {
       await api.redeemReferral(pick)
       haptic.success()
-      toast.success("Obuna yoqildi", `${bank} kun — «O'qituvchi» tarifi`)
+      toast.success("Obuna yoqildi", `${bank} kun, «Bitta kurs» tarifi`)
       onClose()
       onDone()
     } catch (e: any) {
@@ -226,7 +225,7 @@ function RedeemSheet({ open, bank, onClose, onDone }: { open: boolean; bank: num
       open={open}
       onClose={onClose}
       title="Bonus kunlarni ishlatish"
-      description={`${bank} kun «O'qituvchi» tarifi — 3 tagacha guruh`}
+      description={`${bank} kun «Bitta kurs» tarifi. Qaysi guruh yoki kanal uchun?`}
       footer={
         <Button size="lg" loading={busy} disabled={!pick.length} onClick={go}>
           Yoqish

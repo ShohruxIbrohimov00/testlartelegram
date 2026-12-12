@@ -66,7 +66,7 @@ function Tile({ icon, label, value, sub, tone = "pen", onClick }: { icon: ReactN
 }
 
 const n = (x: number | undefined) => (x ?? 0).toLocaleString("ru-RU")
-const PLAN_NAME: Record<string, string> = { trial: "Sinov", starter: "Boshlang'ich", teacher: "O'qituvchi", pro: "Pro" }
+const PLAN_NAME: Record<string, string> = { trial: "Bepul hafta", course: "Bitta kurs", course2: "Ikki kurs", starter: "Boshlang'ich", teacher: "O'qituvchi", pro: "Pro" }
 
 function Overview() {
   const navigate = useNavigate()
@@ -257,9 +257,8 @@ function UserList({ role }: { role: "teachers" | "all" }) {
 }
 
 const GIFT_PLANS = [
-  { id: "starter", name: "Boshlang'ich", sub: "1 guruh · 10 test" },
-  { id: "teacher", name: "O'qituvchi", sub: "3 guruh · 40 test" },
-  { id: "pro", name: "Pro", sub: "10 guruh · 150 test" },
+  { id: "course", name: "Bitta kurs", sub: "1 kurs, oyiga 20 test va 20 AI skaner" },
+  { id: "course2", name: "Ikki kurs", sub: "2 kurs, oyiga 40 test va 40 AI skaner" },
 ]
 
 function GiftSheet({ user, onClose, onDone }: { user: api.AdminUser | null; onClose: () => void; onDone: () => void }) {

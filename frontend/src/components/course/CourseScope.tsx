@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { Navigate, useNavigate } from "react-router-dom"
+import { useNavigate } from "react-router-dom"
 import { GraduationCap } from "lucide-react"
-import { Screen } from "@/components/Screen"
 import { Button } from "@/components/ui/button"
-import { EmptyState, ListSkeleton } from "@/components/ui/feedback"
+import { EmptyState } from "@/components/ui/feedback"
 import { Select } from "@/components/ui/select"
 import * as api from "@/lib/api"
 import { useKept } from "@/lib/nav"
@@ -57,17 +56,4 @@ export function CoursePicker({ courses, value, onChange }: { courses: CourseSumm
 export function NoCourse({ text }: { text: string }) {
   const navigate = useNavigate()
   return <EmptyState icon={<GraduationCap size={24} />} title="Hali kurs yo'q" text={text} action={<Button onClick={() => navigate("/teacher")}>Kurs ochish</Button>} />
-}
-
-/** Eski manzillar (/teacher/library, /teacher/books): kutubxona endi kursning ichida */
-export function ToCourse({ query }: { query: string }) {
-  const { loading, courses } = useMyCourses()
-  const { current } = useCoursePick(courses)
-  if (loading)
-    return (
-      <Screen title="Kurs">
-        <ListSkeleton rows={4} />
-      </Screen>
-    )
-  return <Navigate to={current ? `/teacher/course/${current.course.id}?${query}` : "/teacher"} replace />
 }

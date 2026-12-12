@@ -1347,8 +1347,7 @@ func (s *Server) handleStudentDetail(w http.ResponseWriter, r *http.Request) {
 
 // ===================== AI skaner (adminlar) =====================
 
-// AI skaner hali haqiqiy modelga ulanmagan: faqat demo rejimda namunaviy savollar qaytaradi.
-// Limit — o'qituvchi obunasidan (oyiga Plan.Scans).
+// Limit — o'qituvchi obunasidan (oyiga Plan.Scans). Obunasi yo'q yangi o'qituvchiga bepul haftani boshlaydi.
 func (s *Server) handleAiScan(w http.ResponseWriter, r *http.Request) {
 	me := identityFrom(r)
 	isSample := r.URL.Query().Get("sample") == "true"
@@ -1357,16 +1356,20 @@ func (s *Server) handleAiScan(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// 1. Obuna va limitni tekshiramiz (tarmoq so'rovi paytida lock ushlamaymiz)
+	admin := s.adminGroupsOf(me)
 	checkQuota := func() (int, string) {
 		s.store.mu.Lock()
 		defer s.store.mu.Unlock()
 		now := time.Now().UnixMilli()
 		sub := s.store.scanSubLocked(me.StudentID, now)
 		if !sub.Active(now) {
+			if s.store.trialForScanLocked(me.StudentID, admin, now) {
+				return 0, "" // bepul hafta skaner muvaffaqiyatli bo'lgach boshlanadi
+			}
 			return http.StatusForbidden, "AI skaner uchun faol obuna kerak"
 		}
 		p, _ := GetPlan(sub.Plan)
-		if sub.AiUsage[monthKey(now)] >= p.Scans {
+		if sub.AiUsage[sub.usageKey(now)] >= p.Scans {
 			return http.StatusForbidden, "AI skaner limiti tugagan. Tarifni oshiring."
 		}
 		return 0, ""
@@ -1426,13 +1429,19 @@ func (s *Server) handleAiScan(w http.ResponseWriter, r *http.Request) {
 	s.store.mu.Lock()
 	now := time.Now().UnixMilli()
 	sub := s.store.scanSubLocked(me.StudentID, now)
-	if sub.AiUsage == nil {
-		sub.AiUsage = map[string]int{}
+	if sub == nil && s.store.trialForScanLocked(me.StudentID, admin, now) {
+		sub = s.store.startTrialLocked(me, "", now)
 	}
-	month := monthKey(now)
-	sub.AiUsage[month]++
-	used := sub.AiUsage[month]
-	s.store.touch("subscription", sub.Key())
+	used := 0
+	if sub != nil { // skaner davomida obuna tugab qolgan bo'lishi mumkin
+		if sub.AiUsage == nil {
+			sub.AiUsage = map[string]int{}
+		}
+		key := sub.usageKey(now)
+		sub.AiUsage[key]++
+		used = sub.AiUsage[key]
+		s.store.touch("subscription", sub.Key())
+	}
 	s.store.mu.Unlock()
 	writeJSON(w, http.StatusOK, map[string]any{"questions": qs, "aiUsed": used, "keyUnknown": unknown})
 }

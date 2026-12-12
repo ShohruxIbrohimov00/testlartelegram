@@ -228,7 +228,7 @@ func (s *Server) handleEssayAI(w http.ResponseWriter, r *http.Request) {
 	var quota string
 	if sub == nil {
 		quota = "AI tahlil uchun faol obuna kerak"
-	} else if p, _ := GetPlan(sub.Plan); sub.AiUsage[monthKey(time.Now().UnixMilli())] >= p.Scans {
+	} else if p, _ := GetPlan(sub.Plan); sub.AiUsage[sub.usageKey(time.Now().UnixMilli())] >= p.Scans {
 		quota = "AI limiti tugagan. Tarifni oshiring."
 	}
 	s.store.mu.RUnlock()
@@ -309,7 +309,7 @@ func (s *Server) handleEssayAI(w http.ResponseWriter, r *http.Request) {
 		if sub.AiUsage == nil {
 			sub.AiUsage = map[string]int{}
 		}
-		sub.AiUsage[monthKey(now)]++
+		sub.AiUsage[sub.usageKey(now)]++
 		s.store.touch("subscription", sub.Key())
 	}
 	s.store.Data.EssayAI[key] = rev

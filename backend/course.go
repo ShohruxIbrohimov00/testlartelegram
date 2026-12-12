@@ -42,6 +42,9 @@ const (
 	courseDoneXP      = 100
 )
 
+// courseNoSub: obunasiz kurs ochish yoki dars qo'shish
+const courseNoSub = "Bu kurs obunaga kirmagan. Obuna bo'limida tarif tanlang, keyin davom ettirasiz."
+
 type Course struct {
 	ID         string       `json:"id"`
 	GroupID    string       `json:"groupId"`
@@ -827,6 +830,11 @@ func (s *Server) handleCreateCourse(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusConflict, msg)
 		return
 	}
+	// Kurs ochishning o'zi bepul haftani boshlamaydi (u birinchi dars yoki testdan boshlanadi)
+	if len(s.store.coveringLocked(g.ID, now)) == 0 && !s.store.canTrialLocked(me.StudentID, g.ID, now) {
+		writeErr(w, http.StatusPaymentRequired, courseNoSub)
+		return
+	}
 	s.store.Data.Courses[c.ID] = c
 	s.store.touch("course", c.ID)
 	writeJSON(w, http.StatusCreated, s.store.courseTeacherSummaryLocked(c))
@@ -1213,6 +1221,11 @@ func (s *Server) handleSaveCourse(w http.ResponseWriter, r *http.Request) {
 	}
 	if draft.Published && len(draft.Steps) == 0 {
 		writeErr(w, http.StatusBadRequest, "E'lon qilingan kursda kamida bitta topshiriq bo'lsin")
+		return
+	}
+	// Yangi dars qo'shish obuna ichida; tahrirlash, tartiblash va o'chirish doim ochiq
+	if len(draft.Steps) > len(live.Steps) && !s.store.coverOrTrialLocked(identityFrom(r), c.GroupID, time.Now().UnixMilli()) {
+		writeErr(w, http.StatusPaymentRequired, courseNoSub)
 		return
 	}
 	draft.UpdatedAt = time.Now().UnixMilli()

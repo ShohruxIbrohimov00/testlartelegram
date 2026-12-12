@@ -1,5 +1,5 @@
 import { create } from "zustand"
-import type { BillingView, Plan, PlanId } from "@/lib/types"
+import type { BillingGroup, BillingView, Plan, PlanId } from "@/lib/types"
 import * as api from "@/lib/api"
 
 interface BillingState {
@@ -40,8 +40,24 @@ export const useBilling = create<BillingState>((set, get) => ({
 export function planById(v: BillingView | null, id?: PlanId): Plan | null {
   if (!v || !id) return null
   if (id === "trial") return v.trial
-  return v.plans.find((p) => p.id === id) ?? null
+  return [...v.plans, ...(v.legacy ?? [])].find((p) => p.id === id) ?? null
 }
+
+/** Guruh va kanallar kurslar bo'yicha: bitta kurs — bitta qator */
+export function billingCourses(v: BillingView): BillingCourse[] {
+  const out = new Map<string, BillingCourse>()
+  for (const g of v.groups) {
+    const x = out.get(g.main)
+    if (x) {
+      x.chats.push(g.name)
+      x.trialOpen = x.trialOpen || g.trialOpen
+    } else out.set(g.main, { ...g, id: g.main, name: g.course || g.name, chats: [g.name], ref: g.id })
+  }
+  return [...out.values()]
+}
+
+/** ref — o'qituvchi admin bo'lgan chat (kursning asosiy guruhida admin bo'lmasligi mumkin) */
+export type BillingCourse = BillingGroup & { chats: string[]; ref: string }
 
 /** Joriy obuna tarifi (tugagan bo'lsa ham — oxirgisi) */
 export function currentPlan(v: BillingView | null): Plan | null {

@@ -5,6 +5,8 @@ import { useTests } from "@/store/tests"
 import { useBilling } from "@/store/billing"
 
 export const WEB_SESSION_KEY = "webSession"
+/** Tanishtiruv sahifasi ko'rilgan (localStorage) */
+export const WELCOME_SEEN = "welcomeSeen"
 
 /** Brauzerda, kirilmagan: sahifa kirish oynasini ko'rsatadi */
 export class NeedLoginError extends Error {

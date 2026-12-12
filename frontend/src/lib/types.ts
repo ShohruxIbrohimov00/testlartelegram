@@ -3,7 +3,7 @@ export type Role = "teacher" | "student"
 export type TestStatus = "active" | "finished" | "draft" | "scheduled"
 export type TestMode = "questions" | "sheet" | "cards"
 export type Period = "month" | "all"
-export type PlanId = "trial" | "starter" | "teacher" | "pro" | "center" | "center_plus" | "network"
+export type PlanId = "trial" | "course" | "course2" | "starter" | "teacher" | "pro" | "center" | "center_plus" | "network"
 
 export interface Group {
   id: string
@@ -425,7 +425,7 @@ export interface Plan {
   name: string
   /** so'm, 30 kun uchun */
   price: number
-  /** nechta guruh */
+  /** nechta kurs (guruh + ulangan kanal) */
   groups: number
   /** oyiga nechta test */
   tests: number
@@ -493,10 +493,15 @@ export interface BillingGroup {
   byCenter?: string
   /** shu guruh uchun bepul sinov olish mumkin */
   trialOpen: boolean
+  /** kursning asosiy guruhi (kursi yo'q — o'zi): guruh va kanali bitta joy egallaydi */
+  main: string
+  course?: string
 }
 
 export interface BillingView {
   plans: Plan[]
+  /** endi sotilmaydigan tariflar: nomi va limitini ko'rsatish uchun */
+  legacy?: Plan[]
   trial: Plan
   sub: Subscription | null
   active: boolean
@@ -1090,7 +1095,7 @@ export interface ReferralView {
   friends: number
   groups: FriendGroup[]
   subActive: boolean
-  rules: Record<"trialBonus" | "activated" | "paid" | "activateMin" | "cap" | "studentXP" | "friendXP" | "joinXP" | "startXP", number>
+  rules: Record<"activated" | "paid" | "activateMin" | "cap" | "studentXP" | "friendXP" | "joinXP" | "startXP", number>
 }
 export interface ClaimResult {
   by: string

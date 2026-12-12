@@ -6,6 +6,8 @@ import { useSession } from "@/store/session"
 import { Spinner } from "@/components/ui/spinner"
 import { useNavTracker } from "@/lib/nav"
 import { parseStartParam } from "@/lib/telegram"
+import { WELCOME_SEEN } from "@/lib/init"
+import { useTests } from "@/store/tests"
 
 // Tez-tez birinchi ochiladigan sahifalar: preloadPage() ularni sessiya so'rovi bilan parallel yuklaydi
 const loadTeacherHome = () => import("@/pages/teacher/Home")
@@ -43,7 +45,8 @@ const AttendanceSheet = lazy(() => import("@/pages/teacher/AttendanceSheet").the
 const ExamBuilder = lazy(() => import("@/pages/teacher/ExamBuilder").then((m) => ({ default: m.ExamBuilder })))
 const TeacherHome = lazy(() => loadTeacherHome().then((m) => ({ default: m.TeacherHome })))
 const TeacherStudents = lazy(() => import("@/pages/teacher/Students").then((m) => ({ default: m.TeacherStudents })))
-const ToCourse = lazy(() => import("@/components/course/CourseScope").then((m) => ({ default: m.ToCourse })))
+const TeacherLibrary = lazy(() => import("@/pages/teacher/Library").then((m) => ({ default: m.TeacherLibrary })))
+const Welcome = lazy(() => import("@/pages/Welcome").then((m) => ({ default: m.Welcome })))
 const TeacherResultsList = lazy(() => import("@/pages/teacher/ResultsList").then((m) => ({ default: m.TeacherResultsList })))
 const TeacherGroups = lazy(() => import("@/pages/teacher/Groups").then((m) => ({ default: m.TeacherGroups })))
 const AdminHome = lazy(() => import("@/pages/admin/AdminHome").then((m) => ({ default: m.AdminHome })))
@@ -89,6 +92,10 @@ const PracticePage = lazy(() => loadPracticePage().then((m) => ({ default: m.Pra
 
 function RootRedirect() {
   const role = useSession((s) => s.role)
+  const canTeach = useSession((s) => s.canTeach)
+  const groups = useTests((s) => s.groups)
+  // Hech qaysi guruhda yo'q va tanishtiruvni ko'rmagan — yangi odam
+  if (!canTeach && groups.length === 0 && !localStorage.getItem(WELCOME_SEEN)) return <Navigate to="/welcome" replace />
   return <Navigate to={role === "teacher" ? "/teacher" : "/student"} replace />
 }
 
@@ -109,6 +116,9 @@ export default function App() {
       {/* Jonli musobaqa (o'quvchi) */}
       <Route path="/live/:id" element={<LiveRoom />} />
 
+      {/* Tanishtiruv: yangi foydalanuvchi birinchi ko'radigan sahifa */}
+      <Route path="/welcome" element={<Welcome />} />
+
       <Route element={<AppShell />}>
         <Route path="/" element={<RootRedirect />} />
 
@@ -120,11 +130,11 @@ export default function App() {
         <Route path="/teacher/groups" element={<TeacherGroups />} />
         <Route path="/teacher/groups/:id" element={<GroupDetail />} />
         <Route path="/teacher/spaces/:id" element={<SpacePage />} />
-        <Route path="/teacher/books" element={<ToCourse query="tab=books" />} />
+        <Route path="/teacher/books" element={<Navigate to="/teacher/library?tab=books" replace />} />
         <Route path="/teacher/books/:id" element={<TeacherBook />} />
         <Route path="/book/:id" element={<BookReader />} />
         <Route path="/teacher/courses" element={<Navigate to="/teacher" replace />} />
-        <Route path="/teacher/library" element={<ToCourse query="tab=library" />} />
+        <Route path="/teacher/library" element={<TeacherLibrary />} />
         <Route path="/teacher/students" element={<TeacherStudents />} />
         <Route path="/teacher/course/:id" element={<CourseEditor />} />
         <Route path="/course/:id" element={<CoursePage />} />

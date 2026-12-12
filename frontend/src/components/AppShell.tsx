@@ -1,7 +1,7 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom"
 import { m as motion } from "motion/react"
-import { Building2, LogOut, Plus, ShieldCheck, GraduationCap, CreditCard, Globe, History, Gift, ListChecks, Megaphone, Send, Sparkles, Trophy, Users, type LucideIcon } from "lucide-react"
+import { Building2, LogOut, Plus, ShieldCheck, GraduationCap, CreditCard, Globe, History, Gift, HelpCircle, LibraryBig, ListChecks, Megaphone, Send, Sparkles, Trophy, Users, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { haptic } from "@/lib/telegram"
 import * as api from "@/lib/api"
@@ -30,7 +30,8 @@ interface NavItem {
 
 const NAV: Record<Role, NavItem[]> = {
   teacher: [
-    { to: "/teacher", label: "Kurs", icon: GraduationCap, end: true, also: ["/teacher/course", "/teacher/books", "/teacher/catalog"] },
+    { to: "/teacher", label: "Kurs", icon: GraduationCap, end: true, also: ["/teacher/course"] },
+    { to: "/teacher/library", label: "Kutubxona", icon: LibraryBig, also: ["/teacher/books", "/teacher/catalog"] },
     { to: "/teacher/students", label: "O'quvchilar", icon: Users },
     { to: "/teacher/results", label: "Natijalar", icon: History },
   ],
@@ -45,6 +46,7 @@ const NAV: Record<Role, NavItem[]> = {
 /** Yuqori qatordagi sarlavha (asosiy bo'limlar) */
 const TITLES: Record<string, string> = {
   "/teacher": "Kurs",
+  "/teacher/library": "Kutubxona",
   "/teacher/students": "O'quvchilar",
   "/teacher/results": "Natijalar",
   "/teacher/groups": "Guruh va kanal ulash",
@@ -90,6 +92,12 @@ function AccountSheet({ open, onClose }: { open: boolean; onClose: () => void })
   const navigate = useNavigate()
   const view = useBilling((s) => s.view)
   const current = currentPlan(view)
+  const trialOpen = !view?.active && !!view?.groups.some((g) => g.trialOpen)
+  // Bepul hafta birinchi dars yoki test bilan o'zi boshlanadi: oyna ochilganda holat yangi bo'lsin
+  const loadBilling = useBilling((s) => s.load)
+  useEffect(() => {
+    if (open && role === "teacher") void loadBilling()
+  }, [open, role, loadBilling])
 
   const groups = useTests((s) => s.groups)
   const adminIds = useTests((s) => s.adminGroupIds)
@@ -121,7 +129,21 @@ function AccountSheet({ open, onClose }: { open: boolean; onClose: () => void })
               </span>
             }
             title={role === "teacher" ? "Hamkasbingizni taklif qiling" : "Do'stingizni taklif qiling"}
-            subtitle={role === "teacher" ? "Har bir hamkasbingiz uchun bepul kunlar" : "Qo'shilgan har bir do'stingiz uchun XP"}
+            subtitle={role === "teacher" ? "Hamkasbingiz to'lov qilsa, sizga 7 kun bepul" : "Qo'shilgan har bir do'stingiz uchun XP"}
+          />
+          <Row
+            chevron
+            onClick={() => {
+              onClose()
+              navigate("/welcome")
+            }}
+            leading={
+              <span className="grid h-10 w-10 place-items-center rounded-full bg-pen-soft text-pen">
+                <HelpCircle size={19} />
+              </span>
+            }
+            title="TestAI qanday ishlaydi"
+            subtitle="O'qituvchilar uchun: kurs, test va vazifalar bosqichma-bosqich"
           />
         </Section>
         {true && (
@@ -287,7 +309,7 @@ function AccountSheet({ open, onClose }: { open: boolean; onClose: () => void })
                   <Sparkles size={19} />
                 </span>
               }
-              title={current && view.active ? `${current.name} tarifi` : "Obuna yo'q"}
+              title={current && view.active ? (view.sub?.plan === "trial" ? current.name : `«${current.name}» tarifi`) : trialOpen ? "7 kun bepul" : "Obuna yo'q"}
               subtitle={
                 current && view.active && view.sub ? (
                   <span className="flex items-center gap-2">
@@ -295,7 +317,7 @@ function AccountSheet({ open, onClose }: { open: boolean; onClose: () => void })
                     {view.usedTests}/{current.tests} test · {daysLeft(view.sub.until)} kun qoldi
                   </span>
                 ) : (
-                  "Kursda test o'tkazish uchun tarif tanlang"
+                  trialOpen ? "Birinchi dars yoki testingiz bilan o'zi boshlanadi" : "Yangi dars va test qo'shish uchun tarif tanlang"
                 )
               }
             />

@@ -83,6 +83,7 @@ function loadTelegramScript(timeoutMs = insideTelegram() ? 15000 : 1500): Promis
 export function parseStartParam(p?: string | null): string | null {
   if (!p) return null
   if (p === "billing") return "/teacher/billing"
+  if (p === "welcome") return "/welcome"
   if (p === "admin") return "/admin/payments"
   if (p === "achievements") return "/student/achievements"
   if (p === "invite") return "/invite"

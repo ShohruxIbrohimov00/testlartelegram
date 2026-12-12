@@ -624,11 +624,12 @@ function SubNotice({ selected }: { selected: string[] }) {
   if (!view) return null
   const off = view.groups.filter((g) => selected.includes(g.id) && !g.mine && !g.byOther)
   if (off.length === 0) return null
-  const trial = !view.active && !view.sub?.trialUsed && off.length === 1 && off[0].trialOpen && selected.length === 1
+  // Guruh va uning kanali — bitta kurs
+  const trial = off.every((g) => g.trialOpen) && new Set(off.map((g) => g.main)).size === 1
   if (trial)
     return (
       <Callout tone="success" icon={<Gift size={18} />}>
-        «{off[0].name}» uchun 1 oylik bepul sinov shu test bilan boshlanadi.
+        Shu test bilan bir haftalik bepul muddat boshlanadi. Hech narsa to'lanmaydi.
       </Callout>
     )
   return (
@@ -641,7 +642,7 @@ function SubNotice({ selected }: { selected: string[] }) {
         </Link>
       }
     >
-      {off.map((g) => `«${g.name}»`).join(", ")} obunaga kirmagan — test o'tkazib bo'lmaydi. Qoralamaga saqlash mumkin.
+      {off.map((g) => `«${g.name}»`).join(", ")} obunaga kirmagan, test o'tkazib bo'lmaydi. Qoralamaga saqlash mumkin.
     </Callout>
   )
 }

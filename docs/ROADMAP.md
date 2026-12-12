@@ -364,3 +364,13 @@ Hali o'lchanmagan: 10 000 kishilik **jonli musobaqa** (SSE, har 250 ms'da hammag
 **Lokal ishga tushirish:** `.claude/launch.json` → `backend` (DEV_AUTH=1, :8080) va `frontend` (:5173). Demo ma'lumotni yangilash: `POST /api/demo/reset` (`X-Role: teacher`). Demo: 14-test — barcha savol turlari, 15 — flesh-kartalar, 16 — kutubxona mashqi, 17 — jonli musobaqa, o'quvchi `s1` (g1 guruhi), `g7` — fani tanlanmagan guruh.
 
 **Qoidalar:** foydalanuvchi bilan o'zbekcha, etapma-etap; hamma narsa komponent; mobile-first Telegram Mini App; repo public — sirlar commit qilinmaydi.
+
+## Ishga tushirish: tariflar, bepul hafta, landing (2026-12-13)
+
+- Tariflar: «Bitta kurs» 100 000 so'm (1 kurs = guruh + kanal, 20 test, 20 AI skaner) va «Ikki kurs» 200 000 so'm (hammasi 2 barobar). Eski tariflar (starter/teacher/pro) sotilmaydi, to'langanlari muddatigacha ishlaydi (`LegacyPlans`).
+- Tarif almashsa, qolgan kunlar narx nisbatida yangi tarif kunlariga o'tadi.
+- Bepul hafta: 7 kun, 10 test, 5 AI skaner. Birinchi dars, test yoki AI skaner bilan o'zi boshlanadi.
+- Taklif: hamkasb birinchi to'lovini qilsa, taklif qilganga +7 kun (oldin +30, +7 va taklif bilan kelganga +15 edi).
+- Obunasiz: yangi kurs ochish va dars qo'shish yopiq, tahrirlash va o'quvchilar uchun kurs ochiq.
+- Landing: saytda va Mini App'da bitta (`/welcome`, `startapp=welcome`); guruhi yo'q yangi foydalanuvchiga birinchi ochiladi.
+- O'qituvchi menyusi: Kurs, Kutubxona, O'quvchilar, Natijalar.

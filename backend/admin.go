@@ -118,7 +118,7 @@ func (s *Server) handleAdminOverview(w http.ResponseWriter, r *http.Request) {
 	byPlan := map[string]int{}
 	activeSubs, scans := 0, 0
 	for _, sub := range st.Data.Subscriptions {
-		scans += sub.AiUsage[month]
+		scans += sub.AiUsage[month] + trialScans(sub, month)
 		if sub.Active(now) {
 			activeSubs++
 			byPlan[string(sub.Plan)]++
@@ -250,6 +250,14 @@ func (s *Server) handleAdminUsers(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"users": rows, "total": total})
 }
 
+// trialScans: bepul hafta skanerlari oy bo'yicha ajratilmaydi — hafta shu oyda faol bo'lsa shu oyga yoziladi
+func trialScans(sub *Subscription, month string) int {
+	if sub.Plan == PlanTrial && monthKey(sub.Until) >= month {
+		return sub.AiUsage["trial"]
+	}
+	return 0
+}
+
 // POST /api/admin/gift {ownerId, plan, days} — o'qituvchiga obunani qo'lda berish (bepul).
 // Obuna davom etayotgan bo'lsa — davomiga qo'shiladi. Guruhlar: o'qituvchi admin bo'lgan guruhlar (tarif chegarasigacha).
 func (s *Server) handleAdminGift(w http.ResponseWriter, r *http.Request) {
@@ -287,6 +295,7 @@ func (s *Server) handleAdminGift(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	groups := s.adminTeachersLocked()[owner.ID]
+	groups = st.courseGroupsLocked(groups)
 	if len(groups) > p.Groups {
 		groups = groups[:p.Groups]
 	}

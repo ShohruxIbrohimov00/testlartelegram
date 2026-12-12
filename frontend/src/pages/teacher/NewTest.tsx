@@ -21,7 +21,7 @@ import { LETTERS } from "@/lib/exam"
 import { makeSheetImage } from "@/lib/sheet"
 import { parseKeys, parseQuiz } from "@/lib/parse"
 import { cn } from "@/lib/utils"
-import { currentPlan, useBilling } from "@/store/billing"
+import { useBilling } from "@/store/billing"
 import { useDraft } from "@/store/draft"
 
 type Tab = "manual" | "ai" | "sheet" | "paste" | "cards"
@@ -218,8 +218,8 @@ function AiPanel() {
   const applyScan = useBilling((s) => s.applyScan)
   const canScan = useBilling((s) => s.canScan)
 
-  const plan = (view?.active && currentPlan(view)) || { scans: 0 }
-  const left = Math.max(0, plan.scans - (view?.usedScans ?? 0))
+  const max = view?.scanMax ?? 0
+  const left = Math.max(0, max - (view?.usedScans ?? 0))
   const noQuota = left === 0
 
   const filesRef = useRef<File[]>([])
@@ -274,7 +274,7 @@ function AiPanel() {
     >
       <div className="flex items-center justify-between gap-2">
         <Badge tone={noQuota ? "danger" : left <= 5 ? "warning" : "primary"}>
-          <Sparkles size={12} /> {left} / {plan.scans} skaner qoldi
+          <Sparkles size={12} /> {left} / {max} skaner qoldi
         </Badge>
         {noQuota && (
           <Link to="/teacher/billing" className="text-sm font-semibold text-pen">

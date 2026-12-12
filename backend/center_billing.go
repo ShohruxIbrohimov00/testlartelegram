@@ -119,7 +119,7 @@ func (st *Store) centerPlanBriefLocked(c *Center, now int64) (*CenterPlanBrief, 
 	}
 	p, _ := GetPlan(sub.Plan)
 	b := &CenterPlanBrief{Plan: sub.Plan, Name: p.Name, Until: sub.Until, Active: sub.Active(now),
-		MaxGroups: p.Groups, UsedTests: sub.Usage[monthKey(now)], Tests: p.Tests}
+		MaxGroups: p.Groups, UsedTests: sub.Usage[sub.usageKey(now)], Tests: p.Tests}
 	covered := st.centerCoveredLocked(sub)
 	b.Groups = len(covered)
 	if b.Active {

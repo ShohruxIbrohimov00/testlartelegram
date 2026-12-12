@@ -347,7 +347,8 @@ import type { Material,
   export interface PublicInfo {
     bot: string
     plans: PublicPlan[]
-    trial: PublicPlan
+    trial: PublicPlan & { tests: number; scans: number }
+    trialDays: number
     centerPlans: PublicPlan[]
     legal: { name: string; stir: string; phone: string; telegram: string }
   }

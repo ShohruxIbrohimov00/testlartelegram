@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from "react"
 import ReactDOM from "react-dom/client"
 import { BrowserRouter } from "react-router-dom"
 import { LazyMotion } from "motion/react"
+import { Send } from "lucide-react"
 import App, { preloadPage } from "./App"
 import { initApp, NeedLoginError } from "@/lib/init"
 import { Toaster } from "@/components/ui/toast"
@@ -50,13 +51,18 @@ function Root() {
       .catch((e) => (e instanceof NeedLoginError ? setNeedLogin(true) : setError(e?.message || "Ilovani yuklab bo'lmadi")))
   }, [])
 
+  const goLogin = () => (PUBLIC_PAGE ? window.location.assign("/kirish") : setLogin(true))
+
   if (PUBLIC_PAGE || (needLogin && !login)) {
     return (
       <Suspense fallback={<div className="grid min-h-dvh place-items-center bg-paper text-pen"><Spinner size={28} /></div>}>
         {PUBLIC_PAGE === "offer" || PUBLIC_PAGE === "privacy" ? (
           <LegalPage kind={PUBLIC_PAGE} />
         ) : (
-          <Landing onLogin={() => (PUBLIC_PAGE ? window.location.assign("/kirish") : setLogin(true))} />
+          <Landing
+            start={{ label: "Telegram orqali boshlash", icon: <Send size={18} />, onClick: goLogin }}
+            other={{ label: "Kirish", onClick: goLogin }}
+          />
         )}
       </Suspense>
     )

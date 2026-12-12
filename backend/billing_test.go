@@ -60,7 +60,7 @@ func TestTrialAndMonthlyLimit(t *testing.T) {
 	if sub == nil || sub.Plan != PlanTrial || !sub.TrialUsed || len(sub.GroupIDs) != 1 || sub.GroupIDs[0] != "g7" {
 		t.Fatalf("sinov: %+v", sub)
 	}
-	if sub.Usage[monthKey(time.Now().UnixMilli())] != 1 {
+	if sub.Usage["trial"] != 1 {
 		t.Fatalf("limit hisoblanmadi: %v", sub.Usage)
 	}
 	// Ikkinchi guruh sinovga kirmaydi
@@ -69,10 +69,10 @@ func TestTrialAndMonthlyLimit(t *testing.T) {
 	}
 	// Oylik limit
 	srv.store.mu.Lock()
-	sub.Usage[monthKey(time.Now().UnixMilli())] = TrialPlan.Tests
+	sub.Usage["trial"] = TrialPlan.Tests
 	srv.store.mu.Unlock()
 	c, b := do(t, h, teacher, "POST", "/api/tests", activeTestBody("g7"))
-	if c != http.StatusPaymentRequired || !strings.Contains(fmt.Sprint(b["error"]), "limiti") {
+	if c != http.StatusPaymentRequired || !strings.Contains(fmt.Sprint(b["error"]), "tugadi") {
 		t.Fatalf("limit ishlamadi: %d %v", c, b)
 	}
 	// Sinov tugagach — yana bepul sinov berilmaydi
@@ -116,13 +116,13 @@ func TestDraftChargedOnceWhenStarted(t *testing.T) {
 
 func TestOrderAndDemoPay(t *testing.T) {
 	srv, h := newBillingServer(t)
-	if c, _ := do(t, h, teacher, "POST", "/api/billing/order", map[string]any{"plan": "starter", "groupIds": []string{"g1", "g2"}, "provider": "payme"}); c != http.StatusBadRequest {
+	if c, _ := do(t, h, teacher, "POST", "/api/billing/order", map[string]any{"plan": "course", "groupIds": []string{"g1", "g2"}, "provider": "payme"}); c != http.StatusBadRequest {
 		t.Fatalf("tarif limitidan ko'p guruh: %d", c)
 	}
 	if c, _ := do(t, h, teacher, "POST", "/api/billing/order", map[string]any{"plan": "trial", "groupIds": []string{"g1"}, "provider": "payme"}); c != http.StatusBadRequest {
 		t.Fatalf("sinovni sotib olish: %d", c)
 	}
-	c, b := do(t, h, teacher, "POST", "/api/billing/order", map[string]any{"plan": "teacher", "groupIds": []string{"g7", "g1"}, "provider": "demo"})
+	c, b := do(t, h, teacher, "POST", "/api/billing/order", map[string]any{"plan": "course2", "groupIds": []string{"g7", "g1"}, "provider": "demo"})
 	if c != http.StatusOK {
 		t.Fatalf("buyurtma: %d %v", c, b)
 	}
@@ -132,8 +132,14 @@ func TestOrderAndDemoPay(t *testing.T) {
 		t.Fatalf("demo to'lov: %d %v", c, b)
 	}
 	sub := srv.store.Data.Subscriptions["dev-teacher"]
-	if sub.Plan != PlanTeacher || len(sub.GroupIDs) != 2 || sub.Until != before+subPeriod.Milliseconds() {
-		t.Fatalf("obuna davomiga qo'shilmadi: %+v (oldin %d)", sub, before)
+	// Pro (100 ming) qolgan 18 kuni «Ikki kurs» (200 ming) tarifida 9 kun bo'ladi, ustiga 30 kun
+	now := time.Now().UnixMilli()
+	if left := (sub.Until - now) / 3600000; sub.Plan != PlanCourse2 || len(sub.GroupIDs) != 2 || left < 39*24-2 || left > 39*24 {
+		t.Fatalf("obuna: %+v (oldin %d, qoldi %d soat)", sub, before, left)
+	}
+	// Eski tarif endi sotilmaydi
+	if c, _ := do(t, h, teacher, "POST", "/api/billing/order", map[string]any{"plan": "pro", "groupIds": []string{"g1"}, "provider": "demo"}); c != http.StatusBadRequest {
+		t.Fatalf("eski tarif sotildi: %d", c)
 	}
 	if c, _ := do(t, h, teacher, "POST", "/api/billing/orders/"+id+"/demo-pay", nil); c != http.StatusNotFound {
 		t.Fatalf("ikki marta to'landi: %d", c)
@@ -166,7 +172,7 @@ func errCode(out map[string]any) int {
 
 func newOrder(t *testing.T, h http.Handler, provider string) (string, int) {
 	t.Helper()
-	c, b := do(t, h, teacher, "POST", "/api/billing/order", map[string]any{"plan": "starter", "groupIds": []string{"g7"}, "provider": provider})
+	c, b := do(t, h, teacher, "POST", "/api/billing/order", map[string]any{"plan": "course", "groupIds": []string{"g7"}, "provider": provider})
 	if c != http.StatusOK {
 		t.Fatalf("buyurtma: %d %v", c, b)
 	}
@@ -215,7 +221,7 @@ func TestPaymeFlow(t *testing.T) {
 	o := srv.store.Data.Orders[id]
 	sub := srv.store.Data.Subscriptions["dev-teacher"]
 	srv.store.mu.RUnlock()
-	if o.Status != OrderPaid || sub.Plan != PlanStarter || sub.GroupIDs[0] != "g7" {
+	if o.Status != OrderPaid || sub.Plan != PlanCourse || sub.GroupIDs[0] != "g7" {
 		t.Fatalf("to'lovdan keyin: %+v %+v", o, sub)
 	}
 	if out := payme(t, h, "secret-payme", "PerformTransaction", map[string]any{"id": "tx1"}); errCode(out) != 0 {
@@ -300,7 +306,7 @@ func TestClickFlow(t *testing.T) {
 		t.Fatalf("complete: %v", out)
 	}
 	srv.store.mu.RLock()
-	paid := srv.store.Data.Orders[id].Status == OrderPaid && srv.store.Data.Subscriptions["dev-teacher"].Plan == PlanStarter
+	paid := srv.store.Data.Orders[id].Status == OrderPaid && srv.store.Data.Subscriptions["dev-teacher"].Plan == PlanCourse
 	srv.store.mu.RUnlock()
 	if !paid {
 		t.Fatal("to'lovdan keyin obuna yangilanmadi")

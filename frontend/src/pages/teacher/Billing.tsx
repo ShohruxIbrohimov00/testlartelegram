@@ -14,9 +14,9 @@ import { toast } from "@/components/ui/toast"
 import * as api from "@/lib/api"
 import { cn } from "@/lib/utils"
 import { haptic, openLink } from "@/lib/telegram"
-import { currentPlan, daysLeft, fmtDate, money, planById, useBilling } from "@/store/billing"
+import { billingCourses, currentPlan, daysLeft, fmtDate, money, planById, useBilling, type BillingCourse } from "@/store/billing"
 import { CardPaySheet } from "@/components/CardPay"
-import type { BillingGroup, BillingView, Order, PayProvider, PlanId } from "@/lib/types"
+import type { BillingView, Order, PayProvider, PlanId } from "@/lib/types"
 
 export function Billing() {
   const view = useBilling((s) => s.view)
@@ -41,7 +41,7 @@ export function Billing() {
     )
 
   return (
-    <Screen title="Obuna" subtitle="Obuna guruhlarga bog'lanadi. To'lov 30 kunga uzaytiradi.">
+    <Screen title="Obuna" subtitle="Bitta kurs: bitta guruh va unga ulangan kanal. O'quvchilar to'lamaydi.">
       <div className="split flex flex-col gap-5">
         <StatusCard view={view} />
         <div className="split-main flex min-w-0 flex-col gap-5">
@@ -62,20 +62,21 @@ function StatusCard({ view }: { view: BillingView }) {
   const sub = view.sub
   if (!sub || !plan) return null
   const left = daysLeft(sub.until, view.serverNow)
-  const names = view.groups.filter((g) => g.mine).map((g) => g.name)
+  const names = billingCourses(view).filter((g) => g.mine).map((g) => g.name)
+  const trial = sub.plan === "trial"
 
   if (!view.active)
     return (
       <Callout tone="danger" icon={<CalendarClock size={18} />}>
-        {plan.name} {sub.plan === "trial" ? "" : "tarifi "}
-        {fmtDate(sub.until)} kuni tugadi. Guruhlarga test chiqarish uchun pastda tarif tanlang.
+        {trial ? "Bepul haftangiz" : `«${plan.name}» tarifi`} {fmtDate(sub.until)} kuni tugadi. Kurs va natijalar joyida turibdi. Yangi dars va test qo'shish
+        uchun pastda tarif tanlang.
       </Callout>
     )
 
   return (
     <Section
       title="Joriy obuna"
-      footer={names.length ? `Guruhlar: ${names.join(", ")}` : undefined}
+      footer={names.length ? `Kurs: ${names.join(", ")}` : undefined}
     >
       <div className="space-y-4 p-4">
         <div className="flex items-start justify-between gap-3">
@@ -85,17 +86,17 @@ function StatusCard({ view }: { view: BillingView }) {
               {fmtDate(sub.until)} gacha · {left} kun qoldi
             </p>
           </div>
-          <Badge tone={left <= 3 ? "warning" : sub.plan === "trial" ? "primary" : "success"}>
-            {sub.plan === "trial" ? "Sinov" : "Faol"}
+          <Badge tone={left <= 3 ? "warning" : trial ? "primary" : "success"}>
+            {trial ? "Bepul" : "Faol"}
           </Badge>
         </div>
         <Meter
           icon={<ClipboardList size={17} />}
-          label="Testlar (bu oy)"
+          label={trial ? "Testlar" : "Testlar (bu oy)"}
           used={view.usedTests}
           max={plan.tests}
         />
-        <Meter icon={<Sparkles size={17} />} label="AI skaner (bu oy)" used={view.usedScans} max={plan.scans} />
+        <Meter icon={<Sparkles size={17} />} label={trial ? "AI skaner" : "AI skaner (bu oy)"} used={view.usedScans} max={plan.scans} />
       </div>
     </Section>
   )
@@ -124,21 +125,21 @@ export function Meter({ icon, label, used, max }: { icon: ReactNode; label: stri
 
 function TrialOffer({ view }: { view: BillingView }) {
   const setView = useBilling((s) => s.set)
-  const open = view.groups.filter((g) => g.trialOpen)
+  const open = billingCourses(view).filter((g) => g.trialOpen)
   const [pick, setPick] = useState<string | null>(null)
   if (view.active || view.sub?.trialUsed || open.length === 0) return null
   const chosen = open.find((g) => g.id === pick)
 
   return (
     <Section
-      title="Bepul sinov"
-      footer={`Sinov bir marta beriladi: 30 kun, 1 ta guruh, oyiga ${view.trial.tests} ta test. Guruhga birinchi test chiqarganingizda ham o'zi boshlanadi.`}
+      title="Bepul hafta"
+      footer={`7 kun: 1 ta kurs, ${view.trial.tests} ta test va ${view.trial.scans} ta AI skaner. Bir marta beriladi. Hozir bosish shart emas: birinchi dars yoki testingiz bilan o'zi boshlanadi.`}
     >
       <div className="flex items-center gap-3 px-4 pt-4">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-pen-soft text-pen">
           <Gift size={19} />
         </span>
-        <p className="text-[15px] font-semibold leading-snug">1 oy bepul — qaysi guruh uchun?</p>
+        <p className="text-[15px] font-semibold leading-snug">Bir hafta bepul. Qaysi kursdan boshlaysiz?</p>
       </div>
       <div className="pt-2">
         {open.map((g) => (
@@ -152,15 +153,15 @@ function TrialOffer({ view }: { view: BillingView }) {
           onClick={async () => {
             if (!chosen) return
             try {
-              setView(await api.startTrial(chosen.id))
+              setView(await api.startTrial(chosen.ref))
               haptic.success()
-              toast.success("Bepul sinov boshlandi", `«${chosen.name}» — 30 kun`)
+              toast.success("Bepul hafta boshlandi", `«${chosen.name}», 7 kun`)
             } catch (e) {
-              toast.error("Sinovni boshlab bo'lmadi", (e as Error)?.message)
+              toast.error("Boshlab bo'lmadi", (e as Error)?.message)
             }
           }}
         >
-          Sinovni boshlash
+          Bepul haftani boshlash
         </Button>
       </div>
     </Section>
@@ -177,11 +178,12 @@ const PROVIDERS: { id: PayProvider; label: string }[] = [
 function PlanPicker({ view }: { view: BillingView }) {
   const setView = useBilling((s) => s.set)
   const paidPlan = view.sub && view.sub.plan !== "trial" ? view.sub.plan : null
-  const [planId, setPlanId] = useState<PlanId>(paidPlan ?? view.plans[1]?.id ?? view.plans[0].id)
-  const plan = planById(view, planId) ?? view.plans[0]
+  const [planId, setPlanId] = useState<PlanId>(view.plans.some((p) => p.id === paidPlan) ? paidPlan! : view.plans[0].id)
+  const plan = view.plans.find((p) => p.id === planId) ?? view.plans[0]
+  const rows = useMemo(() => billingCourses(view), [view])
 
-  // Boshlang'ich tanlov: obunamdagi guruhlar (bo'lmasa — o'qituvchi o'zi tanlaydi)
-  const initial = useMemo(() => view.groups.filter((g) => g.mine).map((g) => g.id), [view.groups])
+  // Boshlang'ich tanlov: obunamdagi kurslar; bitta kursi bor o'qituvchida — o'sha
+  const initial = useMemo(() => (rows.length === 1 ? rows : rows.filter((g) => g.mine)).map((g) => g.id), [rows])
   const [picked, setPicked] = useState<string[]>(initial)
   const ids = picked.slice(0, plan.groups)
   const over = picked.length > plan.groups
@@ -189,10 +191,11 @@ function PlanPicker({ view }: { view: BillingView }) {
   const [busy, setBusy] = useState<PayProvider | null>(null)
   const [cardOrder, setCardOrder] = useState<Order | null>(null)
 
-  const toggle = (g: BillingGroup) => {
+  const toggle = (g: BillingCourse) => {
+    if (plan.groups === 1) return setPicked([g.id]) // bitta kurslik tarif: tanlov almashadi
     if (picked.includes(g.id)) return setPicked(picked.filter((x) => x !== g.id))
     if (ids.length >= plan.groups) {
-      toast.warning(`${plan.name} tarifida ${plan.groups} ta guruh`, "Avval boshqasini olib tashlang yoki kattaroq tarif tanlang")
+      toast.warning(`«${plan.name}» tarifi ${plan.groups} ta kurs uchun`, "Avval boshqasini olib tashlang yoki kattaroq tarif tanlang")
       return
     }
     setPicked([...ids, g.id])
@@ -201,12 +204,12 @@ function PlanPicker({ view }: { view: BillingView }) {
   const renew = view.active && paidPlan === plan.id
   const pay = async (provider: PayProvider) => {
     if (ids.length === 0) {
-      toast.error("Kamida bitta guruh tanlang")
+      toast.error("Qaysi kurs uchun ekanini tanlang")
       return
     }
     setBusy(provider)
     try {
-      const res = await api.createOrder(plan.id, ids, provider)
+      const res = await api.createOrder(plan.id, rows.filter((g) => ids.includes(g.id)).map((g) => g.ref), provider)
       if (provider === "demo") setDemo({ id: res.order.id, amount: res.order.amount })
       else if (provider === "card") setCardOrder(res.order)
       else {
@@ -242,7 +245,7 @@ function PlanPicker({ view }: { view: BillingView }) {
               )}
             >
               <span className="block truncate text-sm font-semibold">{p.name}</span>
-              <span className="tabular mt-0.5 block text-[13px] text-hint">{Math.round(p.price / 1000)} ming</span>
+              <span className="tabular mt-0.5 block text-[13px] text-hint">Oyiga {Math.round(p.price / 1000)} ming so'm</span>
               {p.id === paidPlan && view.active && (
                 <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-success" aria-label="Joriy" />
               )}
@@ -279,36 +282,36 @@ function PlanPicker({ view }: { view: BillingView }) {
 
         <div className="border-t border-line pt-2 md:border-l md:border-t-0 md:py-4">
           <p className="px-4 pb-1 pt-2 text-[13px] font-semibold text-hint">
-            Guruhlar: {ids.length} / {plan.groups}
+            {plan.groups > 1 ? `Qaysi kurslar uchun: ${ids.length} / ${plan.groups}` : "Qaysi kurs uchun"}
           </p>
-          {view.groups.length === 0 && (
+          {rows.length === 0 && (
             <p className="px-4 pb-3 text-sm text-hint">Siz admin bo'lgan guruh yo'q. Avval botni guruhga qo'shing.</p>
           )}
-          {view.groups.map((g) => {
+          {rows.map((g) => {
             const on = picked.includes(g.id)
             const cut = on && !ids.includes(g.id)
             return (
               <PickRow
                 key={g.id}
                 on={on && !cut}
-                multi
+                multi={plan.groups > 1}
                 onClick={() => toggle(g)}
                 title={g.name}
                 note={
-                  cut
-                    ? "tarif limitidan tashqari"
-                    : g.byCenter
-                      ? `«${g.byCenter}» markaz tarifida`
-                      : g.byOther && !g.mine
+                  g.byCenter
+                    ? `«${g.byCenter}» markaz tarifida`
+                    : g.byOther && !g.mine
                         ? "boshqa admin obunasida"
-                        : undefined
+                        : g.course
+                          ? g.chats.join(" va ")
+                          : "hali kurs ochilmagan"
                 }
               />
             )
           })}
-          {over && (
+          {over && plan.groups > 1 && (
             <p className="px-4 pb-1 text-[13px] text-warning">
-              {plan.name} tarifida {plan.groups} ta guruh — ortiqchasi kirmaydi. Kattaroq tarifni tanlang.
+              «{plan.name}» tarifi {plan.groups} ta kurs uchun, ortiqchasi kirmaydi.
             </p>
           )}
         </div>
@@ -336,8 +339,8 @@ function PlanPicker({ view }: { view: BillingView }) {
       </motion.div>
       <p className="px-1 text-[13px] leading-snug text-hint">
         {view.active && paidPlan
-          ? "Muddat tugashidan oldin to'lasangiz, 30 kun joriy muddat davomiga qo'shiladi. Tugashiga 3 kun qolganda bot eslatadi."
-          : "To'lov qabul qilinishi bilan obuna 30 kunga yoqiladi. Tugashiga 3 kun qolganda bot eslatadi."}
+          ? "Oldindan to'lasangiz, 30 kun joriy muddat ustiga qo'shiladi. Tarifni almashtirsangiz, qolgan kunlar narxga qarab qayta hisoblanadi. Tugashiga 3 kun qolganda bot eslatadi."
+          : "To'lov tasdiqlangach obuna 30 kunga yoqiladi, pul o'zi avtomatik yechilmaydi. Tugashiga 3 kun qolganda bot eslatadi."}
       </p>
 
       <CardPaySheet
@@ -354,7 +357,7 @@ function PlanPicker({ view }: { view: BillingView }) {
           try {
             setView(await api.demoPay(demo.id))
             haptic.success()
-            toast.success("To'lov qabul qilindi", `${plan.name} — 30 kun`)
+            toast.success("To'lov qabul qilindi", `«${plan.name}», 30 kun`)
           } catch (e) {
             toast.error("To'lab bo'lmadi", (e as Error)?.message)
           }
@@ -444,7 +447,7 @@ function History({ view }: { view: BillingView }) {
       {paid.map((o) => (
         <Row
           key={o.id}
-          title={`${planById(view, o.plan)?.name ?? o.plan} · ${o.groupIds.length} guruh`}
+          title={`${planById(view, o.plan)?.name ?? o.plan} · ${o.groupIds.length} kurs`}
           subtitle={`${fmtDate(o.paidAt ?? o.createdAt)} · ${PROVIDER_NAME[o.provider]} · №${o.id}`}
           trailing={<span className="tabular font-semibold">{money(o.amount)}</span>}
         />

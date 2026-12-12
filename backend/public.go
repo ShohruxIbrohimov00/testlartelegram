@@ -25,6 +25,7 @@ func (s *Server) handlePublicInfo(w http.ResponseWriter, r *http.Request) {
 		"bot":         strings.TrimPrefix(s.auth.BotUsername, "@"),
 		"plans":       Plans,
 		"trial":       TrialPlan,
+		"trialDays":   trialDays,
 		"centerPlans": CenterPlans,
 		"legal":       LegalInfo{Name: env("LEGAL_NAME"), STIR: env("LEGAL_STIR"), Phone: env("LEGAL_PHONE"), Telegram: env("LEGAL_TELEGRAM")},
 	})

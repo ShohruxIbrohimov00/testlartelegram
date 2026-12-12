@@ -389,7 +389,8 @@
     content: "";
     position: absolute;
     inset-block: 0;
-    left: 64px;
+    /* Landing kengligi 2400px: undan keng ekranda hoshiya matn bilan birga suriladi */
+    left: max(64px, calc((100% - 2400px) / 2 + 64px));
     width: 2px;
     background: color-mix(in srgb, var(--c-red) 55%, transparent);
     pointer-events: none;

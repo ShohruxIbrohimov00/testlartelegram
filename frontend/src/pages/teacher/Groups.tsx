@@ -21,6 +21,7 @@ function SubPill({ b }: { b?: BillingGroup }) {
   if (b.mine) return <Pill tone="green">Obunada</Pill>
   if (b.byCenter) return <Pill tone="pen">Markaz: {b.byCenter}</Pill>
   if (b.byOther) return <Pill tone="muted">Boshqa admin</Pill>
+  if (b.trialOpen) return <Pill tone="pen">7 kun bepul</Pill>
   return <Pill tone="amber">Obunasiz</Pill>
 }
 
@@ -91,7 +92,7 @@ export function TeacherGroups() {
     )
 
   // Obunasiz guruhlar: ularga test chiqarib bo'lmaydi
-  const uncovered = billing ? billing.groups.filter((g) => !g.mine && !g.byOther) : []
+  const uncovered = billing ? billing.groups.filter((g) => !g.mine && !g.byOther && !g.trialOpen) : []
   const students = groups.reduce((s, g) => s + g.students, 0)
 
   return (

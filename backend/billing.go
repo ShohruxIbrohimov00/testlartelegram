@@ -13,9 +13,12 @@ import (
 
 // 4-etap: obuna va to'lov.
 //
-// Obuna o'qituvchiga (to'lovchi — Telegram ID) tegishli va u tanlagan guruhlarni qamraydi
-// (tarifga qarab 1 / 3 / 10 ta). Har o'qituvchida bitta obuna; to'lov 30 kunga uzaytiradi.
-// Yangi o'qituvchi: 1 oy bepul sinov, 1 guruh uchun, bir marta (guruh ham sinovni bir marta oladi).
+// Obuna o'qituvchiga (to'lovchi — Telegram ID) tegishli va kurslarni qamraydi: bitta kurs — bitta guruh va
+// unga ulangan kanal. Ikki tarif bor: bitta kurs va ikki kurs (hamma limiti 2 barobar). Har o'qituvchida
+// bitta obuna; to'lov 30 kunga uzaytiradi.
+// Yangi o'qituvchi: 7 kun bepul, 1 kurs, bir marta. Hech narsa bosilmaydi: birinchi test, dars yoki AI skaner
+// bilan o'zi boshlanadi (skaner guruhni bilmaydi — guruh birinchi test yoki darsda biriktiriladi).
+// Eski tariflar (LegacyPlans) sotilmaydi, lekin to'langanlari muddati tugaguncha o'z limitida ishlaydi.
 //
 // Cheklov: guruhga test chiqarish (faol, rejalashtirilgan yoki kutubxonaga) uchun guruh faol
 // obuna bilan qamralgan bo'lishi va obunaning shu oylik test limiti tugamagan bo'lishi kerak.
@@ -25,6 +28,9 @@ type PlanID string
 
 const (
 	PlanTrial   PlanID = "trial"
+	PlanCourse  PlanID = "course"
+	PlanCourse2 PlanID = "course2"
+	// eski tariflar (2026-yil dekabrgacha)
 	PlanStarter PlanID = "starter"
 	PlanTeacher PlanID = "teacher"
 	PlanPro     PlanID = "pro"
@@ -34,7 +40,7 @@ type Plan struct {
 	ID       PlanID   `json:"id"`
 	Name     string   `json:"name"`
 	Price    int      `json:"price"`  // so'm, 30 kun uchun
-	Groups   int      `json:"groups"` // nechta guruh
+	Groups   int      `json:"groups"` // nechta kurs (guruh + ulangan kanal)
 	Tests    int      `json:"tests"`  // oyiga nechta test
 	Scans    int      `json:"scans"`  // oyiga AI skaner
 	Features []string `json:"features"`
@@ -43,7 +49,17 @@ type Plan struct {
 	Centers int  `json:"centers,omitempty"` // nechta filial
 }
 
+// Limitlar hisobi: haftasiga 3 dars — oyiga 12–13 dars testi, 4 ta haftalik takrorlash, 1–2 imtihon: ~18.
+// AI skaner: har testga bittadan. Ikkinchi tarif — hammasi aniq 2 barobar.
 var Plans = []Plan{
+	{ID: PlanCourse, Name: "Bitta kurs", Price: 100000, Groups: 1, Tests: 20, Scans: 20,
+		Features: []string{"1 ta kurs: bitta guruh va bitta kanal", "Oyiga 20 ta test, flashcard yoki imtihon", "Oyiga 20 ta AI skaner", "O'quvchi va darslar soni cheklanmagan"}},
+	{ID: PlanCourse2, Name: "Ikki kurs", Price: 200000, Groups: 2, Tests: 40, Scans: 40,
+		Features: []string{"2 ta kurs: har biriga guruh va kanal", "Oyiga 40 ta test, flashcard yoki imtihon", "Oyiga 40 ta AI skaner", "O'quvchi va darslar soni cheklanmagan"}},
+}
+
+// LegacyPlans: yangi buyurtma qabul qilinmaydi
+var LegacyPlans = []Plan{
 	{ID: PlanStarter, Name: "Boshlang'ich", Price: 20000, Groups: 1, Tests: 10, Scans: 10,
 		Features: []string{"1 ta guruh", "Oyiga 10 ta test", "Jonli musobaqa va kutubxona", "Oyiga 10 ta AI skaner"}},
 	{ID: PlanTeacher, Name: "O'qituvchi", Price: 50000, Groups: 3, Tests: 40, Scans: 50,
@@ -52,13 +68,15 @@ var Plans = []Plan{
 		Features: []string{"10 tagacha guruh", "Oyiga 150 ta test", "Jonli musobaqa va kutubxona", "Oyiga 200 ta AI skaner"}},
 }
 
-// Sinov: 1 guruh, O'qituvchi tarifi limitlari — imkoniyatlarni to'liq ko'rib chiqish uchun
-var TrialPlan = Plan{ID: PlanTrial, Name: "Bepul sinov", Groups: 1, Tests: 40, Scans: 20,
-	Features: []string{"1 ta guruh", "30 kun", "Oyiga 40 ta test"}}
+// Bepul hafta: limitlar butun hafta uchun (oyga bo'linmaydi)
+var TrialPlan = Plan{ID: PlanTrial, Name: "Bepul hafta", Groups: 1, Tests: 10, Scans: 5,
+	Features: []string{"1 ta kurs: bitta guruh va bitta kanal", "7 kun", "10 ta test", "5 ta AI skaner"}}
 
 const (
 	subPeriod      = 30 * 24 * time.Hour
+	trialDays      = 7
 	remindBeforeMs = 3 * 24 * 3600 * 1000
+	remindTrialMs  = 24 * 3600 * 1000 // bepul hafta tugashidan bir kun oldin
 )
 
 func GetPlan(id PlanID) (Plan, bool) {
@@ -66,6 +84,11 @@ func GetPlan(id PlanID) (Plan, bool) {
 		return TrialPlan, true
 	}
 	for _, p := range Plans {
+		if p.ID == id {
+			return p, true
+		}
+	}
+	for _, p := range LegacyPlans {
 		if p.ID == id {
 			return p, true
 		}
@@ -94,6 +117,20 @@ type Subscription struct {
 }
 
 func (s *Subscription) Active(now int64) bool { return s != nil && s.Until > now }
+
+// usageKey: limit hisobi davri. Bepul haftaniki alohida: oy almashsa ham ikki marta berilmaydi
+// va to'lov qilinganda birinchi oy limitini yemaydi.
+func (s *Subscription) usageKey(now int64) string {
+	if s.Plan == PlanTrial {
+		return "trial"
+	}
+	return monthKey(now)
+}
+
+// trialUnbound: bepul hafta AI skanerdan boshlangan, kurs guruhi hali biriktirilmagan
+func (s *Subscription) trialUnbound(now int64) bool {
+	return s.Active(now) && s.Plan == PlanTrial && len(s.GroupIDs) == 0
+}
 
 // Key: Subscriptions xaritasidagi kalit (o'qituvchi obunasi — egasi ID, markaz obunasi — "c:"+egasi)
 func (s *Subscription) Key() string { return subKey(s.OwnerID, s.Center) }
@@ -139,7 +176,7 @@ func (st *Store) subSummaryLocked(ownerID string, now int64) *SubSummary {
 	}
 	p, _ := GetPlan(sub.Plan)
 	return &SubSummary{Plan: sub.Plan, Name: p.Name, Until: sub.Until, Active: sub.Active(now),
-		UsedTests: sub.Usage[monthKey(now)], Tests: p.Tests, Groups: len(sub.GroupIDs)}
+		UsedTests: sub.Usage[sub.usageKey(now)], Tests: p.Tests, Groups: len(sub.GroupIDs)}
 }
 
 type OrderStatus string
@@ -217,9 +254,41 @@ func (c PayConfig) Click() bool {
 
 // ===================== Qamrov va limitlar (store.mu ushlab turilganda) =====================
 
-// coveringLocked: guruhni qamragan faol obunalar
+// courseChatsLocked: shu chat bilan bitta kursda turgan chatlar (kursning asosiy guruhi birinchi).
+// Kursi yo'q chat — yolg'iz o'zi.
+func (st *Store) courseChatsLocked(groupID string) []string {
+	for _, c := range st.Data.Courses {
+		if chats := c.chats(); containsStr(chats, groupID) {
+			return chats
+		}
+	}
+	return []string{groupID}
+}
+
+// courseGroupsLocked: tanlangan chatlar — kurslar ro'yxati (guruh va uning kanali bitta joy egallaydi)
+func (st *Store) courseGroupsLocked(ids []string) []string {
+	out := []string{}
+	for _, id := range ids {
+		if main := st.courseChatsLocked(id)[0]; !containsStr(out, main) {
+			out = append(out, main)
+		}
+	}
+	return out
+}
+
+func anyOf(list, ids []string) bool {
+	for _, id := range ids {
+		if containsStr(list, id) {
+			return true
+		}
+	}
+	return false
+}
+
+// coveringLocked: guruhni qamragan faol obunalar. O'qituvchi obunasi kursning guruhini ham, kanalini ham qamraydi.
 func (st *Store) coveringLocked(groupID string, now int64) []*Subscription {
 	var out []*Subscription
+	chats := st.courseChatsLocked(groupID)
 	for _, sub := range st.Data.Subscriptions {
 		if !sub.Active(now) {
 			continue
@@ -228,7 +297,7 @@ func (st *Store) coveringLocked(groupID string, now int64) []*Subscription {
 			if st.centerCoversLocked(sub, groupID) {
 				out = append(out, sub)
 			}
-		} else if containsStr(sub.GroupIDs, groupID) {
+		} else if anyOf(sub.GroupIDs, chats) {
 			out = append(out, sub)
 		}
 	}
@@ -253,36 +322,76 @@ func (st *Store) groupNameLocked(id string) string {
 
 // trialAvailableLocked: o'qituvchi sinovni olmaganmi va guruh sinovda bo'lmaganmi
 func (st *Store) trialAvailableLocked(ownerID, groupID string) bool {
-	if sub := st.Data.Subscriptions[ownerID]; sub != nil && sub.TrialUsed {
+	if sub := st.Data.Subscriptions[ownerID]; sub != nil && sub.TrialUsed && !sub.trialUnbound(time.Now().UnixMilli()) {
 		return false
 	}
+	found := false
+	chats := st.courseChatsLocked(groupID)
 	for _, g := range st.Data.Groups {
-		if g.ID == groupID {
-			return !g.TrialUsed
+		if containsStr(chats, g.ID) && g.TrialUsed {
+			return false
+		}
+		found = found || g.ID == groupID
+	}
+	return found
+}
+
+// trialForScanLocked: o'qituvchi AI skanerdan boshlasa ham bepul hafta ochiladimi (guruhlaridan biri loyiq bo'lsa)
+func (st *Store) trialForScanLocked(ownerID string, admin []Group, now int64) bool {
+	if st.Data.Subscriptions[ownerID].Active(now) {
+		return false
+	}
+	for _, g := range admin {
+		if st.trialAvailableLocked(ownerID, g.ID) {
+			return true
 		}
 	}
 	return false
 }
 
-// startTrialLocked: 30 kunlik bepul sinov
+// coverOrTrialLocked: kurs obuna ichidami (bo'lmasa va mumkin bo'lsa — bepul hafta boshlanadi). Limitni yemaydi.
+func (st *Store) coverOrTrialLocked(me Identity, groupID string, now int64) bool {
+	if len(st.coveringLocked(groupID, now)) > 0 {
+		return true
+	}
+	if !st.canTrialLocked(me.StudentID, groupID, now) {
+		return false
+	}
+	st.startTrialLocked(me, groupID, now)
+	return true
+}
+
+func (st *Store) canTrialLocked(ownerID, groupID string, now int64) bool {
+	cur := st.Data.Subscriptions[ownerID]
+	return ownerID != "" && (!cur.Active(now) || cur.trialUnbound(now)) && st.trialAvailableLocked(ownerID, groupID)
+}
+
+// startTrialLocked: 7 kunlik bepul hafta. groupID bo'sh — AI skanerdan boshlandi, kurs keyin biriktiriladi.
 func (st *Store) startTrialLocked(me Identity, groupID string, now int64) *Subscription {
 	sub := st.Data.Subscriptions[me.StudentID]
 	if sub == nil {
 		sub = &Subscription{OwnerID: me.StudentID, Usage: map[string]int{}, AiUsage: map[string]int{}}
 		st.Data.Subscriptions[me.StudentID] = sub
 	}
-	sub.OwnerTg = me.TgID
-	sub.Plan = PlanTrial
-	sub.Until = now + subPeriod.Milliseconds()
-	sub.GroupIDs = []string{groupID}
-	sub.TrialUsed = true
-	sub.Reminded = false
-	st.trialBonusLocked(me.StudentID, sub) // taklif bilan kelgan: +15 kun, bankdagi bonus kunlar
-	for i := range st.Data.Groups {
-		if st.Data.Groups[i].ID == groupID {
-			st.Data.Groups[i].TrialUsed = true
+	if !sub.trialUnbound(now) {
+		sub.OwnerTg = me.TgID
+		sub.Plan = PlanTrial
+		sub.Until = now + trialDays*86400000
+		sub.TrialUsed = true
+		sub.Reminded = false
+		sub.GroupIDs = nil
+		st.applyBankLocked(me.StudentID, sub) // bankdagi bonus kunlar
+	}
+	if groupID != "" {
+		chats := st.courseChatsLocked(groupID)
+		sub.GroupIDs = []string{chats[0]}
+		for i := range st.Data.Groups {
+			if containsStr(chats, st.Data.Groups[i].ID) {
+				st.Data.Groups[i].TrialUsed = true
+			}
 		}
 	}
+	st.touch("subscription", sub.Key())
 	_ = st.save()
 	return sub
 }
@@ -291,14 +400,11 @@ func (st *Store) startTrialLocked(me Identity, groupID string, now int64) *Subsc
 // Qamralmagan guruh uchun — o'qituvchi sinovni olmagan bo'lsa, sinov avtomatik boshlanadi.
 // charge=false — faqat obuna borligini tekshiradi. Xato matni o'qituvchiga ko'rsatiladi.
 func (st *Store) chargeTestLocked(me Identity, groupIDs []string, now int64, charge bool) string {
-	month := monthKey(now)
 	picked := map[*Subscription]bool{}
 	for _, gid := range groupIDs {
 		subs := st.coveringLocked(gid, now)
-		if len(subs) == 0 && me.StudentID != "" && st.trialAvailableLocked(me.StudentID, gid) {
-			if cur := st.Data.Subscriptions[me.StudentID]; !cur.Active(now) {
-				subs = []*Subscription{st.startTrialLocked(me, gid, now)}
-			}
+		if len(subs) == 0 && st.canTrialLocked(me.StudentID, gid, now) {
+			subs = []*Subscription{st.startTrialLocked(me, gid, now)}
 		}
 		if len(subs) == 0 {
 			return fmt.Sprintf("«%s» guruhining obunasi yo'q yoki tugagan. Obuna bo'limida to'lang.", st.groupNameLocked(gid))
@@ -321,13 +427,16 @@ func (st *Store) chargeTestLocked(me Identity, groupIDs []string, now int64, cha
 				ok = sub
 				break
 			}
-			if p, _ := GetPlan(sub.Plan); sub.Usage[month] < p.Tests {
+			if p, _ := GetPlan(sub.Plan); sub.Usage[sub.usageKey(now)] < p.Tests {
 				ok = sub
 				break
 			}
 		}
 		if ok == nil {
 			p, _ := GetPlan(subs[0].Plan)
+			if p.ID == PlanTrial {
+				return fmt.Sprintf("Bepul haftadagi %d ta test tugadi. Davom etish uchun Obuna bo'limida tarif tanlang.", p.Tests)
+			}
 			return fmt.Sprintf("Bu oy uchun %d ta test limiti tugadi (%s tarifi). Tarifni oshiring yoki keyingi oyni kuting.", p.Tests, p.Name)
 		}
 		picked[ok] = true
@@ -337,7 +446,7 @@ func (st *Store) chargeTestLocked(me Identity, groupIDs []string, now int64, cha
 			if sub.Usage == nil {
 				sub.Usage = map[string]int{}
 			}
-			sub.Usage[month]++
+			sub.Usage[sub.usageKey(now)]++
 			st.touch("subscription", sub.Key())
 		}
 	}
@@ -362,6 +471,10 @@ func (st *Store) activateOrderLocked(o *Order, now int64) *Subscription {
 	base := now
 	if sub.Active(now) && sub.Plan != PlanTrial { // to'lov muddatdan oldin — davomiga qo'shiladi
 		base = sub.Until
+		if old, _ := GetPlan(sub.Plan); old.ID != p.ID && p.Price > 0 {
+			// tarif almashdi: qolgan kunlar puliga qarab yangi tarif kunlariga o'tadi (100 → 200 minglikda yarmi)
+			base = now + (sub.Until-now)*int64(old.Price)/int64(p.Price)
+		}
 	}
 	if o.OwnerTg != 0 {
 		sub.OwnerTg = o.OwnerTg
@@ -386,10 +499,13 @@ type BillingGroup struct {
 	ByOther   bool   `json:"byOther"`            // boshqa admin obunasi qamragan
 	ByCenter  string `json:"byCenter,omitempty"` // markaz tarifi qamragan (markaz nomi)
 	TrialOpen bool   `json:"trialOpen"`          // shu guruh uchun sinov olish mumkin
+	Main      string `json:"main"`               // kursning asosiy guruhi (kursi yo'q — o'zi)
+	Course    string `json:"course,omitempty"`   // kurs nomi
 }
 
 type BillingView struct {
 	Plans     []Plan          `json:"plans"`
+	Legacy    []Plan          `json:"legacy"` // sotilmaydigan eski tariflar (nomi va limitini ko'rsatish uchun)
 	Trial     Plan            `json:"trial"`
 	Sub       *Subscription   `json:"sub"`
 	Active    bool            `json:"active"`
@@ -408,10 +524,9 @@ type BillingView struct {
 
 func (s *Server) billingView(me Identity, adminGroups []Group) BillingView {
 	now := time.Now().UnixMilli()
-	month := monthKey(now)
 	st := s.store
 	v := BillingView{
-		Plans: Plans, Trial: TrialPlan, ServerNow: now, DemoPay: s.auth.DevAuth,
+		Plans: Plans, Legacy: LegacyPlans, Trial: TrialPlan, ServerNow: now, DemoPay: s.auth.DevAuth,
 		Providers: map[string]bool{"payme": s.pay.Payme(), "click": s.pay.Click(), "card": cardEnabled()},
 		Card:      cardInfo(),
 		Groups:    []BillingGroup{}, Orders: []Order{},
@@ -420,15 +535,23 @@ func (s *Server) billingView(me Identity, adminGroups []Group) BillingView {
 		c := *sub
 		v.Sub = &c
 		v.Active = sub.Active(now)
-		v.UsedTests = sub.Usage[month]
-		v.UsedScans = sub.AiUsage[month]
+		v.UsedTests = sub.Usage[sub.usageKey(now)]
+		v.UsedScans = sub.AiUsage[sub.usageKey(now)]
 	}
 	if sub := st.scanSubLocked(me.StudentID, now); sub != nil {
 		p, _ := GetPlan(sub.Plan)
-		v.ScanMax, v.ScanCenter, v.UsedScans = p.Scans, sub.Center, sub.AiUsage[month]
+		v.ScanMax, v.ScanCenter, v.UsedScans = p.Scans, sub.Center, sub.AiUsage[sub.usageKey(now)]
+	} else if st.trialForScanLocked(me.StudentID, adminGroups, now) {
+		v.ScanMax, v.UsedScans = TrialPlan.Scans, 0 // birinchi skaner bepul haftani boshlaydi
 	}
 	for _, g := range adminGroups {
-		bg := BillingGroup{ID: g.ID, Name: g.Name}
+		bg := BillingGroup{ID: g.ID, Name: g.Name, Main: st.courseChatsLocked(g.ID)[0]}
+		for _, c := range st.Data.Courses {
+			if containsStr(c.chats(), g.ID) {
+				bg.Course = c.Title
+				break
+			}
+		}
 		for _, sub := range st.coveringLocked(g.ID, now) {
 			switch {
 			case sub.Center:
@@ -500,12 +623,12 @@ func (s *Server) handleStartTrial(w http.ResponseWriter, r *http.Request) {
 	s.store.mu.Lock()
 	defer s.store.mu.Unlock()
 	now := time.Now().UnixMilli()
-	if cur := s.store.Data.Subscriptions[me.StudentID]; cur.Active(now) {
+	if cur := s.store.Data.Subscriptions[me.StudentID]; cur.Active(now) && !cur.trialUnbound(now) {
 		writeErr(w, http.StatusConflict, "Sizda faol obuna bor")
 		return
 	}
 	if !s.store.trialAvailableLocked(me.StudentID, req.GroupID) {
-		writeErr(w, http.StatusConflict, "Bepul sinov bir marta beriladi — siz yoki bu guruh uni allaqachon olgan")
+		writeErr(w, http.StatusConflict, "Bepul hafta bir marta beriladi: siz yoki bu guruh undan foydalanib bo'lgan")
 		return
 	}
 	s.store.startTrialLocked(me, req.GroupID, now)
@@ -525,8 +648,14 @@ func (s *Server) handleCreateOrder(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusBadRequest, "Noto'g'ri format")
 		return
 	}
-	p, ok := GetPlan(req.Plan)
-	if !ok || p.ID == PlanTrial || p.Center {
+	var p Plan
+	ok := false
+	for _, x := range Plans { // faqat sotuvdagi tariflar
+		if x.ID == req.Plan {
+			p, ok = x, true
+		}
+	}
+	if !ok {
 		writeErr(w, http.StatusBadRequest, "Tarif topilmadi")
 		return
 	}
@@ -560,13 +689,13 @@ func (s *Server) handleCreateOrder(w http.ResponseWriter, r *http.Request) {
 			ids = append(ids, id)
 		}
 	}
-	if len(ids) == 0 || len(ids) > p.Groups {
-		writeErr(w, http.StatusBadRequest, fmt.Sprintf("%s tarifida 1–%d ta guruh tanlanadi", p.Name, p.Groups))
-		return
-	}
-
 	s.store.mu.Lock()
 	defer s.store.mu.Unlock()
+	ids = s.store.courseGroupsLocked(ids)
+	if len(ids) == 0 || len(ids) > p.Groups {
+		writeErr(w, http.StatusBadRequest, fmt.Sprintf("«%s» tarifi %d ta kurs uchun", p.Name, p.Groups))
+		return
+	}
 	now := time.Now().UnixMilli()
 	o := &Order{
 		ID: s.store.nextOrderIDLocked(), OwnerID: me.StudentID, OwnerTg: me.TgID, Plan: p.ID,
@@ -681,7 +810,7 @@ func (b *BotNotifier) NotifyPaid(o Order, sub Subscription) {
 		return
 	}
 	b.NotifyOwner(o.OwnerTg, "paid", fmt.Sprintf(
-		"✅ To'lov qabul qilindi: %s\n\n%s tarifi · %d ta guruh\nObuna %s gacha faol.",
+		"✅ To'lov qabul qilindi: %s\n\n«%s» tarifi, %d ta kurs\nObuna %s gacha faol.",
 		fmtSum(o.Amount), p.Name, len(o.GroupIDs), dateLabel(sub.Until)))
 }
 
@@ -689,7 +818,11 @@ func (b *BotNotifier) NotifyPaid(o Order, sub Subscription) {
 func checkSubscriptionsLocked(store *Store, bot *BotNotifier, now int64) bool {
 	changed := false
 	for _, sub := range store.Data.Subscriptions {
-		if sub.Reminded || !sub.Active(now) || sub.Until-now > remindBeforeMs {
+		before := int64(remindBeforeMs)
+		if sub.Plan == PlanTrial {
+			before = remindTrialMs
+		}
+		if sub.Reminded || !sub.Active(now) || sub.Until-now > before {
 			continue
 		}
 		sub.Reminded = true
@@ -700,7 +833,7 @@ func checkSubscriptionsLocked(store *Store, bot *BotNotifier, now int64) bool {
 			text = fmt.Sprintf("⏰ Markaz obunasi %s kuni tugaydi (%s).\nO'qituvchilar markaz guruhlariga test chiqara olishi uchun oldindan uzaytiring 👇", dateLabel(sub.Until), p.Name)
 		}
 		if sub.Plan == PlanTrial {
-			text = fmt.Sprintf("⏰ Bepul sinov %s kuni tugaydi.\nDavom ettirish uchun tarif tanlang — eng arzoni %s/oy 👇", dateLabel(sub.Until), fmtSum(Plans[0].Price))
+			text = fmt.Sprintf("⏰ Bepul haftangiz %s kuni tugaydi.\n\nKurs va natijalar joyida qoladi, o'quvchilar ochilgan darslarni ko'raveradi. Yangi test va dars qo'shish uchun tarif tanlang: bitta kurs oyiga %s 👇", dateLabel(sub.Until), fmtSum(Plans[0].Price))
 		}
 		bot.NotifyOwner(sub.OwnerTg, "sub_reminder", text)
 		store.touch("subscription", sub.Key())

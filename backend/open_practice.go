@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"math/rand"
 	"net/http"
 	"sort"
@@ -310,17 +311,20 @@ func (s *Server) openLink() string {
 // welcomeButtons: guruhsiz /start — o'quvchiga mashq, o'qituvchiga guruh ulash
 func (s *Server) welcomeButtons() [][]map[string]string {
 	rows := [][]map[string]string{}
-	if u := s.openLink(); u != "" {
-		rows = append(rows, []map[string]string{{"text": "✍️ O'quvchiman: mashqni boshlash", "url": u}})
+	if s.auth.MiniAppLink != "" { // landing: kurs, test va vazifalar bosqichma-bosqich
+		rows = append(rows, []map[string]string{{"text": "👀 O'qituvchiman: qanday ishlaydi?", "url": s.auth.MiniAppLink + "?startapp=welcome"}})
 	}
 	if u := s.addToGroupLink(""); u != "" {
-		rows = append(rows, []map[string]string{{"text": "➕ O'qituvchiman: guruhga qo'shish", "url": u}})
+		rows = append(rows, []map[string]string{{"text": "➕ Botni guruhimga qo'shish", "url": u}})
+	}
+	if u := s.openLink(); u != "" {
+		rows = append(rows, []map[string]string{{"text": "✍️ O'quvchiman: mashqni boshlash", "url": u}})
 	}
 	return rows
 }
 
 func (s *Server) sendWelcome(chatID int64) {
-	payload := map[string]any{"chat_id": chatID, "text": "Assalomu alaykum! 👋 Bu TestAI.\n\n✍️ O'quvchi bo'lsangiz: fan tanlang va hoziroq 10 savollik mashq ishlang. Matematika, ona tili, tarix, ingliz tili va boshqa fanlar bor, to'g'ri javoblar darrov chiqadi.\n\n👨‍🏫 O'qituvchi bo'lsangiz: meni guruhingizga admin qilib qo'shing. Test yaratasiz, tekshirish va reyting avtomatik bo'ladi."}
+	payload := map[string]any{"chat_id": chatID, "text": fmt.Sprintf("Assalomu alaykum! 👋 Bu TestAI: Telegram guruhingiz va kanalingizdan onlayn kurs.\n\n👨‍🏫 O'qituvchi bo'lsangiz:\n1. Meni guruhingizga admin qilib qo'shing.\n2. Videodarslaringizdan kurs tuzing.\n3. Har darsga test qo'ying: rasm yoki PDF bo'lsa, AI savollarni o'zi ajratadi.\n4. O'quvchi testdan o'tsa, keyingi dars ochiladi. Kim qayerda qolganini ko'rib turasiz.\n\n%d kun bepul, karta so'ralmaydi.\n\n✍️ O'quvchi bo'lsangiz: fan tanlang va hoziroq mashq ishlang, to'g'ri javoblar darrov chiqadi.", trialDays)}
 	if rows := s.welcomeButtons(); len(rows) > 0 {
 		payload["reply_markup"] = map[string]any{"inline_keyboard": rows}
 	}

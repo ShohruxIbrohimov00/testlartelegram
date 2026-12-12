@@ -61,13 +61,13 @@ func TestTeacherReferralRewards(t *testing.T) {
 		t.Fatal("bir-birini taklif qilish mumkin emas")
 	}
 
-	// Sinov: 30 + 15 kun
+	// Bepul hafta taklif bilan ham 7 kun
 	sub := st.startTrialLocked(Identity{StudentID: "tB"}, "gB", now)
-	if got := (sub.Until - now) / dayMs; got != 45 {
-		t.Fatalf("sinov %d kun, kutilgan 45", got)
+	if got := (sub.Until - now) / dayMs; got != trialDays {
+		t.Fatalf("sinov %d kun", got)
 	}
 
-	// Faollashuv: B guruhidagi testni 5 o'quvchi topshirdi — A ga +7 kun (bir marta)
+	// Faollashuv: B guruhidagi testni 5 o'quvchi topshirdi — A ga kun berilmaydi
 	test := &Test{ID: "x1", GroupIDs: []string{"gB"}, Status: StatusActive}
 	untilA := st.Data.Subscriptions["tA"].Until
 	for n := 1; n <= 6; n++ {
@@ -78,13 +78,13 @@ func TestTeacherReferralRewards(t *testing.T) {
 		t.Fatalf("faollashuv: +%d kun, kutilgan %d", got, refActivateDays)
 	}
 
-	// Birinchi to'lov — A ga +30 kun; ikkinchisi — yo'q
-	st.activateOrderLocked(&Order{ID: "o1", OwnerID: "tB", Plan: PlanStarter, GroupIDs: []string{"gB"}, Amount: 20000}, now)
-	st.activateOrderLocked(&Order{ID: "o2", OwnerID: "tB", Plan: PlanStarter, GroupIDs: []string{"gB"}, Amount: 20000}, now)
+	// Birinchi to'lov — A ga +7 kun; ikkinchisi — yo'q
+	st.activateOrderLocked(&Order{ID: "o1", OwnerID: "tB", Plan: PlanCourse, GroupIDs: []string{"gB"}, Amount: 100000}, now)
+	st.activateOrderLocked(&Order{ID: "o2", OwnerID: "tB", Plan: PlanCourse, GroupIDs: []string{"gB"}, Amount: 100000}, now)
 	if got := (st.Data.Subscriptions["tA"].Until - untilA) / dayMs; got != refActivateDays+refPaidDays {
 		t.Fatalf("to'lovdan keyin +%d kun", got)
 	}
-	if len(st.growthOut) < 3 {
+	if len(st.growthOut) < 2 {
 		t.Fatalf("xabarlar: %d", len(st.growthOut))
 	}
 }
@@ -106,7 +106,7 @@ func TestReferralBankAndCap(t *testing.T) {
 	}
 	// Sinovda bank ishlatiladi
 	sub := st.startTrialLocked(Identity{StudentID: "tA"}, "gA", now)
-	if got := (sub.Until - now) / dayMs; got != 30+int64(refYearCapDays) {
+	if got := (sub.Until - now) / dayMs; got != trialDays+int64(refYearCapDays) {
 		t.Fatalf("sinov+bank: %d", got)
 	}
 	if st.Data.Refs["tA"].Bank != 0 {
@@ -199,7 +199,7 @@ func TestReferralAPI(t *testing.T) {
 	// Boshqa o'quvchi kod bilan claim — yangi o'qituvchi sifatida
 	other := firstMemberOnlyOf(srv, "g2")
 	code, c := do(t, h, student(other), "POST", "/api/referral/claim", map[string]string{"code": v["code"].(string)})
-	if code != 200 || c["claimed"] != true || c["trialDays"].(float64) != 45 {
+	if code != 200 || c["claimed"] != true || c["trialDays"].(float64) != trialDays {
 		t.Fatalf("claim: %d %v", code, c)
 	}
 	if code, _ := do(t, h, student(other), "POST", "/api/referral/claim", map[string]string{"code": "zzzzzz"}); code != 404 {
