@@ -30,7 +30,7 @@ export function PracticePage() {
   const mine = useTests((s) => s.tests.some((t) => t.id === id && t.mine))
   const [sp] = useSearchParams()
   const fromCourse = sp.get("course")
-  const home = fromCourse ? `/course/${fromCourse}` : mine ? "/teacher" : "/student"
+  const home = fromCourse ? `/course/${fromCourse}` : mine ? "/teacher/library" : "/student"
 
   const [resp, setResp] = useState<api.PracticeResponse | null>(null)
   const [error, setError] = useState<string | null>(null)

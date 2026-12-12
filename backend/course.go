@@ -58,6 +58,12 @@ type Course struct {
 	Finishers []string `json:"finishers,omitempty"`
 	// Ulangan kanallar/guruhlar: obunachilari ham kursni o'tadi, e'lonlar u yerga ham boradi
 	Linked []string `json:"linked,omitempty"`
+	// Bo'limlar (modullar) va haftalik dars jadvali — course_hub.go
+	Sections  []CourseSection   `json:"sections,omitempty"`
+	Lessons   []Lesson          `json:"lessons,omitempty"`
+	Cancels   []LessonCancel    `json:"cancels,omitempty"`
+	RemindMin *int              `json:"remindMin,omitempty"`
+	Reminded  map[string]string `json:"reminded,omitempty"`
 }
 
 // chats: kursning asosiy guruhi va ulangan chatlar
@@ -99,6 +105,9 @@ type CourseStep struct {
 	OpensAt  *int64 `json:"opensAt,omitempty"`
 	// Dars materiali: kurs kanalidagi/guruhidagi post (video, PDF, rasm...) — Telegram'da ochiladi
 	Media *StepMedia `json:"media,omitempty"`
+	// Bo'lim (Course.Sections) va turi: dars — "solution"; test — "midterm" | "mock" | "final"
+	SectionID string `json:"sectionId,omitempty"`
+	Tag       string `json:"tag,omitempty"`
 }
 
 type StepMedia struct {
@@ -119,6 +128,7 @@ type CourseProgress struct {
 	Read      map[string]int64 `json:"read,omitempty"`  // dars bosqichi "O'qidim"
 	Finished  int64            `json:"finished,omitempty"`
 	LastAt    int64            `json:"lastAt,omitempty"`
+	Badges    map[string]int64 `json:"badges,omitempty"` // kurs nishoni -> olingan vaqt
 }
 
 func (c *Course) clone() *Course {
@@ -136,6 +146,10 @@ func (c *Course) clone() *Course {
 	}
 	x.Finishers = append([]string(nil), c.Finishers...)
 	x.Linked = append([]string(nil), c.Linked...)
+	x.Sections = append([]CourseSection(nil), c.Sections...)
+	x.Lessons = append([]Lesson(nil), c.Lessons...)
+	x.Cancels = append([]LessonCancel(nil), c.Cancels...)
+	x.Reminded = cloneMap(c.Reminded)
 	return &x
 }
 
@@ -153,6 +167,7 @@ func cloneMap[K comparable, V any](m map[K]V) map[K]V {
 func (p *CourseProgress) clone() *CourseProgress {
 	x := *p
 	x.Done, x.Score, x.Tries, x.Extra, x.Read = cloneMap(p.Done), cloneMap(p.Score), cloneMap(p.Tries), cloneMap(p.Extra), cloneMap(p.Read)
+	x.Badges = cloneMap(p.Badges)
 	return &x
 }
 
@@ -538,6 +553,11 @@ type CourseSummary struct {
 	Started   int `json:"started,omitempty"`
 	Finishers int `json:"finishers,omitempty"`
 	AvgPct    int `json:"avgPct,omitempty"`
+	Pending   int `json:"pending,omitempty"` // makonga qo'shilish so'rovlari
+	Books     int `json:"books,omitempty"`
+	Homework  int `json:"homework,omitempty"` // muddati o'tmagan kitob vazifalari
+	// Yaqin 7 kundagi darslar
+	Lessons []CourseOcc `json:"lessons,omitempty"`
 }
 
 type CourseLeader struct {
@@ -612,6 +632,7 @@ func (st *Store) courseSummaryLocked(c *Course, sid string, now int64) CourseSum
 	if p := st.courseProgLocked(c.ID, sid, false); p != nil && p.Finished > 0 {
 		sum.Finished = true
 	}
+	sum.Lessons = st.chatLessonsLocked(c.chats(), time.UnixMilli(now), 7)
 	return sum
 }
 
@@ -640,6 +661,23 @@ func (st *Store) courseTeacherSummaryLocked(c *Course) CourseSummary {
 	}
 	if sum.Started > 0 {
 		sum.AvgPct = int(math.Round(float64(total) / float64(sum.Started)))
+	}
+	now := time.Now()
+	sum.Lessons = st.chatLessonsLocked(c.chats(), now, 7)
+	for _, b := range st.courseBooksLocked(c) {
+		sum.Books++
+		for _, t := range b.Tasks {
+			if t.Due == 0 || t.Due > now.UnixMilli() {
+				sum.Homework++
+			}
+		}
+	}
+	if sp := st.courseSpaceLocked(c); sp != nil {
+		for _, m := range sp.Members {
+			if m.Status == SpacePending {
+				sum.Pending++
+			}
+		}
 	}
 	return sum
 }
@@ -725,11 +763,12 @@ func (s *Server) handleMyCourses(w http.ResponseWriter, r *http.Request) {
 }
 
 type courseReq struct {
-	Title      *string       `json:"title"`
-	Desc       *string       `json:"desc"`
-	Sequential *bool         `json:"sequential"`
-	Steps      *[]CourseStep `json:"steps"`
-	Linked     *[]string     `json:"linked"`
+	Title      *string          `json:"title"`
+	Desc       *string          `json:"desc"`
+	Sequential *bool            `json:"sequential"`
+	Steps      *[]CourseStep    `json:"steps"`
+	Linked     *[]string        `json:"linked"`
+	Sections   *[]CourseSection `json:"sections"`
 }
 
 // POST /api/groups/{id}/courses — yangi kurs (admin)
@@ -756,6 +795,20 @@ func (s *Server) handleCreateCourse(w http.ResponseWriter, r *http.Request) {
 	}
 	now := time.Now().UnixMilli()
 	c := &Course{ID: newCourseID("k"), GroupID: g.ID, Sequential: true, CreatedBy: me.StudentID, CreatedAt: now, UpdatedAt: now}
+	if req.Linked == nil { // makondagi yopiq kanal/guruh kursga o'zi ulanadi
+		s.store.mu.RLock()
+		if sp := s.store.spaceOfChatLocked(g.ID); sp != nil && containsStr(sp.closed(), g.ID) {
+			ids := sp.closed()
+			req.Linked = &ids
+		}
+		s.store.mu.RUnlock()
+	}
+	if req.Linked != nil {
+		if msg := s.checkLinked(c, *req.Linked, me); msg != "" {
+			writeErr(w, http.StatusBadRequest, msg)
+			return
+		}
+	}
 	s.store.mu.Lock()
 	defer s.store.mu.Unlock()
 	if code, msg := s.applyCourseReqLocked(c, req, me); msg != "" {
@@ -764,6 +817,10 @@ func (s *Server) handleCreateCourse(w http.ResponseWriter, r *http.Request) {
 	}
 	if c.Title == "" {
 		writeErr(w, http.StatusBadRequest, "Kurs nomini yozing")
+		return
+	}
+	if msg := s.store.chatsBusyLocked(c.chats(), c.ID); msg != "" {
+		writeErr(w, http.StatusConflict, msg)
 		return
 	}
 	s.store.Data.Courses[c.ID] = c
@@ -801,8 +858,38 @@ func (s *Server) applyCourseReqLocked(c *Course, req courseReq, me Identity) (in
 			}
 		}
 	}
+	if req.Sections != nil {
+		if len(*req.Sections) > courseMaxSections {
+			return http.StatusBadRequest, fmt.Sprintf("Kursda ko'pi bilan %d ta bo'lim", courseMaxSections)
+		}
+		secs, ids := []CourseSection{}, map[string]bool{}
+		for _, x := range *req.Sections {
+			x.Title = strings.TrimSpace(x.Title)
+			if x.Title == "" || len([]rune(x.Title)) > courseTitleMax {
+				return http.StatusBadRequest, "Bo'lim nomi 1–120 belgi bo'lsin"
+			}
+			if x.ID == "" || len(x.ID) > 24 || ids[x.ID] {
+				x.ID = newCourseID("m")
+			}
+			ids[x.ID] = true
+			secs = append(secs, x)
+		}
+		c.Sections = secs
+		if req.Steps == nil { // o'chirilgan bo'limdagi bosqichlar bo'limsiz qoladi
+			for i := range c.Steps {
+				if !ids[c.Steps[i].SectionID] {
+					c.Steps[i].SectionID = ""
+				}
+			}
+		}
+	}
 	if req.Steps == nil {
+		c.sortSections()
 		return 0, ""
+	}
+	secOK := map[string]bool{}
+	for _, x := range c.Sections {
+		secOK[x.ID] = true
 	}
 	steps := *req.Steps
 	if len(steps) > courseMaxSteps {
@@ -814,6 +901,12 @@ func (s *Server) applyCourseReqLocked(c *Course, req courseReq, me Identity) (in
 	for i, st := range steps {
 		n := i + 1
 		st.Title = strings.TrimSpace(st.Title)
+		if !secOK[st.SectionID] {
+			st.SectionID = ""
+		}
+		if (st.Kind == CourseLesson && !lessonTags[st.Tag]) || (st.Kind == CourseTest && !testTags[st.Tag]) {
+			return http.StatusBadRequest, fmt.Sprintf("%d-topshiriq: noma'lum yorliq", n)
+		}
 		if st.ID == "" || seen[st.ID] || len(st.ID) > 24 {
 			st.ID = newCourseID("s")
 		}
@@ -904,6 +997,7 @@ func (s *Server) applyCourseReqLocked(c *Course, req courseReq, me Identity) (in
 		out = append(out, st)
 	}
 	c.Steps = out
+	c.sortSections()
 	return 0, ""
 }
 
@@ -959,6 +1053,7 @@ func (s *Server) handleGetCourse(w http.ResponseWriter, r *http.Request) {
 			"steps":   s.store.courseViewLocked(live, me.StudentID, now.UnixMilli()),
 			"leaders": topLeaders(s.store.courseLeadersLocked(live, me.StudentID), 10),
 			"group":   g.Name,
+			"hub":     s.store.courseHubLocked(live, me.StudentID, false, now),
 		}
 		if len(gain.JustDone) > 0 || gain.Finished {
 			resp["gain"] = gain
@@ -986,6 +1081,7 @@ func (s *Server) handleGetCourse(w http.ResponseWriter, r *http.Request) {
 		"tests":    tests,
 		"students": s.store.courseMatrixLocked(live, now.UnixMilli()),
 		"group":    g.Name,
+		"hub":      s.store.courseHubLocked(live, me.StudentID, true, now),
 	})
 }
 
@@ -1077,6 +1173,18 @@ func (s *Server) handleSaveCourse(w http.ResponseWriter, r *http.Request) {
 	if live == nil {
 		writeErr(w, http.StatusNotFound, "Kurs topilmadi")
 		return
+	}
+	if req.Linked != nil {
+		add := []string{}
+		for _, id := range *req.Linked {
+			if !containsStr(live.chats(), id) {
+				add = append(add, id)
+			}
+		}
+		if msg := s.store.chatsBusyLocked(add, c.ID); msg != "" {
+			writeErr(w, http.StatusConflict, msg)
+			return
+		}
 	}
 	draft := live.clone()
 	if code, msg := s.applyCourseReqLocked(draft, req, identityFrom(r)); msg != "" {

@@ -43,19 +43,19 @@ export function TeacherResults() {
 
   if (error)
     return (
-      <Screen back="/teacher">
+      <Screen back="/teacher/results">
         <EmptyState
           icon={<FileQuestion size={26} />}
           title="Natijalarni ochib bo'lmadi"
           text={error}
-          action={<Button onClick={() => navigate("/teacher")}>Testlarga qaytish</Button>}
+          action={<Button onClick={() => navigate("/teacher/results")}>Natijalarga qaytish</Button>}
         />
       </Screen>
     )
 
   if (!data)
     return (
-      <Screen back="/teacher" title="Natijalar">
+      <Screen back="/teacher/results" title="Natijalar">
         <PageSkeleton />
       </Screen>
     )
@@ -64,7 +64,7 @@ export function TeacherResults() {
 
   if (rows.length === 0)
     return (
-      <Screen back="/teacher" title={test.title}>
+      <Screen back="/teacher/results" title={test.title}>
         <EmptyState
           icon={<Inbox size={26} />}
           title="Hali hech kim topshirmagan"
@@ -122,7 +122,7 @@ export function TeacherResults() {
 
   return (
     <Screen
-      back="/teacher"
+      back="/teacher/results"
       title={test.title}
       subtitle={test.status === "active" ? "Test hali davom etmoqda: bu oraliq natija." : `${test.subject} · ${test.questions} savol`}
       actions={

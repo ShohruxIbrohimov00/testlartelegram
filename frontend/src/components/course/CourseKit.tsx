@@ -1,16 +1,20 @@
 import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { m as motion } from "motion/react"
-import { BookOpen, Check, ChevronLeft, GraduationCap, ListChecks, Lock, Radio, Route, Sparkles, Unlock, Users } from "lucide-react"
+import { BookOpen, CalendarDays, Check, ChevronLeft, GraduationCap, Library, ListChecks, Lock, Radio, Route, Sparkles, Unlock, Users } from "lucide-react"
+import { DayPicker } from "@/components/course/DayPicker"
+import { NextLessonLine } from "@/components/course/HubKit"
 import { Button } from "@/components/ui/button"
 import { Field, Input } from "@/components/ui/input"
 import { Sheet } from "@/components/ui/modal"
+import { ChoiceChips } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import { toast } from "@/components/ui/toast"
 import * as api from "@/lib/api"
 import { haptic } from "@/lib/telegram"
 import type { CourseSummary, Group } from "@/lib/types"
 import { cn } from "@/lib/utils"
+import { nextLesson } from "@/lib/week"
 
 /** Kurs muqovasi rangi: kurs ID sidan doimiy tanlanadi */
 const TONES = [
@@ -29,12 +33,24 @@ export function courseTone(id: string) {
 }
 
 /** Kurs kartasi: muqova, holat, bosqichlar tarkibi va natijalar */
-export function CourseCard({ s, group, onClick }: { s: CourseSummary; group?: string; onClick: () => void }) {
+export function CourseCard({
+  s,
+  group,
+  onClick,
+  onTab,
+}: {
+  s: CourseSummary
+  group?: string
+  onClick: () => void
+  /** Kurs ichidagi bo'limga to'g'ridan-to'g'ri o'tish (bosh sahifa) */
+  onTab?: (tab: "schedule" | "books" | "exams" | "students") => void
+}) {
   const c = s.course
   const steps = c.steps ?? []
   const lessons = steps.filter((x) => x.kind === "lesson").length
   const tasks = steps.length - lessons
-  return (
+  const next = nextLesson(s.lessons)
+  const card = (
     <motion.button
       type="button"
       whileTap={{ scale: 0.985 }}
@@ -42,7 +58,7 @@ export function CourseCard({ s, group, onClick }: { s: CourseSummary; group?: st
         haptic.tap()
         onClick()
       }}
-      className="flex w-full flex-col overflow-hidden rounded-card bg-card text-left shadow-card transition-shadow hover:shadow-float"
+      className={cn("flex w-full flex-1 flex-col overflow-hidden bg-card text-left", !onTab && "rounded-card shadow-card transition-shadow hover:shadow-float")}
     >
       <div className={cn("relative h-[92px] w-full bg-gradient-to-br p-4 text-white", courseTone(c.id))}>
         <Route size={86} strokeWidth={1.2} className="absolute -right-3 -top-2 opacity-20" />
@@ -69,7 +85,9 @@ export function CourseCard({ s, group, onClick }: { s: CourseSummary; group?: st
           <Chip icon={<ListChecks size={13} />}>{tasks} topshiriq</Chip>
           <Chip icon={c.sequential ? <Lock size={12} /> : <Unlock size={12} />}>{c.sequential ? "Bosqichma-bosqich" : "Erkin"}</Chip>
           {(c.linked?.length ?? 0) > 0 && <Chip icon={<Radio size={13} />}>+{c.linked!.length} kanal</Chip>}
+          {(s.books ?? 0) > 0 && <Chip icon={<Library size={13} />}>{s.books} kitob</Chip>}
         </div>
+        {next && <NextLessonLine o={next} className="text-[14px] font-semibold text-pen" />}
         {!c.published && (
           <p className="border-t border-line pt-2.5 text-[13px] font-semibold text-pen">
             {steps.length === 0 ? "Keyingi qadam: birinchi bosqichni qo'shing" : "Tayyor bo'lsa — ochib, e'lon qiling"}
@@ -89,6 +107,37 @@ export function CourseCard({ s, group, onClick }: { s: CourseSummary; group?: st
       </div>
     </motion.button>
   )
+  if (!onTab) return card
+  const quick = [
+    { tab: "schedule", icon: CalendarDays, label: "Jadval", n: 0 },
+    { tab: "books", icon: BookOpen, label: "Vazifa", n: s.homework ?? 0 },
+    { tab: "exams", icon: ListChecks, label: "Imtihon", n: 0 },
+    { tab: "students", icon: Users, label: "O'quvchi", n: s.pending ?? 0 },
+  ] as const
+  return (
+    <div className="flex flex-col overflow-hidden rounded-card bg-card shadow-card">
+      {card}
+      <div className="grid grid-cols-4 border-t border-line">
+        {quick.map(({ tab, icon: Icon, label, n }) => (
+          <button
+            key={tab}
+            type="button"
+            onClick={() => {
+              haptic.tap()
+              onTab(tab)
+            }}
+            className="flex flex-col items-center gap-1 py-2.5 text-[12px] font-semibold text-hint transition-colors hover:bg-raised hover:text-pen"
+          >
+            <span className="relative">
+              <Icon size={19} />
+              {n > 0 && <span className="tabular absolute -right-3 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-pen px-1 text-[10px] font-bold text-primary-fg">{n}</span>}
+            </span>
+            {label}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
 }
 
 function Chip({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
@@ -103,8 +152,8 @@ function Chip({ icon, children }: { icon: React.ReactNode; children: React.React
 type Start = "empty" | "sample"
 
 /**
- * Yangi kurs: 1) guruh yoki kanal  2) nomi va tartibi  3) qanday boshlash (bo'sh yoki namunaviy).
- * groups bitta bo'lsa — 1-qadam o'tkazib yuboriladi.
+ * Yangi kurs: 1) guruh va/yoki kanal  2) nomi va tartibi  3) dars kunlari  4) qanday boshlash.
+ * groups — faqat hali kursi yo'q chatlar: bitta guruh va kanal — bitta kurs.
  */
 export function CreateCourseSheet({
   open,
@@ -118,115 +167,144 @@ export function CreateCourseSheet({
   onClose: () => void
 }) {
   const navigate = useNavigate()
-  const usable = groups.filter((g) => g.subject)
   const [step, setStep] = useState(0)
-  const [gid, setGid] = useState("")
+  const [group, setGroup] = useState("")
+  const [channel, setChannel] = useState("")
   const [title, setTitle] = useState("")
   const [desc, setDesc] = useState("")
   const [seq, setSeq] = useState(true)
+  const [days, setDays] = useState<number[]>([])
+  const [time, setTime] = useState("14:00")
+  const [dur, setDur] = useState(90)
   const [start, setStart] = useState<Start>("empty")
   const [busy, setBusy] = useState(false)
+  const chats = groups.filter((g) => g.kind !== "channel")
+  const channels = groups.filter((g) => g.kind === "channel")
 
   useEffect(() => {
     if (!open) return
-    const pre = groupId ?? (usable.length === 1 ? usable[0].id : "")
-    setGid(pre)
-    setStep(pre ? 1 : 0)
+    const pre = groups.find((g) => g.id === groupId && g.subject)
+    const only = (list: Group[]) => (list.length === 1 && list[0].subject ? list[0].id : "")
+    setGroup(pre ? (pre.kind === "channel" ? "" : pre.id) : only(chats))
+    setChannel(pre?.kind === "channel" ? pre.id : "")
+    setStep(0)
     setTitle("")
     setDesc("")
     setSeq(true)
+    setDays([])
+    setTime("14:00")
+    setDur(90)
     setStart("empty")
     setBusy(false)
   }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  const gid = group || channel
   const g = groups.find((x) => x.id === gid)
-  const first = groupId || usable.length === 1 ? 1 : 0
+  const ch = groups.find((x) => x.id === channel)
 
   const create = async () => {
     setBusy(true)
     try {
-      const s = start === "sample" ? await api.createSampleCourse(gid) : await api.createCourse(gid, { title: title.trim(), desc: desc.trim(), sequential: seq })
-      if (start === "sample" && title.trim()) {
-        await api.saveCourse(s.course.id, { title: title.trim(), desc: desc.trim() || undefined, sequential: seq }).catch(() => {})
+      const linked = group && channel ? [channel] : undefined
+      const sample = start === "sample"
+      const s = sample ? await api.createSampleCourse(gid) : await api.createCourse(gid, { title: title.trim(), desc: desc.trim(), sequential: seq, linked })
+      const id = s.course.id
+      // Kurs ochildi: quyidagilar o'tmay qolsa ham kurs sahifasida qo'lda to'g'rilanadi
+      try {
+        if (sample) await api.saveCourse(id, { title: title.trim() || undefined, desc: desc.trim() || undefined, sequential: seq, linked })
+        if (days.length) await api.saveCourseSchedule(id, { lessons: [{ id: "", days, start: time, durationMin: dur }], remindMin: 30, notify: false })
+        toast.success("Kurs yaratildi", sample ? "Namunani ko'rib chiqing va moslang" : "Endi bo'lim va darslarni qo'shing")
+      } catch (e) {
+        toast.warning("Kurs yaratildi, lekin sozlamalarning bir qismi saqlanmadi", (e as Error).message)
       }
       haptic.success()
-      toast.success("Kurs yaratildi", start === "sample" ? "Namunani ko'rib chiqing va moslang" : "Endi bosqichlarni qo'shing")
       onClose()
-      navigate(`/teacher/course/${s.course.id}`)
-    } catch (e: any) {
-      toast.error("Kurs yaratilmadi", e?.message)
+      navigate(`/teacher/course/${id}`)
+    } catch (e) {
+      toast.error("Kurs yaratilmadi", (e as Error).message)
       setBusy(false)
     }
   }
 
-  const titles = ["Qaysi guruh yoki kanal uchun?", "Kurs haqida", "Qanday boshlaymiz?"]
-  const canNext = step === 0 ? !!gid : step === 1 ? title.trim().length > 0 || start === "sample" : true
+  const titles = ["Kurs qayerda o'tadi?", "Kurs haqida", "Dars kunlari", "Qanday boshlaymiz?"]
+  const last = titles.length - 1
+  const canNext = step === 0 ? !!gid : step === 1 ? title.trim().length > 0 : step === 2 ? !days.length || !!time : true
+
+  const pick = (list: Group[], value: string, set: (v: string) => void) =>
+    list.map((x) => {
+      const on = x.id === value
+      return (
+        <button
+          key={x.id}
+          type="button"
+          aria-pressed={on}
+          disabled={!x.subject}
+          onClick={() => {
+            haptic.select()
+            set(on ? "" : x.id)
+          }}
+          className={cn("flex w-full items-center gap-3 rounded-2xl border-2 p-3 text-left transition", on ? "border-pen bg-pen-soft" : "border-line bg-card", !x.subject && "opacity-50")}
+        >
+          <span className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-full", on ? "bg-pen text-white" : "bg-raised text-hint")}>{x.kind === "channel" ? <Radio size={19} /> : <Users size={19} />}</span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate font-semibold">{x.name}</span>
+            <span className="block text-[13px] text-hint">
+              {x.kind === "channel" ? "Kanal" : `${x.students} o'quvchi`} · {x.subject || "avval fanini tanlang"}
+            </span>
+          </span>
+          {on && <Check size={20} className="text-pen" />}
+        </button>
+      )
+    })
 
   return (
     <Sheet
       open={open}
       onClose={() => !busy && onClose()}
       title={titles[step]}
-      description={g && step > 0 ? `${g.kind === "channel" ? "Kanal" : "Guruh"}: ${g.name} · ${g.subject}` : undefined}
+      description={g && step > 0 ? [g.name, ch && ch !== g ? ch.name : ""].filter(Boolean).join(" + ") : undefined}
       footer={
         <div className="flex gap-2">
-          {step > first && (
+          {step > 0 && (
             <Button size="lg" variant="quiet" className="w-auto px-4" aria-label="Orqaga" disabled={busy} onClick={() => setStep(step - 1)}>
               <ChevronLeft size={20} />
             </Button>
           )}
-          {step < 2 ? (
+          {step < last ? (
             <Button size="lg" className="flex-1" disabled={!canNext} onClick={() => setStep(step + 1)}>
-              Davom etish
+              {step === 2 && !days.length ? "Keyinroq belgilayman" : "Davom etish"}
             </Button>
           ) : (
-            <Button size="lg" className="flex-1" disabled={start === "empty" && !title.trim()} loading={busy} onClick={create}>
+            <Button size="lg" className="flex-1" loading={busy} onClick={create}>
               <Sparkles size={18} /> Kursni yaratish
             </Button>
           )}
         </div>
       }
     >
-      <Dots n={3 - first} i={step - first} />
+      <Dots n={titles.length} i={step} />
       {step === 0 && (
-        <div className="mt-3 space-y-2">
-          {groups.length === 0 && <p className="text-[14px] text-hint">Avval botni Telegram guruhingiz yoki kanalingizga admin qilib qo'shing.</p>}
-          {groups.map((x) => {
-            const on = x.id === gid
-            return (
-              <button
-                key={x.id}
-                type="button"
-                disabled={!x.subject}
-                onClick={() => {
-                  haptic.select()
-                  setGid(x.id)
-                }}
-                className={cn(
-                  "flex w-full items-center gap-3 rounded-2xl border-2 p-3 text-left transition",
-                  on ? "border-pen bg-pen-soft" : "border-line bg-card",
-                  !x.subject && "opacity-50",
-                )}
-              >
-                <span className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-full", on ? "bg-pen text-white" : "bg-raised text-hint")}>
-                  {x.kind === "channel" ? <Radio size={19} /> : <Users size={19} />}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-semibold">{x.name}</span>
-                  <span className="block text-[13px] text-hint">
-                    {x.kind === "channel" ? "Kanal" : `${x.students} o'quvchi`} · {x.subject || "avval fanini tanlang"}
-                  </span>
-                </span>
-                {on && <Check size={20} className="text-pen" />}
-              </button>
-            )
-          })}
+        <div className="mt-3 space-y-5">
+          {groups.length === 0 && <p className="text-[14px] text-hint">Hamma guruh va kanallaringizda kurs bor. Yangi kurs uchun botni boshqa guruhga admin qilib qo'shing.</p>}
+          {chats.length > 0 && (
+            <div className="space-y-2">
+              <h3 className="px-1 text-[13px] font-semibold text-hint">Guruh: savol-javob, muhokama, e'lonlar</h3>
+              {pick(chats, group, setGroup)}
+            </div>
+          )}
+          {channels.length > 0 && (
+            <div className="space-y-2">
+              <h3 className="px-1 text-[13px] font-semibold text-hint">Kanal: videodarslar va materiallar</h3>
+              {pick(channels, channel, setChannel)}
+            </div>
+          )}
+          {channels.length === 0 && groups.length > 0 && <p className="px-1 text-[13px] leading-snug text-hint">Videodarslar kanalingiz bo'lsa, botni unga ham admin qiling: kursga keyin ulab qo'yasiz.</p>}
         </div>
       )}
       {step === 1 && (
         <div className="mt-3 space-y-4">
           <Field label="Kurs nomi">
-            <Input autoFocus value={title} maxLength={120} placeholder={`Masalan: ${g?.subject || "Fizika"} — 0 dan boshlab`} onChange={(e) => setTitle(e.target.value)} />
+            <Input autoFocus value={title} maxLength={120} placeholder={`Masalan: ${g?.subject || "Fizika"} 0 dan boshlab`} onChange={(e) => setTitle(e.target.value)} />
           </Field>
           <Field label="Tavsif (ixtiyoriy)">
             <Textarea rows={3} maxLength={1000} value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="Kurs kim uchun va nimani o'rgatadi" />
@@ -238,15 +316,24 @@ export function CreateCourseSheet({
         </div>
       )}
       {step === 2 && (
+        <div className="mt-3 space-y-5">
+          <p className="px-1 text-[14px] leading-snug text-hint">Uyga vazifa muddati shu jadvaldagi keyingi dars kuniga o'zi qo'yiladi.</p>
+          <DayPicker value={days} onChange={setDays} />
+          {days.length > 0 && (
+            <>
+              <Field label="Boshlanishi">
+                <Input type="time" value={time} onChange={(e) => setTime(e.target.value)} />
+              </Field>
+              <Field label="Davomiyligi">
+                <ChoiceChips options={[45, 60, 90, 120]} value={dur} onChange={setDur} render={(v) => `${v} daq`} />
+              </Field>
+            </>
+          )}
+        </div>
+      )}
+      {step === 3 && (
         <div className="mt-3 space-y-2">
-          <Choice
-            wide
-            on={start === "empty"}
-            onClick={() => setStart("empty")}
-            icon={<Route size={20} />}
-            title="Bo'sh kurs"
-            text="Darslar, testlar va kartalarni o'zingiz qo'shasiz"
-          />
+          <Choice wide on={start === "empty"} onClick={() => setStart("empty")} icon={<Route size={20} />} title="Bo'sh kurs" text="Bo'lim, dars, test va kartalarni o'zingiz qo'shasiz" />
           <Choice
             wide
             on={start === "sample"}
@@ -255,7 +342,6 @@ export function CreateCourseSheet({
             title="Namunaviy kurs bilan"
             text="Tayyor 7 bosqich: 3 dars, kartalar, 3 test (7 xil savol turi). Keyin o'zingizga moslaysiz"
           />
-          {start === "empty" && !title.trim() && <p className="px-1 text-[13px] text-warning">Orqaga qaytib kurs nomini yozing.</p>}
         </div>
       )}
     </Sheet>

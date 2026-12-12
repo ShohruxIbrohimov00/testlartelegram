@@ -49,7 +49,7 @@ export function LiveHost() {
 
   if (error)
     return (
-      <Screen back="/teacher">
+      <Screen back="/teacher/library">
         <EmptyState
           icon={<SearchX size={26} />}
           title={error.status === 409 ? "Musobaqa faol emas" : "Musobaqani ochib bo'lmadi"}
@@ -58,7 +58,7 @@ export function LiveHost() {
             error.status === 409 ? (
               <Button onClick={() => navigate(`/teacher/results/${id}`)}>Natijalarni ochish</Button>
             ) : (
-              <Button onClick={() => navigate("/teacher")}>Testlarga qaytish</Button>
+              <Button onClick={() => navigate("/teacher/library")}>Testlarga qaytish</Button>
             )
           }
         />
@@ -67,7 +67,7 @@ export function LiveHost() {
 
   if (!state)
     return (
-      <Screen back="/teacher" title="Jonli musobaqa">
+      <Screen back="/teacher/library" title="Jonli musobaqa">
         <PageSkeleton />
       </Screen>
     )
@@ -79,7 +79,7 @@ export function LiveHost() {
 
   return (
     <Screen
-      back="/teacher"
+      back="/teacher/library"
       title={state.title}
       subtitle={
         state.phase === "lobby"

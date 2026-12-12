@@ -20,8 +20,8 @@ import (
 
 // Kitob moduli: o'qituvchi PDF yoki rasmlarni yuklaydi. PDF o'qituvchi brauzerida sahifa-rasmga
 // aylantiriladi va serverga sahifama-sahifa keladi — asl fayl serverga ham, o'quvchiga ham
-// bormaydi. O'quvchi har sahifani faqat ruxsat bilan oladi, ustiga uning ismi va ID'si
-// "kuydiriladi" (watermark) — skrinshot qilinsa ham kimniki ekani ko'rinib turadi.
+// bormaydi. O'quvchi har sahifani faqat ruxsat bilan va cheklangan tezlikda oladi. Sahifa ustiga
+// hech narsa yozilmaydi (suv belgisi o'qishga xalaqit bergani uchun olib tashlangan).
 
 const (
 	bookMaxPages     = 1500
@@ -59,15 +59,18 @@ type BookPage struct {
 
 // BookMark: o'qituvchi izohi. Koordinatalar sahifa o'lchamiga nisbatan (0..1).
 type BookMark struct {
-	ID    string    `json:"id"`
-	Page  int       `json:"page"`
-	Kind  string    `json:"kind"` // hl — marker, pen — qalam, note — izoh
+	ID   string `json:"id"`
+	Page int    `json:"page"`
+	// hl — marker, pen — qalam, note — izoh (belgi ichida), text — sahifadagi yozuv,
+	// line/arrow — chiziq va strelka (pts: 2 nuqta), box/oval — ramka va doira (x,y,w,h)
+	Kind  string    `json:"kind"`
 	Color string    `json:"color"`
 	X     float64   `json:"x"`
 	Y     float64   `json:"y"`
 	W     float64   `json:"w,omitempty"`
 	H     float64   `json:"h,omitempty"`
 	Pts   []float64 `json:"pts,omitempty"` // pen: x1,y1,x2,y2,...
+	S     int       `json:"s,omitempty"`   // chiziq qalinligi / yozuv kattaligi: 1..3
 	Text  string    `json:"text,omitempty"`
 	By    string    `json:"by,omitempty"`
 	At    int64     `json:"at"`
@@ -78,11 +81,13 @@ type BookTask struct {
 	ID    string `json:"id"`
 	Title string `json:"title"`
 	Text  string `json:"text,omitempty"`
-	From  int    `json:"from"`
-	To    int    `json:"to"`
-	Due   int64  `json:"due,omitempty"`
-	By    string `json:"by,omitempty"`
-	At    int64  `json:"at"`
+	// Yechim: matn yoki havola. O'quvchiga vazifani bajargach yoki muddat o'tgach ko'rinadi
+	Solution string `json:"solution,omitempty"`
+	From     int    `json:"from"`
+	To       int    `json:"to"`
+	Due      int64  `json:"due,omitempty"`
+	By       string `json:"by,omitempty"`
+	At       int64  `json:"at"`
 }
 
 // BookProgress: "kitobID:o'quvchiID"
@@ -213,6 +218,8 @@ type BookTaskView struct {
 	BookTask
 	Done      bool `json:"done,omitempty"`      // o'quvchi uchun
 	DoneCount int  `json:"doneCount,omitempty"` // o'qituvchi uchun
+	// Yechim bor, lekin o'quvchiga hali ochilmagan
+	SolutionLocked bool `json:"solutionLocked,omitempty"`
 }
 
 type BookView struct {
@@ -236,6 +243,8 @@ type BookView struct {
 	// O'qituvchi
 	Members int `json:"members,omitempty"`
 	Readers int `json:"readers,omitempty"`
+	// Kitob guruhlarining yaqin darslari — vazifa muddatini dars kuniga qo'yish uchun
+	Lessons []CourseOcc `json:"lessons,omitempty"`
 }
 
 func (st *Store) bookViewLocked(b *Book, role, sid string, full bool) BookView {
@@ -263,6 +272,9 @@ func (st *Store) bookViewLocked(b *Book, role, sid string, full bool) BookView {
 				v.Readers++
 			}
 		}
+		if full {
+			v.Lessons = st.chatLessonsLocked(b.Groups, time.Now(), courseLessonDays)
+		}
 	} else if p := st.bookProgLocked(b.ID, sid, false); p != nil {
 		v.Last, v.Seen = p.Last, len(p.Seen)
 	}
@@ -276,6 +288,9 @@ func (st *Store) bookViewLocked(b *Book, role, sid string, full bool) BookView {
 			}
 		} else if p := st.bookProgLocked(b.ID, sid, false); p != nil && p.Done[t.ID] > 0 {
 			tv.Done = true
+		}
+		if !teacher && t.Solution != "" && !tv.Done && (t.Due == 0 || t.Due > time.Now().UnixMilli()) {
+			tv.Solution, tv.SolutionLocked = "", true
 		}
 		v.Tasks = append(v.Tasks, tv)
 	}
@@ -447,7 +462,6 @@ func (s *Server) handleBookPageUpload(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusInternalServerError, "Saqlab bo'lmadi")
 		return
 	}
-	wmCache.dropBook(b.ID)
 	s.store.mu.Lock()
 	defer s.store.mu.Unlock()
 	cur := s.store.Data.Books[b.ID]
@@ -495,7 +509,7 @@ func (s *Server) handleBookFinish(w http.ResponseWriter, r *http.Request) {
 		if cur.Author != "" {
 			text += "\n✍️ " + cur.Author
 		}
-		text += fmt.Sprintf("\n\n%d sahifa. Kitob ilova ichida ochiladi — har bir nusxa shaxsiy, o'quvchi ismi bilan belgilangan.", cur.Total)
+		text += fmt.Sprintf("\n\n%d sahifa. Kitob ilova ichida ochiladi.", cur.Total)
 		s.bot.recordAndSend(cur.Groups, "book_published", text, "📖 Kitobni ochish", s.bot.bookLink(cur.ID))
 		_ = s.store.save()
 	}
@@ -616,7 +630,6 @@ func (s *Server) handleDeleteBook(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	s.store.mu.Unlock()
-	wmCache.dropBook(b.ID)
 	_ = os.RemoveAll(filepath.Join(booksDir(), b.ID))
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 }
@@ -653,7 +666,7 @@ func bookRateOK(key string, now int64) bool {
 	return w.n <= bookRatePerMin
 }
 
-// GET /api/books/{id}/pages/{n} — sahifa rasmi, ustida o'quvchining ismi va ID'si.
+// GET /api/books/{id}/pages/{n} — sahifa rasmi, o'zgartirilmagan holda.
 // Sarlavha bilan so'raladi (img teg emas) — havolani nusxalab boshqa joyda ochib bo'lmaydi.
 func (s *Server) handleBookPage(w http.ResponseWriter, r *http.Request) {
 	me := identityFrom(r)
@@ -676,30 +689,13 @@ func (s *Server) handleBookPage(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusTooManyRequests, "Juda tez varaqlayapsiz — bir daqiqadan keyin davom eting")
 		return
 	}
-	ident := me.Name
-	if me.TgID != 0 {
-		ident += " · ID " + strconv.FormatInt(me.TgID, 10)
-	} else {
-		ident += " · " + me.StudentID
+	out, err := os.ReadFile(bookPagePath(b.ID, n))
+	if err != nil && b.ID == demoBookID {
+		out, err = demoPageBytes(n)
 	}
-	day := now.In(uzTime).Format("02.01.2006")
-	key := fmt.Sprintf("%s/%d/%s/%s", b.ID, n, me.StudentID, day)
-	out, ok := wmCache.get(key)
-	if !ok {
-		raw, err := os.ReadFile(bookPagePath(b.ID, n))
-		if err != nil && b.ID == demoBookID {
-			raw, err = demoPageBytes(n)
-		}
-		if err != nil {
-			writeErr(w, http.StatusNotFound, "Sahifa fayli topilmadi")
-			return
-		}
-		out, err = watermarkPage(raw, ident+" · "+day, fmt.Sprintf("Shaxsiy nusxa: %s · %s — tarqatish taqiqlanadi · %d/%d", ident, day, n, b.Total))
-		if err != nil {
-			writeErr(w, http.StatusInternalServerError, "Sahifani tayyorlab bo'lmadi")
-			return
-		}
-		wmCache.put(key, b.ID, out)
+	if err != nil {
+		writeErr(w, http.StatusNotFound, "Sahifa fayli topilmadi")
+		return
 	}
 	w.Header().Set("Content-Type", "image/jpeg")
 	w.Header().Set("Cache-Control", "private, no-store")
@@ -780,6 +776,7 @@ func (s *Server) handleAddBookMark(w http.ResponseWriter, r *http.Request) {
 	}
 	m.X, m.Y, m.W, m.H = clamp01(m.X), clamp01(m.Y), clamp01(m.W), clamp01(m.H)
 	m.Text = strings.TrimSpace(m.Text)
+	m.S = min(3, max(1, m.S))
 	if len([]rune(m.Text)) > 1000 {
 		writeErr(w, http.StatusBadRequest, "Izoh 1000 belgidan oshmasin")
 		return
@@ -800,7 +797,22 @@ func (s *Server) handleAddBookMark(w http.ResponseWriter, r *http.Request) {
 			m.Pts[i] = clamp01(m.Pts[i])
 		}
 		m.W, m.H, m.Text = 0, 0, ""
-	case "note":
+	case "line", "arrow":
+		if len(m.Pts) != 4 {
+			writeErr(w, http.StatusBadRequest, "Chiziq noto'g'ri")
+			return
+		}
+		for i := range m.Pts {
+			m.Pts[i] = clamp01(m.Pts[i])
+		}
+		m.X, m.Y, m.W, m.H, m.Text = 0, 0, 0, 0, ""
+	case "box", "oval":
+		if m.W < 0.005 || m.H < 0.003 {
+			writeErr(w, http.StatusBadRequest, "Belgilangan joy juda kichik")
+			return
+		}
+		m.Pts, m.Text = nil, ""
+	case "note", "text":
 		if m.Text == "" {
 			writeErr(w, http.StatusBadRequest, "Izoh matnini yozing")
 			return
@@ -862,7 +874,33 @@ func (s *Server) handleDeleteBookMark(w http.ResponseWriter, r *http.Request) {
 
 // ---------- Vazifalar ----------
 
-// POST /api/books/{id}/tasks {title, text, from, to, due, notify}
+// cleanBookTask: vazifa maydonlarini tekshiradi; xato matni yoki bo'sh satr
+func cleanBookTask(t *BookTask, total int) string {
+	t.Title, t.Text, t.Solution = strings.TrimSpace(t.Title), strings.TrimSpace(t.Text), strings.TrimSpace(t.Solution)
+	switch {
+	case t.From < 1 || t.To < t.From || t.To > total:
+		return fmt.Sprintf("Sahifalar 1–%d oralig'ida bo'lsin", total)
+	case len([]rune(t.Title)) > 120:
+		return "Vazifa nomi 120 belgidan oshmasin"
+	case len([]rune(t.Text)) > 2000:
+		return "Vazifa matni juda uzun"
+	case len([]rune(t.Solution)) > 4000:
+		return "Yechim 4000 belgidan oshmasin"
+	}
+	if t.Title == "" {
+		t.Title = pagesLabel(t.From, t.To) + "ni bajaring"
+	}
+	return ""
+}
+
+func pagesLabel(from, to int) string {
+	if to > from {
+		return fmt.Sprintf("%d–%d-betlar", from, to)
+	}
+	return fmt.Sprintf("%d-bet", from)
+}
+
+// POST /api/books/{id}/tasks {title, text, solution, from, to, due, notify}
 func (s *Server) handleAddBookTask(w http.ResponseWriter, r *http.Request) {
 	me := identityFrom(r)
 	b, role, ok := s.loadBook(w, r)
@@ -882,21 +920,17 @@ func (s *Server) handleAddBookTask(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	t := req.BookTask
-	t.Title, t.Text = strings.TrimSpace(t.Title), strings.TrimSpace(t.Text)
-	switch {
-	case t.Title == "" || len([]rune(t.Title)) > 120:
-		writeErr(w, http.StatusBadRequest, "Vazifa nomi 1–120 belgi bo'lsin")
-		return
-	case len([]rune(t.Text)) > 2000:
-		writeErr(w, http.StatusBadRequest, "Vazifa matni juda uzun")
-		return
-	case t.From < 1 || t.To < t.From || t.To > b.Total:
-		writeErr(w, http.StatusBadRequest, fmt.Sprintf("Sahifalar 1–%d oralig'ida bo'lsin", b.Total))
+	if msg := cleanBookTask(&t, b.Total); msg != "" {
+		writeErr(w, http.StatusBadRequest, msg)
 		return
 	}
 	t.ID = newCourseID("bt")
 	t.By = me.Name
 	t.At = time.Now().UnixMilli()
+	if t.Due != 0 && t.Due <= t.At {
+		writeErr(w, http.StatusBadRequest, "Muddat o'tib ketgan vaqtga qo'yilgan")
+		return
+	}
 	s.store.mu.Lock()
 	defer s.store.mu.Unlock()
 	cur := s.store.Data.Books[b.ID]
@@ -912,21 +946,65 @@ func (s *Server) handleAddBookTask(w http.ResponseWriter, r *http.Request) {
 	cur.UpdatedAt = t.At
 	s.store.touch("book", cur.ID)
 	if req.Notify && cur.Ready && s.bot != nil {
-		pages := fmt.Sprintf("%d-bet", t.From)
-		if t.To > t.From {
-			pages = fmt.Sprintf("%d–%d-betlar", t.From, t.To)
-		}
-		text := fmt.Sprintf("📖 Kitobdan vazifa: %s\n«%s», %s", t.Title, cur.Title, pages)
+		text := fmt.Sprintf("📖 Kitobdan vazifa: %s\n«%s», %s", t.Title, cur.Title, pagesLabel(t.From, t.To))
 		if t.Text != "" {
 			text += "\n\n" + t.Text
 		}
 		if t.Due > 0 {
-			text += "\n\n⏰ Muddat: " + time.UnixMilli(t.Due).In(uzTime).Format("02.01 15:04")
+			d := time.UnixMilli(t.Due).In(uzTime)
+			text += fmt.Sprintf("\n\n⏰ Muddat: %s, %s", uzWeekdays[d.Weekday()], d.Format("02.01 15:04"))
 		}
 		s.bot.recordAndSend(cur.Groups, "book_task", text, "📖 Kitobni ochish", s.bot.bookLink(cur.ID))
 		_ = s.store.save()
 	}
 	writeJSON(w, http.StatusOK, s.store.bookViewLocked(cur, role, me.StudentID, true))
+}
+
+// PUT /api/books/{id}/tasks/{tid} — vazifani tahrirlash yoki yechim qo'shish (bajarganlar saqlanadi)
+func (s *Server) handleEditBookTask(w http.ResponseWriter, r *http.Request) {
+	me := identityFrom(r)
+	b, role, ok := s.loadBook(w, r)
+	if !ok {
+		return
+	}
+	if !canEditBook(role) {
+		writeErr(w, http.StatusForbidden, "Faqat o'qituvchi")
+		return
+	}
+	var t BookTask
+	if err := json.NewDecoder(r.Body).Decode(&t); err != nil {
+		writeErr(w, http.StatusBadRequest, "bad json")
+		return
+	}
+	if msg := cleanBookTask(&t, b.Total); msg != "" {
+		writeErr(w, http.StatusBadRequest, msg)
+		return
+	}
+	tid := r.PathValue("tid")
+	s.store.mu.Lock()
+	defer s.store.mu.Unlock()
+	cur := s.store.Data.Books[b.ID]
+	if cur == nil {
+		writeErr(w, http.StatusNotFound, "Kitob topilmadi")
+		return
+	}
+	now := time.Now().UnixMilli()
+	for i := range cur.Tasks {
+		old := &cur.Tasks[i]
+		if old.ID != tid {
+			continue
+		}
+		if t.Due != 0 && t.Due != old.Due && t.Due <= now {
+			writeErr(w, http.StatusBadRequest, "Muddat o'tib ketgan vaqtga qo'yilgan")
+			return
+		}
+		old.Title, old.Text, old.Solution, old.From, old.To, old.Due = t.Title, t.Text, t.Solution, t.From, t.To, t.Due
+		cur.UpdatedAt = now
+		s.store.touch("book", cur.ID)
+		writeJSON(w, http.StatusOK, s.store.bookViewLocked(cur, role, me.StudentID, true))
+		return
+	}
+	writeErr(w, http.StatusNotFound, "Vazifa topilmadi")
 }
 
 // DELETE /api/books/{id}/tasks/{tid}

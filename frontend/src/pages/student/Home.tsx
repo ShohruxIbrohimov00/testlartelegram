@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom"
 import * as api from "@/lib/api"
 import type { BookView, CourseSummary } from "@/lib/types"
 import { BookCard } from "@/components/book/BookKit"
+import { HomeworkRow, WeekBoard, openHomework, type WeekItem } from "@/components/course/HubKit"
 import { CourseCards } from "@/pages/student/Course"
 import { InviteBanner } from "@/components/growth/InviteBanner"
 import { BellRing, BookOpen, Clock, Zap, FileImage, Layers, ListChecks } from "lucide-react"
@@ -38,6 +39,10 @@ export function StudentHome() {
       .then((r) => setCourses(r.courses))
       .catch(() => {})
   }, [])
+  const homework = openHomework(books)
+  const lessons: WeekItem[] = courses
+    .flatMap((s) => (s.lessons ?? []).map((o) => ({ ...o, course: courses.length > 1 ? s.course.title : undefined, courseId: s.course.id })))
+    .sort((a, b) => a.at - b.at)
   // Kurs testlari kutubxona ro'yxatida takrorlanmaydi: ular kurs yo'lida, navbati bilan ochiladi
   const courseTests = new Set(courses.flatMap((c) => c.course.steps.map((s) => s.testId).filter(Boolean)))
   // O'zim admin bo'lgan guruh testlari bu yerda emas (ular o'qituvchi bo'limida)
@@ -47,8 +52,7 @@ export function StudentHome() {
 
   return (
     <Screen
-      title="Testlar"
-      subtitle={active.length ? "Hozir ishlash mumkin bo'lgan testlar" : undefined}
+      title="Kursim"
       asideFirst
       aside={
         <>
@@ -59,20 +63,23 @@ export function StudentHome() {
         </>
       }
     >
-      {courses.length > 0 && (
+      {lessons.length > 0 && (
         <section className="space-y-2">
-          <h2 className="px-1 text-[13px] font-semibold text-hint">Kurslarim</h2>
-          <CourseCards list={courses} />
+          <h2 className="px-1 text-[13px] font-semibold text-hint">Dars jadvali</h2>
+          <WeekBoard lessons={lessons} onPick={(o) => navigate(`/course/${o.courseId}`)} />
         </section>
       )}
-      {books.length > 0 && (
+      {homework.length > 0 && (
+        <Section title="Uyga vazifa">
+          {homework.slice(0, 5).map((h) => (
+            <HomeworkRow key={`${h.book.id}-${h.task.id}`} h={h} onClick={() => navigate(`/book/${h.book.id}?page=${h.task.from}`)} />
+          ))}
+        </Section>
+      )}
+      {courses.length > 0 && (
         <section className="space-y-2">
-          <h2 className="px-1 text-[13px] font-semibold text-hint">Kitoblarim</h2>
-          <div className="grid gap-3 lg:grid-cols-2">
-            {books.map((b) => (
-              <BookCard key={b.id} b={b} onClick={() => navigate(`/book/${b.id}`)} />
-            ))}
-          </div>
+          <h2 className="px-1 text-[13px] font-semibold text-hint">{courses.length > 1 ? "Kurslarim" : "Kursim"}</h2>
+          <CourseCards list={courses} />
         </section>
       )}
       {active.length === 0 && library.length === 0 && (courses.length > 0 || books.length > 0) ? null : active.length === 0 && library.length === 0 ? (
@@ -86,6 +93,8 @@ export function StudentHome() {
           <BellRing size={16} /> Hozircha faol test yo'q. Kutubxonadagi testlarni mashq qilib turing.
         </p>
       ) : (
+        <section className="space-y-2">
+        <h2 className="px-1 text-[13px] font-semibold text-hint">Hozir ishlanadigan testlar</h2>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-[repeat(auto-fill,minmax(330px,1fr))] md:gap-4">
           {active.map((t) => (
             <article key={t.id} className="flex flex-col rounded-card bg-card p-5 shadow-card">
@@ -128,8 +137,19 @@ export function StudentHome() {
             </article>
           ))}
         </div>
+        </section>
       )}
 
+      {books.length > 0 && (
+        <section className="space-y-2">
+          <h2 className="px-1 text-[13px] font-semibold text-hint">Kitoblarim</h2>
+          <div className="grid gap-3 md:grid-cols-[repeat(auto-fill,minmax(330px,1fr))]">
+            {books.map((b) => (
+              <BookCard key={b.id} b={b} onClick={() => navigate(`/book/${b.id}`)} />
+            ))}
+          </div>
+        </section>
+      )}
       {library.length > 0 && <LibraryList tests={library} practice={practice} />}
     </Screen>
   )

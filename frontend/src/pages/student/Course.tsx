@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react"
-import { useNavigate, useParams } from "react-router-dom"
+import { useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { m as motion, useReducedMotion } from "motion/react"
 import {
   BookOpen,
@@ -20,6 +20,8 @@ import {
   XCircle,
 } from "lucide-react"
 import { Avatar } from "@/components/Avatar"
+import { BookCard } from "@/components/book/BookKit"
+import { CourseBadges, HomeworkRow, NextLessonLine, TagPill, WeekBoard, openHomework } from "@/components/course/HubKit"
 import { celebrate } from "@/components/game/celebrateStore"
 import { Rich } from "@/components/Rich"
 import { Screen } from "@/components/Screen"
@@ -30,11 +32,13 @@ import { Row, Section } from "@/components/ui/card"
 import { EmptyState, PageSkeleton } from "@/components/ui/feedback"
 import { Sheet } from "@/components/ui/modal"
 import { Progress } from "@/components/ui/progress"
+import { ChipTabs } from "@/components/ui/tabs"
 import { toast } from "@/components/ui/toast"
 import * as api from "@/lib/api"
 import { haptic, openLink, openTgLink } from "@/lib/telegram"
-import type { CourseGain, CourseSummary, StepView } from "@/lib/types"
+import type { CourseGain, CourseSection, CourseSummary, StepView } from "@/lib/types"
 import { cn } from "@/lib/utils"
+import { nextLesson } from "@/lib/week"
 import { useSession } from "@/store/session"
 
 /** Bosqich qayerda ochiladi: savolli test — mashq, kartalar — kartalar sahifasi */
@@ -53,7 +57,9 @@ export function Stars({ n, size = 14, className }: { n: number; size?: number; c
   )
 }
 
-/** /course/:id — o'quvchining kurs yo'li */
+type CourseTab = "path" | "books" | "badges" | "top"
+
+/** /course/:id — o'quvchining kursi: keyingi dars, uyga vazifa, dastur, kitoblar, nishonlar, peshqadamlar */
 export function CoursePage() {
   const { id = "" } = useParams()
   const navigate = useNavigate()
@@ -61,6 +67,7 @@ export function CoursePage() {
   const [resp, setResp] = useState<api.CourseResp | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [lesson, setLesson] = useState<StepView | null>(null)
+  const [params, setParams] = useSearchParams()
 
   const load = useCallback(() => {
     api
@@ -68,6 +75,7 @@ export function CoursePage() {
       .then((r) => {
         setResp(r)
         if (r.state === "ok" && r.gain) celebrate(r.gain.game)
+        if (r.state === "ok" && r.hub.newBadges?.length) toast.success(r.hub.newBadges.length > 1 ? "Yangi nishonlar olindi" : "Yangi nishon olindi", r.hub.newBadges.join(", "))
       })
       .catch((e) => setError(e?.message || "Xatolik"))
   }, [id])
@@ -102,7 +110,17 @@ export function CoursePage() {
   if (resp.state === "draft")
     return <StateScreen tone="amber" icon={<Clock size={34} />} title="Kurs hali tayyorlanmoqda" text="O'qituvchi kursni e'lon qilganda guruhga xabar keladi." action={back} />
 
-  const { course: sum, steps, leaders } = resp
+  const { course: sum, steps, leaders, hub } = resp
+  const homework = openHomework(hub.books)
+  const got = hub.badges.filter((b) => b.at).length
+  const tabs: CourseTab[] = ["path", ...(hub.books.length ? (["books"] as const) : []), ...(hub.badges.length ? (["badges"] as const) : []), ...(leaders.length ? (["top"] as const) : [])]
+  const tab = tabs.find((t) => t === params.get("tab")) ?? "path"
+  const tabItem = {
+    path: { label: "Dastur", count: steps.length },
+    books: { label: "Kitoblar", count: hub.books.length },
+    badges: { label: "Nishonlar", count: got },
+    top: { label: "Peshqadamlar", count: undefined },
+  }
   const c = sum.course
   const pct = sum.total ? Math.round((sum.done / sum.total) * 100) : 0
   const current = steps.find((s) => s.state === "open")
@@ -120,41 +138,79 @@ export function CoursePage() {
   }
 
   return (
-    <Screen back={home} title={c.title} subtitle={resp.group}>
-      {/* Bosh karta: progress */}
-      <section className="rounded-card bg-card p-5 shadow-card">
-        <div className="flex items-center gap-4">
-          <span className={cn("grid h-14 w-14 shrink-0 place-items-center rounded-2xl", sum.finished ? "bg-success/12 text-success" : "bg-pen-soft text-pen")}>
-            {sum.finished ? <GraduationCap size={28} /> : <Route size={26} />}
-          </span>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="tabular text-[26px] font-bold tracking-[-0.03em]">
-                {sum.done}
-                <span className="text-[17px] text-hint">/{sum.total}</span>
+    <Screen
+      back={home}
+      title={c.title}
+      subtitle={resp.group}
+      asideFirst
+      aside={
+        <>
+          {/* Bosh karta: progress va keyingi harakat */}
+          <section className="rounded-card bg-card p-5 shadow-card">
+            <div className="flex items-center gap-4">
+              <span className={cn("grid h-14 w-14 shrink-0 place-items-center rounded-2xl", sum.finished ? "bg-success/12 text-success" : "bg-pen-soft text-pen")}>
+                {sum.finished ? <GraduationCap size={28} /> : <Route size={26} />}
               </span>
-              <span className="flex items-center gap-1 text-[15px] font-semibold text-amber-500">
-                <Star size={16} className="fill-amber-400 text-amber-400" /> {sum.stars}
-              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="tabular text-[26px] font-bold tracking-[-0.03em]">
+                    {sum.done}
+                    <span className="text-[17px] text-hint">/{sum.total}</span>
+                  </span>
+                  <span className="flex items-center gap-1 text-[15px] font-semibold text-amber-500">
+                    <Star size={16} className="fill-amber-400 text-amber-400" /> {sum.stars}
+                  </span>
+                </div>
+                <Progress value={pct} tone={sum.finished ? "success" : "primary"} className="mt-1.5 h-2" />
+                <p className="mt-1.5 text-[13px] text-hint">
+                  {sum.finished ? "Kurs tugatildi, tabriklaymiz! 🎓" : current ? `Navbatdagi: ${current.title}` : "Keyingi bosqich hali yopiq"}
+                </p>
+              </div>
             </div>
-            <Progress value={pct} tone={sum.finished ? "success" : "primary"} className="mt-1.5 h-2" />
-            <p className="mt-1.5 text-[13px] text-hint">
-              {sum.finished ? "Kurs tugatildi — tabriklaymiz! 🎓" : current ? `Navbatdagi: ${current.title}` : "Keyingi bosqich hali yopiq"}
-            </p>
-          </div>
+            {nextLesson(hub.lessons) && <NextLessonLine o={nextLesson(hub.lessons)} className="mt-3 text-[14px] font-semibold text-pen" />}
+            {c.desc && <p className="mt-3 whitespace-pre-line text-[14px] leading-relaxed text-ink/80">{c.desc}</p>}
+            {current && !sum.finished && (
+              <Button size="lg" className="mt-4" onClick={() => openStep(current)}>
+                {sum.done === 0 ? "Kursni boshlash" : "Davom etish"}
+              </Button>
+            )}
+          </section>
+          {homework.length > 0 && (
+            <Section title="Uyga vazifa">
+              {homework.slice(0, 4).map((h) => (
+                <HomeworkRow key={`${h.book.id}-${h.task.id}`} h={h} onClick={() => navigate(`/book/${h.book.id}?page=${h.task.from}`)} />
+              ))}
+            </Section>
+          )}
+          {hub.chats.some((x) => x.url) && (
+            <Section title="Kurs Telegram'da" className="max-lg:hidden">
+              {hub.chats
+                .filter((x) => x.url)
+                .map((x) => (
+                  <Row key={x.id} chevron onClick={() => openTgLink(x.url!)} title={x.name} subtitle={x.kind === "channel" ? "Kanal: videodarslar" : "Guruh: savol-javob"} />
+                ))}
+            </Section>
+          )}
+        </>
+      }
+    >
+      {hub.lessons.length > 0 && <WeekBoard lessons={hub.lessons} />}
+
+      {tabs.length > 1 && (
+        <ChipTabs value={tab} onChange={(t) => setParams(t === "path" ? {} : { tab: t }, { replace: true })} items={tabs.map((t) => ({ value: t, ...tabItem[t] }))} />
+      )}
+
+      {tab === "path" && <CoursePath steps={steps} sections={c.sections ?? []} onOpen={openStep} />}
+      {tab === "books" && (
+        <div className="grid gap-3 md:grid-cols-[repeat(auto-fill,minmax(330px,1fr))]">
+          {hub.books.map((b) => (
+            <BookCard key={b.id} b={b} onClick={() => navigate(`/book/${b.id}`)} />
+          ))}
         </div>
-        {c.desc && <p className="mt-4 whitespace-pre-line text-[14px] leading-relaxed text-ink/80">{c.desc}</p>}
-        {current && !sum.finished && (
-          <Button size="lg" className="mt-4" onClick={() => openStep(current)}>
-            {sum.done === 0 ? "Kursni boshlash" : "Davom etish"}
-          </Button>
-        )}
-      </section>
-
-      <CoursePath steps={steps} onOpen={openStep} />
-
-      {leaders.length > 0 && (
-        <Section title="Peshqadamlar" footer="Ko'proq bosqich, keyin ko'proq yulduz. Tugatganlar guruhda e'lon qilinadi.">
+      )}
+      {tab === "badges" && <CourseBadges list={hub.badges} />}
+      {tab === "top" && (
+        <Section footer="Ko'proq bosqich, keyin ko'proq yulduz. Tugatganlar guruhda e'lon qilinadi.">
           {leaders.map((l) => (
             <Row
               key={l.studentId}
@@ -202,7 +258,7 @@ const NODE_ICON = {
 }
 
 /** Zigzag yo'l: har bosqich — tugun, holatiga qarab rang va belgi */
-function CoursePath({ steps, onOpen }: { steps: StepView[]; onOpen: (s: StepView) => void }) {
+function CoursePath({ steps, sections, onOpen }: { steps: StepView[]; sections: CourseSection[]; onOpen: (s: StepView) => void }) {
   const reduce = useReducedMotion()
   if (steps.length === 0) return <EmptyState icon={<Route size={24} />} title="Kursda hali topshiriq yo'q" text="O'qituvchi topshiriq qo'shganda shu yerda paydo bo'ladi." />
   const offsets = [0, 38, 0, -38]
@@ -221,9 +277,24 @@ function CoursePath({ steps, onOpen }: { steps: StepView[]; onOpen: (s: StepView
                   ? "bg-danger/15 text-danger shadow-[0_5px_0_0_rgb(220_38_38/0.18)]"
                   : "bg-raised text-hint shadow-[0_5px_0_0_rgb(0_0_0/0.08)]"
           const x = offsets[i % offsets.length]
+          // Yangi bo'lim boshlandi: sarlavha va shu bo'limdagi natija
+          const k = s.sectionId && s.sectionId !== steps[i - 1]?.sectionId ? sections.findIndex((z) => z.id === s.sectionId) : -1
+          const own = k >= 0 ? steps.filter((z) => z.sectionId === s.sectionId) : []
+          const ownDone = own.filter((z) => z.state === "done").length
           return (
             <div key={s.id} className="flex w-full flex-col items-center">
-              {i > 0 && (
+              {k >= 0 && (
+                <div className={cn("mb-4 flex w-full items-center gap-3 rounded-2xl px-4 py-3", i > 0 && "mt-5", ownDone === own.length ? "bg-success/10" : "bg-raised/70")}>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[12.5px] font-semibold text-hint">{k + 1}-bo'lim</span>
+                    <span className="block text-[16.5px] font-bold leading-snug">{sections[k].title}</span>
+                  </span>
+                  <span className={cn("tabular shrink-0 text-[14px] font-semibold", ownDone === own.length ? "text-success" : "text-hint")}>
+                    {ownDone}/{own.length}
+                  </span>
+                </div>
+              )}
+              {i > 0 && k < 0 && (
                 <div
                   className={cn("h-6 w-1 rounded-full", steps[i - 1].state === "done" ? "bg-success/50" : "bg-line")}
                   style={{ transform: `translateX(${(x + offsets[(i - 1) % offsets.length]) / 2}px)` }}
@@ -252,6 +323,7 @@ function CoursePath({ steps, onOpen }: { steps: StepView[]; onOpen: (s: StepView
                 <span className="mt-1 max-w-[220px] text-center text-[13px] font-semibold leading-tight">
                   <span className="text-hint">{i + 1}.</span> {s.title}
                 </span>
+                <TagPill tag={s.tag} className="mt-1" />
                 <span className="mt-0.5 text-center text-[12px] text-hint">{stepHint(s)}</span>
               </motion.button>
               </div>

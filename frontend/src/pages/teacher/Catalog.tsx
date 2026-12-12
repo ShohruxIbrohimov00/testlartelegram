@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { BookOpenCheck, Clock, GraduationCap, Library, ListChecks, Sparkles } from "lucide-react"
+import { LibraryTabs } from "@/components/LibraryTabs"
 import { Screen } from "@/components/Screen"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -79,10 +80,10 @@ export function CatalogPage() {
     }
   }
 
-  if (error) return <Screen back="/teacher/new" title="Tayyor testlar"><EmptyState title="Katalog yuklanmadi" text={error} /></Screen>
+  if (error) return <Screen title="Tayyor testlar"><EmptyState title="Katalog yuklanmadi" text={error} /></Screen>
   if (!items)
     return (
-      <Screen back="/teacher/new" title="Tayyor testlar">
+      <Screen title="Tayyor testlar">
         <PageSkeleton />
       </Screen>
     )
@@ -91,7 +92,8 @@ export function CatalogPage() {
   const total = items.reduce((s, i) => s + i.count, 0)
 
   return (
-    <Screen back="/teacher/new" title="Tayyor testlar" subtitle={`${items.length} ta test · ${total} ta savol — TestAI jamoasi tuzgan`}>
+    <Screen title="Tayyor testlar" subtitle={`${items.length} ta test · ${total} ta savol — TestAI jamoasi tuzgan`}>
+      <LibraryTabs value="catalog" />
       <ChipTabs value={filter} onChange={setFilter} items={tabs} />
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-[repeat(auto-fill,minmax(340px,1fr))]">

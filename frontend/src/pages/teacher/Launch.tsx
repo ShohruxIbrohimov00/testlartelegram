@@ -147,7 +147,7 @@ function LaunchTest() {
 
   if (qCount === 0)
     return (
-      <Screen back="/teacher">
+      <Screen back="/teacher/library">
         <EmptyState
           title="Avval test yarating"
           text="Hali savollar yo'q."
@@ -244,7 +244,7 @@ function LaunchTest() {
       const { bank, sheet } = payload()
       await addTest({ ...base(), id: "" } as Test, bank, sheet, draft.draftId ?? undefined)
       toast.success("Qoralamaga saqlandi")
-      finishUp("/teacher")
+      finishUp("/teacher/library")
     } catch (e: any) {
       toast.error("Saqlab bo'lmadi", e?.message)
       setLoading(null)
@@ -269,7 +269,7 @@ function LaunchTest() {
       else if (when === "now" && isLive) toast.success("Musobaqa ochildi", "O'quvchilar kirib turibdi — tayyor bo'lsangiz boshlang")
       else if (when === "now") toast.success("Test boshlandi", `${chosen.length} ta guruhga post yuborildi`)
       else toast.success("Test rejalashtirildi", fmtDateTime(scheduledMs))
-      finishUp(when !== "now" && !(isLive && liveAtOn) ? "/teacher" : isLive ? `/teacher/live/${created.id}` : `/teacher/radar/${created.id}`)
+      finishUp(when !== "now" && !(isLive && liveAtOn) ? "/teacher/library" : isLive ? `/teacher/live/${created.id}` : `/teacher/radar/${created.id}`)
     } catch (e: any) {
       toast.error("Testni boshlab bo'lmadi", e?.message)
       setLoading(null)
@@ -283,7 +283,7 @@ function LaunchTest() {
       const { bank, sheet } = payload()
       await addTest({ ...base(), id: "", library: true } as Test, bank, sheet, draft.draftId ?? undefined)
       toast.success("Kutubxonaga qo'shildi", "O'quvchilar istalgan vaqtda mashq qila oladi")
-      finishUp("/teacher")
+      finishUp("/teacher/library")
     } catch (e: any) {
       toast.error("Kutubxonaga qo'shib bo'lmadi", e?.message)
       setLoading(null)

@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom"
 import { m as motion } from "motion/react"
-import { BookOpen, Building2, ClipboardList, LogOut, Plus, Library, ShieldCheck, GraduationCap, CreditCard, Globe, History, Medal, Megaphone, Sparkles, Trophy, Users, type LucideIcon } from "lucide-react"
+import { Building2, LogOut, Plus, Library, ShieldCheck, GraduationCap, CreditCard, Globe, History, Medal, Megaphone, Sparkles, Trophy, Users, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { haptic } from "@/lib/telegram"
 import * as api from "@/lib/api"
@@ -23,18 +23,19 @@ interface NavItem {
   label: string
   icon: LucideIcon
   end?: boolean
+  /** Shu bo'limga kiradigan boshqa sahifalar: ular ochiq bo'lsa ham band faol turadi */
+  also?: string[]
 }
 
 const NAV: Record<Role, NavItem[]> = {
   teacher: [
-    { to: "/teacher", label: "Testlar", icon: ClipboardList, end: true },
-    { to: "/teacher/courses", label: "Kurslar", icon: GraduationCap },
-    { to: "/teacher/groups", label: "Guruhlar", icon: Users },
+    { to: "/teacher", label: "Kurs", icon: GraduationCap, end: true },
+    { to: "/teacher/library", label: "Kutubxona", icon: Library, also: ["/teacher/books", "/teacher/catalog"] },
     { to: "/teacher/rating", label: "Reyting", icon: Trophy },
-    { to: "/teacher/billing", label: "Obuna", icon: CreditCard },
+    { to: "/teacher/results", label: "Natijalar", icon: History },
   ],
   student: [
-    { to: "/student", label: "Testlar", icon: ClipboardList, end: true },
+    { to: "/student", label: "Kursim", icon: GraduationCap, end: true },
     { to: "/student/achievements", label: "Yutuqlar", icon: Medal },
     { to: "/student/rating", label: "Reyting", icon: Trophy },
     { to: "/student/results", label: "Natijalar", icon: History },
@@ -43,19 +44,24 @@ const NAV: Record<Role, NavItem[]> = {
 
 /** Yuqori qatordagi sarlavha (asosiy bo'limlar) */
 const TITLES: Record<string, string> = {
-  "/teacher": "Testlar",
+  "/teacher": "Kurs",
+  "/teacher/library": "Kutubxona",
+  "/teacher/books": "Kutubxona",
+  "/teacher/catalog": "Kutubxona",
+  "/teacher/results": "Natijalar",
   "/teacher/groups": "Guruhlarim",
-  "/teacher/courses": "Kurslar",
   "/teacher/rating": "Reyting",
   "/teacher/billing": "Obuna",
-  "/student": "Testlar",
+  "/student": "Kursim",
   "/student/rating": "Reyting",
   "/student/results": "Natijalarim",
   "/student/achievements": "Yutuqlar",
 }
 
 /** Pastki menyu faqat asosiy bo'limlarda ko'rinadi; ichki sahifalarda — "Orqaga" */
-const ROOTS = new Set(Object.values(NAV).flatMap((items) => items.map((i) => i.to)))
+const ROOTS = new Set(Object.keys(TITLES))
+
+const within = (pathname: string, it: NavItem) => !!it.also?.some((p) => pathname === p || pathname.startsWith(`${p}/`))
 
 /** Ko'rinishni almashtirish (o'qituvchi / o'quvchi) — profil oynasi va kompyuterdagi yon panel uchun */
 function useRoleSwitch(onDone?: () => void) {
@@ -120,7 +126,23 @@ function AccountSheet({ open, onClose }: { open: boolean; onClose: () => void })
             </div>
           </Section>
         )}
-        <Section title={role === "teacher" ? "Mening guruhlarim (admin)" : "Guruhlarim"}>
+        <Section
+          title={role === "teacher" ? "Guruh va kanallarim" : "Guruhlarim"}
+          action={
+            role === "teacher" ? (
+              <button
+                type="button"
+                className="text-[13px] font-semibold text-pen"
+                onClick={() => {
+                  onClose()
+                  navigate("/teacher/groups")
+                }}
+              >
+                Hammasi
+              </button>
+            ) : undefined
+          }
+        >
           {shown.length === 0 ? (
             <p className="px-4 py-3 text-sm text-hint">
               {role === "teacher" ? "Hali admin bo'lgan guruh yo'q." : "Hali guruhda test ishlamagansiz."}
@@ -164,24 +186,6 @@ function AccountSheet({ open, onClose }: { open: boolean; onClose: () => void })
               }
               title="Mening sahifam"
               subtitle="Ota-onalar va yangi o'quvchilar uchun: tajriba, natijalar, aloqa"
-            />
-          </Section>
-        )}
-        {role === "teacher" && (
-          <Section title="Kitoblar">
-            <Row
-              onClick={() => {
-                onClose()
-                navigate("/teacher/books")
-              }}
-              chevron
-              leading={
-                <span className="grid h-10 w-10 place-items-center rounded-full bg-pen-soft text-pen">
-                  <BookOpen size={19} />
-                </span>
-              }
-              title="Kitoblar"
-              subtitle="Darsliklar himoyalangan holda: izoh, vazifa, kim qancha o'qidi"
             />
           </Section>
         )}
@@ -304,14 +308,15 @@ function AccountSheet({ open, onClose }: { open: boolean; onClose: () => void })
 
 /** Kompyuter/planshetdagi qo'shimcha havolalar (telefonda ular profil oynasida) */
 const TEACHER_EXTRA: NavItem[] = [
-  { to: "/teacher/books", label: "Kitoblar", icon: BookOpen },
-  { to: "/teacher/catalog", label: "Tayyor testlar", icon: Library },
+  { to: "/teacher/groups", label: "Guruhlar va kanallar", icon: Users },
   { to: "/teacher/center", label: "O'quv markaz", icon: Building2 },
   { to: "/teacher/profile", label: "Mening sahifam", icon: Globe },
+  { to: "/teacher/billing", label: "Obuna", icon: CreditCard },
 ]
 
 function SideLink({ item, compact }: { item: NavItem; compact: boolean }) {
   const { to, label, icon: Icon, end } = item
+  const inside = within(useLocation().pathname, item)
   return (
     <NavLink
       to={to}
@@ -321,13 +326,13 @@ function SideLink({ item, compact }: { item: NavItem; compact: boolean }) {
         cn(
           "group relative flex items-center rounded-xl font-semibold transition-colors",
           compact ? "h-14 flex-col justify-center gap-0.5 text-[10.5px]" : "h-10 gap-3 px-3 text-[14.5px]",
-          isActive ? "bg-pen-soft text-pen" : "text-hint hover:bg-raised hover:text-ink",
+          isActive || inside ? "bg-pen-soft text-pen" : "text-hint hover:bg-raised hover:text-ink",
         )
       }
     >
       {({ isActive }) => (
         <>
-          <Icon size={compact ? 21 : 19} strokeWidth={isActive ? 2.3 : 1.9} className="shrink-0" />
+          <Icon size={compact ? 21 : 19} strokeWidth={isActive || inside ? 2.3 : 1.9} className="shrink-0" />
           <span className={cn("truncate", compact && "max-w-[72px]")}>{label}</span>
         </>
       )}
@@ -485,7 +490,10 @@ export function AppShell() {
             className="mx-auto grid max-w-[560px] px-2"
             style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
           >
-            {items.map(({ to, label, icon: Icon, end }) => (
+            {items.map((it) => {
+              const { to, label, icon: Icon, end } = it
+              const inside = within(pathname, it)
+              return (
               <NavLink
                 key={to}
                 to={to}
@@ -494,27 +502,28 @@ export function AppShell() {
                 className={({ isActive }) =>
                   cn(
                     "flex flex-col items-center gap-1 pb-2 pt-2 text-[11px] font-semibold transition-colors",
-                    isActive ? "text-pen" : "text-hint hover:text-ink",
+                    isActive || inside ? "text-pen" : "text-hint hover:text-ink",
                   )
                 }
               >
                 {({ isActive }) => (
                   <>
                     <span className="relative grid h-8 w-14 place-items-center">
-                      {isActive && (
+                      {(isActive || inside) && (
                         <motion.span
                           layoutId="tab-pill"
                           className="absolute inset-0 rounded-full bg-pen-soft"
                           transition={{ type: "spring", stiffness: 520, damping: 40 }}
                         />
                       )}
-                      <Icon size={21} strokeWidth={isActive ? 2.3 : 1.9} className="relative" />
+                      <Icon size={21} strokeWidth={isActive || inside ? 2.3 : 1.9} className="relative" />
                     </span>
                     <span>{label}</span>
                   </>
                 )}
               </NavLink>
-            ))}
+              )
+            })}
           </div>
         </nav>
       )}

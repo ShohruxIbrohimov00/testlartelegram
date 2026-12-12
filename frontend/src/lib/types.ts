@@ -1229,6 +1229,67 @@ export interface CourseStep {
   maxTries?: number
   /** Shu vaqtgacha yopiq (ms) */
   opensAt?: number
+  /** Bo'lim (Course.sections) */
+  sectionId?: string
+  tag?: StepTag
+}
+
+/** Dars: "" | yechim; test: "" | oraliq nazorat | mock | yakuniy */
+export type StepTag = "" | "solution" | "midterm" | "mock" | "final"
+
+export interface CourseSection {
+  id: string
+  title: string
+}
+
+/** Aniq sanadagi dars (kurs yoki markaz jadvalidan) */
+export interface CourseOcc {
+  lessonId: string
+  at: number
+  endAt: number
+  date: string
+  /** 1 — dushanba */
+  day: number
+  start: string
+  end: string
+  room?: string
+  note?: string
+  /** Markaz jadvalidan: kursda o'zgartirilmaydi */
+  center?: boolean
+  cancelled?: boolean
+  reason?: string
+}
+
+export interface CourseSlot {
+  id: string
+  days: number[]
+  start: string
+  durationMin: number
+  room?: string
+  note?: string
+}
+
+export interface CourseBadge {
+  key: string
+  icon: string
+  title: string
+  text: string
+  have: number
+  need: number
+  at?: number
+  /** o'qituvchi uchun: nechta o'quvchi olgan */
+  earned?: number
+}
+
+export interface CourseHub {
+  lessons: CourseOcc[]
+  schedule: CourseSlot[]
+  remindMin: number
+  books: BookView[]
+  badges: CourseBadge[]
+  newBadges?: string[]
+  chats: { id: string; name: string; kind?: string; url?: string }[]
+  space?: { id: string; pending: number; active: number }
 }
 
 export type MaterialKind = "video" | "document" | "audio" | "photo" | "post"
@@ -1262,6 +1323,9 @@ export interface Course {
   steps: CourseStep[]
   /** Ulangan kanal/guruhlar: obunachilari ham kursni o'tadi */
   linked?: string[]
+  sections?: CourseSection[]
+  /** Haftalik jadval (kursning o'ziniki) */
+  lessons?: CourseSlot[]
   createdAt: number
   updatedAt: number
 }
@@ -1293,6 +1357,10 @@ export interface CourseSummary {
   started?: number
   finishers?: number
   avgPct?: number
+  pending?: number
+  books?: number
+  homework?: number
+  lessons?: CourseOcc[]
 }
 
 export interface CourseLeader {
@@ -1381,7 +1449,7 @@ export interface SpaceOption {
 
 // ===== Kitob =====
 export type BookRole = "owner" | "teacher" | "student"
-export type BookMarkKind = "hl" | "pen" | "note"
+export type BookMarkKind = "hl" | "pen" | "note" | "text" | "line" | "arrow" | "box" | "oval"
 export type BookColor = "yellow" | "green" | "pink" | "blue" | "red"
 
 export interface BookPage {
@@ -1400,6 +1468,8 @@ export interface BookMark {
   w?: number
   h?: number
   pts?: number[]
+  /** chiziq qalinligi / yozuv kattaligi: 1..3 */
+  s?: number
   text?: string
   by?: string
   at: number
@@ -1412,6 +1482,9 @@ export interface BookTask {
   from: number
   to: number
   due?: number
+  /** Yechim: o'quvchiga bajargach yoki muddat o'tgach keladi */
+  solution?: string
+  solutionLocked?: boolean
   by?: string
   at: number
   /** o'quvchi uchun */
@@ -1439,6 +1512,8 @@ export interface BookView {
   seen?: number
   members?: number
   readers?: number
+  /** Kitob guruhlarining yaqin darslari (o'qituvchi uchun) */
+  lessons?: CourseOcc[]
 }
 
 export interface BookReader {

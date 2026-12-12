@@ -34,14 +34,17 @@ export function GroupCourses({ groupId, hasSubject }: { groupId: string; hasSubj
       ) : (
         list.map((s) => <CourseCard key={s.course.id} s={s} onClick={() => navigate(`/teacher/course/${s.course.id}`)} />)
       )}
-      <Button size="lg" variant={list && list.length > 0 ? "secondary" : "primary"} disabled={!hasSubject} onClick={() => setOpen(true)}>
-        <Plus size={19} /> Yangi kurs
-      </Button>
+      {/* Bitta guruh — bitta kurs: kursi borida yangisi ochilmaydi */}
+      {list?.length === 0 && (
+        <Button size="lg" disabled={!hasSubject} onClick={() => setOpen(true)}>
+          <Plus size={19} /> Kurs yaratish
+        </Button>
+      )}
       {!hasSubject && <p className="px-1 text-[13px] text-hint">Avval guruh fanini tanlang.</p>}
       {list && list.length > 0 && (
         <p className="px-1 text-[13px] leading-snug text-hint">Guruhda /test_ishlaylik yozilsa, bot kursni va peshqadamlarni ko'rsatadi.</p>
       )}
-      <CreateCourseSheet open={open} groups={groups} groupId={groupId} onClose={() => setOpen(false)} />
+      <CreateCourseSheet open={open} groups={groups.filter((g) => g.id === groupId || g.kind === "channel")} groupId={groupId} onClose={() => setOpen(false)} />
     </div>
   )
 }

@@ -41,6 +41,8 @@ export function preloadPage() {
 const AttendanceSheet = lazy(() => import("@/pages/teacher/AttendanceSheet").then((m) => ({ default: m.AttendanceSheet })))
 const ExamBuilder = lazy(() => import("@/pages/teacher/ExamBuilder").then((m) => ({ default: m.ExamBuilder })))
 const TeacherHome = lazy(() => loadTeacherHome().then((m) => ({ default: m.TeacherHome })))
+const TeacherTests = lazy(() => import("@/pages/teacher/Tests").then((m) => ({ default: m.TeacherTests })))
+const TeacherResultsList = lazy(() => import("@/pages/teacher/ResultsList").then((m) => ({ default: m.TeacherResultsList })))
 const TeacherGroups = lazy(() => import("@/pages/teacher/Groups").then((m) => ({ default: m.TeacherGroups })))
 const AdminHome = lazy(() => import("@/pages/admin/AdminHome").then((m) => ({ default: m.AdminHome })))
 const AdminPayments = lazy(() => import("@/pages/admin/Payments").then((m) => ({ default: m.AdminPayments })))
@@ -80,7 +82,6 @@ const Invite = lazy(() => import("@/pages/Invite").then((m) => ({ default: m.Inv
 const Join = lazy(() => loadJoin().then((m) => ({ default: m.Join })))
 const CoursePage = lazy(() => loadCourse().then((m) => ({ default: m.CoursePage })))
 const CoursesPage = lazy(() => loadCourse().then((m) => ({ default: m.CoursesPage })))
-const TeacherCourses = lazy(() => import("@/pages/teacher/Courses").then((m) => ({ default: m.TeacherCourses })))
 const CourseEditor = lazy(() => import("@/pages/teacher/CourseEditor").then((m) => ({ default: m.CourseEditor })))
 const PracticePage = lazy(() => loadPracticePage().then((m) => ({ default: m.PracticePage })))
 
@@ -117,7 +118,8 @@ export default function App() {
         <Route path="/teacher/books" element={<TeacherBooks />} />
         <Route path="/teacher/books/:id" element={<TeacherBook />} />
         <Route path="/book/:id" element={<BookReader />} />
-        <Route path="/teacher/courses" element={<TeacherCourses />} />
+        <Route path="/teacher/courses" element={<Navigate to="/teacher" replace />} />
+        <Route path="/teacher/library" element={<TeacherTests />} />
         <Route path="/teacher/course/:id" element={<CourseEditor />} />
         <Route path="/course/:id" element={<CoursePage />} />
         <Route path="/courses" element={<CoursesPage />} />
@@ -138,6 +140,7 @@ export default function App() {
         <Route path="/teacher/radar/:id" element={<Radar />} />
         <Route path="/teacher/cards/:id" element={<CardsStats />} />
         <Route path="/teacher/live/:id" element={<LiveHost />} />
+        <Route path="/teacher/results" element={<TeacherResultsList />} />
         <Route path="/teacher/results/:id" element={<TeacherResults />} />
 
         <Route path="/student" element={<StudentHome />} />

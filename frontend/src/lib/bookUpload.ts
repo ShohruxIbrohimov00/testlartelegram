@@ -2,7 +2,7 @@ import * as api from "@/lib/api"
 
 /**
  * Kitob yuklash: PDF shu brauzerda (pdf.js) sahifa-rasmga aylantiriladi va serverga sahifama-sahifa
- * yuboriladi. Asl PDF hech qayerga yuborilmaydi — o'quvchi faqat suv belgili rasmlarni ko'radi.
+ * yuboriladi. Asl PDF hech qayerga yuborilmaydi — o'quvchi faqat sahifa rasmlarini ko'radi.
  */
 
 export type BookSource = { kind: "pdf"; file: File } | { kind: "images"; files: File[] }

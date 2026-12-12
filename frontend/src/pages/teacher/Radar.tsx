@@ -48,19 +48,19 @@ export function Radar() {
 
   if (error)
     return (
-      <Screen back="/teacher">
+      <Screen back="/teacher/library">
         <EmptyState
           icon={<SearchX size={26} />}
           title="Testni kuzatib bo'lmadi"
           text={error}
-          action={<Button onClick={() => navigate("/teacher")}>Testlarga qaytish</Button>}
+          action={<Button onClick={() => navigate("/teacher/library")}>Testlarga qaytish</Button>}
         />
       </Screen>
     )
 
   if (!data)
     return (
-      <Screen back="/teacher" title="Jonli kuzatuv">
+      <Screen back="/teacher/library" title="Jonli kuzatuv">
         <PageSkeleton />
       </Screen>
     )
@@ -76,7 +76,7 @@ export function Radar() {
       onCancel={async () => {
         await removeTest(id)
         toast.success("Test bekor qilindi")
-        navigate("/teacher")
+        navigate("/teacher/library")
       }}
       onExtend={async (m) => {
         await extendTest(id, m)
@@ -141,7 +141,7 @@ function RadarInner({
 
   return (
     <Screen
-      back="/teacher"
+      back="/teacher/library"
       title={test.title}
       subtitle={test.groupIds.map(groupName).join(", ")}
       actions={

@@ -242,6 +242,9 @@ func StartScheduler(store *Store, bot *BotNotifier) {
 			if store.checkLessonsLocked(bot, time.UnixMilli(nowMs)) {
 				changed = true
 			}
+			if store.checkCourseLessonsLocked(bot, time.UnixMilli(nowMs)) {
+				changed = true
+			}
 			if store.checkParentReportsLocked(bot, time.UnixMilli(nowMs)) {
 				changed = true
 			}

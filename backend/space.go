@@ -731,6 +731,20 @@ func (s *Server) handleCreateSpace(w http.ResponseWriter, r *http.Request) {
 	s.store.seedSpaceLocked(sp, now)
 	s.store.Data.Spaces[sp.ID] = sp
 	s.store.touch("space", sp.ID)
+	// Makon chatlaridan birining kursi bo'lsa — ikkinchisi ham shu kursga ulanadi (bitta makon — bitta kurs)
+	for _, id := range sp.closed() {
+		c := s.store.courseOfChatLocked(id, "")
+		if c == nil {
+			continue
+		}
+		for _, other := range sp.closed() {
+			if !containsStr(c.chats(), other) && s.store.courseOfChatLocked(other, c.ID) == nil {
+				c.Linked = append(c.Linked, other)
+				s.store.touch("course", c.ID)
+			}
+		}
+		break
+	}
 	s.store.mu.Unlock()
 
 	linkErrs := s.refreshSpaceLinks(sp.ID)

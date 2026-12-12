@@ -73,6 +73,9 @@ import type { Material,
     Test,
     Course,
     CourseGain,
+    CourseHub,
+    CourseSection,
+    CourseSlot,
     CourseLeader,
     CourseStep,
     CourseStudentRow,
@@ -340,7 +343,7 @@ import type { Material,
   // ===== Kurslar (course.go) =====
   export const getMyCourses = () => get<{ courses: CourseSummary[] }>("/courses")
   export const getGroupCourses = (gid: string) => get<{ courses: CourseSummary[]; admin: boolean }>(`/groups/${gid}/courses`)
-  export const createCourse = (gid: string, body: { title: string; desc?: string; sequential?: boolean }) =>
+  export const createCourse = (gid: string, body: { title: string; desc?: string; sequential?: boolean; linked?: string[] }) =>
     post<CourseSummary>(`/groups/${gid}/courses`, body)
   export interface CourseStudentResp {
     state: "ok"
@@ -348,6 +351,7 @@ import type { Material,
     steps: StepView[]
     leaders: CourseLeader[]
     group: string
+    hub: CourseHub
     gain?: CourseGain
   }
   export interface CourseAdminResp {
@@ -356,11 +360,12 @@ import type { Material,
     tests: Test[]
     students: CourseStudentRow[]
     group: string
+    hub: CourseHub
   }
   export type CourseResp = CourseStudentResp | CourseAdminResp | { state: "notmember"; group?: string } | { state: "draft" }
   export const getCourse = (id: string) => get<CourseResp>(`/courses/${encodeURIComponent(id)}`)
-  export const addCourseSteps = (id: string, items: ({ testId: string } | { catalogId: string })[], passPct: number, maxTries: number) =>
-    post<{ added: number; course: CourseSummary }>(`/courses/${id}/steps/add`, { items, passPct, maxTries })
+  export const addCourseSteps = (id: string, items: ({ testId: string } | { catalogId: string })[], passPct: number, maxTries: number, sectionId?: string) =>
+    post<{ added: number; course: CourseSummary }>(`/courses/${id}/steps/add`, { items, passPct, maxTries, sectionId })
   export const satRoute = (id: string, skill: string, answers: Answers) =>
   post<{ route: "" | "easy" | "hard" }>(`/tests/${id}/sat-route`, { skill, answers })
 export const sendSpeaking = (id: string, sid: string) => post<{ sent: number }>(`/tests/${id}/speaking/${sid}/send`)
@@ -368,9 +373,13 @@ export const getMaterials = (gid: string) => get<{ materials: Material[]; bot: s
 export const getCourseSources = (id: string) => get<{ tests: Test[] }>(`/courses/${id}/sources`)
   export const getTeacherCourses = () => get<{ groups: { group: Group; courses: CourseSummary[] }[] }>(`/teacher/courses`)
   export const createSampleCourse = (gid: string) => post<CourseSummary>(`/groups/${gid}/courses/sample`)
-  export const saveCourse = (id: string, body: { title?: string; desc?: string; sequential?: boolean; steps?: CourseStep[]; linked?: string[] }) =>
+  export const saveCourse = (id: string, body: { title?: string; desc?: string; sequential?: boolean; steps?: CourseStep[]; sections?: CourseSection[]; linked?: string[] }) =>
     put<CourseSummary>(`/courses/${id}`, body)
   export const publishCourse = (id: string, on: boolean, notify = false) => post<CourseSummary>(`/courses/${id}/publish`, { on, notify })
+  export const saveCourseSchedule = (id: string, body: { lessons: CourseSlot[]; remindMin: number; notify: boolean }) =>
+    put<CourseHub>(`/courses/${id}/schedule`, body)
+  export const cancelCourseLesson = (id: string, body: { lessonId: string; date: string; reason?: string; undo?: boolean }) =>
+    post<CourseHub>(`/courses/${id}/schedule/cancel`, body)
   export const deleteCourse = (id: string) => del<{ ok: boolean }>(`/courses/${id}`)
   export const grantCourseTries = (id: string, studentId: string, stepId: string, tries = 1) =>
     post<{ ok: boolean }>(`/courses/${id}/grant`, { studentId, stepId, tries })
@@ -781,13 +790,21 @@ export async function streamLive(
   export const bookProgress = (id: string, page: number) => post<{ seen: number }>(`/books/${id}/progress`, { page })
   export const addBookMark = (id: string, m: Omit<BookMark, "id" | "at" | "by">) => post<BookMark>(`/books/${id}/marks`, m)
   export const deleteBookMark = (id: string, mid: string) => del<{ ok: boolean }>(`/books/${id}/marks/${mid}`)
-  export const addBookTask = (id: string, t: { title: string; text?: string; from: number; to: number; due?: number; notify: boolean }) =>
-    post<BookView>(`/books/${id}/tasks`, t)
+  export interface BookTaskInput {
+    title: string
+    text?: string
+    solution?: string
+    from: number
+    to: number
+    due?: number
+  }
+  export const addBookTask = (id: string, t: BookTaskInput & { notify: boolean }) => post<BookView>(`/books/${id}/tasks`, t)
+  export const editBookTask = (id: string, tid: string, t: BookTaskInput) => put<BookView>(`/books/${id}/tasks/${tid}`, t)
   export const deleteBookTask = (id: string, tid: string) => del<BookView>(`/books/${id}/tasks/${tid}`)
   export const bookTaskDone = (id: string, tid: string, done: boolean) => post<{ done: boolean }>(`/books/${id}/tasks/${tid}/done`, { done })
   export const getBookReaders = (id: string) => get<{ readers: BookReader[] }>(`/books/${id}/readers`)
 
-  /** Sahifa rasmi (suv belgili). Sarlavha bilan olinadi — oddiy havola sifatida ochilmaydi. */
+  /** Sahifa rasmi. Sarlavha bilan olinadi — oddiy havola sifatida ochilmaydi. */
   export async function getBookPage(id: string, n: number, signal?: AbortSignal): Promise<Blob> {
     const res = await fetch(`${API_BASE}/books/${id}/pages/${n}`, { headers: authHeaders(), signal, cache: "no-store" })
     if (!res.ok) {

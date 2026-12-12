@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react"
-import { BookOpen, FileUp, ShieldCheck, Upload } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
+import { BookOpen, FileUp, Plus, ShieldCheck, Upload } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Field, Input } from "@/components/ui/input"
 import { Sheet } from "@/components/ui/modal"
@@ -7,10 +7,13 @@ import { Progress } from "@/components/ui/progress"
 import { Checkbox, Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { toast } from "@/components/ui/toast"
+import { DuePicker, defaultDue } from "@/components/book/DuePicker"
+import { Wheel } from "@/components/ui/wheel"
 import * as api from "@/lib/api"
 import { countPages, sourceFromFiles, suggestTitle, uploadBookPages, type BookSource } from "@/lib/bookUpload"
-import { haptic } from "@/lib/telegram"
-import type { BookColor, BookView, Group } from "@/lib/types"
+import { haptic, openLink, openTgLink } from "@/lib/telegram"
+import { dayText, hhmm } from "@/lib/week"
+import type { BookColor, BookTask, BookView, Group } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 export const MARK_COLORS: Record<BookColor, { fill: string; label: string }> = {
@@ -41,7 +44,7 @@ function coverOf(id: string) {
   return COVERS[h % COVERS.length]
 }
 
-/** Kitob muqovasi: sahifa rasmisiz (har ochilishda suv belgili sahifa so'ramaslik uchun) */
+/** Kitob muqovasi: sahifa rasmisiz (har ochilishda sahifa so'ramaslik uchun) */
 export function BookCover({ b, className }: { b: Pick<BookView, "id" | "title" | "author" | "total">; className?: string }) {
   const [a, c] = coverOf(b.id)
   return (
@@ -115,6 +118,7 @@ export function BookUploadSheet({
   groups,
   onDone,
   resume,
+  preset,
 }: {
   open: boolean
   onClose: () => void
@@ -122,6 +126,8 @@ export function BookUploadSheet({
   onDone: (b: BookView) => void
   /** Yarim qolgan yuklashni davom ettirish */
   resume?: BookView | null
+  /** Oldindan belgilangan guruhlar (kurs ichidan yuklanganda) */
+  preset?: Group[]
 }) {
   const fileRef = useRef<HTMLInputElement>(null)
   const [src, setSrc] = useState<BookSource | null>(null)
@@ -141,11 +147,11 @@ export function BookUploadSheet({
     setPages(0)
     setTitle(resume?.title ?? "")
     setAuthor(resume?.author ?? "")
-    setPicked(resume ? resume.groups.map((g) => g.id) : groups.length === 1 ? [groups[0].id] : [])
+    setPicked((resume?.groups ?? preset ?? (groups.length === 1 ? groups : [])).map((g) => g.id))
     setRights(!!resume)
     setNotify(true)
     setProgress(null)
-  }, [open, resume, groups])
+  }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const pick = async (files: File[]) => {
     const s = sourceFromFiles(files)
@@ -301,8 +307,7 @@ export function BookUploadSheet({
           </div>
           <p className="flex gap-2 px-1 text-[12.5px] leading-snug text-hint">
             <ShieldCheck size={16} className="mt-px shrink-0 text-pen" />
-            Har o'quvchi sahifani o'z ismi va ID'si yozilgan holda ko'radi. Skrinshotni butunlay to'sib bo'lmaydi, lekin tarqalsa — kimdan
-            chiqqani ko'rinadi.
+            O'quvchi faylni yuklab ololmaydi: kitob faqat shu ilovada, guruh a'zolariga ochiladi. Telefon skrinshotini esa dastur to'sa olmaydi.
           </p>
         </div>
       )}
@@ -310,62 +315,54 @@ export function BookUploadSheet({
   )
 }
 
-/** Kitobdan vazifa berish */
+/** Kitobdan vazifa berish yoki berilganini tahrirlash */
 export function BookTaskSheet({
   open,
   onClose,
   book,
   defaultPage,
+  task,
   onSaved,
 }: {
   open: boolean
   onClose: () => void
   book: BookView
   defaultPage?: number
+  /** Berilsa — shu vazifa tahrirlanadi */
+  task?: BookTask | null
   onSaved: (b: BookView) => void
 }) {
   const [title, setTitle] = useState("")
   const [text, setText] = useState("")
+  const [solution, setSolution] = useState("")
+  const [more, setMore] = useState(false)
   const [from, setFrom] = useState(1)
   const [to, setTo] = useState(1)
-  const [days, setDays] = useState<number>(0)
+  const [due, setDue] = useState<number | undefined>()
   const [notify, setNotify] = useState(true)
   const [busy, setBusy] = useState(false)
+  // Faqat ochilganda to'ldiriladi: ochiq turganda sahifa o'zgarsa ham yozilganlar yo'qolmaydi
   useEffect(() => {
     if (!open) return
     const p = Math.min(Math.max(1, defaultPage ?? 1), book.total)
-    setTitle("")
-    setText("")
-    setFrom(p)
-    setTo(p)
-    setDays(0)
+    setTitle(task?.title ?? "")
+    setText(task?.text ?? "")
+    setSolution(task?.solution ?? "")
+    setMore(!!(task?.text || task?.solution))
+    setFrom(task?.from ?? p)
+    setTo(task?.to ?? p)
+    setDue(task ? task.due || undefined : defaultDue(book.lessons))
     setNotify(book.ready)
-  }, [open, defaultPage, book.total, book.ready])
+  }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const valid = title.trim() && from >= 1 && to >= from && to <= book.total
-  const dueOptions = useMemo(
-    () => [
-      { v: 0, l: "Muddatsiz" },
-      { v: 1, l: "Ertaga" },
-      { v: 3, l: "3 kun" },
-      { v: 7, l: "1 hafta" },
-    ],
-    [],
-  )
+  const pages = to - from + 1
   const save = async () => {
-    if (!valid) return
     setBusy(true)
+    const body = { title: title.trim(), text: text.trim(), solution: solution.trim(), from, to, due }
     try {
-      let due: number | undefined
-      if (days) {
-        const d = new Date()
-        d.setDate(d.getDate() + days)
-        d.setHours(20, 0, 0, 0)
-        due = d.getTime()
-      }
-      const b = await api.addBookTask(book.id, { title: title.trim(), text: text.trim(), from, to, due, notify })
+      const b = task ? await api.editBookTask(book.id, task.id, body) : await api.addBookTask(book.id, { ...body, notify })
       haptic.success()
-      toast.success(notify ? "Vazifa berildi va guruhga e'lon qilindi" : "Vazifa berildi")
+      toast.success(task ? "Vazifa yangilandi" : notify ? "Vazifa berildi va guruhga e'lon qilindi" : "Vazifa berildi")
       onSaved(b)
     } catch (e) {
       toast.error("Saqlanmadi", (e as Error).message)
@@ -373,52 +370,63 @@ export function BookTaskSheet({
       setBusy(false)
     }
   }
-  const num = (v: string) => Math.max(1, Math.min(book.total, Number(v.replace(/\D/g, "")) || 1))
   return (
     <Sheet
       open={open}
       onClose={onClose}
-      title="Kitobdan vazifa"
+      title={task ? "Vazifani tahrirlash" : "Kitobdan vazifa"}
       footer={
-        <Button size="lg" className="w-full" disabled={!valid} loading={busy} onClick={save}>
-          Vazifa berish
+        <Button size="lg" className="w-full" loading={busy} onClick={save}>
+          {task ? "Saqlash" : `${pagesText(from, to)} · vazifa berish`}
         </Button>
       }
     >
-      <div className="space-y-4">
-        <Field label="Vazifa">
-          <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Masalan: Kvadrat tenglamalarni o'qing" maxLength={120} />
-        </Field>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Qaysi betdan">
-            <Input inputMode="numeric" value={from} onChange={(e) => setFrom(num(e.target.value))} />
-          </Field>
-          <Field label="Qaysi betgacha">
-            <Input inputMode="numeric" value={to} onChange={(e) => setTo(num(e.target.value))} />
-          </Field>
-        </div>
-        {to < from && <p className="-mt-2 px-1 text-[13px] text-danger">Oxirgi bet birinchisidan kichik</p>}
-        <Field label="Izoh" hint="Ixtiyoriy: qaysi mashqlar, nimaga e'tibor berish">
-          <Textarea value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} className="min-h-20" />
-        </Field>
-        <Field label="Muddat">
-          <div className="flex flex-wrap gap-2">
-            {dueOptions.map((o) => (
-              <button
-                key={o.v}
-                type="button"
-                onClick={() => setDays(o.v)}
-                className={cn(
-                  "rounded-full px-3.5 py-2 text-[13.5px] font-semibold transition-colors",
-                  days === o.v ? "bg-pen text-primary-fg" : "bg-raised text-ink/80 hover:bg-line",
-                )}
-              >
-                {o.l}
-              </button>
-            ))}
+      <div className="space-y-5 pb-2">
+        <div>
+          <div className="mb-1.5 grid grid-cols-2 gap-3 px-1 text-center text-[13px] font-semibold text-hint">
+            <span>Qaysi betdan</span>
+            <span>Qaysi betgacha</span>
           </div>
+          <div className="grid grid-cols-2 gap-3">
+            <Wheel
+              label="Qaysi betdan"
+              min={1}
+              max={book.total}
+              value={from}
+              onChange={(v) => {
+                // Oraliq uzunligi saqlanadi: boshini sursa, oxiri ham birga suriladi
+                setFrom(v)
+                setTo(Math.min(book.total, v + (to - from)))
+              }}
+            />
+            <Wheel label="Qaysi betgacha" min={from} max={book.total} value={to} onChange={setTo} />
+          </div>
+          <p className="mt-1.5 text-center text-[13px] text-hint">{pages} bet</p>
+        </div>
+
+        <div className="space-y-2">
+          <h3 className="px-1 text-[13px] font-semibold text-hint">Qachongacha</h3>
+          <DuePicker value={due} onChange={setDue} lessons={book.lessons} />
+        </div>
+
+        <Field label="Vazifa nomi" hint="Bo'sh qoldirsangiz — betlar raqami yoziladi">
+          <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Masalan: 3–5-mashqlar" maxLength={120} />
         </Field>
-        {book.ready && (
+        {more ? (
+          <>
+            <Field label="Izoh" hint="Qaysi mashqlar, nimaga e'tibor berish">
+              <Textarea value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} className="min-h-20" />
+            </Field>
+            <Field label="Yechim" hint="Matn yoki videodars havolasi. O'quvchi vazifani bajargach yoki muddat o'tgach ko'radi">
+              <Textarea value={solution} onChange={(e) => setSolution(e.target.value)} maxLength={4000} className="min-h-20" />
+            </Field>
+          </>
+        ) : (
+          <Button variant="quiet" size="sm" onClick={() => setMore(true)}>
+            <Plus size={16} /> Izoh va yechim qo'shish
+          </Button>
+        )}
+        {book.ready && !task && (
           <div className="flex items-center justify-between gap-3 px-1">
             <span className="text-[14px]">Guruhlarga e'lon qilish</span>
             <Switch checked={notify} onChange={setNotify} label="Guruhlarga e'lon" />
@@ -429,10 +437,24 @@ export function BookTaskSheet({
   )
 }
 
+/** Yechim matni: havolalar bosiladigan bo'lib chiqadi */
+export function SolutionText({ text }: { text: string }) {
+  return (
+    <span className="whitespace-pre-wrap break-words">
+      {text.split(/(https?:\/\/\S+)/g).map((x, i) =>
+        /^https?:\/\//.test(x) ? (
+          <button key={i} type="button" onClick={() => (/^https:\/\/t\.me\//.test(x) ? openTgLink(x) : openLink(x))} className="break-all text-left font-semibold text-pen underline">
+            {x}
+          </button>
+        ) : (
+          x
+        ),
+      )}
+    </span>
+  )
+}
+
 export function dueText(due?: number) {
   if (!due) return ""
-  const d = new Date(due)
-  const late = due < Date.now()
-  const s = d.toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit" })
-  return late ? `muddati o'tgan (${s})` : `${s} gacha`
+  return due < Date.now() ? `muddati o'tgan (${dayText(due)})` : `${dayText(due)} ${hhmm(due)} gacha`
 }

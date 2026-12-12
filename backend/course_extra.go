@@ -138,8 +138,9 @@ func (s *Server) handleCourseAddSteps(w http.ResponseWriter, r *http.Request) {
 			TestID    string `json:"testId"`
 			CatalogID string `json:"catalogId"`
 		} `json:"items"`
-		PassPct  *int `json:"passPct"`
-		MaxTries int  `json:"maxTries"`
+		PassPct   *int   `json:"passPct"`
+		MaxTries  int    `json:"maxTries"`
+		SectionID string `json:"sectionId"`
 	}
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64<<10)).Decode(&req); err != nil || len(req.Items) == 0 || len(req.Items) > 30 {
 		writeErr(w, http.StatusBadRequest, "1–30 ta topshiriq tanlang")
@@ -190,6 +191,10 @@ func (s *Server) handleCourseAddSteps(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	steps := append([]CourseStep(nil), live.Steps...)
+	section := req.SectionID
+	if section == "" {
+		section = live.lastSection()
+	}
 	used := map[string]bool{}
 	for _, st := range steps {
 		used[st.TestID] = true
@@ -250,7 +255,7 @@ func (s *Server) handleCourseAddSteps(w http.ResponseWriter, r *http.Request) {
 		if t.Mode == ModeCards {
 			tries = 0
 		}
-		steps = append(steps, CourseStep{Kind: CourseTest, TestID: t.ID, Title: t.Title, PassPct: pass, MaxTries: tries})
+		steps = append(steps, CourseStep{Kind: CourseTest, TestID: t.ID, Title: t.Title, PassPct: pass, MaxTries: tries, SectionID: section})
 		added++
 	}
 	draft := live.clone()
@@ -328,6 +333,9 @@ func (s *Server) sampleCourseLocked(gid, by string) (*Course, int, string) {
 	}
 	if g.Subject == "" {
 		return nil, http.StatusBadRequest, "Avval guruh fanini tanlang"
+	}
+	if msg := s.store.chatsBusyLocked([]string{gid}, ""); msg != "" {
+		return nil, http.StatusConflict, msg
 	}
 	me := Identity{StudentID: by}
 	mk := func(title string, mode TestMode, bank []Question) (Test, int, string) {

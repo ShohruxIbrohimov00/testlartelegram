@@ -35,13 +35,13 @@ export function CardsStats() {
 
   if (error)
     return (
-      <Screen back="/teacher">
+      <Screen back="/teacher/library">
         <EmptyState icon={<FileQuestion size={26} />} title="Tahlilni ochib bo'lmadi" text={error} />
       </Screen>
     )
   if (!data)
     return (
-      <Screen back="/teacher" title="Kartalar tahlili">
+      <Screen back="/teacher/library" title="Kartalar tahlili">
         <PageSkeleton />
       </Screen>
     )
@@ -51,7 +51,7 @@ export function CardsStats() {
 
   return (
     <Screen
-      back="/teacher"
+      back="/teacher/library"
       title={test.title}
       subtitle={`${test.subject} · ${total} ta flesh-karta`}
       actions={

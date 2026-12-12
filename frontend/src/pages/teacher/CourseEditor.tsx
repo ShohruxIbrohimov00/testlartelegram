@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Reorder, useDragControls } from "motion/react"
-import { useNavigate, useParams } from "react-router-dom"
+import { useNavigate, useParams, useSearchParams } from "react-router-dom"
 import {
+  ArrowDown,
+  ArrowUp,
   BookOpen,
   Check,
   Clapperboard,
@@ -14,6 +16,7 @@ import {
   X,
   Radio,
   CalendarClock,
+  FolderPlus,
   Layers,
   ListChecks,
   Megaphone,
@@ -41,15 +44,18 @@ import { Sheet } from "@/components/ui/modal"
 import { Progress } from "@/components/ui/progress"
 import { Switch } from "@/components/ui/switch"
 import { Checkbox } from "@/components/ui/switch"
-import { ChipTabs, ChoiceChips, Tabs } from "@/components/ui/tabs"
-import { haptic } from "@/lib/telegram"
+import { ChipTabs, ChoiceChips } from "@/components/ui/tabs"
+import { haptic, openTgLink } from "@/lib/telegram"
+import { nextLesson } from "@/lib/week"
 import { useMyGroups } from "@/store/teacherData"
 import { courseTone } from "@/components/course/CourseKit"
+import { CourseBadges, NextLessonLine, TAG_LABEL, TagPill, openHomework } from "@/components/course/HubKit"
+import { ExamsTab, HomeworkTab, ScheduleTab } from "@/components/course/HubTabs"
 import { Textarea } from "@/components/ui/textarea"
 import { toast } from "@/components/ui/toast"
 import * as api from "@/lib/api"
 import { fmtDateTime, toLocalInput } from "@/lib/exam"
-import type { CatalogItem, Material, MaterialKind, CourseStep, CourseStudentRow, CourseSummary, StepState, Test } from "@/lib/types"
+import type { CatalogItem, Material, MaterialKind, CourseHub, CourseSection, CourseStep, CourseStudentRow, CourseSummary, StepState, StepTag, Test } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { useDraft } from "@/store/draft"
 import { Stars } from "@/pages/student/Course"
@@ -57,13 +63,22 @@ import { Stars } from "@/pages/student/Course"
 const PASS_CHOICES = [0, 50, 60, 70, 80, 90, 100]
 const TRIES_CHOICES = [0, 1, 2, 3, 5]
 
-/** /teacher/course/:id — kurs tuzilmasi va o'quvchilar progressi */
+type Tab = "steps" | "schedule" | "books" | "exams" | "students" | "badges"
+const TABS: Tab[] = ["steps", "schedule", "books", "exams", "students", "badges"]
+const LESSON_TAGS: StepTag[] = ["", "solution"]
+const TEST_TAGS: StepTag[] = ["", "midterm", "mock", "final"]
+
+/** /teacher/course/:id — kurs markazi: dastur, jadval, kitob va vazifalar, imtihonlar, o'quvchilar, nishonlar */
 export function CourseEditor() {
   const { id = "" } = useParams()
   const navigate = useNavigate()
   const [resp, setResp] = useState<api.CourseAdminResp | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [tab, setTab] = useState<"steps" | "students">("steps")
+  const [params, setParams] = useSearchParams()
+  const tab = TABS.find((t) => t === params.get("tab")) ?? "steps"
+  const setTab = (t: Tab) => setParams(t === "steps" ? {} : { tab: t }, { replace: true })
+  const [section, setSection] = useState<{ sec: CourseSection; index: number } | null>(null)
+  const [pickInto, setPickInto] = useState<string | undefined>()
   const [saving, setSaving] = useState(false)
   const [edit, setEdit] = useState<{ step: CourseStep; index: number } | null>(null)
   const [addOpen, setAddOpen] = useState(false)
@@ -100,27 +115,31 @@ export function CourseEditor() {
 
   if (error)
     return (
-      <Screen back="/teacher/courses">
+      <Screen back="/teacher">
         <EmptyState icon={<SearchX size={26} />} title="Kurs ochilmadi" text={error} />
       </Screen>
     )
   if (!resp)
     return (
-      <Screen back="/teacher/courses" title="Kurs">
+      <Screen back="/teacher" title="Kurs">
         <PageSkeleton />
       </Screen>
     )
 
   const sum = resp.course
-  const c = { ...sum.course, steps: sum.course.steps ?? [] }
-  const backTo = "/teacher/courses"
+  const c = { ...sum.course, steps: sum.course.steps ?? [], sections: sum.course.sections ?? [] }
+  const hub = resp.hub
+  const setHub = (h: CourseHub) => setResp((x) => (x ? { ...x, hub: h } : x))
+  const homework = openHomework(hub.books).length
+  const backTo = "/teacher"
 
-  const saveSteps = async (steps: CourseStep[], msg?: string) => {
+  const saveSteps = async (steps: CourseStep[] | undefined, msg?: string, sections?: CourseSection[]) => {
     setSaving(true)
     try {
-      const s = await api.saveCourse(c.id, { steps })
+      const s = await api.saveCourse(c.id, { steps, sections })
       setResp({ ...resp, course: s })
       if (msg) toast.success(msg)
+      load() // nishonlar dastur tarkibiga qarab qayta tuziladi
       return true
     } catch (e: any) {
       toast.error("Saqlanmadi", e?.message)
@@ -143,6 +162,18 @@ export function CourseEditor() {
     draft.set({ course: { id: c.id, groupId: c.groupId, title: c.title } })
     navigate("/teacher/new")
   }
+  const saveSection = async (title: string) => {
+    const { sec, index } = section!
+    const sections = [...c.sections]
+    if (index >= 0) sections[index] = { ...sec, title }
+    else sections.push({ ...sec, title })
+    // Birinchi bo'lim mavjud bosqichlarni o'ziga oladi: bo'limsiz qolib ketmasin
+    const steps = index < 0 && c.sections.length === 0 && c.steps.length ? c.steps.map((s) => ({ ...s, sectionId: sec.id })) : undefined
+    if (await saveSteps(steps, index < 0 ? "Bo'lim qo'shildi" : "Saqlandi", sections)) setSection(null)
+  }
+  const newSection = () => setSection({ sec: { id: `m${Date.now().toString(36)}`, title: "" }, index: -1 })
+  const newLesson = (sectionId?: string) =>
+    setEdit({ step: { id: "", kind: "lesson", title: "", body: "", link: "", passPct: 0, sectionId: sectionId ?? c.sections[c.sections.length - 1]?.id }, index: -1 })
   const used = new Set(c.steps.map((s) => s.testId).filter(Boolean))
   const free = tests.filter((t) => !used.has(t.id))
 
@@ -150,7 +181,6 @@ export function CourseEditor() {
     <Screen
       back={backTo}
       title={c.title}
-      subtitle={resp.group}
       actions={
         <Button size="icon-sm" variant="quiet" aria-label="Yana" onClick={() => setMenuOpen(true)}>
           <MoreHorizontal size={18} />
@@ -160,13 +190,27 @@ export function CourseEditor() {
       <section className="overflow-hidden rounded-card bg-card shadow-card">
         <div className={cn("relative bg-gradient-to-br px-5 pb-5 pt-4 text-white", courseTone(c.id))}>
           <Route size={110} strokeWidth={1} className="absolute -right-5 -top-3 opacity-15" />
-          <div className="text-[12px] font-semibold uppercase tracking-wider opacity-85">{resp.group}</div>
-          <div className="mt-1 text-[22px] font-bold leading-tight">{c.title}</div>
-          {c.desc && <p className="mt-1 line-clamp-2 text-[13.5px] opacity-90">{c.desc}</p>}
-          <div className="mt-3 flex flex-wrap gap-1.5 text-[12px] font-semibold">
-            <span className="rounded-full bg-white/20 px-2.5 py-1">{c.steps.length} bosqich</span>
-            <span className="rounded-full bg-white/20 px-2.5 py-1">{c.sequential ? "Bosqichma-bosqich" : "Erkin tartib"}</span>
-            {(c.linked?.length ?? 0) > 0 && <span className="rounded-full bg-white/20 px-2.5 py-1">+{c.linked!.length} kanal</span>}
+          <button type="button" onClick={() => setTab("schedule")} className="block max-w-full text-left text-[18px] font-bold leading-tight">
+            {nextLesson(hub.lessons) ? <NextLessonLine o={nextLesson(hub.lessons)} /> : "Dars jadvalini tuzing"}
+          </button>
+          {c.desc && <p className="mt-1.5 line-clamp-2 text-[13.5px] opacity-90">{c.desc}</p>}
+          {/* Kurs qaysi guruh va kanalda o'tadi */}
+          <div className="mt-3 flex flex-wrap gap-1.5 text-[12.5px] font-semibold">
+            {hub.chats.map((x) => (
+              <button key={x.id} type="button" disabled={!x.url} onClick={() => openTgLink(x.url!)} className="flex max-w-full items-center gap-1.5 rounded-full bg-white/20 px-2.5 py-1 transition hover:bg-white/30">
+                {x.kind === "channel" ? <Radio size={13} /> : <Users size={13} />} <span className="truncate">{x.name}</span>
+              </button>
+            ))}
+            {hub.chats.length < 2 && (
+              <button type="button" onClick={() => setSettingsOpen(true)} className="flex items-center gap-1 rounded-full border border-dashed border-white/60 px-2.5 py-1">
+                <Plus size={13} /> Kanal yoki guruh ulash
+              </button>
+            )}
+            {hub.space && (
+              <button type="button" onClick={() => navigate(`/teacher/spaces/${hub.space!.id}`)} className={cn("rounded-full px-2.5 py-1", hub.space.pending ? "bg-amber-300 text-amber-950" : "bg-white/20")}>
+                {hub.space.pending ? `${hub.space.pending} ta qo'shilish so'rovi` : "Kirish nazorati"}
+              </button>
+            )}
           </div>
         </div>
         <div className="flex items-center gap-3 p-4">
@@ -195,48 +239,93 @@ export function CourseEditor() {
         />
       )}
 
-      <Tabs
+      <ChipTabs
         value={tab}
         onChange={setTab}
         items={[
-          { value: "steps", label: "Bosqichlar" },
-          { value: "students", label: "O'quvchilar" },
+          { value: "steps", label: "Dastur", count: c.steps.length },
+          { value: "schedule", label: "Jadval" },
+          { value: "books", label: "Kitob va vazifa", count: homework || undefined },
+          { value: "exams", label: "Imtihonlar" },
+          { value: "students", label: "O'quvchilar", count: resp.students.length },
+          { value: "badges", label: "Nishonlar" },
         ]}
       />
 
-      {tab === "steps" ? (
+      {tab === "steps" && (
         <>
-          {c.steps.length === 0 ? (
+          {c.steps.length === 0 && c.sections.length === 0 ? (
             <div className="space-y-2">
-              <p className="px-1 text-[13px] font-semibold text-hint">Birinchi bosqichni qo'shing</p>
-              <StartTile
-                icon={<BookOpen size={20} />}
-                title="Dars"
-                text="Kanaldagi videodars, PDF yoki rasm, yoki matn"
-                onClick={() => setEdit({ step: { id: "", kind: "lesson", title: "", body: "", link: "", passPct: 0 }, index: -1 })}
-              />
-              <StartTile icon={<ListChecks size={20} />} title="Tayyor testlardan" text="Guruh testlari, boshqa guruhlaringiz yoki tayyor testlar bazasi — bir nechtasini birdan" onClick={() => setPickOpen(true)} />
+              <p className="px-1 text-[13px] font-semibold text-hint">Dasturni bo'limlardan yoki birinchi darsdan boshlang</p>
+              <StartTile icon={<FolderPlus size={20} />} title="Bo'lim" text="Masalan: 1-modul. Kasrlar. Dars va topshiriqlar bo'limlarga ajraladi" onClick={newSection} />
+              <StartTile icon={<BookOpen size={20} />} title="Dars" text="Kanaldagi videodars, PDF yoki rasm, yoki matn" onClick={() => newLesson()} />
+              <StartTile icon={<ListChecks size={20} />} title="Tayyor testlardan" text="Guruh testlari, boshqa guruhlaringiz yoki tayyor testlar bazasi, bir nechtasini birdan" onClick={() => setPickOpen(true)} />
               <StartTile icon={<Sparkles size={20} />} title="Yangi topshiriq" text="Test, yozma javob, moslashtirish yoki flesh-kartalar yarating" onClick={newTask} />
             </div>
           ) : (
             <StepList
               steps={c.steps}
+              sections={c.sections}
               testMap={testMap}
               sequential={c.sequential}
               saving={saving}
-              onEdit={(s, i) => setEdit({ step: s, index: i })}
+              onEdit={(st, i) => setEdit({ step: st, index: i })}
               onReorder={(next) => void saveSteps(next, "Tartib saqlandi")}
+              onAdd={(sid) => {
+                setPickInto(sid)
+                setAddOpen(true)
+              }}
+              onSection={(sec, index) => setSection({ sec, index })}
             />
           )}
-          {c.steps.length > 0 && (
-            <Button size="lg" variant="secondary" onClick={() => setAddOpen(true)}>
-              <Plus size={19} /> Bosqich qo'shish
-            </Button>
+          {(c.steps.length > 0 || c.sections.length > 0) && (
+            <div className="flex flex-wrap gap-2">
+              <Button
+                className="flex-1 sm:flex-none"
+                onClick={() => {
+                  setPickInto(undefined)
+                  setAddOpen(true)
+                }}
+              >
+                <Plus size={18} /> Bosqich qo'shish
+              </Button>
+              <Button variant="secondary" className="flex-1 sm:flex-none" onClick={newSection}>
+                <FolderPlus size={18} /> Bo'lim
+              </Button>
+            </div>
           )}
         </>
-      ) : (
-        <StudentsTab rows={resp.students} steps={c.steps} onOpen={setStudent} />
       )}
+      {tab === "schedule" && <ScheduleTab courseId={c.id} hub={hub} onHub={setHub} />}
+      {tab === "books" && <HomeworkTab hub={hub} onReload={load} />}
+      {tab === "exams" && <ExamsTab hub={hub} steps={c.steps} />}
+      {tab === "students" && <StudentsTab rows={resp.students} steps={c.steps} onOpen={setStudent} />}
+      {tab === "badges" &&
+        (hub.badges.length ? (
+          <>
+            <p className="px-1 text-[14px] leading-snug text-hint">Bu nishonlar shu kursning o'ziniki. Bo'lim, test va kitob qo'shganingizda yangilari o'zi paydo bo'ladi.</p>
+            <CourseBadges list={hub.badges} teacher />
+          </>
+        ) : (
+          <EmptyState icon={<Star size={24} />} title="Nishonlar hali yo'q" text="Dasturga birinchi bosqichni qo'shsangiz, kurs nishonlari o'zi tuziladi." />
+        ))}
+
+      <SectionSheet
+        value={section}
+        count={c.sections.length}
+        saving={saving}
+        onClose={() => setSection(null)}
+        onSave={saveSection}
+        onMove={async (dir) => {
+          const list = [...c.sections]
+          const k = section!.index
+          ;[list[k], list[k + dir]] = [list[k + dir], list[k]]
+          if (await saveSteps(undefined, "Bo'lim ko'chirildi", list)) setSection(null)
+        }}
+        onDelete={async () => {
+          if (await saveSteps(undefined, "Bo'lim olib tashlandi", c.sections.filter((_, k) => k !== section!.index))) setSection(null)
+        }}
+      />
 
       <ActionSheet
         open={addOpen}
@@ -248,7 +337,7 @@ export function CourseEditor() {
           {
             label: "Dars: videodars, PDF, rasm (kanaldan) yoki matn",
             icon: <BookOpen size={20} />,
-            onSelect: () => setEdit({ step: { id: "", kind: "lesson", title: "", body: "", link: "", passPct: 0 }, index: -1 }),
+            onSelect: () => newLesson(pickInto),
           },
         ]}
       />
@@ -256,6 +345,7 @@ export function CourseEditor() {
       <PickTestsSheet
         open={pickOpen}
         courseId={c.id}
+        sectionId={pickInto}
         groupTests={free}
         onClose={() => setPickOpen(false)}
         onAdded={(sum2, n) => {
@@ -274,6 +364,7 @@ export function CourseEditor() {
         value={edit}
         test={edit?.step.testId ? testMap[edit.step.testId] : undefined}
         chats={courseChats}
+        sections={c.sections}
         saving={saving}
         onClose={() => setEdit(null)}
         onSave={async (s) => {
@@ -294,6 +385,7 @@ export function CourseEditor() {
         onSaved={(s) => {
           setResp({ ...resp, course: s })
           setSettingsOpen(false)
+          load()
         }}
       />
 
@@ -349,8 +441,9 @@ export function CourseEditor() {
 
 function stepSummary(s: CourseStep, t?: Test): string {
   const parts: string[] = []
+  if (s.tag) parts.push(TAG_LABEL[s.tag])
   if (s.kind === "lesson") {
-    parts.push("Dars")
+    if (!s.tag) parts.push("Dars")
     if (s.media) parts.push(MEDIA_LABEL[s.media.kind])
     if (s.link) parts.push("havola")
   } else if (!t) {
@@ -369,6 +462,7 @@ function StepSheet({
   value,
   test,
   chats,
+  sections,
   saving,
   onClose,
   onSave,
@@ -377,6 +471,7 @@ function StepSheet({
   value: { step: CourseStep; index: number } | null
   test?: Test
   chats: { id: string; name: string; kind?: string }[]
+  sections: CourseSection[]
   saving: boolean
   onClose: () => void
   onSave: (s: CourseStep) => void
@@ -433,6 +528,14 @@ function StepSheet({
         <Field label="Nomi" error={s.title.trim() ? undefined : err}>
           <Input value={s.title} maxLength={120} placeholder={lesson ? "Masalan: Kirish. Kvadrat tenglama nima?" : test?.title} onChange={(e) => setS({ ...s, title: e.target.value })} />
         </Field>
+        <Field label="Turi" hint={lesson ? (s.tag ? "Vazifa yoki test yechimi: video yoki matn" : undefined) : s.tag ? "O'quvchi dasturda bu bosqichni imtihon sifatida ko'radi" : undefined}>
+          <ChoiceChips options={lesson ? LESSON_TAGS : TEST_TAGS} value={s.tag ?? ""} onChange={(tag) => setS({ ...s, tag })} render={(v) => (v ? TAG_LABEL[v] : lesson ? "Dars" : "Topshiriq")} />
+        </Field>
+        {sections.length > 0 && (
+          <Field label="Bo'lim">
+            <ChoiceChips options={sections.map((x) => x.id)} value={s.sectionId ?? ""} onChange={(sectionId) => setS({ ...s, sectionId })} render={(v) => sections.find((x) => x.id === v)?.title} />
+          </Field>
+        )}
         {lesson ? (
           <>
             <div className="space-y-2">
@@ -743,45 +846,150 @@ function StudentSheet({
   )
 }
 
-/** Bosqichlar: tutqichdan ushlab surib tartiblanadi */
+/** Dastur: bo'lim sarlavhalari va ular ostidagi bosqichlar. Bosqichni boshqa bo'limga ham surib o'tkazsa bo'ladi. */
 function StepList({
   steps,
+  sections,
   testMap,
   sequential,
   saving,
   onEdit,
   onReorder,
+  onAdd,
+  onSection,
 }: {
   steps: CourseStep[]
+  sections: CourseSection[]
   testMap: Record<string, Test>
   sequential: boolean
   saving: boolean
   onEdit: (s: CourseStep, i: number) => void
   onReorder: (next: CourseStep[]) => void
+  onAdd: (sectionId: string) => void
+  onSection: (s: CourseSection, i: number) => void
 }) {
-  const [order, setOrder] = useState(steps)
+  // Bitta yassi ro'yxat: "m:bo'lim", "s:bosqich"
+  const flat = useMemo(
+    () => [...steps.filter((s) => !s.sectionId).map((s) => `s:${s.id}`), ...sections.flatMap((x) => [`m:${x.id}`, ...steps.filter((s) => s.sectionId === x.id).map((s) => `s:${s.id}`)])],
+    [steps, sections],
+  )
+  const [order, setOrder] = useState(flat)
   const orderRef = useRef(order)
   orderRef.current = order
-  useEffect(() => setOrder(steps), [steps])
+  useEffect(() => setOrder(flat), [flat])
+  const byId = useMemo(() => new Map(steps.map((s) => [s.id, s])), [steps])
   const commit = () => {
-    const next = orderRef.current
-    if (next.some((s, i) => s.id !== steps[i]?.id)) onReorder(next)
+    if (orderRef.current.join() === flat.join()) return
+    let sec = ""
+    const next: CourseStep[] = []
+    for (const k of orderRef.current) {
+      if (k.startsWith("m:")) sec = k.slice(2)
+      else {
+        const s = byId.get(k.slice(2))
+        if (s) next.push({ ...s, sectionId: sec || undefined })
+      }
+    }
+    onReorder(next)
   }
+  let n = 0
   return (
     <section className="space-y-2">
       <Reorder.Group axis="y" values={order} onReorder={setOrder} className="overflow-hidden rounded-card bg-card shadow-card">
-        {order.map((s, i) => (
-          <StepItem key={s.id} step={s} index={i} test={s.testId ? testMap[s.testId] : undefined} disabled={saving} onEdit={() => onEdit(s, steps.findIndex((x) => x.id === s.id))} onDrop={commit} />
-        ))}
+        {order.map((k) => {
+          if (k.startsWith("m:")) {
+            const i = sections.findIndex((x) => x.id === k.slice(2))
+            const sec = sections[i]
+            if (!sec) return null
+            const count = steps.filter((s) => s.sectionId === sec.id).length
+            return (
+              <Reorder.Item key={k} value={k} dragListener={false} className="flex items-center gap-2 border-b border-line bg-raised/70 py-2 pl-4 pr-2">
+                <button type="button" onClick={() => onSection(sec, i)} className="group flex min-w-0 flex-1 items-center gap-2 py-1 text-left">
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[15.5px] font-bold">{sec.title}</span>
+                    <span className="block text-[12.5px] text-hint">
+                      {i + 1}-bo'lim, {count ? `${count} ta bosqich` : "hali bo'sh"}
+                    </span>
+                  </span>
+                  <Pencil size={14} className="shrink-0 text-hint/60 group-hover:text-pen" />
+                </button>
+                <button type="button" aria-label={`«${sec.title}» bo'limiga qo'shish`} onClick={() => onAdd(sec.id)} className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-pen transition hover:bg-pen-soft">
+                  <Plus size={20} />
+                </button>
+              </Reorder.Item>
+            )
+          }
+          const s = byId.get(k.slice(2))
+          if (!s) return null
+          return <StepItem key={k} value={k} step={s} index={n++} test={s.testId ? testMap[s.testId] : undefined} disabled={saving} onEdit={() => onEdit(s, steps.findIndex((x) => x.id === s.id))} onDrop={commit} />
+        })}
       </Reorder.Group>
       <p className="px-1 text-[13px] leading-snug text-hint">
-        ⠿ ni ushlab surib tartibni o'zgartiring. {sequential ? "Bosqichma-bosqich: oldingisi o'tilmaguncha keyingisi qulf." : "Erkin tartib: hamma bosqich birdaniga ochiq."}
+        Chapdagi tutqichdan ushlab surib tartibni o'zgartiring. {sequential ? "Oldingi bosqich o'tilmaguncha keyingisi qulf turadi." : "Hamma bosqich birdaniga ochiq."}
       </p>
     </section>
   )
 }
 
+function SectionSheet({
+  value,
+  count,
+  saving,
+  onClose,
+  onSave,
+  onMove,
+  onDelete,
+}: {
+  value: { sec: CourseSection; index: number } | null
+  count: number
+  saving: boolean
+  onClose: () => void
+  onSave: (title: string) => void
+  onMove: (dir: -1 | 1) => void
+  onDelete: () => void
+}) {
+  const [title, setTitle] = useState("")
+  const [index, setIndex] = useState(-1)
+  useEffect(() => {
+    if (!value) return
+    setTitle(value.sec.title)
+    setIndex(value.index)
+  }, [value])
+  return (
+    <Sheet
+      open={!!value}
+      onClose={() => !saving && onClose()}
+      title={index < 0 ? "Yangi bo'lim" : `${index + 1}-bo'lim`}
+      footer={
+        <Button size="lg" disabled={!title.trim()} loading={saving} onClick={() => onSave(title.trim())}>
+          Saqlash
+        </Button>
+      }
+    >
+      <div className="space-y-4 pb-2">
+        <Field label="Bo'lim nomi" hint={index < 0 ? "Har bo'limni to'liq o'tgan o'quvchi alohida nishon oladi" : undefined}>
+          <Input autoFocus value={title} maxLength={120} placeholder="Masalan: 1-modul. Kasrlar" onChange={(e) => setTitle(e.target.value)} />
+        </Field>
+        {index >= 0 && (
+          <div className="flex flex-wrap gap-2">
+            <Button variant="quiet" size="sm" disabled={saving || index === 0} onClick={() => onMove(-1)}>
+              <ArrowUp size={16} /> Yuqoriga
+            </Button>
+            <Button variant="quiet" size="sm" disabled={saving || index >= count - 1} onClick={() => onMove(1)}>
+              <ArrowDown size={16} /> Pastga
+            </Button>
+            <Button variant="danger-soft" size="sm" disabled={saving} onClick={onDelete}>
+              <Trash2 size={16} /> Bo'limni olib tashlash
+            </Button>
+          </div>
+        )}
+        {index >= 0 && <p className="px-1 text-[13px] leading-snug text-hint">Bo'lim olib tashlansa, ichidagi darslar o'chmaydi: oldingi bo'limga o'tadi.</p>}
+      </div>
+    </Sheet>
+  )
+}
+
 function StepItem({
+  value,
   step: s,
   index: i,
   test: t,
@@ -789,6 +997,7 @@ function StepItem({
   onEdit,
   onDrop,
 }: {
+  value: string
   step: CourseStep
   index: number
   test?: Test
@@ -800,7 +1009,7 @@ function StepItem({
   const Icon = s.kind === "lesson" ? BookOpen : t?.mode === "cards" ? Layers : ListChecks
   return (
     <Reorder.Item
-      value={s}
+      value={value}
       dragListener={false}
       dragControls={controls}
       onDragEnd={onDrop}
@@ -828,6 +1037,7 @@ function StepItem({
           <span className="block truncate font-medium">{s.title}</span>
           <span className="block truncate text-[13px] text-hint">{stepSummary(s, t)}</span>
         </span>
+        <TagPill tag={s.tag} className="max-sm:hidden" />
         <Pencil size={15} className="shrink-0 text-hint/60" />
       </button>
     </Reorder.Item>
@@ -840,6 +1050,7 @@ type PickSource = "group" | "mine" | "catalog"
 function PickTestsSheet({
   open,
   courseId,
+  sectionId,
   groupTests,
   onClose,
   onAdded,
@@ -847,6 +1058,7 @@ function PickTestsSheet({
 }: {
   open: boolean
   courseId: string
+  sectionId?: string
   groupTests: Test[]
   onClose: () => void
   onAdded: (s: CourseSummary, n: number) => void
@@ -875,7 +1087,7 @@ function PickTestsSheet({
     setBusy(true)
     try {
       const items = sel.map((k) => (k.startsWith("c:") ? { catalogId: k.slice(2) } : { testId: k.slice(2) }))
-      const r = await api.addCourseSteps(courseId, items, pass, tries)
+      const r = await api.addCourseSteps(courseId, items, pass, tries, sectionId)
       onAdded(r.course, r.added)
     } catch (e: any) {
       toast.error("Qo'shib bo'lmadi", e?.message)

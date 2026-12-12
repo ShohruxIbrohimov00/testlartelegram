@@ -181,7 +181,7 @@ function CardsDeck({ resp }: { resp: ApiExamResponse }) {
   const mine = useTests((s) => s.tests.some((t) => t.id === resp.test.id && t.mine))
   const [sp] = useSearchParams()
   const fromCourse = sp.get("course")
-  const back = fromCourse ? `/course/${fromCourse}` : mine ? "/teacher" : "/student"
+  const back = fromCourse ? `/course/${fromCourse}` : mine ? "/teacher/library" : "/student"
   const [gain, setGain] = useState<CourseGain | null>(null)
   return (
     <Screen back={back} title={resp.test.title} subtitle={`${resp.test.subject} · ${cards.length} ta flesh-karta`}>

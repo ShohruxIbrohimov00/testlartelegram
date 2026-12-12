@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom"
 import { AlertTriangle, BookOpen, Eye, FileUp, ListChecks, PenLine, Plus, Search, SearchX, ShieldCheck, Trash2, Upload, Users } from "lucide-react"
 import { Avatar } from "@/components/Avatar"
 import { ConfirmModal } from "@/components/ConfirmModal"
+import { LibraryTabs } from "@/components/LibraryTabs"
 import { Screen } from "@/components/Screen"
 import { BookCard, BookCover, BookTaskSheet, BookUploadSheet, dueText, pagesText } from "@/components/book/BookKit"
 import { Button } from "@/components/ui/button"
@@ -31,7 +32,7 @@ function ago(ms?: number): string {
 
 const PROTECT = [
   { t: "Asl fayl berilmaydi", d: "PDF shu qurilmada sahifa-rasmga aylanadi, o'quvchi faqat rasmni ko'radi" },
-  { t: "Har nusxa shaxsiy", d: "Sahifa ustida o'quvchining ismi, ID'si va sanasi — serverda kuydiriladi" },
+  { t: "Faqat a'zolarga", d: "Guruh yoki kanaldan chiqqan o'quvchiga kitob shu zahoti yopiladi" },
   { t: "Yuklab olib bo'lmaydi", d: "Saqlash, nusxa, chop etish yopiq; oyna fokusdan chiqsa sahifa yashirinadi" },
   { t: "Ko'chirishga urinish ko'rinadi", d: "Juda tez varaqlagan o'quvchi to'xtatiladi va sizga belgi chiqadi" },
 ]
@@ -65,7 +66,7 @@ export function TeacherBooks() {
         ))}
       </ul>
       <p className="mt-3 border-t border-line pt-3 text-[12.5px] leading-snug text-hint">
-        Telefon kamerasi bilan ekranni suratga olishni hech bir dastur to'sa olmaydi — shuning uchun asosiy himoya: har nusxada o'quvchi ismi.
+        Skrinshotni Telegram ilovasi ichida to'liq o'chirib bo'lmaydi: Telegram bunday imkoniyat bermagan. Sahifalarga suv belgisi qo'yilmaydi.
       </p>
     </section>
   )
@@ -109,6 +110,7 @@ export function TeacherBooks() {
         </div>
       }
     >
+      <LibraryTabs value="books" />
       {books.length === 0 ? (
         <section className="overflow-hidden rounded-card bg-card shadow-card">
           <div className="flex flex-col gap-5 p-6 sm:flex-row sm:items-center">
@@ -124,7 +126,7 @@ export function TeacherBooks() {
             <div className="min-w-0 flex-1">
               <h2 className="text-[19px] font-bold leading-snug tracking-[-0.015em]">Darsligingizni o'quvchilarga ilova ichida bering</h2>
               <p className="mt-1 text-[14px] leading-snug text-hint">
-                PDF yuklang — o'quvchilar uni faqat shu yerda, o'z ismi yozilgan holda o'qiydi. Sahifalarga izoh qo'ying, betlardan vazifa bering
+                PDF yuklang — o'quvchilar uni faqat shu yerda o'qiydi. Sahifalarga izoh qo'ying, betlardan vazifa bering
                 va kim qancha o'qiganini ko'ring.
               </p>
               <Button size="lg" className="mt-4" onClick={() => setUpload(true)} disabled={groups.length === 0}>

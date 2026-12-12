@@ -11,6 +11,7 @@ import (
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -37,7 +38,7 @@ func testPageImage(t *testing.T, w, h int, asPNG bool) []byte {
 	return buf.Bytes()
 }
 
-// Kitob: yaratish -> sahifalarni yuklash -> ochish -> o'quvchi suv belgili sahifa oladi,
+// Kitob: yaratish -> sahifalarni yuklash -> ochish -> o'quvchi sahifani o'zgarishsiz oladi,
 // izoh, vazifa, o'qish holati, begona o'quvchi va tez varaqlash cheklovi.
 func TestBookFlow(t *testing.T) {
 	t.Setenv("DB_PATH", filepath.Join(t.TempDir(), "x.db"))
@@ -139,7 +140,7 @@ func TestBookFlow(t *testing.T) {
 		t.Fatal("guruhga e'lon yuborilmadi")
 	}
 
-	// O'quvchi: kitob ro'yxatda, sahifa — jpeg, ustida suv belgisi (asl fayldan farq qiladi)
+	// O'quvchi: kitob ro'yxatda, sahifa — jpeg
 	code, body = do(who{"student", stu}, "GET", "/api/books", nil)
 	if code != 200 || !strings.Contains(string(body), bk.ID) {
 		t.Fatalf("o'quvchi ro'yxati %d %s", code, body)
@@ -152,17 +153,9 @@ func TestBookFlow(t *testing.T) {
 	if err != nil || img.Bounds().Dx() != 600 || img.Bounds().Dy() != 820 {
 		t.Fatalf("sahifa rasmi: %v %v", err, img)
 	}
-	dark := 0
-	for y := 0; y < 820; y += 4 {
-		for x := 0; x < 600; x += 4 {
-			r, _, _, _ := img.At(x, y).RGBA()
-			if r < 0xf000 {
-				dark++
-			}
-		}
-	}
-	if dark < 200 {
-		t.Fatalf("suv belgisi ko'rinmadi (%d nuqta)", dark)
+	// Sahifa ustiga hech narsa yozilmaydi: diskdagi fayl bilan bir xil
+	if raw, err := os.ReadFile(bookPagePath(bk.ID, 2)); err != nil || !bytes.Equal(raw, page) {
+		t.Fatal("sahifa o'zgartirilgan")
 	}
 
 	// Begona o'quvchi — ruxsat yo'q
