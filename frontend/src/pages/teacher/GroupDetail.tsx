@@ -85,14 +85,14 @@ export function GroupDetail() {
           onClick={() => setTab("courses")}
           leading={<Route size={20} className="text-pen" />}
           title="Onlayn kurs"
-          subtitle="Darslar va topshiriqlar bosqichma-bosqich, o'tish foizi bilan"
+          subtitle="Bosqichma-bosqich dars va testlar"
           chevron
         />
         <Row
           onClick={() => navigate(`/league/${group.id}`)}
           leading={<Trophy size={20} className="text-amber-500" />}
           title="Haftalik liga"
-          subtitle="Guruhingiz o'rni, haftaning eng faol o'quvchilari"
+          subtitle="Guruh o'rni va eng faol o'quvchilar"
           chevron
         />
         <Row
@@ -112,7 +112,7 @@ export function GroupDetail() {
         <Row
           onClick={() => setAskOpen(true)}
           leading={<Swords size={20} className="text-pen" />}
-          title="/test_ishlaylik chegarasi"
+          title="Musobaqani o'quvchilar boshlashi"
           subtitle={askLabel(group.askPct ?? 0, group.students || members.length)}
           chevron
         />

@@ -404,9 +404,9 @@ function TestCard({
 function CreateHub() {
   const navigate = useNavigate()
   const ways = [
-    { to: "/teacher/new?m=paste", icon: <ClipboardPaste size={20} />, title: "Matndan", sub: "Nusxa olib qo'ying", tone: "bg-pen-soft text-pen" },
-    { to: "/teacher/new?m=ai", icon: <ScanLine size={20} />, title: "Fayldan", sub: "Rasm, PDF, Word", tone: "bg-[#0ea5e9]/12 text-[#0284c7] dark:text-[#38bdf8]" },
-    { to: "/teacher/catalog", icon: <Library size={20} />, title: "Tayyor testlar", sub: "DTM, IELTS, maktab", tone: "bg-warning/12 text-warning" },
+    { to: "/teacher/new?m=paste", icon: <ClipboardPaste size={20} />, title: "Matndan", sub: "Nusxa qo'ying", tone: "bg-pen-soft text-pen" },
+    { to: "/teacher/new?m=ai", icon: <ScanLine size={20} />, title: "Fayldan", sub: "Rasm yoki PDF", tone: "bg-[#0ea5e9]/12 text-[#0284c7] dark:text-[#38bdf8]" },
+    { to: "/teacher/catalog", icon: <Library size={20} />, title: "Tayyor testlar", sub: "DTM, IELTS", tone: "bg-warning/12 text-warning" },
     { to: "/teacher/new?m=cards", icon: <Layers size={20} />, title: "Flesh-karta", sub: "So'z — tarjima", tone: "bg-success/12 text-success" },
   ]
   return (

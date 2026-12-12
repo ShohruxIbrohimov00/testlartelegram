@@ -383,6 +383,8 @@ function StepSheet({
   onDelete: () => void
 }) {
   const [s, setS] = useState<CourseStep | null>(null)
+  // value yopilganda null bo'ladi, lekin oyna yopilish animatsiyasida hali chiziladi — tartib raqami alohida saqlanadi
+  const [index, setIndex] = useState(-1)
   const [pickMedia, setPickMedia] = useState(false)
   const chatName = (id: string) => chats.find((c) => c.id === id)?.name ?? "kanal"
   const [dateOn, setDateOn] = useState(false)
@@ -390,6 +392,7 @@ function StepSheet({
   useEffect(() => {
     if (!value) return
     setS(value.step)
+    setIndex(value.index)
     setDateOn(!!value.step.opensAt)
     setDateLocal(toLocalInput(value.step.opensAt ?? Date.now() + 24 * 3600 * 1000))
   }, [value])
@@ -412,10 +415,10 @@ function StepSheet({
     <Sheet
       open={!!value}
       onClose={onClose}
-      title={value!.index < 0 ? (lesson ? "Yangi dars" : "Yangi bosqich") : `${value!.index + 1}-bosqich`}
+      title={index < 0 ? (lesson ? "Yangi dars" : "Yangi bosqich") : `${index + 1}-bosqich`}
       footer={
         <div className="flex gap-2">
-          {value!.index >= 0 && (
+          {index >= 0 && (
             <Button size="lg" variant="danger-soft" className="w-auto px-4" aria-label="O'chirish" disabled={saving} onClick={onDelete}>
               <Trash2 size={18} />
             </Button>

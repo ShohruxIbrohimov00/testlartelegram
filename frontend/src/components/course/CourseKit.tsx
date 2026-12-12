@@ -70,6 +70,11 @@ export function CourseCard({ s, group, onClick }: { s: CourseSummary; group?: st
           <Chip icon={c.sequential ? <Lock size={12} /> : <Unlock size={12} />}>{c.sequential ? "Bosqichma-bosqich" : "Erkin"}</Chip>
           {(c.linked?.length ?? 0) > 0 && <Chip icon={<Radio size={13} />}>+{c.linked!.length} kanal</Chip>}
         </div>
+        {!c.published && (
+          <p className="border-t border-line pt-2.5 text-[13px] font-semibold text-pen">
+            {steps.length === 0 ? "Keyingi qadam: birinchi bosqichni qo'shing" : "Tayyor bo'lsa — ochib, e'lon qiling"}
+          </p>
+        )}
         {c.published && (
           <div className="flex items-center gap-4 border-t border-line pt-2.5 text-[13px] text-hint">
             <span className="flex items-center gap-1">

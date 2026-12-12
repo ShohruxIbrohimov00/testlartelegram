@@ -49,7 +49,7 @@ export function Tabs<T extends string>({
             }}
             className={cn(
               "relative flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-sm font-semibold transition-colors",
-              scroll ? "shrink-0 grow px-3.5" : "min-w-0 flex-1",
+              scroll ? "shrink-0 grow px-3.5" : items.length === 4 ? "min-w-0 flex-auto px-2" : "min-w-0 flex-1",
               on ? "text-ink" : "text-hint",
             )}
           >

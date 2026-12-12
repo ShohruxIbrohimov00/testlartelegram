@@ -4,6 +4,7 @@ import { BookOpen, GraduationCap, Layers, Lock, Plus, Radio, Route, Sparkles, Tr
 import { Screen } from "@/components/Screen"
 import { CourseCard, CreateCourseSheet } from "@/components/course/CourseKit"
 import { Button } from "@/components/ui/button"
+import { Row, Section } from "@/components/ui/card"
 import { ListSkeleton } from "@/components/ui/feedback"
 import * as api from "@/lib/api"
 import type { CourseSummary, Group } from "@/lib/types"
@@ -25,6 +26,8 @@ export function TeacherCourses() {
 
   const all = useMemo(() => (data ?? []).flatMap((x) => x.courses), [data])
   const groups = useMemo(() => (data ?? []).map((x) => x.group), [data])
+  const withCourses = (data ?? []).filter((x) => x.courses.length > 0)
+  const empty = (data ?? []).filter((x) => x.courses.length === 0)
   const stat = {
     courses: all.length,
     live: all.filter((s) => s.course.published).length,
@@ -52,7 +55,7 @@ export function TeacherCourses() {
             </Button>
           </section>
 
-          {(data ?? []).map(({ group: g, courses }) => (
+          {withCourses.map(({ group: g, courses }) => (
             <section key={g.id} className="space-y-2.5">
               <div className="flex items-center gap-2 px-1">
                 <span className="grid h-7 w-7 place-items-center rounded-full bg-pen-soft text-pen">{g.kind === "channel" ? <Radio size={14} /> : <Users size={14} />}</span>
@@ -61,19 +64,28 @@ export function TeacherCourses() {
                   + Kurs
                 </button>
               </div>
-              {courses.length === 0 ? (
-                <button
-                  type="button"
-                  onClick={() => (g.subject ? setCreate({ groupId: g.id }) : navigate(`/teacher/groups/${g.id}`))}
-                  className="w-full rounded-card border-2 border-dashed border-line p-4 text-left text-[14px] text-hint"
-                >
-                  {g.subject ? "Bu yerda hali kurs yo'q — birinchisini yarating" : "Avval guruh fanini tanlang"}
-                </button>
-              ) : (
-                courses.map((s) => <CourseCard key={s.course.id} s={s} onClick={() => navigate(`/teacher/course/${s.course.id}`)} />)
-              )}
+              {courses.map((s) => (
+                <CourseCard key={s.course.id} s={s} onClick={() => navigate(`/teacher/course/${s.course.id}`)} />
+              ))}
             </section>
           ))}
+
+          {/* Kursi yo'q guruhlar — bitta ixcham ro'yxat: har biri uchun alohida bo'sh quti sahifani uzaytirmasin */}
+          {empty.length > 0 && (
+            <Section title="Hali kursi yo'q — bosib, kurs oching">
+              {empty.map(({ group: g }) => (
+                <Row
+                  key={g.id}
+                  onClick={() => (g.subject ? setCreate({ groupId: g.id }) : navigate(`/teacher/groups/${g.id}`))}
+                  leading={g.kind === "channel" ? <Radio size={18} className="text-pen" /> : <Users size={18} className="text-pen" />}
+                  title={g.name}
+                  subtitle={g.subject || "Avval guruh fanini tanlang"}
+                  trailing={g.subject ? <Plus size={18} className="text-pen" /> : undefined}
+                  chevron={!g.subject}
+                />
+              ))}
+            </Section>
+          )}
         </>
       )}
 
