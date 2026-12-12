@@ -66,58 +66,62 @@ export function GroupDetail() {
       back="/teacher/groups"
       title={group.name}
       subtitle={subject || "Fan tanlanmagan"}
+      asideFirst
+      aside={
+        <>
+          <StatStrip
+            items={[
+              { label: "A'zolar", value: members.length },
+              { label: "O'rtacha", value: `${avg}%` },
+              { label: "Testlar", value: gTests.length },
+            ]}
+          />
+
+          <Section>
+            <Row
+              onClick={() => setTab("courses")}
+              leading={<Route size={20} className="text-pen" />}
+              title="Onlayn kurs"
+              subtitle="Bosqichma-bosqich dars va testlar"
+              chevron
+            />
+            <Row
+              onClick={() => navigate(`/league/${group.id}`)}
+              leading={<Trophy size={20} className="text-amber-500" />}
+              title="Haftalik liga"
+              subtitle="Guruh o'rni va eng faol o'quvchilar"
+              chevron
+            />
+            <Row
+              onClick={() => setGoalOpen(true)}
+              leading={<Target size={20} className="text-pen" />}
+              title="Haftalik guruh maqsadi"
+              subtitle={group.weekGoal ? `${group.weekGoal} XP` : `Avtomatik — ${Math.max(150, (group.students || members.length) * 40)} XP`}
+              chevron
+            />
+            <Row
+              onClick={() => setRegionOpen(true)}
+              leading={<MapPin size={20} className="text-pen" />}
+              title="Viloyat reytingi"
+              subtitle={group.region ? `${regionLabel(group.region)} · ${group.regionRating ? "qatnashmoqda" : "qatnashmaydi"}` : "Viloyatni tanlang — haftalik reytingda qatnashing"}
+              chevron
+            />
+            <Row
+              onClick={() => setAskOpen(true)}
+              leading={<Swords size={20} className="text-pen" />}
+              title="Musobaqani o'quvchilar boshlashi"
+              subtitle={askLabel(group.askPct ?? 0, group.students || members.length)}
+              chevron
+            />
+          </Section>
+        </>
+      }
       actions={
         <Button size="sm" variant={subject ? "secondary" : "primary"} onClick={() => setSubjectOpen(true)}>
           <BookOpen size={16} /> {subject ? "Fan" : "Fanni tanlash"}
         </Button>
       }
     >
-      <StatStrip
-        items={[
-          { label: "A'zolar", value: members.length },
-          { label: "O'rtacha", value: `${avg}%` },
-          { label: "Testlar", value: gTests.length },
-        ]}
-      />
-
-      <Section>
-        <Row
-          onClick={() => setTab("courses")}
-          leading={<Route size={20} className="text-pen" />}
-          title="Onlayn kurs"
-          subtitle="Bosqichma-bosqich dars va testlar"
-          chevron
-        />
-        <Row
-          onClick={() => navigate(`/league/${group.id}`)}
-          leading={<Trophy size={20} className="text-amber-500" />}
-          title="Haftalik liga"
-          subtitle="Guruh o'rni va eng faol o'quvchilar"
-          chevron
-        />
-        <Row
-          onClick={() => setGoalOpen(true)}
-          leading={<Target size={20} className="text-pen" />}
-          title="Haftalik guruh maqsadi"
-          subtitle={group.weekGoal ? `${group.weekGoal} XP` : `Avtomatik — ${Math.max(150, (group.students || members.length) * 40)} XP`}
-          chevron
-        />
-        <Row
-          onClick={() => setRegionOpen(true)}
-          leading={<MapPin size={20} className="text-pen" />}
-          title="Viloyat reytingi"
-          subtitle={group.region ? `${regionLabel(group.region)} · ${group.regionRating ? "qatnashmoqda" : "qatnashmaydi"}` : "Viloyatni tanlang — haftalik reytingda qatnashing"}
-          chevron
-        />
-        <Row
-          onClick={() => setAskOpen(true)}
-          leading={<Swords size={20} className="text-pen" />}
-          title="Musobaqani o'quvchilar boshlashi"
-          subtitle={askLabel(group.askPct ?? 0, group.students || members.length)}
-          chevron
-        />
-      </Section>
-
       <Tabs
         value={tab}
         onChange={setTab}

@@ -72,6 +72,7 @@ export function RatingChannelPage() {
         </Callout>
       )}
 
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:items-start">
       <div className="space-y-3 rounded-card bg-card p-4 shadow-card">
         <Field label="Kanal (@nomi yoki ID)" hint="Masalan: @testai_reyting. Bo'sh qoldirib saqlasangiz — kanal uziladi.">
           <Input value={chat} placeholder="@testai_reyting" onChange={(e) => setChat(e.target.value.trim())} />
@@ -99,6 +100,7 @@ export function RatingChannelPage() {
           </Button>
         </div>
       </Section>
+      </div>
     </Screen>
   )
 }

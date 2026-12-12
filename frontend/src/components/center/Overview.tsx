@@ -37,7 +37,8 @@ export function OverviewTab({ view }: { view: CenterView }) {
   const delta = week.avg != null && week.prevAvg != null ? week.avg - week.prevAvg : null
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-5 lg:space-y-0">
+      <div className="space-y-3">
       <StatStrip
         items={[
           { label: "Bu hafta testlar", value: week.tests },
@@ -52,6 +53,7 @@ export function OverviewTab({ view }: { view: CenterView }) {
           {delta}%
         </div>
       )}
+      </div>
 
       {(ov.money || ov.att != null) && (
         <button
@@ -78,11 +80,14 @@ export function OverviewTab({ view }: { view: CenterView }) {
         </button>
       )}
 
-      <Button size="lg" variant="secondary" onClick={() => setAnnounce(true)}>
-        <Megaphone size={18} /> E'lon yuborish
-      </Button>
+      <div className="lg:col-span-2">
+        <Button size="lg" variant="secondary" onClick={() => setAnnounce(true)}>
+          <Megaphone size={18} /> E'lon yuborish
+        </Button>
+      </div>
 
       <Section
+        className="lg:col-span-2"
         title="O'qituvchilar"
         footer="O'rtacha — guruh o'quvchilarining barcha yakunlangan testlari; qatnashish va testlar — oxirgi 30 kun."
       >
@@ -118,6 +123,7 @@ export function OverviewTab({ view }: { view: CenterView }) {
       </Section>
 
       <Section
+        className="lg:col-span-2"
         title="E'tibor talab qiladi"
         footer="Oxirgi 3 testdan 2 tasini topshirmagan yoki oxirgi natijalari o'rtachasi 50% dan past o'quvchilar."
       >

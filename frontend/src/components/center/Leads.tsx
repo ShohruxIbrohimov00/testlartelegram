@@ -13,6 +13,7 @@ import * as api from "@/lib/api"
 import { dayLabel, isoDate } from "@/lib/crm"
 import { haptic } from "@/lib/telegram"
 import type { Lead, LeadStatus, LeadsView } from "@/lib/types"
+import { cn } from "@/lib/utils"
 
 const STATUS: Record<LeadStatus, { label: string; tone: "primary" | "warning" | "success" | "danger" | "neutral" }> = {
   new: { label: "Yangi", tone: "primary" },
@@ -72,7 +73,8 @@ export function LeadsTab({ centerId }: { centerId: string }) {
             items={[{ value: "all" as LeadStatus | "all", label: "Hammasi", count: v.leads.length }, ...ORDER.map((s) => ({ value: s as LeadStatus | "all", label: STATUS[s].label, count: v.counts[s] ?? 0 }))]}
           />
           {v.leads.length > 8 && <SearchInput value={q} onChange={setQ} placeholder="Ism, telefon yoki fan" />}
-          <Section>
+          <LeadBoard leads={shown} today={v.today} only={filter === "all" ? undefined : filter} onOpen={setEdit} />
+          <Section className="lg:hidden">
             {shown.map((l) => {
               const due = !!l.nextAt && l.nextAt <= v.today && l.status !== "joined" && l.status !== "lost"
               return (
@@ -90,6 +92,42 @@ export function LeadsTab({ centerId }: { centerId: string }) {
         </>
       )}
       <LeadSheet centerId={centerId} value={edit} onClose={() => setEdit(null)} onDone={load} />
+    </div>
+  )
+}
+
+/** Kompyuterda: har holat alohida ustun */
+function LeadBoard({ leads, today, only, onOpen }: { leads: Lead[]; today: string; only?: LeadStatus; onOpen: (l: Lead) => void }) {
+  const cols = only ? [only] : ORDER
+  return (
+    <div className="hidden gap-4 lg:grid lg:items-start" style={{ gridTemplateColumns: only ? "1fr" : `repeat(${cols.length}, minmax(0, 1fr))` }}>
+      {cols.map((s) => {
+        const list = leads.filter((l) => l.status === s)
+        return (
+          <section key={s} className="rounded-card bg-raised p-2.5">
+            <h3 className="flex items-center justify-between px-1.5 pb-2.5 pt-1 text-[14px] font-semibold">
+              {STATUS[s].label}
+              <span className="tabular text-hint">{list.length}</span>
+            </h3>
+            <div className={cn("grid gap-2", only && "grid-cols-[repeat(auto-fill,minmax(260px,1fr))]")}>
+              {list.map((l) => {
+                const due = !!l.nextAt && l.nextAt <= today && s !== "joined" && s !== "lost"
+                return (
+                  <button key={l.id} type="button" onClick={() => onOpen(l)} className="rounded-xl bg-card p-3 text-left shadow-card transition hover:shadow-float">
+                    <span className="block font-semibold leading-snug">{l.name}</span>
+                    {l.subject && <span className="mt-0.5 block text-[13px] text-hint">{l.subject}</span>}
+                    {l.phone && <span className="tabular mt-1.5 block text-[14px]">{l.phone}</span>}
+                    {l.nextAt && s !== "joined" && s !== "lost" && (
+                      <span className={cn("mt-1.5 block text-[13px] font-medium", due ? "text-danger" : "text-hint")}>{due ? "Bugun bog'laning" : dayLabel(l.nextAt).full}</span>
+                    )}
+                  </button>
+                )
+              })}
+              {list.length === 0 && <p className="px-1.5 pb-2 text-[13px] text-hint">Hech kim yo'q</p>}
+            </div>
+          </section>
+        )
+      })}
     </div>
   )
 }

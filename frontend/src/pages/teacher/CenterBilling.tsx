@@ -59,15 +59,19 @@ export function CenterBilling() {
       back={back}
       subtitle="Bitta to'lov markazning barcha sinf guruhlarini qamraydi — o'qituvchilar alohida to'lamaydi."
     >
+      <div className="split flex flex-col gap-5">
       <Status view={view} />
       {view.canPay ? (
-        <PlanPicker view={view} onPaid={load} />
+        <div className="split-main min-w-0">
+          <PlanPicker view={view} onPaid={load} />
+        </div>
       ) : (
         <Callout tone="info" icon={<Building2 size={18} />}>
           Tarifni markaz egasi{view.owner ? ` (${view.owner})` : ""} to'laydi. Siz holatni ko'rasiz.
         </Callout>
       )}
       <History view={view} />
+      </div>
     </Screen>
   )
 }
@@ -218,9 +222,9 @@ function PlanPicker({ view, onPaid }: { view: CenterBillingView; onPaid: () => v
         initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.2 }}
-        className="overflow-hidden rounded-card bg-card shadow-card"
+        className="overflow-hidden rounded-card bg-card shadow-card md:grid md:grid-cols-2"
       >
-        <div className="p-5 pb-3">
+        <div className="p-5 pb-3 lg:p-6">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-[19px] font-bold tracking-[-0.015em]">{plan.name}</h3>
             {renew && <Badge tone="success">Joriy tarif</Badge>}
@@ -239,7 +243,7 @@ function PlanPicker({ view, onPaid }: { view: CenterBillingView; onPaid: () => v
           </ul>
         </div>
 
-        <div className="border-t border-line pt-2">
+        <div className="border-t border-line pt-2 md:border-l md:border-t-0 md:py-4">
           <p className="px-4 pb-1 pt-2 text-[13px] font-semibold text-hint">
             Filiallar: {ids.length} / {maxCenters}
           </p>
@@ -268,7 +272,7 @@ function PlanPicker({ view, onPaid }: { view: CenterBillingView; onPaid: () => v
           )}
         </div>
 
-        <div className="space-y-2 p-4">
+        <div className="space-y-2 p-4 md:col-span-2 lg:flex lg:flex-wrap lg:gap-3 lg:space-y-0 lg:border-t lg:border-line lg:px-6">
           {PROVIDERS.filter((p) => view.providers[p.id as "payme" | "click"]).map((p) => (
             <Button key={p.id} size="lg" loading={busy === p.id} disabled={!!busy} onClick={() => pay(p.id)}>
               {p.label} orqali {renew ? "uzaytirish" : "to'lash"} · {money(plan.price)}

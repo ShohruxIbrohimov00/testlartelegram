@@ -118,7 +118,9 @@ export function ScheduleTab({ centerId }: { centerId: string }) {
         )}
       </Section>
 
+      {lessons.length > 0 && <WeekGrid lessons={lessons} onEdit={(l) => setEditor({ key: Date.now(), lesson: l })} />}
       <Section
+        className={cn(lessons.length > 0 && "lg:hidden")}
         title="Haftalik jadval"
         footer={
           canAdd
@@ -236,6 +238,42 @@ function DayStrip({
         )
       })}
     </div>
+  )
+}
+
+/** Kompyuterda: hafta kunlari ustunlarda, darslar vaqt bo'yicha */
+function WeekGrid({ lessons, onEdit }: { lessons: LessonView[]; onEdit: (l: LessonView) => void }) {
+  return (
+    <section className="hidden lg:block">
+      <h2 className="px-1 pb-2 text-[13px] font-semibold text-hint">Haftalik jadval</h2>
+      <div className="grid grid-cols-7 divide-x divide-line overflow-hidden rounded-card bg-card shadow-card">
+        {[1, 2, 3, 4, 5, 6, 7].map((d) => {
+          const list = lessons.filter((l) => l.days.includes(d)).sort((a, b) => a.start.localeCompare(b.start))
+          return (
+            <div key={d} className="min-w-0">
+              <h3 className="truncate border-b border-line px-3 py-2.5 text-[14px] font-semibold">{DAY_LONG[d]}</h3>
+              <div className="min-h-[180px] space-y-2 p-2">
+                {list.map((l) => (
+                  <button
+                    key={l.id}
+                    type="button"
+                    disabled={!l.canEdit}
+                    onClick={() => onEdit(l)}
+                    className="block w-full rounded-xl bg-pen-soft p-2.5 text-left transition enabled:hover:ring-2 enabled:hover:ring-pen/40"
+                  >
+                    <span className="tabular block text-[13px] font-semibold text-pen">
+                      {l.start}–{l.end}
+                    </span>
+                    <span className="mt-0.5 block break-words text-[14px] font-semibold leading-snug">{l.group}</span>
+                    <span className="mt-0.5 block break-words text-[12px] leading-snug text-hint">{[l.teacher, l.room].filter(Boolean).join(", ")}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    </section>
   )
 }
 

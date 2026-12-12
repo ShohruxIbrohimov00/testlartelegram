@@ -25,7 +25,7 @@ export function SearchInput({
   className?: string
 }) {
   return (
-    <div className={cn("relative", className)}>
+    <div className={cn("search-box relative", className)}>
       <Search size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-hint" />
       <input
         type="search"

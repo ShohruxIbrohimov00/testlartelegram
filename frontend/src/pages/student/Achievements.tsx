@@ -26,10 +26,17 @@ export function Achievements() {
       </Screen>
     )
   return (
-    <Screen title="Yutuqlar">
-      <Hero p={profile} />
-      <StreakCard p={profile} />
-      {leagues.length > 0 && <Leagues leagues={leagues} />}
+    <Screen
+      title="Yutuqlar"
+      asideFirst
+      aside={
+        <>
+          <Hero p={profile} />
+          <StreakCard p={profile} />
+          {leagues.length > 0 && <Leagues leagues={leagues} />}
+        </>
+      }
+    >
       <Badges p={profile} />
     </Screen>
   )
@@ -41,7 +48,7 @@ function Hero({ p }: { p: GameProfile }) {
       <div className="flex items-center gap-4">
         <LevelRing p={p} />
         <div className="min-w-0 flex-1">
-          <div className="text-[13px] font-semibold uppercase tracking-wide text-pen">{p.levelTitle}</div>
+          <div className="text-[13px] font-semibold text-pen">{p.levelTitle}</div>
           <div className="tabular text-[26px] font-bold leading-tight">{p.xp.toLocaleString("ru-RU")} XP</div>
           <div className="text-sm text-hint tabular">Bu hafta: +{p.weekXp} XP</div>
         </div>
@@ -96,7 +103,7 @@ function StreakCard({ p }: { p: GameProfile }) {
           {msg}
           {!p.today && (
             <button className="mt-1 block font-semibold text-pen" onClick={() => navigate("/student")}>
-              Mashq qilish →
+              Mashq qilish
             </button>
           )}
         </div>
@@ -163,7 +170,7 @@ function Badges({ p }: { p: GameProfile }) {
   return (
     <section className="space-y-3">
       <div className="flex items-baseline justify-between px-1">
-        <h2 className="text-[13px] font-semibold uppercase tracking-wide text-hint">Nishonlar</h2>
+        <h2 className="text-[13px] font-semibold text-hint">Nishonlar</h2>
         <span className="text-sm text-hint tabular">
           {p.earned} / {p.badges.length}
         </span>
@@ -173,7 +180,7 @@ function Badges({ p }: { p: GameProfile }) {
         value={cat}
         onChange={setCat}
       />
-      <div className="grid grid-cols-3 gap-2 min-[420px]:grid-cols-4">
+      <div className="grid grid-cols-3 gap-2 min-[420px]:grid-cols-4 md:grid-cols-[repeat(auto-fill,minmax(128px,1fr))] md:gap-3">
         {items.map((b) => (
           <button
             key={b.id}

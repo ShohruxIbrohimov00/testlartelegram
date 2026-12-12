@@ -266,14 +266,19 @@ export function CenterDetail() {
   return (
     <Screen back="/teacher" title={view.center.name} subtitle={`O'quv markaz · siz: ${ROLE_LABEL[view.role].toLowerCase()}`}>
       <StatStrip
+        className={cn(cur !== "overview" && "lg:hidden")}
         items={[
           { label: "Guruhlar", value: view.groups.length },
           { label: "O'quvchilar", value: studentCount },
           { label: "O'rtacha", value: view.avg != null ? `${view.avg}%` : "—" },
         ]}
       />
-      {manager && <PlanRow view={view} onClick={() => navigate(`/teacher/center/${view.center.id}/billing`)} />}
-      {manager && cur === "overview" && <LeagueVisibility view={view} />}
+      {manager && (
+        <div className={cn("grid grid-cols-1 gap-5 lg:grid-cols-2 lg:items-start", cur !== "overview" && "lg:hidden")}>
+          <PlanRow view={view} onClick={() => navigate(`/teacher/center/${view.center.id}/billing`)} />
+          {cur === "overview" && <LeagueVisibility view={view} />}
+        </div>
+      )}
       <Tabs value={cur} onChange={setTab} items={tabs} />
       {cur === "overview" && <OverviewTab view={view} />}
       {cur === "finance" && manager && <FinanceTab centerId={view.center.id} />}

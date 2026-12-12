@@ -28,7 +28,7 @@ import { RankMark } from "@/components/RatingList"
 import { Screen, useBack } from "@/components/Screen"
 import * as api from "@/lib/api"
 import type { ExamResponse as ApiExamResponse } from "@/lib/api"
-import { buildExam, fmtClock, fmtDeadline, hashStr, LETTERS, type ExamItem } from "@/lib/exam"
+import { buildExam, fmtClock, fmtDeadline, hashStr, SHEET_LETTERS, type ExamItem } from "@/lib/exam"
 import type { CourseGain, Answer, Answers, Question, ResultRow, SafeQuestion, SafeSheetInfo, SheetInfo, Test } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { haptic } from "@/lib/telegram"
@@ -475,8 +475,8 @@ export function Runner({
 
   const allDone = total > 0 && answered >= total
   const header = (
-    <header className="sticky top-0 z-30 bg-paper/85 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-[640px] items-center gap-2 px-4 pb-2 pt-2.5">
+    <header className={cn("sticky top-0 z-30 bg-paper/85 backdrop-blur-xl", test.mode === "questions" && "lg:hidden")}>
+      <div className="mx-auto flex max-w-[640px] items-center gap-2 px-4 pb-2 pt-2.5 md:max-w-[var(--page-w)] md:px-8">
         <div className="min-w-0 flex-1">
           <p className="truncate text-[15px] font-semibold leading-tight">{test.title}</p>
           <p className="tabular text-[13px] text-hint">
@@ -521,7 +521,7 @@ export function Runner({
           </div>
         )}
       </div>
-      <div className="mx-auto max-w-[640px] px-4 pb-2">
+      <div className="mx-auto max-w-[640px] px-4 pb-2 md:max-w-[var(--page-w)] md:px-8">
         <div className="h-1.5 overflow-hidden rounded-full bg-line">
           <motion.div
             className="h-full rounded-full bg-pen"
@@ -593,12 +593,12 @@ export function Runner({
     return (
       <div className="min-h-dvh bg-paper pb-28">
         {header}
-        <div className="mx-auto max-w-[640px] space-y-3 px-4 pt-3">
-          {warn}
-          <div className="overflow-hidden rounded-card bg-card p-2 shadow-card">
+        <div className="mx-auto max-w-[640px] space-y-3 px-4 pt-3 md:max-w-[var(--page-w)] md:px-8 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_600px] lg:items-start lg:gap-6 lg:space-y-0">
+          {warn && <div className="lg:col-span-2">{warn}</div>}
+          <div className="overflow-hidden rounded-card bg-card p-2 shadow-card lg:sticky lg:top-24">
             {sheetImageUrl ? (
               <button type="button" className="relative block w-full" onClick={() => setZoom(true)} aria-label="Varaqni kattalashtirish">
-                <img src={sheetImageUrl} alt="Test varag'i" className="max-h-[42dvh] w-full rounded-2xl object-contain" />
+                <img src={sheetImageUrl} alt="Test varag'i" className="max-h-[42dvh] w-full lg:max-h-[calc(100dvh-220px)] rounded-2xl object-contain" />
                 <span className="absolute bottom-2 right-2 flex items-center gap-1.5 rounded-full bg-ink/75 px-3 py-1.5 text-xs font-semibold text-paper backdrop-blur">
                   <Maximize2 size={13} /> Kattalashtirish
                 </span>
@@ -609,7 +609,7 @@ export function Runner({
           </div>
 
           {/* Javoblar varag'i */}
-          <div className="overflow-hidden rounded-card bg-card shadow-card">
+          <div className="overflow-hidden rounded-card bg-card shadow-card xl:columns-2 xl:gap-0">
             {Array.from({ length: total }, (_, i) => {
               const key = String(i)
               const val = answers[key]?.c
@@ -617,13 +617,13 @@ export function Runner({
                 <div
                   key={key}
                   className={cn(
-                    "flex items-center justify-between gap-3 border-b border-line px-4 py-2 last:border-0",
+                    "flex break-inside-avoid items-center justify-between gap-3 border-b border-line px-4 py-2 last:border-0",
                     i % 5 === 4 && "border-b-2 border-hint/15",
                   )}
                 >
                   <span className={cn("tabular w-8 text-[17px] font-bold", val === undefined && "text-hint/60")}>{i + 1}</span>
                   <div className="flex gap-2.5">
-                    {LETTERS.map((L, idx) => (
+                    {SHEET_LETTERS.map((L, idx) => (
                       <button
                         key={L}
                         type="button"
@@ -643,7 +643,7 @@ export function Runner({
         </div>
 
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/90 backdrop-blur-xl">
-          <div className="safe-bottom mx-auto max-w-[640px] px-4 pt-3">
+          <div className="safe-bottom mx-auto flex max-w-[640px] flex-col px-4 pt-3 md:max-w-[var(--page-w)] md:items-end md:px-8 md:pb-3 md:[&>button]:w-auto md:[&>button]:min-w-[280px]">
             <Button size="lg" onClick={() => setConfirm(true)}>
               Yakunlash va topshirish
             </Button>
@@ -673,110 +673,143 @@ export function Runner({
   const item = items[cur]
   const isLast = cur === items.length - 1
   const wide = item?.q.type === "passage"
-  const width = wide ? "max-w-[640px] lg:max-w-[1120px]" : "max-w-[640px]"
+  const navigator = items.map((it, i) => {
+      const [got, all] = answeredParts(it.q, answers[it.q.id])
+      const done = got > 0 && got >= all
+      const part = got > 0 && got < all
+      return (
+        <button
+          key={it.q.id}
+          type="button"
+          aria-label={`${i + 1}-savol${done ? ", javob berilgan" : part ? `, ${got}/${all} qismi` : ""}`}
+          aria-current={i === cur}
+          data-i={i}
+          onClick={() => {
+            haptic.select()
+            go(i)
+          }}
+          className={cn(
+            "tabular relative grid h-9 min-w-9 shrink-0 snap-center place-items-center rounded-full px-1 text-sm font-semibold transition-all duration-200 active:scale-90 lg:h-11 lg:min-w-0",
+            i === cur
+              ? "scale-105 bg-ink text-paper shadow-float"
+              : done
+                ? "bg-pen text-primary-fg"
+                : part
+                  ? "bg-card text-pen shadow-card ring-2 ring-inset ring-pen/35"
+                  : "bg-card text-hint shadow-card lg:bg-raised lg:shadow-none lg:hover:text-ink",
+          )}
+        >
+          {i + 1}
+        </button>
+      )
+  })
+  const typing = item?.q.type === "single" || item?.q.type === "multi"
+  const buttons = (
+    <>
+      <Button size="lg" variant="quiet" className="w-[52px] min-w-0 shrink-0 px-0 lg:w-auto lg:bg-card lg:px-6" aria-label="Oldingi savol" disabled={cur === 0} onClick={() => go(cur - 1)}>
+        <ChevronLeft size={22} /> <span className="hidden lg:inline">Oldingi</span>
+      </Button>
+      {isLast ? (
+        <Button size="lg" className="flex-1 lg:w-auto lg:min-w-[220px] lg:flex-none" onClick={() => setConfirm(true)}>
+          <Check size={20} /> {practice ? "Tekshirish" : "Topshirish"}
+        </Button>
+      ) : (
+        <Button size="lg" className="flex-1 lg:w-auto lg:min-w-[220px] lg:flex-none" onClick={() => go(cur + 1)}>
+          {item && isAnswered(item.q, answers[item.q.id]) ? "Keyingi" : "O'tkazib yuborish"} <ChevronRight size={20} />
+        </Button>
+      )}
+    </>
+  )
 
   return (
-    <div className="min-h-dvh bg-paper pb-32">
+    <div className="min-h-dvh bg-paper pb-32 lg:pb-0">
       {header}
-      <div className={cn("mx-auto space-y-4 px-4 pt-3", width)}>
-        {warn}
+      <div className="mx-auto max-w-[640px] px-4 pt-3 md:max-w-[var(--page-w)] md:px-8 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-8 lg:pt-8 2xl:grid-cols-[minmax(0,1fr)_380px] 2xl:gap-10 2xl:px-10">
+        <div className="min-w-0 space-y-4 lg:space-y-6 lg:pb-10">
+          {warn}
 
-        {/* Savollar xaritasi — varaqdagi raqamlar */}
-        <div ref={mapRef} className="no-scrollbar -mx-4 flex snap-x gap-1.5 overflow-x-auto scroll-smooth px-4 py-1">
-          {items.map((it, i) => {
-            const [got, all] = answeredParts(it.q, answers[it.q.id])
-            const done = got > 0 && got >= all
-            const part = got > 0 && got < all
-            return (
-              <button
-                key={it.q.id}
-                type="button"
-                aria-label={`${i + 1}-savol${done ? ", javob berilgan" : part ? `, ${got}/${all} qismi` : ""}`}
-                aria-current={i === cur}
-                data-i={i}
-                onClick={() => {
-                  haptic.select()
-                  go(i)
-                }}
-                className={cn(
-                  "tabular relative grid h-9 min-w-9 shrink-0 snap-center place-items-center rounded-full px-1 text-sm font-semibold transition-all duration-200 active:scale-90",
-                  i === cur
-                    ? "scale-105 bg-ink text-paper shadow-float"
-                    : done
-                      ? "bg-pen text-primary-fg"
-                      : part
-                        ? "bg-card text-pen shadow-card ring-2 ring-inset ring-pen/35"
-                        : "bg-card text-hint shadow-card",
-                )}
+          {/* Savollar xaritasi — varaqdagi raqamlar (kompyuterda o'ng ustunda) */}
+          <div ref={mapRef} className="no-scrollbar -mx-4 flex snap-x gap-1.5 overflow-x-auto scroll-smooth px-4 py-1 lg:hidden">
+            {navigator}
+          </div>
+
+          <AnimatePresence mode="wait" initial={false} custom={dir}>
+            {item && (
+              <motion.section
+                key={item.q.id}
+                custom={dir}
+                initial={reduce ? { opacity: 0 } : { opacity: 0, x: dir * 28 }}
+                animate={{ opacity: 1, x: 0 }}
+                // chiqib ketayotgan savolga tasodifan bosilmasin
+                exit={reduce ? { opacity: 0, pointerEvents: "none" } : { opacity: 0, x: dir * -28, pointerEvents: "none" }}
+                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                className={cn("space-y-4", item.q.type !== "cloze" && "xl:grid xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] xl:items-start xl:gap-6 xl:space-y-0")}
               >
-                {i + 1}
-              </button>
-            )
-          })}
-        </div>
-
-        <AnimatePresence mode="wait" initial={false} custom={dir}>
-          {item && (
-            <motion.section
-              key={item.q.id}
-              custom={dir}
-              initial={reduce ? { opacity: 0 } : { opacity: 0, x: dir * 28 }}
-              animate={{ opacity: 1, x: 0 }}
-              // chiqib ketayotgan savolga tasodifan bosilmasin
-              exit={reduce ? { opacity: 0, pointerEvents: "none" } : { opacity: 0, x: dir * -28, pointerEvents: "none" }}
-              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              className="space-y-4"
-            >
-              <div className="space-y-3 rounded-[26px] bg-card p-5 shadow-card">
-                <p className="tabular flex flex-wrap items-center gap-2 text-[13px] font-semibold text-hint">
-                  <span className="grid h-7 min-w-7 place-items-center rounded-full bg-pen-soft px-2 text-[13px] font-bold text-pen">
-                    {cur + 1}
-                  </span>
-                  <span>{items.length} tadan</span>
-                  <TypeBadge type={item.q.type} />
-                  {item.q.points > 1 && <span className="font-medium">· {item.q.points} ball</span>}
-                </p>
-                {item.q.type === "cloze" ? (
-                  <p className="text-[15px] font-medium text-hint">Bo'sh joylarni to'ldiring</p>
-                ) : (
-                  <QuestionPrompt q={item.q} className={wide ? "text-[18px]" : undefined} />
-                )}
-              </div>
-              <div className={cn(wide && "grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start lg:gap-6")}>
-                {wide && <PassageText text={item.q.passage ?? ""} wide />}
+                <div className="space-y-4">
+                  <div className="space-y-3 rounded-[26px] bg-card p-5 shadow-card xl:p-7">
+                    <p className="tabular flex flex-wrap items-center gap-2 text-[13px] font-semibold text-hint">
+                      <span className="grid h-7 min-w-7 place-items-center rounded-full bg-pen-soft px-2 text-[13px] font-bold text-pen">
+                        {cur + 1}
+                      </span>
+                      <span>{items.length} tadan</span>
+                      <TypeBadge type={item.q.type} />
+                      {item.q.points > 1 && <span className="font-medium">· {item.q.points} ball</span>}
+                    </p>
+                    {item.q.type === "cloze" ? (
+                      <p className="text-[15px] font-medium text-hint">Bo'sh joylarni to'ldiring</p>
+                    ) : (
+                      <QuestionPrompt q={item.q} className={wide ? "text-[18px]" : "xl:text-[24px]"} />
+                    )}
+                  </div>
+                  {wide && <PassageText text={item.q.passage ?? ""} wide />}
+                </div>
                 <AnswerArea
                   q={item.q}
                   order={item.order}
                   value={answers[item.q.id]}
                   onChange={(a) => (item.q.type === "single" ? answerAndAdvance(item.q.id, a) : setAnswer(item.q.id, a))}
                 />
-              </div>
-            </motion.section>
-          )}
-        </AnimatePresence>
+              </motion.section>
+            )}
+          </AnimatePresence>
 
-        {(item?.q.type === "single" || item?.q.type === "multi") && (
-          <p className="hidden text-center text-[13px] text-hint sm:block">
-            Klaviatura: ← → savollar, A–{"ABCDEFGH"[Math.max(0, (item.q.options?.length ?? 4) - 1)]} yoki 1–{item.q.options?.length ?? 4} javob
-          </p>
-        )}
+          <div className="hidden justify-between gap-3 lg:flex">{buttons}</div>
+        </div>
+
+        <aside className="sticky top-8 hidden max-h-[calc(100dvh-64px)] flex-col gap-5 self-start rounded-card bg-card p-5 shadow-card lg:flex">
+          <div>
+            <p className="text-[17px] font-semibold leading-snug">{test.title}</p>
+            <p
+              role="timer"
+              aria-label={practice ? `O'tgan vaqt ${fmtClock(elapsed)}` : `Qolgan vaqt ${fmtClock(remaining)}`}
+              className={cn(
+                "tabular mt-3 text-[44px] font-bold leading-none tracking-[-0.03em]",
+                practice ? "text-hint" : low ? "animate-pulse text-danger" : warnTime ? "text-warning" : "text-ink",
+              )}
+            >
+              {fmtClock(practice ? elapsed : remaining)}
+            </p>
+            <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-line">
+              <div className="h-full rounded-full bg-pen transition-[width] duration-300" style={{ width: `${total ? (answered / total) * 100 : 0}%` }} />
+            </div>
+            <p className="tabular mt-2 text-[14px] text-hint">
+              {answered} / {total} javob berildi
+            </p>
+          </div>
+          <div className="-m-1.5 grid min-h-0 grid-cols-5 gap-2 overflow-y-auto p-1.5 2xl:grid-cols-6">{navigator}</div>
+          <Button size="lg" className="w-full shrink-0" variant={allDone ? "primary" : "secondary"} onClick={() => setConfirm(true)}>
+            <Flag size={18} /> {practice ? "Mashqni yakunlash" : "Testni yakunlash"}
+          </Button>
+          {typing && (
+            <p className="text-[13px] leading-snug text-hint">
+              Klaviaturada: ← va → savollar orasida, A–{"ABCDEFGH"[Math.max(0, (item.q.options?.length ?? 4) - 1)]} javob tanlaydi.
+            </p>
+          )}
+        </aside>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/90 backdrop-blur-xl">
-        <div className="safe-bottom mx-auto flex max-w-[640px] gap-2 px-4 pt-3">
-          <Button size="lg" variant="quiet" className="w-[52px] shrink-0 px-0" aria-label="Oldingi savol" disabled={cur === 0} onClick={() => go(cur - 1)}>
-            <ChevronLeft size={22} />
-          </Button>
-          {isLast ? (
-            <Button size="lg" className="flex-1" onClick={() => setConfirm(true)}>
-              <Check size={20} /> {practice ? "Tekshirish" : "Topshirish"}
-            </Button>
-          ) : (
-            <Button size="lg" className="flex-1" onClick={() => go(cur + 1)}>
-              {item && isAnswered(item.q, answers[item.q.id]) ? "Keyingi" : "O'tkazib yuborish"} <ChevronRight size={20} />
-            </Button>
-          )}
-        </div>
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/90 backdrop-blur-xl lg:hidden">
+        <div className="safe-bottom mx-auto flex max-w-[640px] gap-2 px-4 pt-3 md:max-w-[var(--page-w)] md:px-8">{buttons}</div>
       </div>
 
       {confirmSheet}
@@ -785,6 +818,10 @@ export function Runner({
 }
 
 /* ======================= Natija ======================= */
+/** Kompyuterda: chapda ball, o'ngda javoblar tahlili */
+export const RESULT_GRID =
+  "mx-auto max-w-[640px] space-y-5 px-4 pt-6 md:max-w-[var(--page-w)] md:px-8 lg:grid lg:grid-cols-[360px_minmax(0,1fr)] lg:items-start lg:gap-8 lg:space-y-0 lg:pt-8 2xl:grid-cols-[440px_minmax(0,1fr)] 2xl:px-10"
+
 function ResultView({
   test,
   result,
@@ -811,7 +848,8 @@ function ResultView({
 
   return (
     <div className="min-h-dvh bg-paper pb-32">
-      <div className="mx-auto max-w-[640px] space-y-5 px-4 pt-6">
+      <div className={RESULT_GRID}>
+        <div className="space-y-5 lg:sticky lg:top-8">
         {(result.exam ?? resp.exam) && (
           <>
             <p className="text-center text-[13px] font-semibold text-hint">{test.title}</p>
@@ -859,6 +897,8 @@ function ResultView({
           </section>
         )}
 
+        </div>
+        <div className="min-w-0 space-y-5">
         {!closed ? (
           <div className="flex items-start gap-3 rounded-card bg-card p-4 shadow-card">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-raised text-hint">
@@ -879,15 +919,17 @@ function ResultView({
           <section className="space-y-3">
             <h2 className="px-1 text-[13px] font-semibold text-hint">Javoblar tahlili</h2>
             {test.format && bank.some((q) => isStub(q.text)) && (
-              <div className="overflow-hidden rounded-card bg-card shadow-card">
+              <div className="overflow-hidden rounded-card bg-card shadow-card xl:columns-2 xl:gap-0 2xl:columns-3">
                 {bank.map((q, i) => (isStub(q.text) ? <StubReviewRow key={q.id} q={q} n={i + 1} answer={answers[q.id]} /> : null))}
               </div>
             )}
-            {bank.map((q, i) =>
-              test.format && isStub(q.text) ? null : (
-                <ReviewCard key={q.id} q={q} index={i} answer={answers[q.id]} safe={toSafe(q)} />
-              ),
-            )}
+            <div className="review-cols space-y-3">
+              {bank.map((q, i) =>
+                test.format && isStub(q.text) ? null : (
+                  <ReviewCard key={q.id} q={q} index={i} answer={answers[q.id]} safe={toSafe(q)} />
+                ),
+              )}
+            </div>
           </section>
         ) : sheet ? (
           <section className="space-y-2">
@@ -899,7 +941,7 @@ function ResultView({
                   <div key={i} className="flex items-center justify-between gap-3 border-b border-line px-4 py-2 last:border-0">
                     <span className="tabular w-8 text-[17px] font-bold">{i + 1}</span>
                     <div className="flex gap-2">
-                      {LETTERS.map((L, idx) => (
+                      {SHEET_LETTERS.map((L, idx) => (
                         <Bubble
                           key={L}
                           letter={L}
@@ -914,10 +956,11 @@ function ResultView({
             </div>
           </section>
         ) : null}
+        </div>
       </div>
 
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/90 backdrop-blur-xl">
-        <div className="safe-bottom mx-auto flex max-w-[640px] gap-2 px-4 pt-3">
+        <div className="safe-bottom mx-auto flex max-w-[640px] gap-2 px-4 pt-3 md:max-w-[var(--page-w)] md:justify-end md:px-8 md:pb-3 md:[&>button]:min-w-[220px] md:[&>button]:w-auto md:[&>button]:flex-none">
           <Button size="lg" variant="quiet" className="flex-1" onClick={() => navigate("/student")}>
             Testlar
           </Button>

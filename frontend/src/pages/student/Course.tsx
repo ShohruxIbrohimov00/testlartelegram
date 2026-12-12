@@ -395,7 +395,7 @@ export function CoursesPage() {
 export function CourseCards({ list }: { list: CourseSummary[] }) {
   const navigate = useNavigate()
   return (
-    <div className="space-y-3">
+    <div className="grid grid-cols-1 gap-3 md:grid-cols-[repeat(auto-fill,minmax(330px,1fr))]">
       {list.map((s) => {
         const pct = s.total ? Math.round((s.done / s.total) * 100) : 0
         return (

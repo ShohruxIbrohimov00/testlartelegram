@@ -25,14 +25,24 @@ export function Section({
   action,
   footer,
   className,
+  ranked,
+  cols,
   children,
 }: {
+  /** Ichida Row'dan boshqa qator bo'lsa ham ustunlarga bo'lish */
+  cols?: boolean
+  /** Reyting: keng ekranda ustun bo'ylab yuqoridan pastga (1, 2, 3 ketma-ket) */
+  ranked?: boolean
   title?: React.ReactNode
   action?: React.ReactNode
   footer?: React.ReactNode
   className?: string
   children: React.ReactNode
 }) {
+  // Faqat qatorlardan iborat ro'yxat keng ustunda 2–3 ga bo'linadi (index.css: rows-grid)
+  const items = React.Children.toArray(children)
+  const list = cols ||
+    items.length > 3 && items.every((c) => React.isValidElement(c) && c.type === Row)
   return (
     <section className={cn("space-y-2", className)}>
       {(title || action) && (
@@ -41,7 +51,7 @@ export function Section({
           {action}
         </div>
       )}
-      <div className="overflow-hidden rounded-card bg-card shadow-card">{children}</div>
+      <div className={cn("overflow-hidden rounded-card bg-card shadow-card", list && (ranked ? "rows-cols" : "rows-grid"))}>{children}</div>
       {footer && <p className="px-1 text-[13px] leading-snug text-hint">{footer}</p>}
     </section>
   )

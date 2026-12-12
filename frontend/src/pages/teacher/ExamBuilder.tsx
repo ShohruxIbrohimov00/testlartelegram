@@ -174,8 +174,10 @@ export function ExamBuilder() {
 
   return (
     <Screen back="/teacher/new" title={meta.name} subtitle={meta.scale}>
+      <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[380px_minmax(0,1fr)] lg:items-start lg:gap-6 2xl:grid-cols-[460px_minmax(0,1fr)]">
+      <div className="space-y-5 lg:sticky lg:top-6">
       <div className={cn("rounded-card bg-gradient-to-br p-5 text-white shadow-card", meta.tone)}>
-        <div className="text-[13px] font-semibold uppercase tracking-wider opacity-80">Imtihon formati</div>
+        <div className="text-[13px] font-semibold opacity-80">Imtihon formati</div>
         <div className="mt-1 text-[22px] font-bold">{meta.name}</div>
         <div className="mt-1 text-sm opacity-90">{meta.sub}</div>
         <div className="mt-3 flex gap-4 text-sm tabular">
@@ -226,7 +228,9 @@ export function ExamBuilder() {
         )}
         {!timed && <BookletEditor value={b.booklet} onChange={(booklet) => b.set({ booklet })} />}
       </div>
+      </div>
 
+      <div className="flex min-w-0 flex-col gap-5">
       <div className="space-y-2">
         <h2 className="px-1 text-[13px] font-semibold text-hint">Bo'limlar va javoblar kaliti</h2>
         {b.sections.map((s, i) => (
@@ -260,6 +264,8 @@ export function ExamBuilder() {
         Davom etish — guruh va vaqt
       </Button>
       {problems.length > 0 && <p className="px-1 text-center text-[13px] text-hint">{problems.length} ta bo'limda kalit to'liq emas</p>}
+      </div>
+      </div>
     </Screen>
   )
 }

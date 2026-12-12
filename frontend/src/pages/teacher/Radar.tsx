@@ -208,14 +208,14 @@ function RadarInner({
         {shown.length === 0 ? (
           <p className="py-8 text-center text-sm text-hint">Bu filtr bo'yicha o'quvchi yo'q.</p>
         ) : (
-          <div className="overflow-hidden rounded-card bg-card shadow-card">
+          <div className="overflow-hidden rounded-card bg-card shadow-card md:grid md:grid-cols-[repeat(auto-fill,minmax(300px,1fr))] md:gap-3 md:overflow-visible md:rounded-none md:bg-transparent md:shadow-none">
             {shown.map((l: LiveRow) => {
               // topshirganlarda answered = jami ball (server), qolganlarda — javob berilgan savollar soni
               const pct = l.finished ? 100 : total ? Math.min(100, Math.round((l.answered / total) * 100)) : 0
               return (
                 <div
                   key={l.student.id}
-                  className="relative flex items-center gap-3 px-4 py-3 [&:not(:last-child)]:after:absolute [&:not(:last-child)]:after:bottom-0 [&:not(:last-child)]:after:left-[68px] [&:not(:last-child)]:after:right-0 [&:not(:last-child)]:after:h-px [&:not(:last-child)]:after:bg-line"
+                  className="relative flex items-center gap-3 px-4 py-3 md:rounded-2xl md:bg-card md:shadow-card md:after:!hidden [&:not(:last-child)]:after:absolute [&:not(:last-child)]:after:bottom-0 [&:not(:last-child)]:after:left-[68px] [&:not(:last-child)]:after:right-0 [&:not(:last-child)]:after:h-px [&:not(:last-child)]:after:bg-line"
                 >
                   <div className={cn(!l.joined && "opacity-50")}>
                     <Avatar name={l.student.name} />

@@ -38,13 +38,13 @@ export function Invite() {
   if (err && !v) return <Screen title="Taklif qilish" back><EmptyState title="Yuklab bo'lmadi" text={err} /></Screen>
   if (!v)
     return (
-      <Screen title="Taklif qilish" back>
+      <Screen title="Taklif qilish" back board>
         <PageSkeleton />
       </Screen>
     )
   const teacher = role === "teacher"
   return (
-    <Screen title="Taklif qilish" back>
+    <Screen title="Taklif qilish" back board>
       {teacher ? <TeacherInvite v={v} reload={load} /> : <StudentInvite v={v} />}
     </Screen>
   )
@@ -62,7 +62,7 @@ function TeacherInvite({ v, reload }: { v: ReferralView; reload: () => void }) {
   return (
     <>
       <section className="overflow-hidden rounded-card bg-gradient-to-br from-hero to-hero-2 p-5 text-white shadow-card">
-        <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-wider opacity-90">
+        <div className="flex items-center gap-2 text-[13px] font-semibold opacity-90">
           <Gift size={15} /> Taklif dasturi
         </div>
         <h2 className="mt-2 text-[24px] font-black leading-tight tracking-[-0.02em]">
@@ -262,7 +262,7 @@ function StudentInvite({ v }: { v: ReferralView }) {
   return (
     <>
       <section className="overflow-hidden rounded-card bg-gradient-to-br from-hero to-hero-2 p-5 text-white shadow-card">
-        <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-wider opacity-90">
+        <div className="flex items-center gap-2 text-[13px] font-semibold opacity-90">
           <UserPlus size={15} /> Do'stlar
         </div>
         <h2 className="mt-2 text-[24px] font-black leading-tight tracking-[-0.02em]">Do'stingni guruhga chaqir</h2>

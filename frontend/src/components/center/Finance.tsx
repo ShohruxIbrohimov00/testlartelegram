@@ -94,7 +94,8 @@ function IncomePanel({ centerId }: { centerId: string }) {
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 lg:grid lg:grid-cols-[380px_minmax(0,1fr)] lg:items-start lg:gap-6 lg:space-y-0 2xl:grid-cols-[440px_minmax(0,1fr)]">
+      <div className="space-y-3 lg:space-y-5">
       <section className="rounded-card bg-card p-5 shadow-card">
         <div className="flex items-center justify-between text-[13px] font-semibold text-hint">
           <span>{monthName(v.month)}</span>
@@ -170,7 +171,9 @@ function IncomePanel({ centerId }: { centerId: string }) {
           ))
         )}
       </Section>
+      </div>
 
+      <div className="min-w-0 space-y-3">
       <div className="space-y-2">
         <ChipTabs
           items={[
@@ -187,12 +190,12 @@ function IncomePanel({ centerId }: { centerId: string }) {
       {shown.length === 0 ? (
         <EmptyState icon={<Wallet size={24} />} title="Ro'yxat bo'sh" text="Bu filtrga mos o'quvchi yo'q." />
       ) : (
-        <Section>
+        <Section cols>
           {shown.slice(0, limit).map((r) => (
             <StudentMoneyRow key={r.student.id} r={r} onClick={() => navigate(`/teacher/center/${centerId}/student/${r.student.id}`)} />
           ))}
           {shown.length > limit && (
-            <button className="w-full py-3 text-center text-[15px] font-semibold text-pen" onClick={() => setLimit(limit + 50)}>
+            <button className="col-span-full w-full py-3 text-center text-[15px] font-semibold text-pen" onClick={() => setLimit(limit + 50)}>
               Yana ko'rsatish ({shown.length - limit})
             </button>
           )}
@@ -219,6 +222,7 @@ function IncomePanel({ centerId }: { centerId: string }) {
         </Section>
       )}
 
+      </div>
       <PaySheet
         centerId={centerId}
         open={!!pay}

@@ -41,7 +41,6 @@ export function NewTest() {
 
   return (
     <Screen
-      wide
       back={course ? `/teacher/course/${course.id}` : "/teacher"}
       title={course ? "Kurs topshirig'i" : "Yangi test"}
       aside={course ? undefined : <div className="hidden flex-col gap-4 lg:flex"><Shortcuts /></div>}

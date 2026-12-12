@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Field, Input } from "@/components/ui/input"
 import { Sheet } from "@/components/ui/modal"
 import { QuestionEditor, TypePicker, TYPE_ICON } from "@/components/question/QuestionEditor"
-import { LETTERS } from "@/lib/exam"
+import { SHEET_LETTERS } from "@/lib/exam"
 import { emptyQuestion, finalizeQuestion, questionProblem, QUESTION_TYPES } from "@/lib/questions"
 import type { Question, QType } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -83,7 +83,6 @@ export function EditTest() {
 
   return (
     <Screen
-      wide={!isSheet}
       aside={aside}
       back="/teacher/new"
       title="Tekshirish"
@@ -145,7 +144,7 @@ export function EditTest() {
                 <div key={i} className="flex items-center justify-between border-b border-line px-4 py-2 last:border-0">
                   <span className={cn("tabular w-8 text-[17px] font-bold", k < 0 && "text-danger")}>{i + 1}</span>
                   <div className="flex gap-2">
-                    {LETTERS.map((L, idx) => (
+                    {SHEET_LETTERS.map((L, idx) => (
                       <button
                         key={L}
                         type="button"

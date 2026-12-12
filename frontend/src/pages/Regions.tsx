@@ -77,7 +77,7 @@ export function RegionsPage() {
           {view === "mine" && rep.myRegion ? (
             <Stars rows={rep.local ?? []} local empty="Viloyatingizda bu hafta hali natija yo'q." />
           ) : (
-            <>
+            <div className="flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
               <section className="space-y-2">
                 <h2 className="flex items-center gap-1.5 px-1 text-[13px] font-semibold text-hint">
                   <MapPin size={14} /> Viloyatlar · faol o'quvchi boshiga o'rtacha XP
@@ -103,7 +103,7 @@ export function RegionsPage() {
                 )}
               </section>
               <Stars rows={rep.stars} empty="Bu hafta hali natija yo'q." />
-            </>
+            </div>
           )}
           <p className="px-1 text-center text-[12px] leading-snug text-hint">
             Har yakshanba 20:00 da natijalar e'lon qilinadi. Ismlar qisqartirib ko'rsatiladi, guruh nomlari ko'rinmaydi.

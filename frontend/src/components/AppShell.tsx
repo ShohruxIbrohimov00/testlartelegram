@@ -408,7 +408,7 @@ function SideNav({ onAccount }: { onAccount: () => void }) {
   )
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-30 hidden border-r border-line bg-card md:block md:w-[88px] lg:w-[256px]">
+    <aside className="fixed inset-y-0 left-0 z-30 hidden border-r border-line bg-card md:block md:w-[88px] lg:w-[256px] 2xl:w-[280px]">
       <div className="h-full overflow-y-auto lg:hidden">{body(true)}</div>
       <div className="hidden h-full overflow-y-auto lg:block">{body(false)}</div>
     </aside>
@@ -427,11 +427,11 @@ export function AppShell() {
 
   return (
     // --side-w: yon panel kengligi (pastda yopishgan tugmalar shuncha chapdan boshlanadi)
-    <div className="min-h-dvh [--side-w:0px] md:pl-[88px] md:[--side-w:88px] lg:pl-[256px] lg:[--side-w:256px]">
+    <div className="min-h-dvh [--side-w:0px] md:pl-[88px] md:[--side-w:88px] lg:pl-[256px] lg:[--side-w:256px] 2xl:pl-[280px] 2xl:[--side-w:280px]">
       <SideNav onAccount={() => setAccount(true)} />
       {isRoot && (
         <header className="sticky top-0 z-20 border-b border-transparent bg-paper/80 backdrop-blur-xl backdrop-saturate-150">
-          <div className="mx-auto flex h-[60px] max-w-[640px] items-center gap-2 px-4 md:h-[72px] md:max-w-[var(--page-w)] md:px-8">
+          <div className="mx-auto flex h-[60px] max-w-[640px] items-center gap-2 px-4 md:h-[72px] md:max-w-[var(--page-w)] md:px-8 2xl:px-10">
             <h1 className="min-w-0 flex-1 truncate text-[26px] font-bold tracking-[-0.03em] md:text-[30px]">{title}</h1>
             <div ref={setSlot} className="flex shrink-0 items-center gap-2" />
             <button

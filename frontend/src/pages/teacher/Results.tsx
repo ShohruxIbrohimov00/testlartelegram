@@ -122,7 +122,6 @@ export function TeacherResults() {
 
   return (
     <Screen
-      wide
       back="/teacher"
       title={test.title}
       subtitle={test.status === "active" ? "Test hali davom etmoqda: bu oraliq natija." : `${test.subject} · ${test.questions} savol`}

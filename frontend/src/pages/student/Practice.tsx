@@ -17,7 +17,7 @@ import { toSafe } from "@/lib/questions"
 import { haptic, shareToChat } from "@/lib/telegram"
 import { toast } from "@/components/ui/toast"
 import { useTests } from "@/store/tests"
-import { Runner } from "./TestPage"
+import { RESULT_GRID, Runner } from "./TestPage"
 
 /**
  * Guruh kutubxonasidagi testni mashq qilish: vaqt cheklanmaydi, urinishlar cheksiz,
@@ -153,7 +153,8 @@ function PracticeResult({
 
   return (
     <div className="min-h-dvh bg-paper pb-32">
-      <div className="mx-auto max-w-[640px] space-y-5 px-4 pt-6">
+      <div className={RESULT_GRID}>
+        <div className="space-y-5 lg:sticky lg:top-8">
         <section className="flex flex-col items-center text-center">
           <p className="text-[13px] font-semibold text-hint">Mashq · {title}</p>
           <div className="mt-4">
@@ -181,17 +182,20 @@ function PracticeResult({
         {result.course && <CourseGainCard gain={result.course} />}
 
         {shareable && <ChallengeButton testId={testId} title={title} />}
+        </div>
 
-        <section className="space-y-3">
+        <section className="min-w-0 space-y-3">
           <h2 className="px-1 text-[13px] font-semibold text-hint">Javoblar tahlili</h2>
-          {result.bank.map((q, i) => (
-            <ReviewCard key={q.id} q={q} index={i} answer={result.answers?.[q.id]} safe={toSafe(q)} />
-          ))}
+          <div className="review-cols space-y-3">
+            {result.bank.map((q, i) => (
+              <ReviewCard key={q.id} q={q} index={i} answer={result.answers?.[q.id]} safe={toSafe(q)} />
+            ))}
+          </div>
         </section>
       </div>
 
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/90 backdrop-blur-xl">
-        <div className="safe-bottom mx-auto flex max-w-[640px] gap-2 px-4 pt-3">
+        <div className="safe-bottom mx-auto flex max-w-[640px] gap-2 px-4 pt-3 md:max-w-[var(--page-w)] md:justify-end md:px-8 md:pb-3 md:[&>button]:min-w-[220px] md:[&>button]:w-auto md:[&>button]:flex-none">
           <Button size="lg" variant="quiet" className="flex-1" onClick={() => navigate(home)}>
             {home.startsWith("/course/") ? "Kurs" : "Testlar"}
           </Button>

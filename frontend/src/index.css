@@ -29,18 +29,13 @@
   color-scheme: light;
 }
 
-/* Sahifa kengligi: telefon 640px, planshet 800px, kompyuter 960px (keng sahifalar — 1320px) */
+/* Sahifa kengligi: telefon 640px, planshet va kompyuter — butun ekran (juda keng monitorda 2400px gacha) */
 :root {
   --page-w: 640px;
 }
 @media (min-width: 768px) {
   :root {
-    --page-w: 800px;
-  }
-}
-@media (min-width: 1280px) {
-  :root {
-    --page-w: 980px;
+    --page-w: 2400px;
   }
 }
 
@@ -242,4 +237,156 @@
 }
 .medal-in {
   animation: medal-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/*
+ * Keng ekran. Komponentlar ekranga emas, o'zi turgan ustun kengligiga qaraydi (container query):
+ * bitta ro'yxat keng ustunda 2–3 qatorga bo'linadi, yon ustunda esa telefondagidek qoladi.
+ * Telefonda (768px dan tor) bu qoidalarning hech biri ishlamaydi.
+ */
+@media (min-width: 768px) {
+  .page-col,
+  .page-aside,
+  .page-col section,
+  .page-col article,
+  .page-aside section {
+    container-type: inline-size;
+  }
+}
+@container (min-width: 600px) {
+  /* Asosiy tugma butun ekranga cho'zilmaydi */
+  .btn-lg {
+    width: auto;
+    min-width: 240px;
+    align-self: flex-start;
+  }
+  /* To'r ichida tugma o'z katagini to'ldiradi */
+  .grid > .btn-lg {
+    width: 100%;
+    min-width: 0;
+  }
+  .seg-tabs {
+    width: fit-content;
+    max-width: 100%;
+  }
+  .seg-tabs > button {
+    flex: 0 0 auto;
+    padding-inline: 20px;
+  }
+  .search-box {
+    max-width: 460px;
+  }
+  .chip-tabs {
+    flex-wrap: wrap;
+    overflow: visible;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+}
+/* Qatorlar ro'yxati: chapdan o'ngga */
+@container (min-width: 820px) {
+  .rows-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rows-grid > :nth-child(odd) {
+    border-right: 1px solid var(--c-line);
+  }
+  /* Reyting: yuqoridan pastga, keyin keyingi ustun */
+  .rows-cols {
+    columns: 2;
+    column-gap: 0;
+    column-rule: 1px solid var(--c-line);
+  }
+  .rows-cols > * {
+    break-inside: avoid;
+  }
+}
+@container (min-width: 1240px) {
+  .rows-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .rows-grid > :nth-child(n) {
+    border-right: 1px solid var(--c-line);
+  }
+  .rows-grid > :nth-child(3n) {
+    border-right: 0;
+  }
+}
+/* Taxta: bo'limlar ustunlarga o'zi taqsimlanadi, tartibi saqlanadi */
+@media (min-width: 1024px) {
+  .board {
+    display: block;
+    columns: 3 420px;
+    column-gap: 24px;
+  }
+  .board > * {
+    break-inside: avoid;
+    margin-bottom: 24px;
+  }
+  .board > .span-all {
+    column-span: all;
+  }
+}
+
+/* Asosiy blok chapda, yordamchilari o'ng ustunda; telefonda — yozilgan tartibda */
+@media (min-width: 1024px) {
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    grid-template-rows: auto auto auto 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  .split > * {
+    grid-column: 2;
+  }
+  .split > .split-main {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+  }
+}
+
+/* Javoblar tahlili: keng ekranda kartalar ikki ustunda, tartib tepadan pastga */
+@media (min-width: 1440px) {
+  .review-cols {
+    columns: 2;
+    column-gap: 20px;
+  }
+  .review-cols > * {
+    break-inside: avoid;
+    margin-block: 0 20px;
+  }
+}
+
+/* Katak daftar: tanishtiruv va kirish sahifalarining foni */
+.squared {
+  --sq: 32px;
+  background-color: var(--c-card);
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--c-pen) 11%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--c-pen) 11%, transparent) 1px, transparent 1px);
+  background-size: var(--sq) var(--sq);
+}
+/* Daftarning qizil hoshiyasi */
+.squared-margin {
+  position: relative;
+}
+@media (min-width: 1024px) {
+  .squared-margin::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: 64px;
+    width: 2px;
+    background: color-mix(in srgb, var(--c-red) 55%, transparent);
+    pointer-events: none;
+  }
+}
+
+/* Juda keng monitor: ro'yxatlar to'rt ustunda */
+@container (min-width: 1700px) {
+  .rows-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }

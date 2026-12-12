@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import { ChevronLeft } from "lucide-react"
 import { PublicFooter } from "./Landing"
 import { usePublicInfo } from "./usePublicInfo"
@@ -12,9 +12,25 @@ export function LegalPage({ kind }: { kind: "offer" | "privacy" }) {
   const bot = info?.bot ? `@${info.bot}` : "TestAI boti"
   const who = l?.name || "TestAI platformasi egasi"
   const contact = [l?.telegram, l?.phone].filter(Boolean).join(", ") || bot
+  const main = useRef<HTMLElement>(null)
+  const heads = () => [...(main.current?.querySelectorAll("h2") ?? [])]
+  const [toc, setToc] = useState<string[]>([])
+  useEffect(() => setToc(heads().map((h) => h.textContent ?? "")), [kind, info])
   return (
     <div className="min-h-dvh bg-paper">
-      <main className="mx-auto max-w-[720px] px-5 pb-14 pt-6">
+      <div className="mx-auto max-w-[720px] px-5 pb-14 pt-6 md:px-10 lg:grid lg:max-w-[1760px] lg:grid-cols-[320px_minmax(0,820px)] lg:gap-20 lg:pl-[112px] lg:pt-14">
+      <nav className="hidden self-start lg:sticky lg:top-14 lg:block" aria-label="Mundarija">
+        <ul className="space-y-1 border-l border-line text-[15px]">
+          {toc.map((t) => (
+            <li key={t}>
+              <button type="button" className="-ml-px border-l-2 border-transparent py-1.5 pl-4 text-left text-hint hover:border-pen hover:text-ink" onClick={() => heads().find((h) => h.textContent === t)?.scrollIntoView({ behavior: "smooth" })}>
+                {t}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <main ref={main}>
         <a href="/" className="-ml-1.5 inline-flex items-center gap-0.5 text-[15px] font-medium text-pen">
           <ChevronLeft size={20} /> Bosh sahifa
         </a>
@@ -47,6 +63,7 @@ export function LegalPage({ kind }: { kind: "offer" | "privacy" }) {
           </Part>
         )}
       </main>
+      </div>
       <PublicFooter />
     </div>
   )
@@ -55,7 +72,7 @@ export function LegalPage({ kind }: { kind: "offer" | "privacy" }) {
 function Part({ title, children, className }: { title: string; children: ReactNode; className?: string }) {
   return (
     <section className={className}>
-      <h2 className="text-[19px] font-bold tracking-[-0.02em]">{title}</h2>
+      <h2 className="scroll-mt-6 text-[19px] font-bold tracking-[-0.02em]">{title}</h2>
       <div className="mt-3 space-y-3 text-[16px] leading-relaxed">{children}</div>
     </section>
   )

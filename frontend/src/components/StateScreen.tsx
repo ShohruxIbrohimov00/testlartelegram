@@ -22,9 +22,9 @@ export function StateScreen({
     amber: "bg-warning/12 text-warning",
   }[tone]
   return (
-    <div className="flex min-h-dvh flex-col bg-paper">
+    <div className="flex min-h-dvh flex-col bg-paper md:justify-center">
       <motion.div
-        className="mx-auto flex w-full max-w-[400px] flex-1 flex-col items-center justify-center px-6 text-center"
+        className="mx-auto flex w-full max-w-[400px] flex-1 flex-col items-center justify-center px-6 text-center md:max-w-[480px] md:flex-none"
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
@@ -34,7 +34,7 @@ export function StateScreen({
         <p className="mt-2 text-[15px] leading-relaxed text-hint">{text}</p>
       </motion.div>
       {action && (
-        <div className="safe-bottom mx-auto flex w-full max-w-[400px] flex-col gap-2 px-6 pt-4">{action}</div>
+        <div className="safe-bottom mx-auto flex w-full max-w-[400px] flex-col gap-2 px-6 pt-4 md:pt-7">{action}</div>
       )}
     </div>
   )

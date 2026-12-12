@@ -29,7 +29,7 @@ export function Tabs<T extends string>({
     <div
       role="tablist"
       className={cn(
-        "flex rounded-2xl bg-line p-1",
+        "seg-tabs flex rounded-2xl bg-line p-1",
         scroll && "overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         className,
       )}
@@ -84,7 +84,7 @@ export function ChipTabs<T extends string>({
   className?: string
 }) {
   return (
-    <div role="tablist" className={cn("no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4", className)}>
+    <div role="tablist" className={cn("chip-tabs no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4", className)}>
       {items.map((it) => {
         const on = value === it.value
         return (

@@ -1,6 +1,8 @@
 import type { SafeQuestion } from "./types"
 
 export const LETTERS = ["A", "B", "C", "D", "E", "F", "G", "H"]
+/** Javoblar varag'i (rasm + kalit) rejimida server faqat A–D ni qabul qiladi */
+export const SHEET_LETTERS = LETTERS.slice(0, 4)
 
 export function hashStr(s: string): number {
   let h = 2166136261

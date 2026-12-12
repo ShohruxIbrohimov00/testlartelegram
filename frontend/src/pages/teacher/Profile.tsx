@@ -67,6 +67,8 @@ export function TeacherProfilePage() {
 
   return (
     <Screen back="/teacher" title="Ochiq profil" subtitle="Ota-onalar va yangi o'quvchilar uchun sahifangiz">
+      <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:items-start lg:gap-6">
+      <div className="space-y-5">
       <div className="space-y-3 rounded-card bg-gradient-to-br from-hero to-hero-2 p-5 text-white shadow-card">
         <div className="flex items-center gap-3">
           <span className="grid h-11 w-11 place-items-center rounded-2xl bg-white/20">
@@ -141,7 +143,9 @@ export function TeacherProfilePage() {
           )}
         </div>
       </Section>
+      </div>
 
+      <div className="space-y-5">
       <div className="space-y-4 rounded-card bg-card p-4 shadow-card">
         <Field label="Ism familiya">
           <Input value={p.name} maxLength={60} onChange={(e) => set({ name: e.target.value })} />
@@ -195,6 +199,8 @@ export function TeacherProfilePage() {
             <ExternalLink size={18} /> Sahifani ochish
           </Button>
         )}
+      </div>
+      </div>
       </div>
     </Screen>
   )

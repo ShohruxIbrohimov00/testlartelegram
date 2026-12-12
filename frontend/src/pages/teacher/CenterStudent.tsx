@@ -40,8 +40,9 @@ export function CenterStudent() {
     )
 
   return (
-    <Screen back={back} title={data.student.name} subtitle={data.groups.join(", ") || "Markaz guruhlarida emas"}>
+    <Screen board back={back} title={data.student.name} subtitle={data.groups.join(", ") || "Markaz guruhlarida emas"}>
       <StatStrip
+        className="span-all"
         items={[
           { label: "O'rtacha", value: data.avg != null ? `${data.avg}%` : "—" },
           { label: "Testlar", value: data.tests },

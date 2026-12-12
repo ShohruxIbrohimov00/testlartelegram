@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils"
 import { useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
 import { ChevronRight, Copy, Flag, MoreHorizontal, Play, SearchX, Trophy } from "lucide-react"
@@ -112,6 +113,7 @@ export function LiveHost() {
           </p>
         </>
       )}
+      <div className={cn("flex flex-col gap-5", state.phase === "reveal" && "lg:grid lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start lg:gap-8")}>
       {(state.phase === "question" || state.phase === "reveal") && <QuestionPanel state={state} offset={offset} />}
       {state.phase === "done" && (
         <div className="flex flex-col items-center py-2 text-center">
@@ -125,6 +127,7 @@ export function LiveHost() {
       {(state.phase === "reveal" || state.phase === "done") && (
         <LiveTopList top={state.top ?? []} title={state.phase === "done" ? "G'oliblar" : "Top-5"} />
       )}
+      </div>
 
       <ActionSheet
         open={menu}
@@ -164,7 +167,7 @@ function QuestionPanel({ state, offset }: { state: LiveState; offset: number }) 
         <p className="flex items-center gap-2 text-[13px] font-semibold text-hint">
           {state.index + 1}-savol <TypeBadge type={q.type} />
         </p>
-        <QuestionPrompt q={q} />
+        <QuestionPrompt q={q} className="lg:text-[30px]" />
       </div>
       <div className="space-y-1.5 px-1">
         <div className="flex justify-between text-[13px]">

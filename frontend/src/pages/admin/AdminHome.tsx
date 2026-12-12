@@ -20,7 +20,7 @@ type Tab = "overview" | "teachers" | "users"
 export function AdminHome() {
   const [tab, setTab] = useState<Tab>("overview")
   return (
-    <Screen wide back="/" title="Admin panel" subtitle="Butun platforma: foydalanuvchilar, testlar, to'lovlar">
+    <Screen back="/" title="Admin panel" subtitle="Butun platforma: foydalanuvchilar, testlar, to'lovlar">
       <Tabs
         value={tab}
         onChange={setTab}
@@ -99,7 +99,7 @@ function Overview() {
         />
       </div>
 
-      <div className="grid gap-3 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         <DailyBars title="Chiqarilgan testlar" unit="ta test" data={d.daily.map((x) => ({ day: x.day, v: x.tests }))} />
         <DailyBars title="Test ishlash urinishlari" unit="ta urinish" data={d.daily.map((x) => ({ day: x.day, v: x.attempts }))} />
       </div>

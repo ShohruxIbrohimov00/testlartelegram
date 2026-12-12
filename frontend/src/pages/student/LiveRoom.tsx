@@ -60,7 +60,7 @@ export function LiveRoom() {
   return (
     <div className="min-h-dvh bg-paper pb-28">
       <header className="sticky top-0 z-30 bg-paper/85 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-[640px] items-center gap-3 px-4 py-2.5">
+        <div className="mx-auto flex max-w-[640px] items-center gap-3 px-4 py-2.5 md:max-w-[1440px] 2xl:max-w-[1760px] md:px-8">
           <div className="min-w-0 flex-1">
             <p className="flex items-center gap-1.5 truncate text-[15px] font-semibold leading-tight">
               <Zap size={15} className="shrink-0 text-warning" /> {state.title}
@@ -81,7 +81,7 @@ export function LiveRoom() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-[640px] space-y-4 px-4 pt-2">
+      <main className="mx-auto max-w-[640px] space-y-4 px-4 pt-2 md:max-w-[1440px] 2xl:max-w-[1760px] md:px-8 lg:pt-6">
         {!connected && <LiveOffline />}
         {state.phase === "lobby" && (
           <>
@@ -103,7 +103,7 @@ export function LiveRoom() {
 
       {state.phase === "done" && (
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/90 backdrop-blur-xl">
-          <div className="safe-bottom mx-auto flex max-w-[640px] gap-2 px-4 pt-3">
+          <div className="safe-bottom mx-auto flex max-w-[640px] gap-2 px-4 pt-3 md:max-w-[var(--page-w)] md:justify-end md:px-8 md:pb-3 md:[&>button]:min-w-[220px] md:[&>button]:w-auto md:[&>button]:flex-none">
             <Button size="lg" variant="quiet" className="flex-1" onClick={() => navigate("/student")}>
               Testlar
             </Button>
@@ -158,12 +158,14 @@ function QuestionPhase({ id, state, me, offset }: { id: string; state: LiveState
   return (
     <div className="space-y-4">
       <LiveTimer left={left} total={state.sec} />
+      <div className="space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8 lg:space-y-0 lg:py-4">
       <div className="px-1">
-        <QuestionPrompt q={q} />
+        <QuestionPrompt q={q} className="lg:text-[28px]" />
         {multi && <p className="mt-1 text-[13px] text-hint">Bir nechta to'g'ri javob bor — hammasini belgilang.</p>}
       </div>
       <div className={cn(locked && "pointer-events-none")}>
         <ChoiceList options={q.options ?? []} multi={multi} selected={answer ? chosenOf(answer) : picked} onToggle={toggle} />
+      </div>
       </div>
       <AnimatePresence>
         {answer ? (
@@ -222,11 +224,15 @@ function RevealPhase({ state, me, meId, offset }: { state: LiveState; me: LiveMe
         </div>
         {tone === "ok" && <span className="tabular text-[22px] font-bold">+{me!.gain}</span>}
       </motion.div>
+      <div className="space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8 lg:space-y-0">
+      <div className="space-y-4">
       <div className="px-1">
-        <QuestionPrompt q={q} />
+        <QuestionPrompt q={q} className="lg:text-[24px]" />
       </div>
       {state.dist && <LiveDistribution options={q.options ?? []} dist={state.dist} correct={state.correct} mine={mine} />}
+      </div>
       <LiveTopList top={state.top ?? []} meId={meId} />
+      </div>
       <p className="text-center text-[13px] text-hint">
         {state.nextAt ? (
           <AutoCountdown
@@ -244,7 +250,7 @@ function RevealPhase({ state, me, meId, offset }: { state: LiveState; me: LiveMe
 
 function DonePhase({ state, me, meId }: { state: LiveState; me: LiveMe | null; meId: string }) {
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 lg:mx-auto lg:max-w-[820px]">
       <section className="flex flex-col items-center pt-4 text-center">
         <span className="grid h-20 w-20 place-items-center rounded-full bg-warning/15 text-warning">
           <Trophy size={36} />

@@ -56,7 +56,7 @@ export function ExpensesPanel({ centerId }: { centerId: string }) {
   if (!v) return <PageSkeleton />
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 lg:grid lg:grid-cols-[minmax(340px,2fr)_3fr] lg:items-start lg:gap-5 lg:space-y-0">
       <section className="rounded-card bg-card p-5 shadow-card">
         <div className="flex items-center justify-between">
           <Button size="icon-sm" variant="quiet" aria-label="Oldingi oy" onClick={() => setMonth(shift(v.month, -1))}>
@@ -110,7 +110,7 @@ export function ExpensesPanel({ centerId }: { centerId: string }) {
       </Section>
 
       {v.expenses.length > 0 && (
-        <Section title="Xarajatlar" footer="Xato yozuvni bosib, bekor qiling — tarixda qoladi, hisobga kirmaydi.">
+        <Section className="lg:col-span-2" title="Xarajatlar" footer="Xato yozuvni bosib, bekor qiling — tarixda qoladi, hisobga kirmaydi.">
           {v.expenses.map((e) => (
             <Row
               key={e.id}

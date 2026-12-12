@@ -10,7 +10,7 @@ import { Onboarding } from "@/components/Onboarding"
 import { ActionSheet } from "@/components/ui/action-sheet"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { StatStrip } from "@/components/ui/card"
+import { Row, Section, StatStrip } from "@/components/ui/card"
 import { EmptyState } from "@/components/ui/feedback"
 import { Progress } from "@/components/ui/progress"
 import { ChipTabs } from "@/components/ui/tabs"
@@ -107,25 +107,52 @@ export function TeacherHome() {
       (!q || t.title.toLowerCase().includes(q) || t.subject.toLowerCase().includes(q)),
   )
 
+  const stats = (
+    <StatStrip
+      items={[
+        { label: "Faol", value: count("active"), tone: count("active") ? "green" : undefined },
+        { label: "O'rtacha natija", value: `${avg}%` },
+        { label: "O'quvchilar", value: students },
+      ]}
+    />
+  )
+
   return (
     <Screen
       title="Testlarim"
       actions={
-        <Button size="icon" aria-label="Yangi test" onClick={() => navigate("/teacher/new")}>
+        <Button size="icon" className="lg:hidden" aria-label="Yangi test" onClick={() => navigate("/teacher/new")}>
           <Plus size={21} strokeWidth={2.5} />
         </Button>
+      }
+      aside={
+        <div className="hidden flex-col gap-5 lg:flex">
+          {stats}
+          {groups.length > 1 && tests.length > 0 && (
+            <Section title="Guruh bo'yicha">
+              <Row highlight={group === "all"} onClick={() => setGroup("all")} title="Barcha guruhlar" trailing={<span className="tabular text-sm text-hint">{tests.length} test</span>} />
+              {groups.map((g) => (
+                <Row
+                  key={g.id}
+                  highlight={group === g.id}
+                  onClick={() => setGroup(g.id)}
+                  title={g.name}
+                  subtitle={[g.subject, `${g.students} o'quvchi`].filter(Boolean).join(", ")}
+                  trailing={<span className="tabular text-sm text-hint">{tests.filter((t) => t.groupIds.includes(g.id)).length} test</span>}
+                />
+              ))}
+            </Section>
+          )}
+          <InviteBanner teacher />
+        </div>
       }
     >
       <CreateHub />
 
-      <StatStrip
-        items={[
-          { label: "Faol", value: count("active"), tone: count("active") ? "green" : undefined },
-          { label: "O'rtacha natija", value: `${avg}%` },
-          { label: "O'quvchilar", value: students },
-        ]}
-      />
-      <InviteBanner teacher />
+      <div className="flex flex-col gap-5 lg:hidden">
+        {stats}
+        <InviteBanner teacher />
+      </div>
 
       {tests.length === 0 ? (
         <EmptyState
@@ -142,6 +169,7 @@ export function TeacherHome() {
         <div className="space-y-3">
           {groups.length > 1 && (
             <ChipTabs
+              className="lg:hidden"
               value={group}
               onChange={setGroup}
               items={[
@@ -168,7 +196,7 @@ export function TeacherHome() {
             <p className="py-8 text-center text-sm text-hint">{q ? `«${query.trim()}» bo'yicha test topilmadi.` : "Bu bo'limda test yo'q."}</p>
           )}
 
-          <div className="grid gap-3 xl:grid-cols-2 xl:items-start">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-[repeat(auto-fill,minmax(300px,1fr))] lg:gap-4">
           {shown.map((t) => (
             <TestCard
               key={t.id}
@@ -295,7 +323,7 @@ function TestCard({
     <article
       onClick={clickable ? onOpen : undefined}
       className={cn(
-        "relative overflow-hidden rounded-card bg-card p-4 pl-5 shadow-card transition-[transform,box-shadow] duration-200",
+        "relative flex flex-col overflow-hidden rounded-card bg-card p-4 pl-5 shadow-card transition-[transform,box-shadow] duration-200",
         "before:absolute before:inset-y-3 before:left-0 before:w-1 before:rounded-r-full",
         accent,
         clickable && "cursor-pointer hover:shadow-float active:scale-[0.99]",
@@ -421,7 +449,7 @@ function CreateHub() {
           Barcha usullar <ChevronRight size={15} />
         </button>
       </div>
-      <div className="grid grid-cols-2 gap-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
         {ways.map((w) => (
           <button
             key={w.to}

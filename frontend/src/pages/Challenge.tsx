@@ -15,7 +15,7 @@ import { haptic, shareToChat } from "@/lib/telegram"
 import type { ChallengeTry, ChallengeView } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { useSession } from "@/store/session"
-import { Runner } from "./student/TestPage"
+import { RESULT_GRID, Runner } from "./student/TestPage"
 
 const MEDAL = ["🥇", "🥈", "🥉"]
 
@@ -99,7 +99,7 @@ function Intro({ v, home, onStart }: { v: ChallengeView; home: string; onStart: 
   useBack(home)
   return (
     <div className="min-h-dvh bg-paper pb-32">
-      <div className="mx-auto max-w-[640px] space-y-5 px-4 pt-6">
+      <div className="mx-auto max-w-[640px] space-y-5 px-4 pt-6 lg:grid lg:max-w-[1440px] lg:grid-cols-2 lg:items-start lg:gap-8 lg:space-y-0 lg:px-8 lg:pt-12">
         <section className="overflow-hidden rounded-card bg-gradient-to-br from-hero to-hero-2 p-6 text-white shadow-card">
           <span className="grid h-12 w-12 place-items-center rounded-2xl bg-white/20">
             <Swords size={24} />
@@ -119,13 +119,13 @@ function Intro({ v, home, onStart }: { v: ChallengeView; home: string; onStart: 
         <Board v={v} />
 
         {v.me && (
-          <p className="px-1 text-center text-[13px] text-hint">
+          <p className="px-1 text-center text-[13px] text-hint lg:col-span-2">
             Sizning eng yaxshi natijangiz: {v.me.pct}% · {v.me.attempts}-urinish. Qayta ishlasangiz, eng yaxshisi saqlanadi.
           </p>
         )}
       </div>
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/90 backdrop-blur-xl">
-        <div className="safe-bottom mx-auto flex max-w-[640px] gap-2 px-4 pt-3">
+        <div className="safe-bottom mx-auto flex max-w-[640px] gap-2 px-4 pt-3 md:max-w-[var(--page-w)] md:justify-end md:px-8 md:pb-3 md:[&>button]:min-w-[220px] md:[&>button]:w-auto md:[&>button]:flex-none">
           <Button size="lg" variant="quiet" className="flex-1" onClick={() => navigate(home)}>
             Orqaga
           </Button>
@@ -194,7 +194,8 @@ function ResultView({ v, r, home, onRetry }: { v: ChallengeView; r: api.Challeng
 
   return (
     <div className="min-h-dvh bg-paper pb-32">
-      <div className="mx-auto max-w-[640px] space-y-5 px-4 pt-6">
+      <div className={RESULT_GRID}>
+        <div className="space-y-5 lg:sticky lg:top-8">
         <section className="flex flex-col items-center text-center">
           <p className="text-[13px] font-semibold text-hint">Chaqiruv · {v.test.title}</p>
           <div className="mt-4">
@@ -227,16 +228,19 @@ function ResultView({ v, r, home, onRetry }: { v: ChallengeView; r: api.Challeng
             </Button>
           )}
         </div>
+        </div>
 
-        <section className="space-y-3">
+        <section className="min-w-0 space-y-3">
           <h2 className="px-1 text-[13px] font-semibold text-hint">Javoblar tahlili</h2>
-          {r.bank.map((q, i) => (
-            <ReviewCard key={q.id} q={q} index={i} answer={r.answers?.[q.id]} safe={toSafe(q)} />
-          ))}
+          <div className="review-cols space-y-3">
+            {r.bank.map((q, i) => (
+              <ReviewCard key={q.id} q={q} index={i} answer={r.answers?.[q.id]} safe={toSafe(q)} />
+            ))}
+          </div>
         </section>
       </div>
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/90 backdrop-blur-xl">
-        <div className="safe-bottom mx-auto flex max-w-[640px] gap-2 px-4 pt-3">
+        <div className="safe-bottom mx-auto flex max-w-[640px] gap-2 px-4 pt-3 md:max-w-[var(--page-w)] md:justify-end md:px-8 md:pb-3 md:[&>button]:min-w-[220px] md:[&>button]:w-auto md:[&>button]:flex-none">
           <Button size="lg" variant="quiet" className="flex-1" onClick={() => navigate(home)}>
             Bosh sahifa
           </Button>

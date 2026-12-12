@@ -38,11 +38,19 @@ export function StudentHome() {
   const practice = useTests((s) => s.practice)
 
   return (
-    <Screen title="Testlar" subtitle={active.length ? "Hozir ishlash mumkin bo'lgan testlar" : undefined}>
-      <CheckinBanner />
-      <GameSummary />
-      <MistakesBanner />
-      <InviteBanner />
+    <Screen
+      title="Testlar"
+      subtitle={active.length ? "Hozir ishlash mumkin bo'lgan testlar" : undefined}
+      asideFirst
+      aside={
+        <>
+          <CheckinBanner />
+          <GameSummary />
+          <MistakesBanner />
+          <InviteBanner />
+        </>
+      }
+    >
       {courses.length > 0 && (
         <section className="space-y-2">
           <h2 className="px-1 text-[13px] font-semibold text-hint">Kurslarim</h2>
@@ -60,9 +68,9 @@ export function StudentHome() {
           <BellRing size={16} /> Hozircha faol test yo'q. Kutubxonadagi testlarni mashq qilib turing.
         </p>
       ) : (
-        <div className="space-y-3">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-[repeat(auto-fill,minmax(330px,1fr))] md:gap-4">
           {active.map((t) => (
-            <article key={t.id} className="rounded-card bg-card p-5 shadow-card">
+            <article key={t.id} className="flex flex-col rounded-card bg-card p-5 shadow-card">
               <div className="flex items-center justify-between gap-2">
                 {t.live ? (
                   <Badge tone="warning">
@@ -96,9 +104,9 @@ export function StudentHome() {
                   </span>
                 )}
               </div>
-              <Button size="lg" className="mt-5" onClick={() => navigate(t.live ? `/live/${t.id}` : `/test/${t.id}`)}>
+              <div className="mt-auto pt-5"><Button size="lg" className="w-full" onClick={() => navigate(t.live ? `/live/${t.id}` : `/test/${t.id}`)}>
                 {t.mode === "cards" ? "Kartalarni ochish" : t.live ? "Musobaqaga kirish" : "Testni boshlash"}
-              </Button>
+              </Button></div>
             </article>
           ))}
         </div>

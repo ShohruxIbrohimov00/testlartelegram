@@ -36,11 +36,14 @@ export function Screen({
   bottom,
   children,
   className,
-  wide,
   aside,
+  asideFirst,
+  board,
 }: {
-  /** Kompyuterda keng sahifa (muharrirlar): 1320px gacha */
-  wide?: boolean
+  /** Telefonda aside kontentdan oldin turadi */
+  asideFirst?: boolean
+  /** Kompyuterda bo'limlar 2–3 ustunga taqsimlanadi (to'liq kenglikdagisi — span-all) */
+  board?: boolean
   /** Kompyuterda o'ng tomonda yopishib turadigan ustun (telefonda — kontent ostida) */
   aside?: ReactNode
   title?: ReactNode
@@ -55,29 +58,31 @@ export function Screen({
 }) {
   const { native, go } = useBack(back)
   const slot = useContext(ShellSlot)
-  const width = cn("max-w-[640px]", wide ? "md:max-w-[1320px]" : "md:max-w-[var(--page-w)]")
+  const width = "max-w-[640px] md:max-w-[var(--page-w)]"
   const bar = bottom && (
     <div className="fixed bottom-0 left-[var(--side-w,0px)] right-0 z-30 border-t border-line bg-card/90 backdrop-blur-xl">
-      <div className={cn("safe-bottom mx-auto flex flex-col gap-2 px-4 pt-3 md:flex-row md:items-center md:justify-end md:px-8 md:pb-3 md:[&>button]:w-auto md:[&>button]:min-w-[240px] md:[&>div]:min-w-[440px]", width)}>
+      <div className={cn("safe-bottom mx-auto flex flex-col gap-2 px-4 pt-3 md:flex-row md:items-center md:justify-end md:px-8 md:pb-3 2xl:px-10 md:[&>button]:w-auto md:[&>button]:min-w-[240px] md:[&>div]:min-w-[440px]", width)}>
         {bottom}
       </div>
     </div>
   )
   const content = (cls?: string) =>
     aside ? (
-      <div className={cn("px-4 pb-6 md:px-8 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-6", cls)}>
-        <div className={cn("flex min-w-0 flex-col gap-5", className)}>{children}</div>
-        <div className="mt-5 flex flex-col gap-4 lg:sticky lg:top-6 lg:mt-0">{aside}</div>
+      <div className={cn("flex flex-col gap-5 px-4 pb-6 md:px-8 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-6 2xl:grid-cols-[minmax(0,1fr)_400px] 2xl:gap-8 2xl:px-10", cls)}>
+        <div className={cn("page-col flex min-w-0 flex-col gap-5", board && "board", className)}>{children}</div>
+        <div className={cn("page-aside flex min-w-0 flex-col gap-5 lg:sticky lg:top-6", asideFirst && "order-first lg:order-none")}>{aside}</div>
       </div>
     ) : (
-      <div className={cn("flex flex-col gap-5 px-4 pb-6 md:px-8", cls, className)}>{children}</div>
+      <div className={cn("px-4 pb-6 md:px-8 2xl:px-10", cls)}>
+        <div className={cn("page-col flex flex-col gap-5", board && "board", className)}>{children}</div>
+      </div>
     )
   // Ixcham rejim: sarlavha qatori AppShell'da
   if (slot && !back) {
     return (
       <div className={cn("mx-auto flex w-full flex-col", width, bottom && "pb-28")}>
         {actions && createPortal(actions, slot)}
-        {subtitle && <p className="px-4 pb-3 pt-1 text-[14px] leading-snug text-hint md:px-8 md:text-[15px]">{subtitle}</p>}
+        {subtitle && <p className="px-4 pb-3 pt-1 text-[14px] leading-snug text-hint md:px-8 md:text-[15px] 2xl:px-10">{subtitle}</p>}
         {content("pt-1")}
         {bar}
       </div>
@@ -87,7 +92,7 @@ export function Screen({
   return (
     <div className={cn("mx-auto flex w-full flex-col", width, bottom && "pb-28")}>
       {(title || actions || (back && !native)) && (
-        <header className="px-4 pb-4 pt-4 md:px-8 md:pb-6 md:pt-7">
+        <header className="px-4 pb-4 pt-4 md:px-8 md:pb-6 md:pt-7 2xl:px-10">
           {back && !native && (
             <button
               type="button"

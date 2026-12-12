@@ -94,7 +94,7 @@ export function CatalogPage() {
     <Screen back="/teacher/new" title="Tayyor testlar" subtitle={`${items.length} ta test · ${total} ta savol — TestAI jamoasi tuzgan`}>
       <ChipTabs value={filter} onChange={setFilter} items={tabs} />
 
-      <div className="space-y-3">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-[repeat(auto-fill,minmax(340px,1fr))]">
         {list.map((it) => (
           <button
             key={it.id}

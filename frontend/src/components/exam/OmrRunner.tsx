@@ -38,16 +38,21 @@ export function OmrRunner({
   const answered = bank.filter((q) => isAnswered(q, answers[q.id])).length
   const low = remaining < 300
 
+  // Faqat javob doirachalari bo'lsa, kompyuterda hamma blok bitta varaqda ko'rinadi
+  const allBlocks = booklet.length === 0 && bank.every((q) => isStub(q.text))
+
   const go = (i: number) => {
     setBlk(i)
     setView("sheet")
+    const whole = document.getElementById(`blok-${i}`)
+    if (whole?.offsetParent) return whole.scrollIntoView({ behavior: "smooth" })
     top.current?.scrollIntoView()
   }
 
   return (
     <div className="flex min-h-dvh flex-col bg-[#e9eef5] text-[#0f172a] dark:bg-[#0b1220] dark:text-[#e2e8f0]">
       <header className="sticky top-0 z-20 bg-[#123a7a] text-white shadow-md">
-        <div className="mx-auto flex max-w-[760px] items-center gap-3 px-4 py-2.5">
+        <div className="mx-auto flex max-w-[760px] lg:max-w-[2400px] lg:px-8 items-center gap-3 px-4 py-2.5">
           <div className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-white text-[11px] font-black text-[#123a7a]">
             {test.format === "cert" ? "MS" : "DTM"}
           </div>
@@ -59,7 +64,7 @@ export function OmrRunner({
             <Clock size={15} /> {clock(remaining)}
           </div>
         </div>
-        <div className="no-scrollbar mx-auto flex max-w-[760px] gap-1 overflow-x-auto px-3 pb-2">
+        <div className="no-scrollbar mx-auto flex max-w-[760px] lg:max-w-[2400px] lg:px-8 gap-1 overflow-x-auto px-3 pb-2">
           {sections.map((s, i) => (
             <button
               key={s.id}
@@ -81,7 +86,7 @@ export function OmrRunner({
 
       <div ref={top} />
       {booklet.length > 0 && (
-        <div className="mx-auto flex w-full max-w-[760px] gap-2 px-4 pt-3">
+        <div className="mx-auto flex w-full max-w-[760px] gap-2 px-4 pt-3 lg:hidden">
           {(
             [
               ["booklet", "Savollar kitobchasi", <BookOpen size={16} key="b" />],
@@ -102,9 +107,9 @@ export function OmrRunner({
         </div>
       )}
 
-      <main className="mx-auto w-full max-w-[760px] flex-1 px-4 pb-28 pt-3">
-        {view === "booklet" ? (
-          <div className="space-y-3">
+      <main className={cn("mx-auto w-full max-w-[760px] lg:max-w-[2400px] lg:px-8 flex-1 px-4 pb-28 pt-3", booklet.length > 0 && "lg:grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-start lg:gap-6")}>
+        {booklet.length > 0 && (
+          <div className={cn("space-y-3 lg:block", view !== "booklet" && "hidden")}>
             {booklet.map((u, i) => (
               <figure key={u} className="overflow-hidden rounded-md bg-white shadow">
                 <img src={u} alt={`${i + 1}-sahifa`} className="w-full" loading="lazy" />
@@ -112,7 +117,26 @@ export function OmrRunner({
               </figure>
             ))}
           </div>
-        ) : (
+        )}
+        {allBlocks && (
+          <div className="hidden gap-6 lg:block lg:columns-2 2xl:columns-3">
+            {sections.map((x, i) => (
+              <div key={x.id} id={`blok-${i}`} className="mb-6 scroll-mt-32 break-inside-avoid">
+                <SheetBlock
+                  index={i}
+                  title={x.title}
+                  intro={x.intro}
+                  from={ranges[i][0]}
+                  qs={bank.slice(ranges[i][0], ranges[i][1])}
+                  answers={answers}
+                  onAnswer={setAnswer}
+                />
+              </div>
+            ))}
+          </div>
+        )}
+        {/* Kompyuterda kitobcha va varaqa yonma-yon */}
+        <div className={cn(allBlocks && "lg:hidden", booklet.length > 0 && "lg:sticky lg:top-[124px] lg:block lg:max-h-[calc(100dvh-210px)] lg:overflow-y-auto", view !== "sheet" && "hidden")}>
           <SheetBlock
             index={blk}
             title={sections[blk]?.title ?? ""}
@@ -121,17 +145,18 @@ export function OmrRunner({
             qs={bank.slice(ranges[blk]?.[0] ?? 0, ranges[blk]?.[1] ?? 0)}
             answers={answers}
             onAnswer={setAnswer}
+            full={booklet.length === 0}
           />
-        )}
-        {view === "sheet" && blk < sections.length - 1 && (
-          <Button variant="outline" className="mt-3 w-full" onClick={() => go(blk + 1)}>
-            Keyingi blok: {sections[blk + 1].title}
-          </Button>
-        )}
+          {blk < sections.length - 1 && (
+            <Button variant="outline" className="mt-3 w-full" onClick={() => go(blk + 1)}>
+              Keyingi blok: {sections[blk + 1].title}
+            </Button>
+          )}
+        </div>
       </main>
 
       <footer className="fixed inset-x-0 bottom-0 z-20 border-t border-[#c7d2e3] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur dark:border-white/10 dark:bg-[#0b1220]/95">
-        <div className="mx-auto flex max-w-[760px] items-center gap-3 px-4 py-2.5">
+        <div className="mx-auto flex max-w-[760px] lg:max-w-[2400px] lg:px-8 items-center gap-3 px-4 py-2.5">
           <div className="flex-1 text-[13px]">
             <div className="font-semibold tabular">
               {answered} / {bank.length} belgilandi
@@ -189,7 +214,10 @@ function SheetBlock({
   qs,
   answers,
   onAnswer,
+  full,
 }: {
+  /** Kitobcha yo'q — varaqa ekranni to'ldiradi */
+  full?: boolean
   index: number
   title: string
   intro?: string
@@ -210,13 +238,13 @@ function SheetBlock({
         </div>
       </div>
       {intro && <p className="whitespace-pre-line border-b border-[#e2e8f0] px-4 py-2 text-[14px] dark:border-white/10">{intro}</p>}
-      <div className="grid grid-cols-1 divide-y divide-[#e2e8f0] sm:grid-cols-2 sm:divide-y-0 dark:divide-white/10">
+      <div className={cn("grid grid-cols-1 divide-y divide-[#e2e8f0] sm:grid-cols-2 sm:divide-y-0 dark:divide-white/10", full && "xl:grid-cols-4")}>
         {qs.map((q, i) => {
           const n = from + i + 1
           const a = answers[q.id]
           if (!isStub(q.text))
             return (
-              <div key={q.id} className="space-y-2 px-4 py-3 sm:col-span-2 sm:border-b sm:border-[#e2e8f0]">
+              <div key={q.id} className="space-y-2 px-4 py-3 sm:col-span-2 sm:border-b sm:border-[#e2e8f0] dark:sm:border-white/10">
                 <div className="flex gap-2">
                   <span className="font-mono text-[15px] font-bold text-[#123a7a] dark:text-sky-300">{n}.</span>
                   <QuestionPrompt q={q} className="text-[16px] font-medium" />

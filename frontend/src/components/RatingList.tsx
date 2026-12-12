@@ -73,7 +73,8 @@ export function RatingList({
 }) {
   const showExtra = extra && !rows.some((r) => r.student.id === extra.student.id)
   return (
-    <div className="overflow-hidden rounded-card bg-card shadow-card">
+    <section>
+    <div className={cn("overflow-hidden rounded-card bg-card shadow-card", rows.length > 5 && "rows-cols")}>
       {rows.map((r) => (
         <Item key={r.student.id} row={r} me={r.student.id === meId} onSelect={onSelect} />
       ))}
@@ -84,6 +85,7 @@ export function RatingList({
         </>
       )}
     </div>
+    </section>
   )
 }
 

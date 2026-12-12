@@ -80,8 +80,26 @@ export function WebLogin() {
   const mm = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`
 
   return (
-    <div className="grid min-h-dvh place-items-center bg-paper px-4 py-10">
-      <div className="w-full max-w-[400px]">
+    <div className="grid min-h-dvh bg-paper lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+      <aside className="squared squared-margin hidden flex-col justify-between border-r border-line py-10 pl-[112px] pr-14 lg:flex 2xl:pr-24">
+        <a href="/" className="text-[26px] font-black tracking-[-0.03em]">
+          Test<span className="text-pen">AI</span>
+        </a>
+        <div>
+          <p className="text-[clamp(44px,4.6vw,88px)] font-black leading-none tracking-[-0.045em] text-balance">Parol o'rniga Telegram</p>
+          <ol className="mt-10 max-w-[46ch] space-y-5 text-[18px] leading-snug 2xl:text-[20px]">
+            {["«Telegram orqali kirish» tugmasini bosing.", "Botda «Ha, kiraman» deb tasdiqlang.", "Shu sahifa o'zi ochiladi. Testlar va natijalar telefondagi bilan bir xil."].map((t, i) => (
+              <li key={t} className="flex gap-4">
+                <span className="tabular grid h-9 w-9 shrink-0 place-items-center rounded-full bg-pen text-[16px] font-bold text-primary-fg">{i + 1}</span>
+                <span className="pt-1">{t}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <p className="text-[15px] text-hint">Telegram telefoningizda bo'lsa, botga 6 xonali kodni yozsangiz ham bo'ladi.</p>
+      </aside>
+      <div className="grid place-items-center px-4 py-10 lg:px-10">
+      <div className="w-full max-w-[400px] lg:max-w-[460px]">
         <div className="mb-8 text-center">
           <div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-[22px] bg-pen text-primary-fg">
             <ShieldCheck size={30} />
@@ -157,6 +175,7 @@ export function WebLogin() {
         <p className="mt-3 text-center text-xs text-hint">
           Kirish orqali <a className="underline" href="/oferta">oferta</a> va <a className="underline" href="/maxfiylik">maxfiylik siyosati</a>ga rozilik bildirasiz.
         </p>
+      </div>
       </div>
     </div>
   )
