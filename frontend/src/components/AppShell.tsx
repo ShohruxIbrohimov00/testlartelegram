@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom"
 import { m as motion } from "motion/react"
-import { Building2, ClipboardList, LogOut, GraduationCap, CreditCard, Globe, History, Medal, Megaphone, Sparkles, Trophy, Users, type LucideIcon } from "lucide-react"
+import { Building2, ClipboardList, LogOut, Plus, Library, GraduationCap, CreditCard, Globe, History, Medal, Megaphone, Sparkles, Trophy, Users, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { haptic } from "@/lib/telegram"
 import * as api from "@/lib/api"
@@ -57,19 +57,11 @@ const TITLES: Record<string, string> = {
 /** Pastki menyu faqat asosiy bo'limlarda ko'rinadi; ichki sahifalarda — "Orqaga" */
 const ROOTS = new Set(Object.values(NAV).flatMap((items) => items.map((i) => i.to)))
 
-function AccountSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { role, isMock, canTeach, setRole, studentName, platformAdmin } = useSession()
+/** Ko'rinishni almashtirish (o'qituvchi / o'quvchi) — profil oynasi va kompyuterdagi yon panel uchun */
+function useRoleSwitch(onDone?: () => void) {
+  const { role, isMock, canTeach, setRole } = useSession()
   const navigate = useNavigate()
-  const view = useBilling((s) => s.view)
-  const current = currentPlan(view)
-
-  const groups = useTests((s) => s.groups)
-  const adminIds = useTests((s) => s.adminGroupIds)
-  const bot = useTests((s) => s.botUsername)
   const [noTeach, setNoTeach] = useState(false)
-  // Tanlangan ko'rinishga mos guruhlar: o'qituvchi — admin bo'lganlari, o'quvchi — a'zo bo'lganlari
-  const shown = groups.filter((g) => (role === "teacher") === adminIds.includes(g.id))
-
   const pick = (r: Role) => {
     if (r === role) return
     if (r === "teacher" && !isMock && !canTeach) {
@@ -83,9 +75,24 @@ function AccountSheet({ open, onClose }: { open: boolean; onClose: () => void })
       return
     }
     setRole(r)
-    onClose()
+    onDone?.()
     navigate(r === "teacher" ? "/teacher" : "/student")
   }
+  return { pick, noTeach }
+}
+
+function AccountSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { role, isMock, studentName, platformAdmin } = useSession()
+  const navigate = useNavigate()
+  const view = useBilling((s) => s.view)
+  const current = currentPlan(view)
+
+  const groups = useTests((s) => s.groups)
+  const adminIds = useTests((s) => s.adminGroupIds)
+  const bot = useTests((s) => s.botUsername)
+  const { pick, noTeach } = useRoleSwitch(onClose)
+  // Tanlangan ko'rinishga mos guruhlar: o'qituvchi — admin bo'lganlari, o'quvchi — a'zo bo'lganlari
+  const shown = groups.filter((g) => (role === "teacher") === adminIds.includes(g.id))
 
   return (
     <Sheet open={open} onClose={onClose} title={studentName || "Profil"}>
@@ -263,6 +270,134 @@ function AccountSheet({ open, onClose }: { open: boolean; onClose: () => void })
   )
 }
 
+/** Kompyuter/planshetdagi qo'shimcha havolalar (telefonda ular profil oynasida) */
+const TEACHER_EXTRA: NavItem[] = [
+  { to: "/teacher/catalog", label: "Tayyor testlar", icon: Library },
+  { to: "/teacher/center", label: "O'quv markaz", icon: Building2 },
+  { to: "/teacher/profile", label: "Mening sahifam", icon: Globe },
+]
+
+function SideLink({ item, compact }: { item: NavItem; compact: boolean }) {
+  const { to, label, icon: Icon, end } = item
+  return (
+    <NavLink
+      to={to}
+      end={end}
+      title={compact ? label : undefined}
+      className={({ isActive }) =>
+        cn(
+          "group relative flex items-center rounded-xl font-semibold transition-colors",
+          compact ? "h-14 flex-col justify-center gap-0.5 text-[10.5px]" : "h-10 gap-3 px-3 text-[14.5px]",
+          isActive ? "bg-pen-soft text-pen" : "text-hint hover:bg-raised hover:text-ink",
+        )
+      }
+    >
+      {({ isActive }) => (
+        <>
+          <Icon size={compact ? 21 : 19} strokeWidth={isActive ? 2.3 : 1.9} className="shrink-0" />
+          <span className={cn("truncate", compact && "max-w-[72px]")}>{label}</span>
+        </>
+      )}
+    </NavLink>
+  )
+}
+
+/**
+ * Yon panel: planshetda (md) — ixcham ikonlar, kompyuterda (lg) — to'liq menyu.
+ * Telefonda ko'rinmaydi (u yerda pastki menyu).
+ */
+function SideNav({ onAccount }: { onAccount: () => void }) {
+  const role = useSession((s) => s.role)
+  const name = useSession((s) => s.studentName)
+  const canTeach = useSession((s) => s.canTeach)
+  const isMock = useSession((s) => s.isMock)
+  const platformAdmin = useSession((s) => s.platformAdmin)
+  const navigate = useNavigate()
+  const { pick, noTeach } = useRoleSwitch()
+  const items = NAV[role]
+  const extra = role === "teacher" ? [...TEACHER_EXTRA, ...(platformAdmin ? [{ to: "/admin/payments", label: "To'lov cheklari", icon: CreditCard }] : [])] : []
+
+  const body = (compact: boolean) => (
+    <div className="flex h-full flex-col">
+      <div className={cn("flex items-center gap-2.5", compact ? "justify-center py-5" : "px-5 py-5")}>
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-pen text-[15px] font-extrabold text-primary-fg">T</span>
+        {!compact && <span className="text-[19px] font-bold tracking-[-0.02em]">TestAI</span>}
+      </div>
+
+      {role === "teacher" && (
+        <div className={compact ? "px-3 pb-3" : "px-4 pb-4"}>
+          <button
+            type="button"
+            onClick={() => navigate("/teacher/new")}
+            title={compact ? "Yangi test" : undefined}
+            className={cn(
+              "flex w-full items-center justify-center gap-2 rounded-xl bg-pen font-semibold text-primary-fg transition hover:brightness-110 active:scale-[0.98]",
+              compact ? "h-12" : "h-11 text-[15px]",
+            )}
+          >
+            <Plus size={19} strokeWidth={2.4} />
+            {!compact && "Yangi test"}
+          </button>
+        </div>
+      )}
+
+      <nav aria-label="Asosiy bo'limlar" className={cn("flex flex-col gap-0.5", compact ? "px-2" : "px-3")}>
+        {items.map((it) => (
+          <SideLink key={it.to} item={it} compact={compact} />
+        ))}
+      </nav>
+
+      {extra.length > 0 && (
+        <nav aria-label="Qo'shimcha" className={cn("mt-4 flex flex-col gap-0.5 border-t border-line pt-4", compact ? "px-2" : "px-3")}>
+          {extra.map((it) => (
+            <SideLink key={it.to} item={it} compact={compact} />
+          ))}
+        </nav>
+      )}
+
+      <div className="mt-auto space-y-3 p-3">
+        {!compact && (canTeach || isMock) && (
+          <div>
+            <Tabs
+              value={role}
+              onChange={pick}
+              items={[
+                { value: "teacher", label: "O'qituvchi" },
+                { value: "student", label: "O'quvchi" },
+              ]}
+            />
+            {noTeach && <p className="mt-2 px-1 text-[12px] leading-snug text-hint">Botni guruhingizga qo'shib, admin qiling.</p>}
+          </div>
+        )}
+        <button
+          type="button"
+          onClick={onAccount}
+          title={compact ? name || "Profil" : undefined}
+          className={cn(
+            "flex w-full items-center gap-3 rounded-xl text-left transition-colors hover:bg-raised",
+            compact ? "justify-center p-1.5" : "p-2",
+          )}
+        >
+          <Avatar name={name || "Siz"} size={36} />
+          {!compact && (
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[14px] font-semibold">{name || "Profil"}</span>
+              <span className="block text-[12px] text-hint">{role === "teacher" ? "O'qituvchi" : "O'quvchi"} · sozlamalar</span>
+            </span>
+          )}
+        </button>
+      </div>
+    </div>
+  )
+
+  return (
+    <aside className="fixed inset-y-0 left-0 z-30 hidden border-r border-line bg-card md:block md:w-[88px] lg:w-[256px]">
+      <div className="h-full overflow-y-auto lg:hidden">{body(true)}</div>
+      <div className="hidden h-full overflow-y-auto lg:block">{body(false)}</div>
+    </aside>
+  )
+}
+
 export function AppShell() {
   const role = useSession((s) => s.role)
   const name = useSession((s) => s.studentName)
@@ -274,11 +409,13 @@ export function AppShell() {
   const title = TITLES[pathname.replace(/\/$/, "") || "/"] ?? ""
 
   return (
-    <div className="min-h-dvh">
+    // --side-w: yon panel kengligi (pastda yopishgan tugmalar shuncha chapdan boshlanadi)
+    <div className="min-h-dvh [--side-w:0px] md:pl-[88px] md:[--side-w:88px] lg:pl-[256px] lg:[--side-w:256px]">
+      <SideNav onAccount={() => setAccount(true)} />
       {isRoot && (
         <header className="sticky top-0 z-20 border-b border-transparent bg-paper/80 backdrop-blur-xl backdrop-saturate-150">
-          <div className="mx-auto flex h-[60px] max-w-[640px] items-center gap-2 px-4">
-            <h1 className="min-w-0 flex-1 truncate text-[26px] font-bold tracking-[-0.03em]">{title}</h1>
+          <div className="mx-auto flex h-[60px] max-w-[640px] items-center gap-2 px-4 md:h-[72px] md:max-w-[var(--page-w)] md:px-8">
+            <h1 className="min-w-0 flex-1 truncate text-[26px] font-bold tracking-[-0.03em] md:text-[30px]">{title}</h1>
             <div ref={setSlot} className="flex shrink-0 items-center gap-2" />
             <button
               type="button"
@@ -287,7 +424,7 @@ export function AppShell() {
                 haptic.tap()
                 setAccount(true)
               }}
-              className="shrink-0 rounded-full ring-2 ring-card transition active:scale-95"
+              className="shrink-0 rounded-full ring-2 ring-card transition active:scale-95 md:hidden"
             >
               <Avatar name={name || "Siz"} size={36} />
             </button>
@@ -295,7 +432,7 @@ export function AppShell() {
         </header>
       )}
 
-      <main className={cn(isRoot && "pb-24")}>
+      <main className={cn(isRoot && "pb-24 md:pb-10")}>
         <ShellSlot.Provider value={isRoot ? slot : null}>
           <ErrorBoundary resetKey={pathname}>
             <Outlet />
@@ -306,7 +443,7 @@ export function AppShell() {
       {isRoot && (
         <nav
           aria-label="Asosiy bo'limlar"
-          className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150"
+          className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150 md:hidden"
         >
           <div
             className="mx-auto grid max-w-[560px] px-2"

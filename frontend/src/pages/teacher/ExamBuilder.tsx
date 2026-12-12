@@ -434,6 +434,7 @@ function KeyEditor({ s, offset, onChange }: { s: BSection; offset: number; onCha
           <Input
             value={quick}
             onChange={(e) => setQuick(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && quick.trim() && (e.preventDefault(), applyQuick())}
             placeholder={s.kind === "tfng" ? "Tez kiritish: T F NG T ..." : "Tez kiritish: ABCDABCD..."}
             className="flex-1 font-mono uppercase"
           />
@@ -442,7 +443,7 @@ function KeyEditor({ s, offset, onChange }: { s: BSection; offset: number; onCha
           </Button>
         </div>
       )}
-      <div className="divide-y divide-line rounded-2xl border border-line">
+      <div className="divide-y divide-line rounded-2xl border border-line md:grid md:grid-cols-2 md:divide-y-0 md:gap-x-2 md:p-1.5 xl:grid-cols-3">
         {s.keys.slice(0, s.count).map((k, i) => (
           <div key={i} className="flex items-center gap-2 px-2.5 py-1.5">
             <span className="w-7 shrink-0 text-right text-[13px] font-semibold text-hint tabular">{offset + i + 1}</span>
@@ -461,8 +462,8 @@ function KeyEditor({ s, offset, onChange }: { s: BSection; offset: number; onCha
                     type="button"
                     onClick={() => setKey(i, k === String(j) ? "" : String(j))}
                     className={cn(
-                      "h-8 min-w-8 rounded-full border px-2 text-[13px] font-bold",
-                      k === String(j) ? "border-ink bg-ink text-paper" : "border-line text-hint",
+                      "h-8 min-w-8 rounded-full border px-2 text-[13px] font-bold transition-colors",
+                      k === String(j) ? "border-ink bg-ink text-paper" : "border-line text-hint hover:border-pen/50 hover:text-pen",
                     )}
                   >
                     {SHORT[o] ?? o}

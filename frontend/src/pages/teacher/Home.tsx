@@ -168,6 +168,7 @@ export function TeacherHome() {
             <p className="py-8 text-center text-sm text-hint">{q ? `«${query.trim()}» bo'yicha test topilmadi.` : "Bu bo'limda test yo'q."}</p>
           )}
 
+          <div className="grid gap-3 xl:grid-cols-2 xl:items-start">
           {shown.map((t) => (
             <TestCard
               key={t.id}
@@ -190,6 +191,7 @@ export function TeacherHome() {
               onMenu={() => setMenu(t)}
             />
           ))}
+          </div>
         </div>
       )}
 
@@ -419,7 +421,7 @@ function CreateHub() {
           Barcha usullar <ChevronRight size={15} />
         </button>
       </div>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-2 xl:grid-cols-4">
         {ways.map((w) => (
           <button
             key={w.to}

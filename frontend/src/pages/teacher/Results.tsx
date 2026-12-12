@@ -122,6 +122,7 @@ export function TeacherResults() {
 
   return (
     <Screen
+      wide
       back="/teacher"
       title={test.title}
       subtitle={test.status === "active" ? "Test hali davom etmoqda: bu oraliq natija." : `${test.subject} · ${test.questions} savol`}
@@ -140,6 +141,9 @@ export function TeacherResults() {
         ]}
       />
 
+      {/* Kompyuterda: chapda tahlil, o'ngda o'quvchilar ro'yxati */}
+      <div className="flex flex-col gap-5 xl:grid xl:grid-cols-2 xl:items-start">
+      <div className="flex min-w-0 flex-col gap-5">
       {test.format && <ExamReportPanel test={test} onChanged={reload} />}
       {(test.format === "ielts" || test.format === "cefr") && (
         <p className="px-1 text-[13px] text-hint">Writing/Speaking bahosini qo'yish uchun o'quvchini bosing.</p>
@@ -215,7 +219,8 @@ export function TeacherResults() {
         </div>
       </Section>
 
-      <section className="space-y-3">
+      </div>
+      <section className="min-w-0 space-y-3 xl:sticky xl:top-6">
         <h2 className="px-1 text-[13px] font-semibold text-hint">O'quvchilar · {filtered.length}</h2>
         <div className="flex flex-col gap-2 sm:flex-row">
           <SearchInput className="flex-1" value={q} onChange={setQ} placeholder="Ism bo'yicha qidirish" />
@@ -229,7 +234,7 @@ export function TeacherResults() {
             />
           )}
         </div>
-        <Section>
+        <div className="overflow-hidden rounded-card bg-card shadow-card xl:max-h-[calc(100dvh-150px)] xl:overflow-y-auto">
           {filtered.map((r, idx) => (
             <Row
               key={r.student.id}
@@ -280,8 +285,9 @@ export function TeacherResults() {
             />
           ))}
           {filtered.length === 0 && <p className="p-6 text-center text-sm text-hint">Hech kim topilmadi.</p>}
-        </Section>
+        </div>
       </section>
+      </div>
       <GradeSheet test={test} row={grade} onClose={() => setGrade(null)} onSaved={() => reload()} />
     </Screen>
   )

@@ -29,6 +29,21 @@
   color-scheme: light;
 }
 
+/* Sahifa kengligi: telefon 640px, planshet 800px, kompyuter 960px (keng sahifalar — 1320px) */
+:root {
+  --page-w: 640px;
+}
+@media (min-width: 768px) {
+  :root {
+    --page-w: 800px;
+  }
+}
+@media (min-width: 1280px) {
+  :root {
+    --page-w: 980px;
+  }
+}
+
 :root[data-theme="dark"] {
   --c-paper: #0c0d12;
   --c-card: #16181f;

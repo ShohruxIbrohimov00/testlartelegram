@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { ArrowRight, Minus, Plus } from "lucide-react"
 import { Screen } from "@/components/Screen"
@@ -7,9 +7,9 @@ import { Bubble } from "@/components/ui/bubble"
 import { Button } from "@/components/ui/button"
 import { Field, Input } from "@/components/ui/input"
 import { Sheet } from "@/components/ui/modal"
-import { QuestionEditor, TypePicker } from "@/components/question/QuestionEditor"
+import { QuestionEditor, TypePicker, TYPE_ICON } from "@/components/question/QuestionEditor"
 import { LETTERS } from "@/lib/exam"
-import { emptyQuestion, finalizeQuestion, questionProblem } from "@/lib/questions"
+import { emptyQuestion, finalizeQuestion, questionProblem, QUESTION_TYPES } from "@/lib/questions"
 import type { Question, QType } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { haptic } from "@/lib/telegram"
@@ -34,9 +34,10 @@ export function EditTest() {
   }
   const add = (t: QType) => {
     setPicker(false)
+    const n = draft.questions.length
     draft.set({ questions: [...draft.questions, emptyQuestion(t)] })
-    // yangi savolga aylantirib boramiz
-    setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" }), 60)
+    // yangi savolga aylantirib boramiz va matn maydoniga kursor qo'yamiz
+    setTimeout(() => jump(n, true), 60)
   }
 
   const setCount = (n: number) => {
@@ -53,8 +54,37 @@ export function EditTest() {
     navigate("/teacher/launch")
   }
 
+  // Klaviatura (kompyuter): Ctrl+Enter — davom etish, Alt+N — yangi savol
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && invalid === 0) {
+        e.preventDefault()
+        next()
+      } else if (e.altKey && (e.key === "n" || e.key === "N" || e.code === "KeyN") && !isSheet) {
+        e.preventDefault()
+        add(isCards ? "card" : (draft.questions[draft.questions.length - 1]?.type ?? "single"))
+      }
+    }
+    window.addEventListener("keydown", h)
+    return () => window.removeEventListener("keydown", h)
+  })
+
+  const aside = isSheet ? undefined : (
+    <EditorAside
+      count={draft.questions.length}
+      unit={unit}
+      problems={draft.questions.map((q) => !!questionProblem(q))}
+      isCards={isCards}
+      onJump={(i) => jump(i)}
+      onAdd={add}
+      invalid={invalid}
+    />
+  )
+
   return (
     <Screen
+      wide={!isSheet}
+      aside={aside}
       back="/teacher/new"
       title="Tekshirish"
       subtitle={
@@ -77,7 +107,7 @@ export function EditTest() {
         </>
       }
     >
-      <div className="space-y-3 rounded-card bg-card p-4 shadow-card">
+      <div className={cn("space-y-3 rounded-card bg-card p-4 shadow-card", !isSheet && "lg:hidden")}>
         <Field label="Test nomi">
           <Input value={draft.title} onChange={(e) => draft.set({ title: e.target.value })} />
         </Field>
@@ -139,17 +169,18 @@ export function EditTest() {
       ) : (
         <>
           {draft.questions.map((q, i) => (
-            <QuestionEditor
-              key={q.id}
-              q={q}
-              index={i}
-              total={draft.questions.length}
-              onChange={(nq) => upd(i, nq)}
-              onMove={(d) => move(i, d)}
-              onRemove={() => draft.set({ questions: draft.questions.filter((_, k) => k !== i) })}
-            />
+            <div key={q.id} id={`q-${i}`} className="scroll-mt-6">
+              <QuestionEditor
+                q={q}
+                index={i}
+                total={draft.questions.length}
+                onChange={(nq) => upd(i, nq)}
+                onMove={(d) => move(i, d)}
+                onRemove={() => draft.set({ questions: draft.questions.filter((_, k) => k !== i) })}
+              />
+            </div>
           ))}
-          <Button size="lg" variant="secondary" onClick={() => (isCards ? add("card") : setPicker(true))}>
+          <Button size="lg" variant="secondary" className="lg:hidden" onClick={() => (isCards ? add("card") : setPicker(true))}>
             <Plus size={18} /> {isCards ? "Karta qo'shish" : "Savol qo'shish"}
           </Button>
           <Sheet open={picker} onClose={() => setPicker(false)} title="Savol turi" description="Keyin ham o'zgartirish mumkin.">
@@ -158,5 +189,98 @@ export function EditTest() {
         </>
       )}
     </Screen>
+  )
+}
+
+/** Savolga o'tish (kompyuterdagi xarita va yangi savol uchun) */
+function jump(i: number, focus = false) {
+  const el = document.getElementById(`q-${i}`)
+  if (!el) return
+  el.scrollIntoView({ behavior: "smooth", block: "start" })
+  if (focus) setTimeout(() => el.querySelector<HTMLElement>("textarea, input")?.focus({ preventScroll: true }), 350)
+}
+
+/** Kompyuterda o'ng ustun: nom, savollar xaritasi, tez qo'shish, davom etish */
+function EditorAside({
+  count,
+  unit,
+  problems,
+  isCards,
+  onJump,
+  onAdd,
+  invalid,
+}: {
+  count: number
+  unit: string
+  problems: boolean[]
+  isCards: boolean
+  onJump: (i: number) => void
+  onAdd: (t: QType) => void
+  invalid: number
+}) {
+  const draft = useDraft()
+  return (
+    <div className="hidden flex-col gap-4 lg:flex">
+      <div className="space-y-3 rounded-card bg-card p-4 shadow-card">
+        <Field label="Test nomi">
+          <Input value={draft.title} onChange={(e) => draft.set({ title: e.target.value })} />
+        </Field>
+        <div className="flex flex-wrap gap-1.5">
+          <Badge>{`${count} ta ${unit}`}</Badge>
+          {isCards && <Badge tone="success">Flesh-kartalar</Badge>}
+          {invalid > 0 && <Badge tone="warning">{invalid} tasi to'ldirilmagan</Badge>}
+        </div>
+      </div>
+
+      {count > 0 && (
+        <div className="rounded-card bg-card p-4 shadow-card">
+          <h3 className="mb-3 text-[13px] font-semibold text-hint">{isCards ? "Kartalar" : "Savollar"} xaritasi</h3>
+          <div className="grid max-h-[32dvh] grid-cols-8 gap-1.5 overflow-y-auto">
+            {problems.map((bad, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => onJump(i)}
+                title={bad ? `${i + 1}: to'ldirilmagan` : `${i + 1}`}
+                className={cn(
+                  "tabular grid h-8 place-items-center rounded-lg text-[12.5px] font-semibold transition hover:ring-2 hover:ring-pen/40",
+                  bad ? "bg-warning/15 text-warning" : "bg-success/12 text-success",
+                )}
+              >
+                {i + 1}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="rounded-card bg-card p-4 shadow-card">
+        <h3 className="mb-3 text-[13px] font-semibold text-hint">Qo'shish</h3>
+        {isCards ? (
+          <Button variant="secondary" className="w-full" onClick={() => onAdd("card")}>
+            <Plus size={17} /> Karta qo'shish
+          </Button>
+        ) : (
+          <div className="grid grid-cols-2 gap-1.5">
+            {QUESTION_TYPES.filter((m) => m.type !== "card").map((m) => (
+              <button
+                key={m.type}
+                type="button"
+                onClick={() => onAdd(m.type)}
+                title={m.hint}
+                className="flex items-center gap-2 rounded-xl bg-raised px-2.5 py-2 text-left text-[13px] font-semibold transition hover:bg-pen-soft hover:text-pen"
+              >
+                <span className="shrink-0 text-pen">{TYPE_ICON[m.type]}</span>
+                <span className="truncate">{m.label}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        <p className="mt-3 text-[12px] text-hint">
+          <kbd className="rounded bg-raised px-1.5 py-0.5 font-sans">Alt + N</kbd> — yangi {unit},{" "}
+          <kbd className="rounded bg-raised px-1.5 py-0.5 font-sans">Ctrl + Enter</kbd> — davom etish
+        </p>
+      </div>
+    </div>
   )
 }

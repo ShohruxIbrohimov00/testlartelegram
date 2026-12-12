@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react"
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import { ChevronRight, Route, ClipboardPaste, FileImage, FileText, Layers, Library, PencilRuler, ScanLine, Sparkles, UploadCloud, X } from "lucide-react"
 import { TypePicker } from "@/components/question/QuestionEditor"
@@ -6,6 +6,8 @@ import { emptyQuestion, newId } from "@/lib/questions"
 import type { ExamFormat, Question } from "@/lib/types"
 import { FORMATS } from "@/lib/examFormats"
 import { Screen } from "@/components/Screen"
+import { Rich } from "@/components/Rich"
+import { Bubble } from "@/components/ui/bubble"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Callout } from "@/components/ui/feedback"
@@ -26,7 +28,6 @@ type Tab = "manual" | "ai" | "sheet" | "paste" | "cards"
 
 export function NewTest() {
   const draft = useDraft()
-  const navigate = useNavigate()
   const [sp] = useSearchParams()
   const m = sp.get("m")
   // Bosh sahifadagi tezkor tugmadan kelsa — shu usul darhol ochiq
@@ -39,7 +40,12 @@ export function NewTest() {
   const course = draft.course
 
   return (
-    <Screen back={course ? `/teacher/course/${course.id}` : "/teacher"} title={course ? "Kurs topshirig'i" : "Yangi test"}>
+    <Screen
+      wide
+      back={course ? `/teacher/course/${course.id}` : "/teacher"}
+      title={course ? "Kurs topshirig'i" : "Yangi test"}
+      aside={course ? undefined : <div className="hidden flex-col gap-4 lg:flex"><Shortcuts /></div>}
+    >
       {course && (
         <Callout
           icon={<Route size={18} />}
@@ -62,36 +68,11 @@ export function NewTest() {
         </Field>
       </div>
 
-      {!course && <button
-        type="button"
-        onClick={() => navigate("/teacher/catalog")}
-        className="group flex w-full items-center gap-3.5 rounded-card bg-card p-4 text-left shadow-card transition-transform active:scale-[0.985]"
-      >
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-warning/12 text-warning">
-          <Library size={22} />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-[17px] font-semibold leading-tight">Tayyor testlar</span>
-          <span className="block text-[13px] opacity-90">DTM, sertifikat, SAT, IELTS, CEFR va maktab fanlari — bir bosishda</span>
-        </span>
-        <ChevronRight size={20} className="shrink-0 opacity-90 transition-transform group-hover:translate-x-0.5" />
-      </button>}
-
-      {!course && <div className="space-y-2">
-        <h2 className="px-1 text-[13px] font-semibold text-hint">Imtihon formatida (asliga o'xshash)</h2>
-        <div className="grid grid-cols-2 gap-2">
-          {(Object.keys(FORMATS) as ExamFormat[]).map((f) => (
-            <button
-              key={f}
-              onClick={() => navigate(`/teacher/exam/${f}`)}
-              className={cn("rounded-card bg-gradient-to-br p-3.5 text-left text-white shadow-card active:scale-[0.98]", FORMATS[f].tone)}
-            >
-              <div className="text-[17px] font-bold">{FORMATS[f].short}</div>
-              <div className="mt-0.5 line-clamp-2 text-[12px] leading-snug opacity-90">{FORMATS[f].sub}</div>
-            </button>
-          ))}
+      {!course && (
+        <div className="flex flex-col gap-5 lg:hidden">
+          <Shortcuts />
         </div>
-      </div>}
+      )}
 
       <div className="space-y-3">
         <h2 className="px-1 text-[13px] font-semibold text-hint">Savollar qayerdan olinadi?</h2>
@@ -113,6 +94,46 @@ export function NewTest() {
         {tab === "paste" && <PastePanel />}
       </div>
     </Screen>
+  )
+}
+
+/** Tayyor testlar va imtihon formatlari: telefonda — sahifa ostida, kompyuterda — o'ng ustunda */
+function Shortcuts() {
+  const navigate = useNavigate()
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => navigate("/teacher/catalog")}
+        className="group flex w-full items-center gap-3.5 rounded-card bg-card p-4 text-left shadow-card transition hover:bg-raised/60 active:scale-[0.985]"
+      >
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-warning/12 text-warning">
+          <Library size={22} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[17px] font-semibold leading-tight">Tayyor testlar</span>
+          <span className="block text-[13px] opacity-90">DTM, sertifikat, SAT, IELTS, CEFR va maktab fanlari — bir bosishda</span>
+        </span>
+        <ChevronRight size={20} className="shrink-0 opacity-90 transition-transform group-hover:translate-x-0.5" />
+      </button>
+
+      <div className="space-y-2">
+        <h2 className="px-1 text-[13px] font-semibold text-hint">Imtihon formatida (asliga o'xshash)</h2>
+        <div className="grid grid-cols-2 gap-2 lg:grid-cols-1">
+          {(Object.keys(FORMATS) as ExamFormat[]).map((f) => (
+            <button
+              key={f}
+              onClick={() => navigate(`/teacher/exam/${f}`)}
+              className={cn("rounded-card bg-gradient-to-br p-3.5 text-left text-white shadow-card transition hover:brightness-110 active:scale-[0.98]", FORMATS[f].tone)}
+            >
+              <div className="text-[17px] font-bold">{FORMATS[f].short}</div>
+              <div className="mt-0.5 line-clamp-2 text-[12px] leading-snug opacity-90">{FORMATS[f].sub}</div>
+            </button>
+          ))}
+        </div>
+      </div>
+
+    </>
   )
 }
 
@@ -458,8 +479,12 @@ function PastePanel() {
   const navigate = useNavigate()
   const draft = useDraft()
   const [text, setText] = useState("")
-  const parsed = parseQuiz(text)
+  const parsed = useMemo(() => parseQuiz(text), [text])
   const noKey = parsed.filter((q) => q.correct < 0).length
+  const go = () => {
+    draft.set({ mode: "questions", questions: parsed, title: draft.title || "Matnli test" })
+    navigate("/teacher/edit")
+  }
 
   return (
     <Panel
@@ -471,12 +496,21 @@ function PastePanel() {
         </>
       }
     >
-      <Textarea
-        className="min-h-64 font-mono text-[14px]"
-        placeholder={EXAMPLE}
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-      />
+      <div className="grid gap-4 xl:grid-cols-2">
+        <Textarea
+          className="min-h-64 font-mono text-[14px] xl:h-[min(62dvh,640px)] xl:resize-none"
+          placeholder={EXAMPLE}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && parsed.length) {
+              e.preventDefault()
+              go()
+            }
+          }}
+        />
+        <QuizPreview questions={parsed} />
+      </div>
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone={parsed.length ? "success" : "neutral"}>{parsed.length} ta savol topildi</Badge>
         {noKey > 0 && <Badge tone="warning">{noKey} tasida javob belgilanmagan</Badge>}
@@ -486,17 +520,48 @@ function PastePanel() {
           </button>
         )}
       </div>
-      <Button
-        size="lg"
-        disabled={parsed.length === 0}
-        onClick={() => {
-          draft.set({ mode: "questions", questions: parsed, title: draft.title || "Matnli test" })
-          navigate("/teacher/edit")
-        }}
-      >
+      <Button size="lg" disabled={parsed.length === 0} onClick={go} className="md:ml-auto md:flex md:w-auto md:min-w-[280px]">
         Savollarga aylantirish
+        <kbd className="ml-1 hidden rounded-md bg-white/15 px-1.5 py-0.5 text-[11px] font-medium lg:inline">Ctrl + Enter</kbd>
       </Button>
     </Panel>
+  )
+}
+
+/** Kompyuterda: matn yozilayotganda savollar qanday chiqishi darhol ko'rinadi */
+function QuizPreview({ questions }: { questions: Question[] }) {
+  return (
+    <div className="hidden flex-col overflow-hidden rounded-2xl border border-line bg-paper xl:flex xl:h-[min(62dvh,640px)]">
+      <div className="flex shrink-0 items-center justify-between border-b border-line px-4 py-2.5">
+        <span className="text-[13px] font-semibold text-hint">Ko'rinishi</span>
+        <span className="text-[12px] text-hint">{questions.length} ta savol</span>
+      </div>
+      {questions.length === 0 ? (
+        <div className="grid flex-1 place-items-center p-6 text-center text-sm text-hint">
+          Chap tomonga matn qo'ying — savollar shu yerda paydo bo'ladi.
+        </div>
+      ) : (
+        <ol className="flex-1 space-y-3 overflow-y-auto p-3">
+          {questions.map((q, i) => (
+            <li key={q.id} className={cn("rounded-2xl bg-card p-3.5 shadow-card", q.correct < 0 && "ring-1 ring-warning/50")}>
+              <div className="flex gap-2 text-[14.5px] font-medium">
+                <span className="tabular shrink-0 text-hint">{i + 1}.</span>
+                <Rich className="min-w-0 flex-1">{q.text || "—"}</Rich>
+              </div>
+              <div className="mt-2.5 grid gap-1.5 pl-5">
+                {(q.options ?? []).map((o, k) => (
+                  <div key={k} className={cn("flex items-center gap-2 rounded-xl px-1.5 py-1 text-[13.5px]", k === q.correct && "bg-success/10")}>
+                    <Bubble letter={LETTERS[k] ?? String(k + 1)} state={k === q.correct ? "correct" : "idle"} size={24} />
+                    <Rich className="min-w-0 flex-1">{o}</Rich>
+                  </div>
+                ))}
+              </div>
+              {q.correct < 0 && <p className="mt-2 pl-5 text-[12px] font-medium text-warning">To'g'ri javob belgilanmagan</p>}
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
   )
 }
 

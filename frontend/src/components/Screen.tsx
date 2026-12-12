@@ -36,7 +36,13 @@ export function Screen({
   bottom,
   children,
   className,
+  wide,
+  aside,
 }: {
+  /** Kompyuterda keng sahifa (muharrirlar): 1320px gacha */
+  wide?: boolean
+  /** Kompyuterda o'ng tomonda yopishib turadigan ustun (telefonda — kontent ostida) */
+  aside?: ReactNode
   title?: ReactNode
   subtitle?: ReactNode
   /** Orqaga qaytish manzili; true — tarix bo'yicha */
@@ -49,26 +55,39 @@ export function Screen({
 }) {
   const { native, go } = useBack(back)
   const slot = useContext(ShellSlot)
+  const width = cn("max-w-[640px]", wide ? "md:max-w-[1320px]" : "md:max-w-[var(--page-w)]")
+  const bar = bottom && (
+    <div className="fixed bottom-0 left-[var(--side-w,0px)] right-0 z-30 border-t border-line bg-card/90 backdrop-blur-xl">
+      <div className={cn("safe-bottom mx-auto flex flex-col gap-2 px-4 pt-3 md:flex-row md:items-center md:justify-end md:px-8 md:pb-3 md:[&>button]:w-auto md:[&>button]:min-w-[240px] md:[&>div]:min-w-[440px]", width)}>
+        {bottom}
+      </div>
+    </div>
+  )
+  const content = (cls?: string) =>
+    aside ? (
+      <div className={cn("px-4 pb-6 md:px-8 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-6", cls)}>
+        <div className={cn("flex min-w-0 flex-col gap-5", className)}>{children}</div>
+        <div className="mt-5 flex flex-col gap-4 lg:sticky lg:top-6 lg:mt-0">{aside}</div>
+      </div>
+    ) : (
+      <div className={cn("flex flex-col gap-5 px-4 pb-6 md:px-8", cls, className)}>{children}</div>
+    )
   // Ixcham rejim: sarlavha qatori AppShell'da
   if (slot && !back) {
     return (
-      <div className={cn("mx-auto flex w-full max-w-[640px] flex-col", bottom && "pb-28")}>
+      <div className={cn("mx-auto flex w-full flex-col", width, bottom && "pb-28")}>
         {actions && createPortal(actions, slot)}
-        {subtitle && <p className="px-4 pb-3 pt-1 text-[14px] leading-snug text-hint">{subtitle}</p>}
-        <div className={cn("flex flex-col gap-5 px-4 pb-6 pt-1", className)}>{children}</div>
-        {bottom && (
-          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/90 backdrop-blur-xl">
-            <div className="safe-bottom mx-auto flex max-w-[640px] flex-col gap-2 px-4 pt-3">{bottom}</div>
-          </div>
-        )}
+        {subtitle && <p className="px-4 pb-3 pt-1 text-[14px] leading-snug text-hint md:px-8 md:text-[15px]">{subtitle}</p>}
+        {content("pt-1")}
+        {bar}
       </div>
     )
   }
 
   return (
-    <div className={cn("mx-auto flex w-full max-w-[640px] flex-col", bottom && "pb-28")}>
+    <div className={cn("mx-auto flex w-full flex-col", width, bottom && "pb-28")}>
       {(title || actions || (back && !native)) && (
-        <header className="px-4 pb-4 pt-4">
+        <header className="px-4 pb-4 pt-4 md:px-8 md:pb-6 md:pt-7">
           {back && !native && (
             <button
               type="button"
@@ -85,7 +104,7 @@ export function Screen({
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1">
               {title && (
-                <h1 className="text-[28px] font-bold leading-[1.1] tracking-[-0.03em] text-balance">{title}</h1>
+                <h1 className="text-[28px] font-bold leading-[1.1] tracking-[-0.03em] text-balance md:text-[32px]">{title}</h1>
               )}
               {subtitle && <p className="mt-1.5 text-[15px] leading-snug text-hint">{subtitle}</p>}
             </div>
@@ -93,13 +112,8 @@ export function Screen({
           </div>
         </header>
       )}
-      <div className={cn("flex flex-col gap-5 px-4 pb-6", className)}>{children}</div>
-
-      {bottom && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/90 backdrop-blur-xl">
-          <div className="safe-bottom mx-auto flex max-w-[640px] flex-col gap-2 px-4 pt-3">{bottom}</div>
-        </div>
-      )}
+      {content()}
+      {bar}
     </div>
   )
 }
