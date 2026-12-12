@@ -143,7 +143,7 @@ function RadarInner({
     <Screen
       back="/teacher/library"
       title={test.title}
-      subtitle={test.groupIds.map(groupName).join(", ")}
+      subtitle={test.groupIds.length > 1 ? test.groupIds.map(groupName).join(", ") : test.subject}
       actions={
         <Button size="icon" variant="quiet" aria-label="Boshqa amallar" onClick={() => setMenu(true)}>
           <MoreHorizontal size={20} />
@@ -236,7 +236,7 @@ function RadarInner({
                     </div>
                     {l.joined && <Progress value={pct} tone={l.finished ? "success" : "primary"} className="h-1" />}
                     <div className="flex items-center justify-between gap-2 text-xs text-hint">
-                      <span className="truncate">{groupName(l.student.groupId)}</span>
+                      {test.groupIds.length > 1 && <span className="truncate">{groupName(l.student.groupId)}</span>}
                       {l.left > 0 && (
                         <span className="flex shrink-0 items-center gap-1 font-semibold text-warning">
                           <AlertTriangle size={12} /> {l.left} marta chiqdi

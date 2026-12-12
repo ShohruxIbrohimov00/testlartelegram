@@ -8,15 +8,17 @@ import { StatusBadge } from "@/components/StatusBadge"
 import { Button } from "@/components/ui/button"
 import { Row, Section } from "@/components/ui/card"
 import { EmptyState } from "@/components/ui/feedback"
-import { Field, Input } from "@/components/ui/input"
+import { Field, Input, SearchInput } from "@/components/ui/input"
 import { Sheet } from "@/components/ui/modal"
 import { ChoiceChips } from "@/components/ui/tabs"
 import { toast } from "@/components/ui/toast"
 import * as api from "@/lib/api"
 import { libraryOnly } from "@/lib/library"
+import { matches } from "@/lib/search"
 import { teacherTestHref } from "@/lib/testHref"
 import type { BookView, CourseHub, CourseSlot, CourseStep } from "@/lib/types"
 import { DAY_SHORT, dayText } from "@/lib/week"
+import { useDraft, type DraftData } from "@/store/draft"
 import { useMyGroups, useMyTests } from "@/store/teacherData"
 
 const REMIND = [0, 15, 30, 60, 120]
@@ -348,14 +350,16 @@ export function HomeworkTab({ hub, onReload }: { hub: CourseHub; onReload: () =>
 
 // ---------- Imtihonlar va testlar ----------
 
-export function ExamsTab({ hub, steps }: { hub: CourseHub; steps: CourseStep[] }) {
+export function ExamsTab({ hub, steps, course, onNew }: { hub: CourseHub; steps: CourseStep[]; course: DraftData["course"]; onNew: () => void }) {
   const navigate = useNavigate()
   const tests = useMyTests()
+  const [q, setQ] = useState("")
   const inSteps = new Set(steps.map((s) => s.testId).filter(Boolean))
-  const list = tests.filter((t) => !inSteps.has(t.id) && !libraryOnly(t) && t.groupIds.some((g) => hub.chats.some((c) => c.id === g)))
+  // Imtihon — vaqti belgilangan test, jonli musobaqa yoki DTM/SAT/IELTS kabi bosqichli test. Flashcard bu yerga kirmaydi.
+  const list = tests.filter((t) => t.mode !== "cards" && !inSteps.has(t.id) && !libraryOnly(t) && t.groupIds.some((g) => hub.chats.some((c) => c.id === g)))
   const exams = steps.filter((s) => s.tag && s.tag !== "solution")
   const order = { active: 0, scheduled: 1, draft: 2, finished: 3 }
-  const sorted = [...list].sort((a, b) => order[a.status] - order[b.status])
+  const sorted = list.filter((t) => matches(q, t.title, t.subject, t.format)).sort((a, b) => order[a.status] - order[b.status])
   return (
     <div className="space-y-5">
       {exams.length > 0 && (
@@ -365,27 +369,29 @@ export function ExamsTab({ hub, steps }: { hub: CourseHub; steps: CourseStep[] }
           ))}
         </Section>
       )}
-      {sorted.length === 0 ? (
+      {list.length === 0 ? (
         <EmptyState
           icon={<ClipboardList size={24} />}
-          title="Guruhda hali test o'tkazilmagan"
-          text="Vaqtli test, DTM, IELTS, CEFR yoki mock imtihonni guruhga chiqaring: hammasi bir vaqtda ishlaydi, natija reytingga kiradi."
+          title="Kursda hali imtihon o'tkazilmagan"
+          text="Vaqti belgilangan test, jonli musobaqa yoki DTM, SAT, IELTS formatidagi imtihon o'tkazing. Natijasi Natijalar bo'limiga tushadi."
           action={
-            <Button onClick={() => navigate("/teacher/new")}>
+            <Button onClick={onNew}>
               <Plus size={17} /> Imtihon tuzish
             </Button>
           }
         />
       ) : (
         <>
+          {list.length > 4 && <SearchInput value={q} onChange={setQ} placeholder="Imtihon nomi" />}
           <Section
-            title="Guruhda o'tkazilgan testlar"
+            title="Kurs imtihonlari"
             action={
-              <button type="button" onClick={() => navigate("/teacher/new")} className="flex items-center gap-1 text-[13.5px] font-semibold text-pen">
-                <Plus size={16} /> Yangi test
+              <button type="button" onClick={onNew} className="flex items-center gap-1 text-[13.5px] font-semibold text-pen">
+                <Plus size={16} /> Yangi imtihon
               </button>
             }
           >
+            {sorted.length === 0 && <p className="px-4 py-4 text-[14px] text-hint">«{q.trim()}» bo'yicha imtihon topilmadi.</p>}
             {sorted.slice(0, 40).map((t) => {
               // teacherTestHref qoralamani tahrirga yuklaydi — faqat bosilganda chaqiriladi
               const can = t.status !== "scheduled"
@@ -393,9 +399,17 @@ export function ExamsTab({ hub, steps }: { hub: CourseHub; steps: CourseStep[] }
                 <Row
                   key={t.id}
                   chevron={can}
-                  onClick={can ? () => navigate(teacherTestHref(t) ?? "/teacher/library") : undefined}
+                  onClick={
+                    can
+                      ? () => {
+                          const href = teacherTestHref(t) ?? "/teacher/library"
+                          if (t.status === "draft") useDraft.getState().set({ course })
+                          navigate(href)
+                        }
+                      : undefined
+                  }
                   title={t.title}
-                  subtitle={t.status === "finished" || t.status === "active" ? `${t.questions} savol · ${t.submitted}/${t.total} topshirdi` : `${t.subject} · ${t.questions} savol`}
+                  subtitle={t.status === "finished" || t.status === "active" ? `${t.questions} savol · ${t.submitted}/${t.total} topshirdi` : `${t.questions} savol`}
                   trailing={t.status === "finished" && t.avg != null ? <span className="tabular font-semibold">{t.avg}%</span> : <StatusBadge status={t.status} />}
                 />
               )

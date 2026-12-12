@@ -1301,6 +1301,8 @@ export interface StepMedia {
   msgId: number
   kind: MaterialKind
   title?: string
+  /** Albomdagi rasmlar soni */
+  count?: number
 }
 
 /** Kanal/guruhdagi media post (fayl serverga yuklanmaydi — faqat post manzili) */
@@ -1309,6 +1311,10 @@ export interface Material {
   msgId: number
   kind: MaterialKind
   title: string
+  /** Post tagidagi to'liq matn */
+  text?: string
+  /** Rasmlar albomi: undagi hamma xabarlar */
+  msgs?: number[]
   fileName?: string
   size?: number
   duration?: number

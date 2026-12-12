@@ -22,8 +22,8 @@ export interface DraftData {
   catalogId: string | null
   /** Launch'dagi "orqaga" manzili (masalan, katalogdan olingan test) */
   origin: string | null
-  /** Kurs uchun topshiriq: Launch kursga qo'shish rejimida ochiladi */
-  course: { id: string; groupId: string; title: string } | null
+  /** Qaysi kurs uchun: test va cards dasturga bosqich bo'lib qo'shiladi, exam kurs a'zolariga vaqt bilan chiqariladi */
+  course: { id: string; groupId: string; title: string; kind: "test" | "cards" | "exam" } | null
 }
 
 const initial: DraftData = {

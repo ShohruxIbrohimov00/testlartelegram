@@ -22,17 +22,33 @@ import (
 //   - eski post: o'qituvchi uni botga forward qiladi (bot kanalning eski tarixini o'qiy olmaydi);
 //   - dars sozlamasida post havolasi (t.me/c/… yoki t.me/kanal/…) qo'yiladi.
 
-const materialsPerChat = 500
+const (
+	materialsPerChat = 500
+	materialTextMax  = 4000 // Telegram izohi (premium) uzunligi
+)
 
 type Material struct {
-	GroupID  string `json:"groupId"`
-	MsgID    int64  `json:"msgId"`
-	Kind     string `json:"kind"` // video | document | audio | photo
-	Title    string `json:"title"`
+	GroupID string `json:"groupId"`
+	MsgID   int64  `json:"msgId"`
+	Kind    string `json:"kind"` // video | document | audio | photo
+	Title   string `json:"title"`
+	// Post tagidagi to'liq matn (nomi — uning birinchi qatori)
+	Text     string `json:"text,omitempty"`
 	FileName string `json:"fileName,omitempty"`
 	Size     int64  `json:"size,omitempty"`
 	Duration int    `json:"duration,omitempty"`
 	At       int64  `json:"at"`
+	// Rasmlar albomi bitta material: Msgs — undagi hamma xabarlar (MsgID — ro'yxatdagi birinchi kelgani)
+	Album string  `json:"album,omitempty"`
+	Msgs  []int64 `json:"msgs,omitempty"`
+}
+
+// photoCount: albomdagi rasmlar soni (albom bo'lmasa — 0)
+func (m *Material) photoCount() int {
+	if len(m.Msgs) > 1 {
+		return len(m.Msgs)
+	}
+	return 0
 }
 
 func materialKey(gid string, msg int64) string { return gid + ":" + strconv.FormatInt(msg, 10) }
@@ -57,11 +73,21 @@ func materialFrom(m *tgMsg) *Material {
 	}
 	mt.FileName, mt.Size, mt.Duration = f.FileName, f.FileSize, f.Duration
 	title := strings.TrimSpace(m.Caption)
+	mt.Text = title
+	if r := []rune(title); len(r) > materialTextMax {
+		mt.Text = string(r[:materialTextMax])
+	}
+	if mt.Kind == "photo" {
+		mt.Album = m.MediaGroupID
+	}
 	if i := strings.IndexByte(title, '\n'); i > 0 {
 		title = title[:i]
 	}
 	if title == "" {
 		title = f.Title
+		if title != "" && f.Performer != "" {
+			title = f.Performer + " — " + title
+		}
 	}
 	if title == "" {
 		title = f.FileName
@@ -76,11 +102,59 @@ func materialFrom(m *tgMsg) *Material {
 	return mt
 }
 
+func containsInt64(list []int64, v int64) bool {
+	for _, x := range list {
+		if x == v {
+			return true
+		}
+	}
+	return false
+}
+
+// findMaterialLocked: shu post (tahrirlangan yoki qayta yuborilgan) yoki shu albomning oldin kelgan rasmi
+func (st *Store) findMaterialLocked(mt Material) *Material {
+	if m := st.Data.Materials[materialKey(mt.GroupID, mt.MsgID)]; m != nil {
+		return m
+	}
+	if mt.Kind != "photo" {
+		return nil
+	}
+	for _, m := range st.Data.Materials {
+		if m.GroupID == mt.GroupID && (containsInt64(m.Msgs, mt.MsgID) || (mt.Album != "" && m.Album == mt.Album)) {
+			return m
+		}
+	}
+	return nil
+}
+
+// mergeAlbum: albom rasmlari alohida xabar bo'lib, istalgan tartibda keladi; matn odatda bittasida bo'ladi
+func mergeAlbum(old, add Material) Material {
+	out := old
+	out.Msgs = append([]int64(nil), old.Msgs...)
+	if len(out.Msgs) == 0 {
+		out.Msgs = []int64{old.MsgID}
+	}
+	if !containsInt64(out.Msgs, add.MsgID) {
+		out.Msgs = append(out.Msgs, add.MsgID)
+		sort.Slice(out.Msgs, func(i, j int) bool { return out.Msgs[i] < out.Msgs[j] })
+	}
+	if add.Text != "" {
+		out.Title, out.Text = add.Title, add.Text
+	}
+	return out
+}
+
 // recordMaterialLocked: materialni chat ro'yxatiga yozadi (eng yangi materialsPerChat tasi qoladi)
 func (st *Store) recordMaterialLocked(mt Material) {
 	key := materialKey(mt.GroupID, mt.MsgID)
-	if old := st.Data.Materials[key]; old != nil && old.Title != "" && mt.Title == "" {
-		mt.Title = old.Title
+	if old := st.findMaterialLocked(mt); old != nil {
+		key = materialKey(old.GroupID, old.MsgID)
+		if !containsInt64(old.Msgs, mt.MsgID) && old.MsgID != mt.MsgID || len(old.Msgs) > 1 {
+			mt = mergeAlbum(*old, mt)
+		}
+		mt.MsgID, mt.At = old.MsgID, old.At
+	} else if mt.Album != "" {
+		mt.Msgs = []int64{mt.MsgID}
 	}
 	st.Data.Materials[key] = &mt
 	st.touch("material", key)
@@ -152,8 +226,13 @@ func (s *Server) onForwardedMaterial(m *tgMsg) bool {
 	}
 	mt.GroupID, mt.MsgID, mt.At = g.ID, o.MessageID, time.Now().UnixMilli()
 	s.store.mu.Lock()
+	old := s.store.findMaterialLocked(*mt)
+	again := old != nil && old.Album != "" && old.MsgID != mt.MsgID
 	s.store.recordMaterialLocked(*mt)
 	s.store.mu.Unlock()
+	if again { // albomning qolgan rasmlari: har biriga alohida javob yozilmaydi
+		return true
+	}
 	reply(fmt.Sprintf("✅ «%s» saqlandi (%s).\nEndi kursda dars qo'shayotganda «Kanaldan tanlash» orqali tanlang.", mt.Title, g.Name))
 	return true
 }
@@ -213,7 +292,7 @@ func (c *TgClient) ensureChannelUpdates(secret string) {
 	if err := c.callJSON("getWebhookInfo", map[string]any{}, &info); err != nil || info.URL == "" {
 		return
 	}
-	need := []string{"message", "channel_post", "my_chat_member", "chat_member", "callback_query", "chat_join_request"}
+	need := []string{"message", "channel_post", "edited_message", "edited_channel_post", "my_chat_member", "chat_member", "callback_query", "chat_join_request"}
 	missing := false
 	for _, n := range need {
 		if !containsStr(info.AllowedUpdates, n) {

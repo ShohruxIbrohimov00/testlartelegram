@@ -1243,7 +1243,24 @@ func (s *Server) handleRating(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	scope := map[string]bool{}
+	courseID := r.URL.Query().Get("courseId")
+	if courseID != "" { // kurs reytingi: guruhi va kanali birga
+		c, _, ok := s.courseByID(courseID)
+		if !ok {
+			writeErr(w, http.StatusNotFound, "Kurs topilmadi")
+			return
+		}
+		if !adminIDs[c.GroupID] {
+			writeErr(w, http.StatusForbidden, "Bu kurs natijalarini ko'ra olmaysiz")
+			return
+		}
+		gid = c.GroupID
+		for _, id := range c.chats() {
+			scope[id] = true
+		}
+	}
 	switch {
+	case courseID != "":
 	case gid == "all" && len(admin) > 0:
 		scope = adminIDs
 	case adminIDs[gid] || memberIDs[gid]:

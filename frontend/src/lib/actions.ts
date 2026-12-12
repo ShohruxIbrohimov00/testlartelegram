@@ -22,6 +22,7 @@ export function openInEditor(id: string, copy: boolean): string {
       sheetKeys: sh?.keys ?? [],
       sheetCount: sh?.keys.length ?? t.questions,
       draftId,
+      course: null,
     })
     return sh && sh.keys.length ? "/teacher/edit" : "/teacher/new"
   }
@@ -36,6 +37,7 @@ export function openInEditor(id: string, copy: boolean): string {
     sheetKeys: [],
     sheetCount: 20,
     draftId,
+    course: null,
   })
   return bank.length ? "/teacher/edit" : "/teacher/new"
 }

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Reorder, useDragControls } from "motion/react"
-import { useNavigate, useParams, useSearchParams } from "react-router-dom"
+import { Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import {
   ArrowDown,
   ArrowUp,
@@ -29,20 +29,18 @@ import {
   Route,
   SearchX,
   Settings2,
-  Sparkles,
   Star,
+  Timer,
   Trash2,
   Users,
 } from "lucide-react"
-import { Avatar } from "@/components/Avatar"
 import { Screen } from "@/components/Screen"
 import { ConfirmModal } from "@/components/ConfirmModal"
 import { ActionSheet } from "@/components/ui/action-sheet"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Row, Section, StatStrip } from "@/components/ui/card"
+import { Row, StatStrip } from "@/components/ui/card"
 import { Callout, EmptyState, PageSkeleton } from "@/components/ui/feedback"
-import { Field, Input } from "@/components/ui/input"
+import { Field, Input, SearchInput } from "@/components/ui/input"
 import { Sheet } from "@/components/ui/modal"
 import { Progress } from "@/components/ui/progress"
 import { Switch } from "@/components/ui/switch"
@@ -50,46 +48,51 @@ import { Checkbox } from "@/components/ui/switch"
 import { ChipTabs, ChoiceChips } from "@/components/ui/tabs"
 import { haptic, openTgLink } from "@/lib/telegram"
 import { useKept } from "@/lib/nav"
+import { matches } from "@/lib/search"
 import { nextLesson } from "@/lib/week"
 import { useMyGroups } from "@/store/teacherData"
 import { courseTone } from "@/components/course/CourseKit"
 import { CourseBadges, NextLessonLine, TAG_LABEL, TagPill, openHomework } from "@/components/course/HubKit"
-import { ExamsTab, HomeworkTab, ScheduleTab } from "@/components/course/HubTabs"
+import { ExamsTab, ScheduleTab } from "@/components/course/HubTabs"
+import { LibraryTab } from "@/components/course/LibraryTab"
 import { Textarea } from "@/components/ui/textarea"
 import { toast } from "@/components/ui/toast"
 import * as api from "@/lib/api"
 import { fmtDateTime, toLocalInput } from "@/lib/exam"
-import type { CatalogItem, Material, MaterialKind, CourseHub, CourseSection, CourseStep, CourseStudentRow, CourseSummary, StepState, StepTag, Test } from "@/lib/types"
+import type { CatalogItem, Material, MaterialKind, CourseHub, CourseSection, CourseStep, CourseStudentRow, CourseSummary, StepTag, Test } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { useDraft } from "@/store/draft"
-import { Stars } from "@/pages/student/Course"
 
 const PASS_CHOICES = [0, 50, 60, 70, 80, 90, 100]
 const TRIES_CHOICES = [0, 1, 2, 3, 5]
 
-type Tab = "steps" | "schedule" | "books" | "exams" | "students" | "badges"
-const TABS: Tab[] = ["steps", "schedule", "books", "exams", "students", "badges"]
+type Tab = "steps" | "exams" | "library" | "schedule" | "badges"
+const TABS: Tab[] = ["steps", "exams", "library", "schedule", "badges"]
+/** Dasturga qo'shiladigan topshiriq turi: oddiy test va flashcard aralashmaydi */
+type TaskKind = "test" | "cards"
 const LESSON_TAGS: StepTag[] = ["", "solution"]
 const TEST_TAGS: StepTag[] = ["", "midterm", "mock", "final"]
 
-/** /teacher/course/:id — kurs markazi: dastur, jadval, kitob va vazifalar, imtihonlar, o'quvchilar, nishonlar */
+/** /teacher/course/:id — kurs: dastur, imtihonlar, kutubxona (testlar va kitoblar), jadval, nishonlar */
 export function CourseEditor() {
   const { id = "" } = useParams()
   const navigate = useNavigate()
   const [resp, setResp] = useState<api.CourseAdminResp | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [params, setParams] = useSearchParams()
-  const tab = TABS.find((t) => t === params.get("tab")) ?? "steps"
+  const asked = params.get("tab")
+  // "books" — eski havola: kitoblar endi Kutubxona ichida
+  const tab = TABS.find((t) => t === asked) ?? (asked === "books" ? "library" : "steps")
   const setTab = (t: Tab) => setParams(t === "steps" ? {} : { tab: t }, { replace: true })
   const [section, setSection] = useState<{ sec: CourseSection; index: number } | null>(null)
   const [pickInto, setPickInto] = useState<string | undefined>()
   const [saving, setSaving] = useState(false)
   const [edit, setEdit] = useState<{ step: CourseStep; index: number } | null>(null)
   const [pickOpen, setPickOpen] = useState(false)
+  const [pickKind, setPickKind] = useState<TaskKind>("test")
   const [menuOpen, setMenuOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [confirmDel, setConfirmDel] = useState(false)
-  const [student, setStudent] = useState<CourseStudentRow | null>(null)
   const draft = useDraft()
 
   const load = useCallback(() => {
@@ -98,7 +101,7 @@ export function CourseEditor() {
       .then((r) => {
         if (r.state === "admin") setResp(r)
         else if (r.state === "ok") navigate(`/course/${id}`, { replace: true })
-        else setError("Bu kursni faqat guruh admini tahrirlaydi")
+        else setError("Bu kursni faqat uning admini tahrirlaydi")
       })
       .catch((e) => setError(e?.message || "Xatolik"))
   }, [id, navigate])
@@ -116,6 +119,8 @@ export function CourseEditor() {
     })
   }, [resp, myGroups])
 
+  // O'quvchilar endi alohida bo'lim
+  if (asked === "students") return <Navigate to={`/teacher/students?course=${id}`} replace />
   if (error)
     return (
       <Screen back="/teacher">
@@ -160,10 +165,16 @@ export function CourseEditor() {
       toast.error("Bo'lmadi", e?.message)
     }
   }
-  const newTask = () => {
+  const scope = (kind: "test" | "cards" | "exam") => ({ id: c.id, groupId: c.groupId, title: c.title, kind })
+  const create = (kind: "test" | "cards" | "exam") => {
     draft.reset()
-    draft.set({ course: { id: c.id, groupId: c.groupId, title: c.title } })
+    draft.set({ course: scope(kind) })
     navigate("/teacher/new")
+  }
+  const pickTask = (kind: TaskKind, sectionId?: string) => {
+    setPickKind(kind)
+    setPickInto(sectionId)
+    setPickOpen(true)
   }
   const saveSection = async (title: string) => {
     const { sec, index } = section!
@@ -242,15 +253,24 @@ export function CourseEditor() {
         />
       )}
 
+      <section className="space-y-2">
+        <h2 className="px-1 text-[13px] font-semibold text-hint">Kursga qo'shish</h2>
+        <div className="grid grid-cols-4 gap-2">
+          <AddTile icon={<BookOpen size={20} />} label="Dars" onClick={() => newLesson()} />
+          <AddTile icon={<ListChecks size={20} />} label="Test" onClick={() => pickTask("test")} />
+          <AddTile icon={<Layers size={20} />} label="Flashcard" onClick={() => pickTask("cards")} />
+          <AddTile icon={<Timer size={20} />} label="Imtihon" onClick={() => create("exam")} />
+        </div>
+      </section>
+
       <ChipTabs
         value={tab}
         onChange={setTab}
         items={[
           { value: "steps", label: "Dastur", count: c.steps.length },
-          { value: "schedule", label: "Jadval" },
-          { value: "books", label: "Kitob va vazifa", count: homework || undefined },
           { value: "exams", label: "Imtihonlar" },
-          { value: "students", label: "O'quvchilar", count: resp.students.length },
+          { value: "library", label: "Kutubxona", count: homework || undefined },
+          { value: "schedule", label: "Jadval" },
           { value: "badges", label: "Nishonlar" },
         ]}
       />
@@ -262,8 +282,8 @@ export function CourseEditor() {
               <p className="px-1 text-[13px] font-semibold text-hint">Dasturni bo'limlardan yoki birinchi darsdan boshlang</p>
               <StartTile icon={<FolderPlus size={20} />} title="Bo'lim" text="Masalan: 1-modul. Kasrlar. Dars va topshiriqlar bo'limlarga ajraladi" onClick={newSection} />
               <StartTile icon={<BookOpen size={20} />} title="Dars" text="Kanaldagi videodars, PDF yoki rasm, yoki matn" onClick={() => newLesson()} />
-              <StartTile icon={<ListChecks size={20} />} title="Tayyor testlardan" text="Guruh testlari, boshqa guruhlaringiz yoki tayyor testlar bazasi, bir nechtasini birdan" onClick={() => setPickOpen(true)} />
-              <StartTile icon={<Sparkles size={20} />} title="Yangi topshiriq" text="Test, yozma javob, moslashtirish yoki flesh-kartalar yarating" onClick={newTask} />
+              <StartTile icon={<ListChecks size={20} />} title="Test" text="Kurs testlari, boshqa kurslaringiz yoki tayyor testlardan, yoki yangisini tuzing" onClick={() => pickTask("test")} />
+              <StartTile icon={<Layers size={20} />} title="Flashcard" text="Atama, so'z va formulalarni yodlash uchun kartalar" onClick={() => pickTask("cards")} />
             </div>
           ) : (
             <StepList
@@ -277,10 +297,7 @@ export function CourseEditor() {
               rows={resp.students}
               courseId={c.id}
               onLesson={newLesson}
-              onTest={(sid) => {
-                setPickInto(sid)
-                setPickOpen(true)
-              }}
+              onTask={pickTask}
               onSection={(sec, index) => setSection({ sec, index })}
             />
           )}
@@ -292,9 +309,8 @@ export function CourseEditor() {
         </>
       )}
       {tab === "schedule" && <ScheduleTab courseId={c.id} hub={hub} onHub={setHub} />}
-      {tab === "books" && <HomeworkTab hub={hub} onReload={load} />}
-      {tab === "exams" && <ExamsTab hub={hub} steps={c.steps} />}
-      {tab === "students" && <StudentsTab rows={resp.students} steps={c.steps} onOpen={setStudent} />}
+      {tab === "library" && <LibraryTab course={c} hub={hub} onReload={load} books={asked === "books"} />}
+      {tab === "exams" && <ExamsTab hub={hub} steps={c.steps} course={scope("exam")} onNew={() => create("exam")} />}
       {tab === "badges" &&
         (hub.badges.length ? (
           <>
@@ -324,6 +340,7 @@ export function CourseEditor() {
 
       <PickTestsSheet
         open={pickOpen}
+        kind={pickKind}
         courseId={c.id}
         sectionId={pickInto}
         groupTests={free}
@@ -336,7 +353,7 @@ export function CourseEditor() {
         }}
         onNew={() => {
           setPickOpen(false)
-          newTask()
+          create(pickKind)
         }}
       />
 
@@ -369,17 +386,6 @@ export function CourseEditor() {
         }}
       />
 
-      <StudentSheet
-        courseId={c.id}
-        row={student}
-        steps={c.steps}
-        onClose={() => setStudent(null)}
-        onGranted={() => {
-          setStudent(null)
-          load()
-        }}
-      />
-
       <ActionSheet
         open={menuOpen}
         onClose={() => setMenuOpen(false)}
@@ -402,7 +408,7 @@ export function CourseEditor() {
         open={confirmDel}
         onClose={() => setConfirmDel(false)}
         title="Kursni o'chirasizmi?"
-        text="O'quvchilarning kurs bo'yicha progressi o'chadi. Testlar Kutubxonada qoladi."
+        text="O'quvchilarning kurs bo'yicha progressi o'chadi. Testlar o'chmaydi."
         confirmLabel="O'chirish"
         danger
         onConfirm={async () => {
@@ -424,7 +430,7 @@ function stepSummary(s: CourseStep, t?: Test): string {
   if (s.tag) parts.push(TAG_LABEL[s.tag])
   if (s.kind === "lesson") {
     if (!s.tag) parts.push("Dars")
-    if (s.media) parts.push(MEDIA_LABEL[s.media.kind])
+    if (s.media) parts.push(mediaLabel(s.media.kind, s.media.count))
     if (s.link) parts.push("havola")
   } else if (!t) {
     parts.push("⚠️ test o'chirilgan")
@@ -508,9 +514,9 @@ function StepSheet({
         <Field label="Nomi" error={s.title.trim() ? undefined : err}>
           <Input value={s.title} maxLength={120} placeholder={lesson ? "Masalan: Kirish. Kvadrat tenglama nima?" : test?.title} onChange={(e) => setS({ ...s, title: e.target.value })} />
         </Field>
-        <Field label="Turi" hint={lesson ? (s.tag ? "Vazifa yoki test yechimi: video yoki matn" : undefined) : s.tag ? "O'quvchi dasturda bu bosqichni imtihon sifatida ko'radi" : undefined}>
-          <ChoiceChips options={lesson ? LESSON_TAGS : TEST_TAGS} value={s.tag ?? ""} onChange={(tag) => setS({ ...s, tag })} render={(v) => (v ? TAG_LABEL[v] : lesson ? "Dars" : "Topshiriq")} />
-        </Field>
+        {(lesson || s.tag) && <Field label="Turi" hint={lesson ? (s.tag ? "Vazifa yoki test yechimi: video yoki matn" : undefined) : s.tag ? "O'quvchi dasturda bu bosqichni imtihon sifatida ko'radi" : undefined}>
+          <ChoiceChips options={lesson ? LESSON_TAGS : TEST_TAGS} value={s.tag ?? ""} onChange={(tag) => setS({ ...s, tag })} render={(v) => (v ? TAG_LABEL[v] : lesson ? "Dars" : "Oddiy test")} />
+        </Field>}
         {sections.length > 0 && (
           <Field label="Bo'lim">
             <ChoiceChips options={sections.map((x) => x.id)} value={s.sectionId ?? ""} onChange={(sectionId) => setS({ ...s, sectionId })} render={(v) => sections.find((x) => x.id === v)?.title} />
@@ -525,7 +531,7 @@ function StepSheet({
                   <MediaIcon kind={s.media.kind} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium">{s.media.title || "Kanal posti"}</p>
-                    <p className="text-[13px] text-hint">{MEDIA_LABEL[s.media.kind]} · {chatName(s.media.groupId)}</p>
+                    <p className="text-[13px] text-hint">{mediaLabel(s.media.kind, s.media.count)} · {chatName(s.media.groupId)}</p>
                   </div>
                   <button type="button" aria-label="Olib tashlash" className="grid h-9 w-9 place-items-center rounded-full text-hint active:bg-black/5" onClick={() => setS({ ...s, media: undefined })}>
                     <X size={18} />
@@ -542,7 +548,14 @@ function StepSheet({
               onClose={() => setPickMedia(false)}
               onPick={(m) => {
                 setPickMedia(false)
-                setS({ ...s, media: { groupId: m.groupId, msgId: m.msgId, kind: m.kind, title: m.title }, title: s.title.trim() ? s.title : m.title })
+                // Post matnining birinchi qatori — dars nomi, qolgani — dars matni
+                const rest = (m.text ?? "").split("\n").slice(1).join("\n").trim()
+                setS({
+                  ...s,
+                  media: { groupId: m.groupId, msgId: m.msgId, kind: m.kind, title: m.title, count: m.msgs?.length },
+                  title: s.title.trim() ? s.title : m.title,
+                  body: s.body?.trim() ? s.body : rest,
+                })
               }}
             />
             <Field label="Dars matni (ixtiyoriy)" hint="**qalin**, $formula$ va ro'yxatlar ishlaydi.">
@@ -601,7 +614,10 @@ function SettingsSheet({
   const [seq, setSeq] = useState(course.sequential)
   const [linked, setLinked] = useState<string[]>(course.linked ?? [])
   const [busy, setBusy] = useState(false)
-  const chats = useMyGroups().filter((g) => g.id !== course.groupId)
+  const mine = useMyGroups()
+  // Kursga bitta guruh va bitta kanal: asosiysi guruh bo'lsa — kanal, kanal bo'lsa — guruh tanlanadi
+  const mainChannel = mine.find((g) => g.id === course.groupId)?.kind === "channel"
+  const chats = mine.filter((g) => g.id !== course.groupId && ((g.kind === "channel") !== mainChannel || course.linked?.includes(g.id)))
   useEffect(() => {
     if (open) {
       setTitle(course.title)
@@ -634,10 +650,12 @@ function SettingsSheet({
     >
       <CourseFields title={title} setTitle={setTitle} desc={desc} setDesc={setDesc} seq={seq} setSeq={setSeq} />
       <div className="mt-5 space-y-2">
-        <h3 className="px-1 text-[13px] font-semibold text-hint">Kanal va guruhlarga ulash</h3>
+        <h3 className="px-1 text-[13px] font-semibold text-hint">{mainChannel ? "Kurs guruhi" : "Kurs kanali"}</h3>
         {chats.length === 0 ? (
           <p className="px-1 text-[13px] leading-snug text-hint">
-            Botni kanalingizga admin qilib qo'shing — kanal shu yerda chiqadi. Ulangan kanal obunachilari ham kursni o'tadi, e'lonlar kanalga ham boradi.
+            {mainChannel
+              ? "Botni guruhingizga admin qilib qo'shing, guruh shu yerda chiqadi."
+              : "Botni kanalingizga admin qilib qo'shing, kanal shu yerda chiqadi. Kanal shart emas: kurs bitta guruhda ham to'liq ishlaydi."}
           </p>
         ) : (
           <>
@@ -647,7 +665,7 @@ function SettingsSheet({
                 return (
                   <Row
                     key={g.id}
-                    onClick={() => setLinked(on ? linked.filter((x) => x !== g.id) : [...linked, g.id])}
+                    onClick={() => setLinked(on ? linked.filter((x) => x !== g.id) : [g.id])}
                     leading={<Checkbox checked={on} />}
                     title={g.name}
                     subtitle={g.kind === "channel" ? "Kanal" : `Guruh · ${g.subject || "fan tanlanmagan"}`}
@@ -656,7 +674,7 @@ function SettingsSheet({
                 )
               })}
             </div>
-            <p className="px-1 text-[13px] leading-snug text-hint">Obunachilar kursni e'lon postidagi tugma orqali ochadi. Natijalar bitta peshqadamlar jadvalida.</p>
+            <p className="px-1 text-[13px] leading-snug text-hint">Kursga bitta guruh va bitta kanal ulanadi. Ikkalasining a'zolari ham shu kurs o'quvchisi bo'ladi.</p>
           </>
         )}
       </div>
@@ -698,135 +716,6 @@ export function CourseFields({
   )
 }
 
-const CELL: Record<StepState, string> = {
-  done: "bg-success",
-  open: "bg-pen/70",
-  blocked: "bg-danger",
-  locked: "bg-line",
-  soon: "bg-line",
-}
-
-function StudentsTab({ rows, steps, onOpen }: { rows: CourseStudentRow[]; steps: CourseStep[]; onOpen: (r: CourseStudentRow) => void }) {
-  if (rows.length === 0) return <EmptyState icon={<Users size={24} />} title="Guruhda hali o'quvchi yo'q" text="O'quvchilar guruhga qo'shilganda shu yerda ko'rinadi." />
-  const blocked = rows.filter((r) => r.steps.some((s) => s.state === "blocked")).length
-  return (
-    <div className="space-y-3">
-      {blocked > 0 && <Callout tone="danger">{blocked} o'quvchining urinishlari tugagan — ularni bosib, qo'shimcha urinish bering.</Callout>}
-      <Section footer="Yashil — o'tilgan, ko'k — navbatdagi, qizil — urinishlar tugagan.">
-        {rows.map((r) => (
-          <Row
-            key={r.student.id}
-            onClick={() => onOpen(r)}
-            leading={<Avatar id={r.student.id} name={r.student.name} />}
-            title={r.student.name}
-            subtitle={
-              <span className="mt-1 flex gap-[3px]">
-                {r.steps.map((s, i) => (
-                  <span key={i} className={cn("h-1.5 flex-1 rounded-full", CELL[s.state])} />
-                ))}
-              </span>
-            }
-            trailing={
-              <span className="flex flex-col items-end">
-                <span className="tabular font-semibold">
-                  {r.done}/{steps.length}
-                </span>
-                {r.stars > 0 && (
-                  <span className="flex items-center gap-0.5 text-[12px] text-amber-500">
-                    <Star size={11} className="fill-amber-400 text-amber-400" />
-                    {r.stars}
-                  </span>
-                )}
-              </span>
-            }
-            chevron
-          />
-        ))}
-      </Section>
-    </div>
-  )
-}
-
-function StudentSheet({
-  courseId,
-  row,
-  steps,
-  onClose,
-  onGranted,
-}: {
-  courseId: string
-  row: CourseStudentRow | null
-  steps: CourseStep[]
-  onClose: () => void
-  onGranted: () => void
-}) {
-  const navigate = useNavigate()
-  const [busy, setBusy] = useState<string | null>(null)
-  const grant = async (stepId: string) => {
-    if (!row) return
-    setBusy(stepId)
-    try {
-      await api.grantCourseTries(courseId, row.student.id, stepId, 1)
-      toast.success("+1 urinish berildi", "O'quvchiga xabar yuborildi")
-      onGranted()
-    } catch (e: any) {
-      toast.error("Bo'lmadi", e?.message)
-    } finally {
-      setBusy(null)
-    }
-  }
-  return (
-    <Sheet open={!!row} onClose={onClose} title={row?.student.name} description={row ? `${row.done}/${steps.length} bosqich o'tilgan` : undefined}>
-      {row && (
-        <div className="space-y-3">
-          <Progress value={steps.length ? (row.done / steps.length) * 100 : 0} tone="success" className="h-2" />
-          <div className="-mx-4">
-            {steps.map((s, i) => {
-              const cell = row.steps[i]
-              if (!cell) return null
-              return (
-                <Row
-                  key={s.id}
-                  leading={<span className="tabular w-6 text-center text-[13px] font-bold text-hint">{i + 1}</span>}
-                  title={s.title}
-                  subtitle={
-                    cell.state === "done"
-                      ? `O'tildi · ${cell.best}%${cell.tries ? ` · ${cell.tries} urinish` : ""}`
-                      : cell.state === "blocked"
-                        ? `Urinishlar tugadi · eng yaxshisi ${cell.best}%`
-                        : cell.state === "open"
-                          ? cell.tries
-                            ? `Ishlayapti · ${cell.best}% · ${cell.tries} urinish`
-                            : "Navbatdagi"
-                          : cell.state === "soon"
-                            ? "Vaqti kelmagan"
-                            : "Qulf"
-                  }
-                  trailing={
-                    cell.state === "done" ? (
-                      <Stars n={cell.best >= 100 ? 3 : cell.best >= 90 ? 2 : 1} size={12} />
-                    ) : cell.state === "blocked" || (cell.state === "open" && s.maxTries) ? (
-                      <Button size="sm" variant={cell.state === "blocked" ? "primary" : "quiet"} loading={busy === s.id} onClick={() => grant(s.id)}>
-                        +1 urinish
-                      </Button>
-                    ) : (
-                      <Badge>{cell.state === "open" ? "ochiq" : "—"}</Badge>
-                    )
-                  }
-                />
-              )
-            })}
-          </div>
-          <Button variant="quiet" className="w-full" onClick={() => navigate(`/teacher/students/${row.student.id}`)}>
-            <Pencil size={16} /> Barcha natijalari
-          </Button>
-        </div>
-      )}
-    </Sheet>
-  )
-}
-
-/** Dastur: bo'lim sarlavhalari va ular ostidagi bosqichlar. Bosqichni boshqa bo'limga ham surib o'tkazsa bo'ladi. */
 /** Dastur: har bo'lim alohida karta — nechta bosqich, guruh qancha o'tgani, shu bo'limga qo'shish tugmalari */
 function StepList({
   steps,
@@ -839,7 +728,7 @@ function StepList({
   onEdit,
   onReorder,
   onLesson,
-  onTest,
+  onTask,
   onSection,
 }: {
   steps: CourseStep[]
@@ -852,7 +741,7 @@ function StepList({
   onEdit: (s: CourseStep, i: number) => void
   onReorder: (next: CourseStep[]) => void
   onLesson: (sectionId?: string) => void
-  onTest: (sectionId?: string) => void
+  onTask: (kind: TaskKind, sectionId?: string) => void
   onSection: (s: CourseSection, i: number) => void
 }) {
   const [sorting, setSorting] = useState(false)
@@ -899,7 +788,7 @@ function StepList({
                     <span className="tabular grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-pen text-[15px] font-bold text-primary-fg">{k + 1}</span>
                     <span className="min-w-0 flex-1">
                       <span className="line-clamp-2 text-[16.5px] font-bold leading-snug">{sec.title}</span>
-                      <span className="block text-[13px] text-hint">{list.length ? `${list.length} ta bosqich${n ? `, guruh ${pct}% o'tgan` : ""}` : "Hali bo'sh"}</span>
+                      <span className="block text-[13px] text-hint">{list.length ? `${list.length} ta bosqich${n ? `, o'quvchilar ${pct}% o'tgan` : ""}` : "Hali bo'sh"}</span>
                     </span>
                     <ChevronDown size={19} className={cn("shrink-0 text-hint transition-transform", open && "rotate-180")} />
                   </button>
@@ -938,12 +827,15 @@ function StepList({
                       </button>
                     )
                   })}
-                  <div className="grid grid-cols-2 gap-2 border-t border-line p-2">
+                  <div className="grid grid-cols-3 gap-1.5 border-t border-line p-2">
                     <Button size="sm" variant="quiet" onClick={() => onLesson(sec?.id)}>
                       <Plus size={16} /> Dars
                     </Button>
-                    <Button size="sm" variant="quiet" onClick={() => onTest(sec?.id)}>
+                    <Button size="sm" variant="quiet" onClick={() => onTask("test", sec?.id)}>
                       <Plus size={16} /> Test
+                    </Button>
+                    <Button size="sm" variant="quiet" className="px-1.5" onClick={() => onTask("cards", sec?.id)}>
+                      <Plus size={16} /> Flashcard
                     </Button>
                   </div>
                 </>
@@ -1135,9 +1027,10 @@ function StepItem({
 
 type PickSource = "group" | "mine" | "catalog"
 
-/** Bir nechta testni birdan qo'shish: shu guruh, boshqa guruhlarim, tayyor testlar bazasi */
+/** Bir nechta test yoki flashcard to'plamini birdan qo'shish: shu kurs, boshqa kurslarim, tayyor testlar bazasi */
 function PickTestsSheet({
   open,
+  kind,
   courseId,
   sectionId,
   groupTests,
@@ -1146,6 +1039,7 @@ function PickTestsSheet({
   onNew,
 }: {
   open: boolean
+  kind: TaskKind
   courseId: string
   sectionId?: string
   groupTests: Test[]
@@ -1156,17 +1050,28 @@ function PickTestsSheet({
   const [src, setSrc] = useState<PickSource>("group")
   const [mine, setMine] = useState<Test[] | null>(null)
   const [catalog, setCatalog] = useState<CatalogItem[] | null>(null)
+  const [q, setQ] = useState("")
   const [sel, setSel] = useState<string[]>([])
   const [pass, setPass] = useState(70)
   const [tries, setTries] = useState(0)
   const [busy, setBusy] = useState(false)
+  const cards = kind === "cards"
 
   useEffect(() => {
     if (!open) return
-    setSel([])
+    // Tayyor testlar bazasida flashcard yo'q
+    if (cards && src === "catalog") return setSrc("group")
     if (src === "mine" && !mine) api.getCourseSources(courseId).then((r) => setMine(r.tests)).catch(() => setMine([]))
     if (src === "catalog" && !catalog) api.getCatalog().then((r) => setCatalog(r.filter((x) => !x.format))).catch(() => setCatalog([]))
-  }, [open, src]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open, src, kind]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Manba almashganda tanlanganlar va qidiruv saqlanadi, oyna qayta ochilganda tozalanadi
+  useEffect(() => {
+    if (!open) return
+    setSel([])
+    setQ("")
+    setPass(cards ? 80 : 70)
+    setTries(0)
+  }, [open, cards])
 
   const toggle = (k: string) => {
     haptic.select()
@@ -1185,19 +1090,22 @@ function PickTestsSheet({
     }
   }
 
-  const list: { key: string; title: string; sub: string; cards?: boolean }[] =
+  const fits = (t: Test) => (t.mode === "cards") === cards
+  const unit = cards ? "karta" : "savol"
+  const all: { key: string; title: string; sub: string; find?: string }[] =
     src === "group"
-      ? groupTests.map((t) => ({ key: `t:${t.id}`, title: t.title, sub: `${t.questions} ta ${t.mode === "cards" ? "karta" : "savol"}`, cards: t.mode === "cards" }))
+      ? groupTests.filter(fits).map((t) => ({ key: `t:${t.id}`, title: t.title, sub: `${t.questions} ta ${unit}`, find: t.subject }))
       : src === "mine"
-        ? (mine ?? []).map((t) => ({ key: `t:${t.id}`, title: t.title, sub: `${t.subject} · ${t.questions} ta ${t.mode === "cards" ? "karta" : "savol"} · nusxa olinadi`, cards: t.mode === "cards" }))
+        ? (mine ?? []).filter(fits).map((t) => ({ key: `t:${t.id}`, title: t.title, sub: `${t.subject} · ${t.questions} ta ${unit} · nusxa olinadi` }))
         : (catalog ?? []).map((x) => ({ key: `c:${x.id}`, title: x.title, sub: `${x.subject}${x.level ? ` · ${x.level}` : ""} · ${x.count} ta savol` }))
+  const list = all.filter((it) => matches(q, it.title, it.sub, it.find))
   const loading = (src === "mine" && !mine) || (src === "catalog" && !catalog)
 
   return (
     <Sheet
       open={open}
       onClose={onClose}
-      title="Testlarni tanlang"
+      title={cards ? "Flashcard qo'shish" : "Test qo'shish"}
       footer={
         <div className="space-y-3">
           {sel.length > 0 && (
@@ -1206,14 +1114,14 @@ function PickTestsSheet({
                 <span className="shrink-0 text-[13px] font-semibold text-hint">O'tish:</span>
                 <ChoiceChips options={PASS_CHOICES} value={pass} onChange={setPass} render={(v) => (v === 0 ? "Shartsiz" : `${v}%`)} className="flex-nowrap" />
               </div>
-              <div className="no-scrollbar flex items-center gap-2 overflow-x-auto">
+              {!cards && <div className="no-scrollbar flex items-center gap-2 overflow-x-auto">
                 <span className="shrink-0 text-[13px] font-semibold text-hint">Urinish:</span>
                 <ChoiceChips options={TRIES_CHOICES} value={tries} onChange={setTries} render={(v) => (v === 0 ? "Cheksiz" : String(v))} className="flex-nowrap" />
-              </div>
+              </div>}
             </>
           )}
           <Button size="lg" disabled={sel.length === 0} loading={busy} onClick={add}>
-            <Plus size={19} /> {sel.length ? `${sel.length} ta topshiriqni qo'shish` : "Testlarni belgilang"}
+            <Plus size={19} /> {sel.length ? `${sel.length} ta ${cards ? "to'plamni" : "testni"} qo'shish` : cards ? "To'plamni belgilang" : "Testlarni belgilang"}
           </Button>
         </div>
       }
@@ -1222,11 +1130,17 @@ function PickTestsSheet({
         value={src}
         onChange={(v) => setSrc(v)}
         items={[
-          { value: "group", label: "Shu guruh" },
-          { value: "mine", label: "Boshqa guruhlarim" },
-          { value: "catalog", label: "Tayyor testlar" },
+          { value: "group", label: "Shu kurs" },
+          { value: "mine", label: "Boshqa kurslarim" },
+          ...(cards ? [] : [{ value: "catalog" as const, label: "Tayyor testlar" }]),
         ]}
       />
+      <div className="mt-3 flex gap-2">
+        <SearchInput value={q} onChange={setQ} placeholder={cards ? "To'plam nomi yoki fan" : "Test nomi yoki fan"} className="min-w-0 flex-1" />
+        <Button variant="secondary" className="shrink-0" onClick={onNew}>
+          <Plus size={17} /> Yangi
+        </Button>
+      </div>
       <div className="-mx-4 mt-3 max-h-[46dvh] overflow-y-auto">
         {loading ? (
           <div className="px-4">
@@ -1235,9 +1149,8 @@ function PickTestsSheet({
         ) : list.length === 0 ? (
           <EmptyState
             icon={<ListChecks size={22} />}
-            title="Bu yerda mos test yo'q"
-            text={src === "group" ? "Tugagan yoki mashq uchun ochilgan testlar chiqadi. Yangisini yarating." : "Boshqa manbani tanlang."}
-            action={src === "group" ? <Button onClick={onNew}>Yangi topshiriq</Button> : undefined}
+            title={q.trim() ? "Hech narsa topilmadi" : cards ? "Flashcard to'plami yo'q" : "Bu yerda mos test yo'q"}
+            text={q.trim() ? `«${q.trim()}» bo'yicha natija yo'q. Boshqa manbadan ham qidirib ko'ring.` : src === "group" ? "Dasturga hali qo'shilmaganlari shu yerda chiqadi. «Yangi» tugmasi bilan tuzing." : "Boshqa manbani tanlang."}
           />
         ) : (
           list.map((it) => (
@@ -1248,7 +1161,6 @@ function PickTestsSheet({
               leading={<Checkbox checked={sel.includes(it.key)} />}
               title={it.title}
               subtitle={it.sub}
-              trailing={it.cards ? <Layers size={16} className="text-hint" /> : undefined}
             />
           ))
         )}
@@ -1258,6 +1170,9 @@ function PickTestsSheet({
 }
 
 const MEDIA_LABEL: Record<MaterialKind, string> = { video: "Video", document: "Fayl", audio: "Audio", photo: "Rasm", post: "Post" }
+
+/** Rasmlar albomi bitta material: "5 ta rasm" */
+const mediaLabel = (kind: MaterialKind, count?: number) => (kind === "photo" && (count ?? 0) > 1 ? `${count} ta rasm` : MEDIA_LABEL[kind])
 
 function MediaIcon({ kind }: { kind: MaterialKind }) {
   const I = kind === "video" ? Video : kind === "document" ? FileText : kind === "audio" ? Music : kind === "photo" ? ImageIcon : Send
@@ -1293,6 +1208,7 @@ function MaterialPicker({
   const [gid, setGid] = useState(chats[0]?.id ?? "")
   const [data, setData] = useState<Record<string, { materials: Material[]; bot: string }>>({})
   const [kind, setKind] = useState<"all" | MaterialKind>("all")
+  const [q, setQ] = useState("")
   useEffect(() => {
     if (!open || !gid || data[gid]) return
     api
@@ -1304,7 +1220,8 @@ function MaterialPicker({
     if (open && !chats.some((c) => c.id === gid)) setGid(chats[0]?.id ?? "")
   }, [open, chats, gid])
   const cur = data[gid]
-  const list = (cur?.materials ?? []).filter((m) => kind === "all" || m.kind === kind)
+  const ofKind = (cur?.materials ?? []).filter((m) => kind === "all" || m.kind === kind)
+  const list = ofKind.filter((m) => matches(q, m.title, m.text, m.fileName))
   return (
     <Sheet open={open} onClose={onClose} title="Materialni tanlang">
       {chats.length > 1 && (
@@ -1316,14 +1233,17 @@ function MaterialPicker({
           value={kind}
           onChange={setKind}
           render={(v) => (v === "all" ? "Hammasi" : MEDIA_LABEL[v])}
-          className="flex-nowrap"
+          className="no-scrollbar flex-nowrap overflow-x-auto [&>button]:shrink-0"
         />
       </div>
+      <SearchInput value={q} onChange={setQ} placeholder="Nomi, post matni yoki fayl nomi" className="mt-3" />
       <div className="-mx-4 mt-3 max-h-[50dvh] overflow-y-auto">
         {!cur ? (
           <div className="px-4">
             <PageSkeleton />
           </div>
+        ) : list.length === 0 && ofKind.length > 0 ? (
+          <EmptyState icon={<SearchX size={22} />} title="Hech narsa topilmadi" text={`«${q.trim()}» bo'yicha material yo'q. Boshqa so'z bilan qidiring.`} />
         ) : list.length === 0 ? (
           <EmptyState
             icon={<Clapperboard size={22} />}
@@ -1337,7 +1257,7 @@ function MaterialPicker({
               onClick={() => onPick(m)}
               leading={<MediaIcon kind={m.kind} />}
               title={m.title}
-              subtitle={[MEDIA_LABEL[m.kind], m.duration ? fmtDur(m.duration) : "", m.size ? fmtSize(m.size) : "", fmtDateTime(m.at)].filter(Boolean).join(" · ")}
+              subtitle={[mediaLabel(m.kind, m.msgs?.length), m.duration ? fmtDur(m.duration) : "", m.size && (m.msgs?.length ?? 0) < 2 ? fmtSize(m.size) : "", fmtDateTime(m.at)].filter(Boolean).join(" · ")}
             />
           ))
         )}
@@ -1346,6 +1266,23 @@ function MaterialPicker({
         Fayl Telegram'da qoladi: o'quvchi darsni bosganda post Telegram pleyerida ochiladi. Yopiq kanalni faqat a'zolar ko'radi; "Kontentni saqlashni taqiqlash" yoqilsa, yuklab olinmaydi.
       </p>
     </Sheet>
+  )
+}
+
+/** "Kursga qo'shish" qatoridagi tugma */
+function AddTile({ icon, label, onClick }: { icon: React.ReactNode; label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        haptic.tap()
+        onClick()
+      }}
+      className="flex min-w-0 flex-col items-center gap-1.5 rounded-2xl bg-card px-1 py-3 text-[12.5px] font-semibold shadow-card transition hover:bg-raised active:scale-[0.97]"
+    >
+      <span className="grid h-10 w-10 place-items-center rounded-xl bg-pen-soft text-pen">{icon}</span>
+      <span className="max-w-full truncate">+ {label}</span>
+    </button>
   )
 }
 

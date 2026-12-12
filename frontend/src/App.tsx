@@ -42,13 +42,13 @@ export function preloadPage() {
 const AttendanceSheet = lazy(() => import("@/pages/teacher/AttendanceSheet").then((m) => ({ default: m.AttendanceSheet })))
 const ExamBuilder = lazy(() => import("@/pages/teacher/ExamBuilder").then((m) => ({ default: m.ExamBuilder })))
 const TeacherHome = lazy(() => loadTeacherHome().then((m) => ({ default: m.TeacherHome })))
-const TeacherTests = lazy(() => import("@/pages/teacher/Tests").then((m) => ({ default: m.TeacherTests })))
+const TeacherStudents = lazy(() => import("@/pages/teacher/Students").then((m) => ({ default: m.TeacherStudents })))
+const ToCourse = lazy(() => import("@/components/course/CourseScope").then((m) => ({ default: m.ToCourse })))
 const TeacherResultsList = lazy(() => import("@/pages/teacher/ResultsList").then((m) => ({ default: m.TeacherResultsList })))
 const TeacherGroups = lazy(() => import("@/pages/teacher/Groups").then((m) => ({ default: m.TeacherGroups })))
 const AdminHome = lazy(() => import("@/pages/admin/AdminHome").then((m) => ({ default: m.AdminHome })))
 const AdminPayments = lazy(() => import("@/pages/admin/Payments").then((m) => ({ default: m.AdminPayments })))
 const CardsStats = lazy(() => import("@/pages/teacher/CardsStats").then((m) => ({ default: m.CardsStats })))
-const TeacherBooks = lazy(() => import("@/pages/teacher/Books").then((m) => ({ default: m.TeacherBooks })))
 const TeacherBook = lazy(() => import("@/pages/teacher/Books").then((m) => ({ default: m.TeacherBook })))
 const BookReader = lazy(() => import("@/pages/BookReader").then((m) => ({ default: m.BookReader })))
 const SpacePage = lazy(() => import("@/pages/teacher/Space").then((m) => ({ default: m.SpacePage })))
@@ -64,7 +64,6 @@ const EditTest = lazy(() => import("@/pages/teacher/EditTest").then((m) => ({ de
 const Launch = lazy(() => import("@/pages/teacher/Launch").then((m) => ({ default: m.Launch })))
 const Radar = lazy(() => import("@/pages/teacher/Radar").then((m) => ({ default: m.Radar })))
 const TeacherResults = lazy(() => import("@/pages/teacher/Results").then((m) => ({ default: m.TeacherResults })))
-const TeacherRating = lazy(() => import("@/pages/teacher/Rating").then((m) => ({ default: m.TeacherRating })))
 const StudentHome = lazy(() => loadStudentHome().then((m) => ({ default: m.StudentHome })))
 const MistakesPage = lazy(() => import("@/pages/student/Mistakes").then((m) => ({ default: m.MistakesPage })))
 const StudentRating = lazy(() => import("@/pages/student/Rating").then((m) => ({ default: m.StudentRating })))
@@ -75,7 +74,6 @@ const LiveRoom = lazy(() => import("@/pages/student/LiveRoom").then((m) => ({ de
 const LiveHost = lazy(() => import("@/pages/teacher/LiveHost").then((m) => ({ default: m.LiveHost })))
 const Achievements = lazy(() => loadAchievements().then((m) => ({ default: m.Achievements })))
 const LeaguePage = lazy(() => import("@/pages/League").then((m) => ({ default: m.LeaguePage })))
-const RegionsPage = lazy(() => import("@/pages/Regions").then((m) => ({ default: m.RegionsPage })))
 const RatingChannelPage = lazy(() => import("@/pages/admin/RatingChannel").then((m) => ({ default: m.RatingChannelPage })))
 const TeacherProfilePage = lazy(() => import("@/pages/teacher/Profile").then((m) => ({ default: m.TeacherProfilePage })))
 const CatalogPage = lazy(() => import("@/pages/teacher/Catalog").then((m) => ({ default: m.CatalogPage })))
@@ -103,7 +101,7 @@ export default function App() {
     <Routes>
       {/* Test ishlash: to'liq ekran, yon panelsiz */}
       <Route path="/test/:id" element={<TestPage />} />
-      {/* Guruh kutubxonasidan mashq */}
+      {/* Kurs kutubxonasidan mashq */}
       <Route path="/practice/:id" element={<PracticePage />} />
       <Route path="/open" element={<OpenPage />} />
       <Route path="/open/:code" element={<OpenRound />} />
@@ -117,16 +115,17 @@ export default function App() {
         <Route path="/admin" element={<AdminHome />} />
         <Route path="/admin/payments" element={<AdminPayments />} />
         <Route path="/admin/channel" element={<RatingChannelPage />} />
-        <Route path="/regions" element={<RegionsPage />} />
+        <Route path="/regions" element={<RootRedirect />} />
         <Route path="/teacher" element={<TeacherHome />} />
         <Route path="/teacher/groups" element={<TeacherGroups />} />
         <Route path="/teacher/groups/:id" element={<GroupDetail />} />
         <Route path="/teacher/spaces/:id" element={<SpacePage />} />
-        <Route path="/teacher/books" element={<TeacherBooks />} />
+        <Route path="/teacher/books" element={<ToCourse query="tab=books" />} />
         <Route path="/teacher/books/:id" element={<TeacherBook />} />
         <Route path="/book/:id" element={<BookReader />} />
         <Route path="/teacher/courses" element={<Navigate to="/teacher" replace />} />
-        <Route path="/teacher/library" element={<TeacherTests />} />
+        <Route path="/teacher/library" element={<ToCourse query="tab=library" />} />
+        <Route path="/teacher/students" element={<TeacherStudents />} />
         <Route path="/teacher/course/:id" element={<CourseEditor />} />
         <Route path="/course/:id" element={<CoursePage />} />
         <Route path="/courses" element={<CoursesPage />} />
@@ -137,7 +136,7 @@ export default function App() {
         <Route path="/teacher/center/:id/student/:sid" element={<CenterStudent />} />
         <Route path="/teacher/center/:id/billing" element={<CenterBilling />} />
         <Route path="/teacher/center/:id/attendance/:lid/:date" element={<AttendanceSheet />} />
-        <Route path="/teacher/rating" element={<TeacherRating />} />
+        <Route path="/teacher/rating" element={<Navigate to="/teacher/results" replace />} />
         <Route path="/teacher/new" element={<NewTest />} />
         <Route path="/teacher/catalog" element={<CatalogPage />} />
         <Route path="/teacher/profile" element={<TeacherProfilePage />} />

@@ -292,7 +292,9 @@ type tgFile struct {
 	FileSize int64  `json:"file_size"`
 	Duration int    `json:"duration"`
 	Title    string `json:"title"`
-	Width    int    `json:"width"`
+	// Audio ijrochisi
+	Performer string `json:"performer"`
+	Width     int    `json:"width"`
 }
 
 type tgMsg struct {
@@ -301,6 +303,7 @@ type tgMsg struct {
 	From            *TgUser  `json:"from"`
 	Text            string   `json:"text"`
 	Caption         string   `json:"caption"`
+	MediaGroupID    string   `json:"media_group_id"` // albom: bir yo'la yuborilgan 10 tagacha rasm
 	MigrateToChatID int64    `json:"migrate_to_chat_id"`
 	NewChatTitle    string   `json:"new_chat_title"`
 	Video           *tgFile  `json:"video"`
@@ -320,7 +323,10 @@ type tgUpdate struct {
 	Message       *tgMsg      `json:"message"`
 	CallbackQuery *tgCallback `json:"callback_query"`
 	ChannelPost   *tgMsg      `json:"channel_post"`
-	MyChatMember  *struct {
+	// Post matni keyin tahrirlansa, materialning nomi ham yangilanadi
+	EditedChannelPost *tgMsg `json:"edited_channel_post"`
+	EditedMessage     *tgMsg `json:"edited_message"`
+	MyChatMember      *struct {
 		Chat          tgChat       `json:"chat"`
 		From          TgUser       `json:"from"`
 		NewChatMember TgChatMember `json:"new_chat_member"`
@@ -376,6 +382,12 @@ func (s *Server) handleTelegramWebhook(w http.ResponseWriter, r *http.Request) {
 	}
 	if p := u.ChannelPost; p != nil && !s.isRatingChannel(p.Chat.ID) && materialFrom(p) != nil {
 		go s.onMediaPost(p, true)
+	}
+	if p := u.EditedChannelPost; p != nil && !s.isRatingChannel(p.Chat.ID) && materialFrom(p) != nil {
+		go s.onMediaPost(p, true)
+	}
+	if p := u.EditedMessage; p != nil && (p.Chat.Type == "group" || p.Chat.Type == "supergroup") && materialFrom(p) != nil {
+		go s.onMediaPost(p, false)
 	}
 	if cb := u.CallbackQuery; cb != nil && s.tg != nil && (strings.HasPrefix(cb.Data, webLoginCbPrefix) || strings.HasPrefix(cb.Data, webLoginCbNo)) {
 		go s.onWebLoginCallback(cb)

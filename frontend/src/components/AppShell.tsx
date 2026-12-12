@@ -1,12 +1,13 @@
 import { useState } from "react"
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom"
 import { m as motion } from "motion/react"
-import { Building2, LogOut, Plus, Library, ShieldCheck, GraduationCap, CreditCard, Globe, History, Gift, ListChecks, Megaphone, Sparkles, Trophy, Users, type LucideIcon } from "lucide-react"
+import { Building2, LogOut, Plus, ShieldCheck, GraduationCap, CreditCard, Globe, History, Gift, ListChecks, Megaphone, Send, Sparkles, Trophy, Users, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { haptic } from "@/lib/telegram"
 import * as api from "@/lib/api"
 import { clearWebSession } from "@/lib/init"
 import { useSession, type Role } from "@/store/session"
+import { useDraft } from "@/store/draft"
 import { useTests } from "@/store/tests"
 import { currentPlan, daysLeft, useBilling } from "@/store/billing"
 import { ShellSlot } from "@/components/Screen"
@@ -29,9 +30,8 @@ interface NavItem {
 
 const NAV: Record<Role, NavItem[]> = {
   teacher: [
-    { to: "/teacher", label: "Kurslar", icon: GraduationCap, end: true },
-    { to: "/teacher/library", label: "Kutubxona", icon: Library, also: ["/teacher/books", "/teacher/catalog"] },
-    { to: "/teacher/rating", label: "Reyting", icon: Trophy },
+    { to: "/teacher", label: "Kurs", icon: GraduationCap, end: true, also: ["/teacher/course", "/teacher/books", "/teacher/catalog"] },
+    { to: "/teacher/students", label: "O'quvchilar", icon: Users },
     { to: "/teacher/results", label: "Natijalar", icon: History },
   ],
   student: [
@@ -44,13 +44,10 @@ const NAV: Record<Role, NavItem[]> = {
 
 /** Yuqori qatordagi sarlavha (asosiy bo'limlar) */
 const TITLES: Record<string, string> = {
-  "/teacher": "Kurslar",
-  "/teacher/library": "Kutubxona",
-  "/teacher/books": "Kutubxona",
-  "/teacher/catalog": "Kutubxona",
+  "/teacher": "Kurs",
+  "/teacher/students": "O'quvchilar",
   "/teacher/results": "Natijalar",
-  "/teacher/groups": "Guruhlarim",
-  "/teacher/rating": "Reyting",
+  "/teacher/groups": "Guruh va kanal ulash",
   "/teacher/billing": "Obuna",
   "/student": "Kurslar",
   "/student/tests": "Testlar",
@@ -298,7 +295,7 @@ function AccountSheet({ open, onClose }: { open: boolean; onClose: () => void })
                     {view.usedTests}/{current.tests} test · {daysLeft(view.sub.until)} kun qoldi
                   </span>
                 ) : (
-                  "Guruhlarga test chiqarish uchun tarif tanlang"
+                  "Kursda test o'tkazish uchun tarif tanlang"
                 )
               }
             />
@@ -332,7 +329,7 @@ function AccountSheet({ open, onClose }: { open: boolean; onClose: () => void })
 
 /** Kompyuter/planshetdagi qo'shimcha havolalar (telefonda ular profil oynasida) */
 const TEACHER_EXTRA: NavItem[] = [
-  { to: "/teacher/groups", label: "Guruhlar va kanallar", icon: Users },
+  { to: "/teacher/groups", label: "Guruh va kanal ulash", icon: Send },
   { to: "/teacher/center", label: "O'quv markaz", icon: Building2 },
   { to: "/teacher/profile", label: "Mening sahifam", icon: Globe },
   { to: "/teacher/billing", label: "Obuna", icon: CreditCard },
@@ -394,7 +391,10 @@ function SideNav({ onAccount }: { onAccount: () => void }) {
         <div className={compact ? "px-3 pb-3" : "px-4 pb-4"}>
           <button
             type="button"
-            onClick={() => navigate("/teacher/new")}
+            onClick={() => {
+              useDraft.getState().set({ course: null })
+              navigate("/teacher/new")
+            }}
             title={compact ? "Yangi test" : undefined}
             className={cn(
               "flex w-full items-center justify-center gap-2 rounded-xl bg-pen font-semibold text-primary-fg transition hover:brightness-110 active:scale-[0.98]",

@@ -505,6 +505,9 @@ export const getCourseSources = (id: string) => get<{ tests: Test[] }>(`/courses
   export const getRating = (period: Period, groupId?: string) =>
     get<RatingResponse>(`/rating?period=${period}${groupId ? `&groupId=${encodeURIComponent(groupId)}` : ""}`)
   
+  /** Kurs reytingi: kurs guruhi va kanali birga */
+  export const getCourseRating = (period: Period, courseId: string) => get<RatingResponse>(`/rating?period=${period}&courseId=${encodeURIComponent(courseId)}`)
+
   // ===== AI Scan =====
   export interface AiScanResponse {
     questions: Question[]

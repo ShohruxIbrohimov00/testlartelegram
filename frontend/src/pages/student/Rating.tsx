@@ -1,4 +1,3 @@
-import { RegionsBanner } from "@/components/RegionsBanner"
 import { useEffect, useMemo, useState } from "react"
 import { RatingTabs } from "@/components/RatingTabs"
 import { useKept } from "@/lib/nav"
@@ -111,7 +110,6 @@ export function StudentRating() {
           ) : (
             <RatingList rows={rows.slice(0, 10)} meId={meId} extra={meRow} />
           )}
-          <RegionsBanner />
         </>
       )}
     </Screen>

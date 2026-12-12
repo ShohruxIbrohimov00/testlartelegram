@@ -1,22 +1,20 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
-import { AlertTriangle, BookOpen, Eye, FileUp, ListChecks, PenLine, Plus, Search, SearchX, ShieldCheck, Trash2, Upload, Users } from "lucide-react"
+import { AlertTriangle, BookOpen, Eye, ListChecks, PenLine, Plus, Search, SearchX, Trash2, Users } from "lucide-react"
 import { Avatar } from "@/components/Avatar"
 import { ConfirmModal } from "@/components/ConfirmModal"
-import { LibraryTabs } from "@/components/LibraryTabs"
 import { Screen } from "@/components/Screen"
-import { BookCard, BookCover, BookTaskSheet, BookUploadSheet, dueText, pagesText } from "@/components/book/BookKit"
+import { BookCover, BookTaskSheet, BookUploadSheet, dueText, pagesText } from "@/components/book/BookKit"
 import { Button } from "@/components/ui/button"
 import { Row, Section, StatStrip } from "@/components/ui/card"
 import { Callout, EmptyState, PageSkeleton } from "@/components/ui/feedback"
-import { Field, Input, SearchInput } from "@/components/ui/input"
+import { Field, Input } from "@/components/ui/input"
 import { Sheet } from "@/components/ui/modal"
 import { Progress } from "@/components/ui/progress"
 import { Tabs } from "@/components/ui/tabs"
 import { DataTable, Pill } from "@/components/ui/table"
 import { toast } from "@/components/ui/toast"
 import * as api from "@/lib/api"
-import { useKept } from "@/lib/nav"
 import type { BookReader, BookView } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { useMyGroups } from "@/store/teacherData"
@@ -29,137 +27,6 @@ function ago(ms?: number): string {
   if (h < 24) return `${h} soat oldin`
   const d = Math.round(h / 24)
   return d < 30 ? `${d} kun oldin` : new Date(ms).toLocaleDateString("ru-RU")
-}
-
-const PROTECT = [
-  { t: "Asl fayl berilmaydi", d: "PDF shu qurilmada sahifa-rasmga aylanadi, o'quvchi faqat rasmni ko'radi" },
-  { t: "Faqat a'zolarga", d: "Guruh yoki kanaldan chiqqan o'quvchiga kitob shu zahoti yopiladi" },
-  { t: "Yuklab olib bo'lmaydi", d: "Saqlash, nusxa, chop etish yopiq; oyna fokusdan chiqsa sahifa yashirinadi" },
-  { t: "Ko'chirishga urinish ko'rinadi", d: "Juda tez varaqlagan o'quvchi to'xtatiladi va sizga belgi chiqadi" },
-]
-
-/** /teacher/books — o'qituvchining kitoblari */
-export function TeacherBooks() {
-  const navigate = useNavigate()
-  const groups = useMyGroups()
-  const [books, setBooks] = useState<BookView[] | null>(null)
-  const [upload, setUpload] = useState(false)
-  const [q, setQ] = useKept("books-q", "")
-  useEffect(() => {
-    api
-      .getBooks()
-      .then((r) => setBooks(r.books.filter((b) => b.role !== "student")))
-      .catch(() => setBooks([]))
-  }, [])
-
-  const readers = (books ?? []).reduce((s, b) => s + (b.readers ?? 0), 0)
-  const pages = (books ?? []).reduce((s, b) => s + b.total, 0)
-  const protect = (
-    <section className="rounded-card bg-card p-5 shadow-card">
-      <h2 className="flex items-center gap-2 text-[16px] font-bold">
-        <ShieldCheck size={18} className="text-pen" /> Kitob qanday himoyalanadi
-      </h2>
-      <ul className="mt-3 space-y-3">
-        {PROTECT.map((p) => (
-          <li key={p.t} className="text-[13.5px] leading-snug">
-            <div className="font-semibold">{p.t}</div>
-            <div className="text-hint">{p.d}</div>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-3 border-t border-line pt-3 text-[12.5px] leading-snug text-hint">
-        Skrinshotni Telegram ilovasi ichida to'liq o'chirib bo'lmaydi: Telegram bunday imkoniyat bermagan. Sahifalarga suv belgisi qo'yilmaydi.
-      </p>
-    </section>
-  )
-
-  if (!books)
-    return (
-      <Screen title="Kitoblar">
-        <PageSkeleton />
-      </Screen>
-    )
-
-  return (
-    <Screen
-      title="Kitoblar"
-      actions={
-        books.length > 0 && (
-          <Button size="icon" variant="secondary" aria-label="Kitob yuklash" onClick={() => setUpload(true)} className="lg:hidden">
-            <Plus size={20} strokeWidth={2.4} />
-          </Button>
-        )
-      }
-      aside={
-        <div className="flex flex-col gap-5">
-          {books.length > 0 && (
-            <StatStrip
-              className="hidden lg:flex"
-              items={[
-                { label: "Kitob", value: books.length },
-                { label: "Bet", value: pages },
-                { label: "O'qiyapti", value: readers, tone: "pen" },
-              ]}
-            />
-          )}
-          {books.length > 0 && (
-            <Button size="lg" className="hidden lg:flex" onClick={() => setUpload(true)} disabled={groups.length === 0}>
-              <Upload size={18} /> Kitob yuklash
-            </Button>
-          )}
-          <div className={cn(books.length > 0 && "max-lg:hidden")}>{protect}</div>
-        </div>
-      }
-    >
-      <LibraryTabs value="books" />
-      {books.length === 0 ? (
-        <section className="overflow-hidden rounded-card bg-card shadow-card">
-          <div className="flex flex-col gap-5 p-6 sm:flex-row sm:items-center">
-            <div className="flex shrink-0 gap-2">
-              {["a1", "b7", "c3"].map((id, i) => (
-                <BookCover
-                  key={id}
-                  b={{ id, title: ["Algebra", "English Grammar", "Fizika"][i], total: 1 }}
-                  className={cn("w-[72px] [container-type:inline-size]", i === 1 && "-translate-y-2")}
-                />
-              ))}
-            </div>
-            <div className="min-w-0 flex-1">
-              <h2 className="text-[19px] font-bold leading-snug tracking-[-0.015em]">Darsligingizni o'quvchilarga ilova ichida bering</h2>
-              <p className="mt-1 text-[14px] leading-snug text-hint">
-                PDF yuklang — o'quvchilar uni faqat shu yerda o'qiydi. Sahifalarga izoh qo'ying, betlardan vazifa bering
-                va kim qancha o'qiganini ko'ring.
-              </p>
-              <Button size="lg" className="mt-4" onClick={() => setUpload(true)} disabled={groups.length === 0}>
-                <FileUp size={18} /> Birinchi kitobni yuklash
-              </Button>
-              {groups.length === 0 && <p className="mt-2 text-[13px] text-hint">Avval botni guruhingizga admin qilib qo'shing.</p>}
-            </div>
-          </div>
-        </section>
-      ) : (
-        <>
-          {books.length > 6 && <SearchInput value={q} onChange={setQ} placeholder="Kitob nomi" />}
-          <div className="grid gap-3 lg:grid-cols-2">
-            {books
-              .filter((b) => books.length <= 6 || b.title.toLowerCase().includes(q.trim().toLowerCase()))
-              .map((b) => (
-                <BookCard key={b.id} b={b} onClick={() => navigate(`/teacher/books/${b.id}`)} />
-              ))}
-          </div>
-        </>
-      )}
-      <BookUploadSheet
-        open={upload}
-        onClose={() => setUpload(false)}
-        groups={groups}
-        onDone={(b) => {
-          setUpload(false)
-          navigate(`/teacher/books/${b.id}`)
-        }}
-      />
-    </Screen>
-  )
 }
 
 /** /teacher/books/:id — kim qancha o'qidi, vazifalar, sozlamalar */
@@ -194,7 +61,7 @@ export function TeacherBook() {
   if (error)
     return (
       <Screen back="/teacher/books">
-        <EmptyState icon={<SearchX size={26} />} title="Kitob ochilmadi" text={error} action={<Button onClick={() => navigate("/teacher/books")}>Kitoblarga qaytish</Button>} />
+        <EmptyState icon={<SearchX size={26} />} title="Kitob ochilmadi" text={error} action={<Button onClick={() => navigate("/teacher/books")}>Kutubxonaga qaytish</Button>} />
       </Screen>
     )
   if (!book)

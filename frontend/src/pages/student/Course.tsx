@@ -413,7 +413,7 @@ function LessonSheet({
           </span>
           <span className="min-w-0 flex-1">
             <span className="block font-semibold">
-              {step.media?.kind === "video" ? "Videodarsni ko'rish" : step.media?.kind === "photo" ? "Rasmni ko'rish" : step.media?.kind === "audio" ? "Audioni tinglash" : "Materialni ochish"}
+              {step.media?.kind === "video" ? "Videodarsni ko'rish" : step.media?.kind === "photo" ? (step.media.count ?? 0) > 1 ? `${step.media.count} ta rasmni ko'rish` : "Rasmni ko'rish" : step.media?.kind === "audio" ? "Audioni tinglash" : "Materialni ochish"}
             </span>
             <span className="block truncate text-[13px] text-white/80">{step.media?.title || "Kurs kanalida ochiladi"}</span>
           </span>

@@ -85,7 +85,7 @@ export function TeacherGroups() {
 
   if (groups.length === 0)
     return (
-      <Screen title="Guruhlarim" subtitle="Siz admin bo'lgan Telegram guruhlar shu yerda ko'rinadi.">
+      <Screen title="Guruh va kanal ulash" subtitle="Siz admin bo'lgan Telegram guruhlar shu yerda ko'rinadi.">
         <Onboarding />
       </Screen>
     )
@@ -96,7 +96,7 @@ export function TeacherGroups() {
 
   return (
     <Screen
-      title="Guruhlarim"
+      title="Guruh va kanal ulash"
       subtitle={`${groups.length} ta guruh, ${students} ta o'quvchi`}
       actions={
         <Button size="icon" variant="secondary" aria-label="Guruh qo'shish" onClick={() => setHelp(true)} className="lg:hidden">

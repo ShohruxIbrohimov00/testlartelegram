@@ -1,14 +1,12 @@
-import { RegionSheet, regionLabel } from "@/components/RegionSheet"
 import { useCallback, useEffect, useState } from "react"
-import { useNavigate, useParams, useSearchParams } from "react-router-dom"
-import { GroupCourses } from "@/components/GroupCourses"
-import { BookOpen, MapPin, Route, SearchX, Swords, Target, Trophy, Users } from "lucide-react"
+import { useNavigate, useParams } from "react-router-dom"
+import { courseChats, useMyCourses } from "@/components/course/CourseScope"
+import { BookOpen, Route, SearchX, Swords, Target, Trophy, Users } from "lucide-react"
 import { AskSettingsSheet, GoalSettingsSheet, askLabel } from "@/components/AskSettings"
 import { Avatar } from "@/components/Avatar"
 import { Screen } from "@/components/Screen"
 import { GroupLibrary } from "@/components/GroupLibrary"
 import { SubjectSheet } from "@/components/SubjectPicker"
-import { StatusBadge } from "@/components/StatusBadge"
 import { Button } from "@/components/ui/button"
 import { Row, Section, StatStrip } from "@/components/ui/card"
 import { EmptyState, PageSkeleton } from "@/components/ui/feedback"
@@ -24,13 +22,13 @@ export function GroupDetail() {
   const { id = "" } = useParams()
   const navigate = useNavigate()
   const [q, setQ] = useState("")
-  const [sp] = useSearchParams()
-  const [tab, setTab] = useState<"members" | "tests" | "library" | "courses">(sp.get("tab") === "courses" ? "courses" : "members")
+  const { courses } = useMyCourses()
+  const course = courses.find((c) => courseChats(c).includes(id))
+  const [tab, setTab] = useState<"members" | "library">("members")
   const [detail, setDetail] = useState<api.GroupDetail | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [subjectOpen, setSubjectOpen] = useState(false)
   const [askOpen, setAskOpen] = useState(false)
-  const [regionOpen, setRegionOpen] = useState(false)
   const [goalOpen, setGoalOpen] = useState(false)
   // Fan o'zgarsa — store yangilanadi, sahifani qayta yuklash shart emas
   const storeSubject = useTests((s) => s.groups.find((g) => g.id === id)?.subject)
@@ -81,10 +79,10 @@ export function GroupDetail() {
 
           <Section>
             <Row
-              onClick={() => setTab("courses")}
+              onClick={() => navigate(course ? `/teacher/course/${course.course.id}` : "/teacher")}
               leading={<Route size={20} className="text-pen" />}
-              title="Onlayn kurs"
-              subtitle="Bosqichma-bosqich dars va testlar"
+              title={course ? course.course.title : "Kurs ochish"}
+              subtitle={course ? "Shu yerda o'tadigan kurs" : "Bu yerda hali kurs yo'q"}
               chevron
             />
             <Row
@@ -99,13 +97,6 @@ export function GroupDetail() {
               leading={<Target size={20} className="text-pen" />}
               title="Haftalik guruh maqsadi"
               subtitle={group.weekGoal ? `${group.weekGoal} XP` : `Avtomatik — ${Math.max(150, (group.students || members.length) * 40)} XP`}
-              chevron
-            />
-            <Row
-              onClick={() => setRegionOpen(true)}
-              leading={<MapPin size={20} className="text-pen" />}
-              title="Viloyat reytingi"
-              subtitle={group.region ? `${regionLabel(group.region)} · ${group.regionRating ? "qatnashmoqda" : "qatnashmaydi"}` : "Viloyatni tanlang — haftalik reytingda qatnashing"}
               chevron
             />
             <Row
@@ -129,17 +120,13 @@ export function GroupDetail() {
         onChange={setTab}
         items={[
           { value: "members", label: `A'zolar` },
-          { value: "courses", label: `Kurslar` },
-          { value: "tests", label: `Testlar` },
           { value: "library", label: "Mashq" },
         ]}
       />
 
-      {tab === "courses" ? (
-        <GroupCourses groupId={group.id} hasSubject={!!subject} />
-      ) : tab === "library" ? (
+      {tab === "library" ? (
         <GroupLibrary items={library} tests={gTests} onChanged={load} />
-      ) : tab === "members" ? (
+      ) : (
         <div className="space-y-3">
           {members.length > 6 && <SearchInput value={q} onChange={setQ} placeholder="Ism bo'yicha qidirish" />}
           {shown.length === 0 ? (
@@ -205,43 +192,6 @@ export function GroupDetail() {
             </>
           )}
         </div>
-      ) : gTests.length === 0 ? (
-        <EmptyState title="Bu guruhga hali test berilmagan" text="Test yaratib, boshlashda shu guruhni tanlang." />
-      ) : (
-        <>
-        <div className="hidden lg:block">
-          <DataTable
-            rows={gTests}
-            rowKey={(t) => t.id}
-            onRowClick={(t) =>
-              t.status === "finished" ? navigate(`/teacher/results/${t.id}`) : t.status === "active" && navigate(`/teacher/radar/${t.id}`)
-            }
-            columns={[
-              { key: "title", label: "Test", width: "minmax(0,2fr)", sortValue: (t) => t.title, render: (t) => <span className="block truncate font-semibold">{t.title}</span> },
-              { key: "q", label: "Savollar", width: "100px", align: "right", sortValue: (t) => t.questions, render: (t) => <span className="tabular">{t.questions}</span> },
-              { key: "st", label: "Holati", width: "150px", render: (t) => <StatusBadge status={t.status} /> },
-            ]}
-          />
-        </div>
-        <Section className="lg:hidden">
-          {gTests.map((t) => (
-            <Row
-              key={t.id}
-              chevron={t.status === "finished" || t.status === "active"}
-              onClick={
-                t.status === "finished"
-                  ? () => navigate(`/teacher/results/${t.id}`)
-                  : t.status === "active"
-                    ? () => navigate(`/teacher/radar/${t.id}`)
-                    : undefined
-              }
-              title={t.title}
-              subtitle={`${t.questions} ta savol`}
-              trailing={<StatusBadge status={t.status} />}
-            />
-          ))}
-        </Section>
-        </>
       )}
 
       <GoalSettingsSheet
@@ -251,12 +201,6 @@ export function GroupDetail() {
         open={goalOpen}
         onClose={() => setGoalOpen(false)}
         onSaved={(weekGoal) => setDetail({ ...detail, group: { ...group, weekGoal } })}
-      />
-      <RegionSheet
-        group={group}
-        open={regionOpen}
-        onClose={() => setRegionOpen(false)}
-        onSaved={(g) => setDetail({ ...detail, group: { ...group, region: g.region, regionRating: g.regionRating } })}
       />
       <AskSettingsSheet
         groupId={group.id}

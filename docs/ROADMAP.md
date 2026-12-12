@@ -336,6 +336,12 @@ Hali o'lchanmagan: 10 000 kishilik **jonli musobaqa** (SSE, har 250 ms'da hammag
 - AI insho (`essay_ai.go`): IELTS/CEFR, o'qituvchiga taklif; Writing bahosi qo'yilgach o'quvchiga ko'rinadi. Skaner limitidan 1 ta. Groq bepul tarifi daqiqasiga ~1000 chiqish tokeni — taxminan 2 daqiqada bitta tahlil.
 - CRM (`crm_ops.go`): lidlar ("Mijozlar" tabi), xarajat, foyda, o'qituvchi oyligi (foiz / dars / qat'iy).
 
+**O'qituvchi paneli: hamma narsa kurs atrofida (2026-12-13):**
+- Menyu: Kurs | O'quvchilar | Natijalar. Kutubxona (testlar, kitob va vazifa) kurs ichidagi bo'lim; Reyting menyusi va viloyatlar reytingi sahifasi olib tashlandi (backend `region.go` turibdi).
+- Kursga bitta guruh va bitta kanal ulanadi (`checkLinked`). «Kursga qo'shish»: Dars, Test, Flashcard (dastur bosqichi) va Imtihon (vaqtli, jonli yoki DTM/SAT/IELTS; `draft.course.kind = "exam"` → Launch).
+- `components/course/CourseScope.tsx` — kurs tanlagich va eski manzillar; `TestsPanel`, `LibraryTab`, `Students`. Qidiruv: `lib/search.ts`.
+- Material: post matni (`Text`), rasmlar albomi bitta yozuv (`Album`, `Msgs`), tahrirlangan postlar (`edited_channel_post`). Kurs reytingi: `/api/rating?courseId=`.
+
 **Keyingi ish:**
 0. Katalogni kengaytirish (har yo'nalishdan 2–3 variant, IELTS/CEFR Listening audio bilan). Rejadagi o'sish g'oyalari bajarildi.
 1. 5-etap asosiy rejasi bajarildi. Qolgan ixtiyoriy ishlar: kanallarni markazga ulash (qo'shish/chiqarish), o'quvchiga ilovada dars jadvali, superguruh mavzulari (topics) — har fan uchun.

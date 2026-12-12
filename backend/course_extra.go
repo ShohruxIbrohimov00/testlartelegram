@@ -69,8 +69,14 @@ func (s *Server) testRole(me Identity, t Test) MemberStatus {
 
 // checkLinked: ulanadigan chatlar mavjud, xodimlar guruhi emas va so'rovchi ularda admin
 func (s *Server) checkLinked(c *Course, ids []string, me Identity) string {
-	if len(ids) > 10 {
-		return "Ko'pi bilan 10 ta kanal/guruh ulanadi"
+	extra := 0
+	for _, id := range ids {
+		if id != c.GroupID {
+			extra++
+		}
+	}
+	if extra > 1 {
+		return "Kursga bitta guruh va bitta kanal ulanadi"
 	}
 	for _, id := range ids {
 		if id == c.GroupID {

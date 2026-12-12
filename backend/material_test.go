@@ -115,3 +115,64 @@ func TestSpeakingVoiceAnswers(t *testing.T) {
 		t.Fatalf("speaking: %v", sp)
 	}
 }
+
+func TestMaterialPhotoAlbum(t *testing.T) {
+	srv, _ := newTestServer(t)
+	ch := srv.upsertGroup(-1001234567891, "Rasmli kanal")
+	srv.setGroupKind(-1001234567891, "channel")
+	post := func(key string, id int64, caption string) {
+		postUpdate(t, srv, map[string]any{key: map[string]any{
+			"message_id": id, "chat": map[string]any{"id": -1001234567891, "type": "channel"}, "media_group_id": "a1",
+			"caption": caption, "photo": []any{map[string]any{"file_id": "x", "file_size": 10}},
+		}})
+	}
+	get := func(ok func(Material) bool) Material {
+		t.Helper()
+		var last []Material
+		for i := 0; i < 100; i++ {
+			time.Sleep(10 * time.Millisecond)
+			last = nil
+			srv.store.mu.RLock()
+			for _, m := range srv.store.Data.Materials {
+				if m.GroupID == ch.ID {
+					last = append(last, *m)
+				}
+			}
+			srv.store.mu.RUnlock()
+			if len(last) == 1 && ok(last[0]) {
+				return last[0]
+			}
+		}
+		t.Fatalf("albom: %+v", last)
+		return Material{}
+	}
+	post("channel_post", 11, "")
+	post("channel_post", 10, "Doska rasmlari\n5-mavzu formulalari")
+	post("channel_post", 12, "")
+	m := get(func(m Material) bool { return m.photoCount() == 3 && m.Text != "" })
+	if m.Title != "Doska rasmlari" || m.Text != "Doska rasmlari\n5-mavzu formulalari" || m.Msgs[0] != 10 {
+		t.Fatalf("%+v", m)
+	}
+	// Telegram xabarni qayta yuborsa — takrorlanmaydi; matn tahrirlansa — yangilanadi
+	post("channel_post", 12, "")
+	post("edited_channel_post", 10, "Yangi nom")
+	if m = get(func(m Material) bool { return m.Title == "Yangi nom" }); m.photoCount() != 3 {
+		t.Fatalf("%+v", m)
+	}
+}
+
+func TestCourseOneGroupOneChannelAndRating(t *testing.T) {
+	srv, _ := newTestServer(t)
+	h := srv.routes()
+	_, cr := do(t, h, teacher, "POST", "/api/groups/g1/courses", map[string]any{"title": "Kurs"})
+	cid := cr["course"].(map[string]any)["id"].(string)
+	if c, _ := do(t, h, teacher, "PUT", "/api/courses/"+cid, map[string]any{"linked": []string{"g2", "g4"}}); c != 400 {
+		t.Fatalf("ikkitadan ortiq chat ulandi: %d", c)
+	}
+	if c, b := do(t, h, teacher, "GET", "/api/rating?period=all&courseId="+cid, nil); c != 200 || b["rows"] == nil {
+		t.Fatalf("kurs reytingi: %d", c)
+	}
+	if c, _ := do(t, h, student(firstMemberOnlyOf(srv, "g1")), "GET", "/api/rating?courseId="+cid, nil); c != 403 {
+		t.Fatalf("o'quvchi kurs reytingini ko'rdi: %d", c)
+	}
+}

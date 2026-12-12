@@ -249,7 +249,7 @@ export function TeacherResults() {
               title={r.student.name}
               subtitle={
                 <span className="flex items-center gap-1.5">
-                  {fmtClock(r.seconds)} · {groupName(r.student.groupId)}
+                  {fmtClock(r.seconds)}{test.groupIds.length > 1 && ` · ${groupName(r.student.groupId)}`}
                   {r.left > 0 && (
                     <Badge tone="warning" className="py-0.5">
                       {r.left}× chiqdi

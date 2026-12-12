@@ -31,19 +31,22 @@ export function NewTest() {
   const [sp] = useSearchParams()
   const m = sp.get("m")
   // Bosh sahifadagi tezkor tugmadan kelsa — shu usul darhol ochiq
-  const [tab, setTab] = useState<Tab>(m === "ai" || m === "paste" || m === "cards" || m === "sheet" ? m : "paste")
+  const [tab, setTab] = useState<Tab>(draft.course?.kind === "cards" ? "cards" : m === "ai" || m === "paste" || m === "cards" || m === "sheet" ? m : "paste")
   // Oddiy test yaratilayotganda oldingi imtihon formati qolib ketmasin
   useEffect(() => {
     if (draft.format || draft.origin) draft.set({ format: null, sections: [], booklet: [], examMinutes: 0, origin: null })
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const course = draft.course
+  const kind = course?.kind
+  // Imtihon va kurssiz test: tayyor formatlar (DTM, SAT, IELTS...) ham taklif qilinadi
+  const formats = !course || kind === "exam"
 
   return (
     <Screen
-      back={course ? `/teacher/course/${course.id}` : "/teacher/library"}
-      title={course ? "Kurs topshirig'i" : "Yangi test"}
-      aside={course ? undefined : <div className="hidden flex-col gap-4 lg:flex"><Shortcuts /></div>}
+      back={course ? `/teacher/course/${course.id}` : "/teacher"}
+      title={kind === "exam" ? "Yangi imtihon" : kind === "cards" ? "Yangi flashcard" : "Yangi test"}
+      aside={!formats ? undefined : <div className="hidden flex-col gap-4 lg:flex"><Shortcuts /></div>}
     >
       {course && (
         <Callout
@@ -54,7 +57,9 @@ export function NewTest() {
             </Button>
           }
         >
-          «{course.title}» kursiga qo'shiladi. Savolli test (har xil turdagi savollar) yoki flesh-kartalar tuzing.
+          {kind === "exam"
+            ? `«${course.title}» kursi uchun. Vaqtini yoki jonli musobaqa ekanini keyingi qadamda belgilaysiz.`
+            : `«${course.title}» kursi dasturiga qo'shiladi.`}
         </Callout>
       )}
       <div className="space-y-4 rounded-card bg-card p-4 shadow-card">
@@ -67,25 +72,25 @@ export function NewTest() {
         </Field>
       </div>
 
-      {!course && (
+      {formats && (
         <div className="flex flex-col gap-5 lg:hidden">
           <Shortcuts />
         </div>
       )}
 
       <div className="space-y-3">
-        <h2 className="px-1 text-[13px] font-semibold text-hint">Savollar qayerdan olinadi?</h2>
-        <ChipTabs
+        {kind !== "cards" && <h2 className="px-1 text-[13px] font-semibold text-hint">Savollar qayerdan olinadi?</h2>}
+        {kind !== "cards" && <ChipTabs
           value={tab}
           onChange={setTab}
           items={[
             { value: "paste", label: "Matndan", icon: <ClipboardPaste size={15} /> },
             { value: "ai", label: "Fayldan", icon: <Sparkles size={15} /> },
             { value: "manual", label: "Qo'lda", icon: <PencilRuler size={15} /> },
-            ...(course ? [] : [{ value: "sheet" as const, label: "Varaq", icon: <FileImage size={15} /> }]),
-            { value: "cards", label: "Flesh-kartalar", icon: <Layers size={15} /> },
+            ...(!formats ? [] : [{ value: "sheet" as const, label: "Varaq", icon: <FileImage size={15} /> }]),
+            ...(course ? [] : [{ value: "cards" as const, label: "Flashcard", icon: <Layers size={15} /> }]),
           ]}
-        />
+        />}
         {tab === "manual" && <ManualPanel />}
         {tab === "cards" && <CardsPanel />}
         {tab === "ai" && <AiPanel />}

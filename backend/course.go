@@ -118,6 +118,7 @@ type StepMedia struct {
 	MsgID   int64  `json:"msgId"`
 	Kind    string `json:"kind"` // video | document | audio | photo | post
 	Title   string `json:"title,omitempty"`
+	Count   int    `json:"count,omitempty"` // albomdagi rasmlar soni
 }
 
 // CourseProgress: "kursID:o'quvchiID"
@@ -860,6 +861,7 @@ func (s *Server) applyCourseReqLocked(c *Course, req courseReq, me Identity) (in
 				c.Linked = append(c.Linked, id)
 			}
 		}
+		s.store.inheritSubjectLocked(c)
 	}
 	if req.Sections != nil {
 		if len(*req.Sections) > courseMaxSections {
@@ -971,7 +973,7 @@ func (s *Server) applyCourseReqLocked(c *Course, req courseReq, me Identity) (in
 					return http.StatusBadRequest, fmt.Sprintf("%d-dars: material kurs kanali yoki guruhidan bo'lsin", n)
 				}
 				if mt := s.store.Data.Materials[materialKey(st.Media.GroupID, st.Media.MsgID)]; mt != nil {
-					st.Media.Kind, st.Media.Title = mt.Kind, mt.Title
+					st.Media.Kind, st.Media.Title, st.Media.Count = mt.Kind, mt.Title, mt.photoCount()
 				} else if st.Media.Kind == "" {
 					st.Media.Kind = "post"
 				}
@@ -1002,6 +1004,21 @@ func (s *Server) applyCourseReqLocked(c *Course, req courseReq, me Identity) (in
 	c.Steps = out
 	c.sortSections()
 	return 0, ""
+}
+
+// inheritSubjectLocked: ulangan kanalning fani tanlanmagan bo'lsa, kurs guruhining fani yoziladi
+// (imtihon ikkalasiga birga chiqariladi, test esa bitta fandan bo'ladi)
+func (st *Store) inheritSubjectLocked(c *Course) {
+	subj := st.groupSubjectLocked(c.GroupID)
+	if subj == "" {
+		return
+	}
+	for i := range st.Data.Groups {
+		if g := &st.Data.Groups[i]; g.Subject == "" && containsStr(c.Linked, g.ID) {
+			g.Subject = subj
+			_ = st.save()
+		}
+	}
 }
 
 func courseTestAllowed(t Test) string {

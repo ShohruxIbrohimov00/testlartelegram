@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { BookOpenCheck, Clock, GraduationCap, Library, ListChecks, Sparkles } from "lucide-react"
-import { LibraryTabs } from "@/components/LibraryTabs"
 import { Screen } from "@/components/Screen"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -13,6 +12,7 @@ import { SearchInput } from "@/components/ui/input"
 import { Select } from "@/components/ui/select"
 import * as api from "@/lib/api"
 import { useKept } from "@/lib/nav"
+import { matches } from "@/lib/search"
 import { FORMATS } from "@/lib/examFormats"
 import { haptic } from "@/lib/telegram"
 import type { CatalogCategory, CatalogItem } from "@/lib/types"
@@ -85,10 +85,11 @@ export function CatalogPage() {
     }
   }
 
-  if (error) return <Screen title="Tayyor testlar"><EmptyState title="Katalog yuklanmadi" text={error} /></Screen>
+  const back = draft.course ? `/teacher/course/${draft.course.id}?tab=library` : "/teacher"
+  if (error) return <Screen back={back} title="Tayyor testlar"><EmptyState title="Katalog yuklanmadi" text={error} /></Screen>
   if (!items)
     return (
-      <Screen title="Tayyor testlar">
+      <Screen back={back} title="Tayyor testlar">
         <PageSkeleton />
       </Screen>
     )
@@ -96,12 +97,10 @@ export function CatalogPage() {
   const inCat = items.filter((i) => filter === "all" || i.category === filter)
   const subjects = [...new Set(inCat.map((i) => i.subject))].sort()
   const sub = subjects.includes(subject) ? subject : "all"
-  const s = q.trim().toLowerCase()
-  const list = inCat.filter((i) => (sub === "all" || i.subject === sub) && (!s || `${i.title} ${i.subject}`.toLowerCase().includes(s)))
+  const list = inCat.filter((i) => (sub === "all" || i.subject === sub) && matches(q, i.title, i.subject, i.level))
 
   return (
-    <Screen title="Tayyor testlar">
-      <LibraryTabs value="catalog" />
+    <Screen back={back} title="Tayyor testlar">
       <ChipTabs value={filter} onChange={setFilter} items={tabs} />
       <div className="flex flex-col gap-2 sm:flex-row">
         <SearchInput value={q} onChange={setQ} placeholder="Test nomi yoki fan" className="min-w-0 flex-1" />
@@ -142,7 +141,7 @@ export function CatalogPage() {
       </div>
 
       <p className="px-1 text-center text-[12px] leading-snug text-hint">
-        Savollar TestAI jamoasi tomonidan rasmiy formatlarga mos qilib tuzilgan. Olingan testni o'zgartirishingiz, guruhga yuborishingiz yoki mashq uchun ochishingiz mumkin.
+        Savollar TestAI jamoasi tomonidan rasmiy formatlarga mos qilib tuzilgan. Olingan testni o'zgartirishingiz va kursingizda o'tkazishingiz mumkin.
       </p>
 
       <Sheet

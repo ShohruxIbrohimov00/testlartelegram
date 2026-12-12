@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useMemo, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { BookOpen, CalendarDays, ClipboardCheck, GraduationCap, ListChecks, Plus, Radar, Radio, Sparkles, Trophy, Users } from "lucide-react"
+import { useMyCourses } from "@/components/course/CourseScope"
 import { CourseCard, CreateCourseSheet } from "@/components/course/CourseKit"
 import { WeekBoard, type WeekItem } from "@/components/course/HubKit"
 import { DemoToggle } from "@/components/DemoToggle"
@@ -10,36 +11,17 @@ import { Screen } from "@/components/Screen"
 import { Button } from "@/components/ui/button"
 import { Row, Section } from "@/components/ui/card"
 import { ListSkeleton } from "@/components/ui/feedback"
-import * as api from "@/lib/api"
 import { closesText, fmtDateTime } from "@/lib/exam"
 import { teacherTestHref } from "@/lib/testHref"
-import type { CourseSummary, Group } from "@/lib/types"
 import { useMyGroups, useMyTests } from "@/store/teacherData"
-
-type Item = { group: Group; courses: CourseSummary[] }
 
 /** /teacher — o'qituvchining bosh sahifasi: dars jadvali va kurs(lar)i. Bitta guruh va kanal — bitta kurs. */
 export function TeacherHome() {
   const navigate = useNavigate()
   const tests = useMyTests()
   const myGroups = useMyGroups()
-  const [data, setData] = useState<Item[] | null>(null)
+  const { loading, courses, free } = useMyCourses()
   const [create, setCreate] = useState<{ groupId?: string } | null>(null)
-  const load = useCallback(() => {
-    api
-      .getTeacherCourses()
-      .then((r) => setData(r.groups))
-      .catch(() => setData([]))
-  }, [])
-  useEffect(load, [load])
-
-  // Ulangan kanal orqali ham kelishi mumkin: bitta kurs bir marta ko'rinsin
-  const courses = useMemo(() => [...new Map((data ?? []).flatMap((x) => x.courses).map((s) => [s.course.id, s])).values()], [data])
-  const nameOf = useMemo(() => new Map((data ?? []).map((x) => [x.group.id, x.group.name])), [data])
-  const free = useMemo(() => {
-    const busy = new Set(courses.flatMap((s) => [s.course.groupId, ...(s.course.linked ?? [])]))
-    return (data ?? []).map((x) => x.group).filter((g) => !busy.has(g.id))
-  }, [data, courses])
   const lessons = useMemo<WeekItem[]>(
     () => courses.flatMap((s) => (s.lessons ?? []).map((o) => ({ ...o, course: s.course.title, courseId: s.course.id }))).sort((a, b) => a.at - b.at),
     [courses],
@@ -71,7 +53,7 @@ export function TeacherHome() {
   )
   const exams = running.length > 0 && (
     <Section
-      title="Hozirgi testlar"
+      title="Hozirgi imtihonlar"
       action={
         <button type="button" className="text-[13px] font-semibold text-pen" onClick={() => navigate("/teacher/library")}>
           Hammasi
@@ -100,7 +82,7 @@ export function TeacherHome() {
 
   return (
     <Screen
-      title="Kurslar"
+      title="Kurs"
       actions={
         courses.length > 0 && free.some((g) => g.subject) ? (
           <Button size="icon" variant="secondary" aria-label="Yangi kurs" onClick={() => setCreate({})}>
@@ -116,7 +98,7 @@ export function TeacherHome() {
         </>
       }
     >
-      {!data ? (
+      {loading ? (
         <ListSkeleton rows={3} />
       ) : courses.length === 0 ? (
         <Intro ready={free.some((g) => g.subject)} onCreate={() => setCreate({})} onGroups={() => navigate("/teacher/groups")} />
@@ -142,7 +124,6 @@ export function TeacherHome() {
                 <CourseCard
                   key={s.course.id}
                   s={s}
-                  group={[s.course.groupId, ...(s.course.linked ?? [])].map((id) => nameOf.get(id)).filter(Boolean).join(" + ")}
                   onClick={() => navigate(`/teacher/course/${s.course.id}`)}
                   onTab={(tab) => navigate(`/teacher/course/${s.course.id}?tab=${tab}`)}
                 />

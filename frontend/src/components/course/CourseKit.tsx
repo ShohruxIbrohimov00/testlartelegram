@@ -82,9 +82,9 @@ export function CourseCard({
         {(group || c.desc) && <p className="line-clamp-1 text-[13px] text-hint">{group ?? c.desc}</p>}
         <div className="flex flex-wrap gap-1.5 text-[12px] font-semibold">
           <Chip icon={<BookOpen size={13} />}>{lessons} dars</Chip>
-          <Chip icon={<ListChecks size={13} />}>{tasks} topshiriq</Chip>
+          <Chip icon={<ListChecks size={13} />}>{tasks} test</Chip>
           <Chip icon={c.sequential ? <Lock size={12} /> : <Unlock size={12} />}>{c.sequential ? "Bosqichma-bosqich" : "Erkin"}</Chip>
-          {(c.linked?.length ?? 0) > 0 && <Chip icon={<Radio size={13} />}>+{c.linked!.length} kanal</Chip>}
+          {(c.linked?.length ?? 0) > 0 && <Chip icon={<Radio size={13} />}>Guruh + kanal</Chip>}
           {(s.books ?? 0) > 0 && <Chip icon={<Library size={13} />}>{s.books} kitob</Chip>}
         </div>
         {next && <NextLessonLine o={next} className="text-[14px] font-semibold text-pen" />}
