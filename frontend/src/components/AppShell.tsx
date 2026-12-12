@@ -1,9 +1,11 @@
 import { useState } from "react"
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom"
 import { m as motion } from "motion/react"
-import { Building2, ClipboardList, GraduationCap, CreditCard, Globe, History, Medal, Megaphone, Sparkles, Trophy, Users, type LucideIcon } from "lucide-react"
+import { Building2, ClipboardList, LogOut, GraduationCap, CreditCard, Globe, History, Medal, Megaphone, Sparkles, Trophy, Users, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { haptic } from "@/lib/telegram"
+import * as api from "@/lib/api"
+import { clearWebSession } from "@/lib/init"
 import { useSession, type Role } from "@/store/session"
 import { useTests } from "@/store/tests"
 import { currentPlan, daysLeft, useBilling } from "@/store/billing"
@@ -232,6 +234,27 @@ function AccountSheet({ open, onClose }: { open: boolean; onClose: () => void })
                   "Guruhlarga test chiqarish uchun tarif tanlang"
                 )
               }
+            />
+          </Section>
+        )}
+        {api.hasSessionToken() && (
+          <Section footer="Faqat shu brauzerdan chiqasiz. Telegram'dagi ilova ishlashda davom etadi.">
+            <Row
+              onClick={async () => {
+                try {
+                  await api.webLogout()
+                } catch {
+                  /* baribir chiqamiz */
+                }
+                clearWebSession()
+                window.location.replace("/")
+              }}
+              leading={
+                <span className="grid h-10 w-10 place-items-center rounded-full bg-danger/10 text-danger">
+                  <LogOut size={19} />
+                </span>
+              }
+              title="Chiqish"
             />
           </Section>
         )}

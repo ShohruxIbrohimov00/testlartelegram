@@ -129,6 +129,9 @@ func snapshot(d *PersistedState) (map[string]docRow, error) {
 	for id, p := range d.ParentInvites {
 		put("parentinv", id, 0, p)
 	}
+	for id, p := range d.WebSessions {
+		put("websess", id, 0, p)
+	}
 	for id, p := range d.Parents {
 		put("parent", id, 0, p)
 	}
@@ -290,6 +293,7 @@ func (p *SQLPersister) Load(d *PersistedState) error {
 		Cards:         map[string]*CardStat{},
 		Parents:       map[string]*ParentLink{},
 		ParentInvites: map[string]*ParentInvite{},
+		WebSessions:   map[string]*WebSession{},
 		Subscriptions: map[string]*Subscription{},
 		Orders:        map[string]*Order{},
 		Centers:       map[string]*Center{},
@@ -355,6 +359,10 @@ func (p *SQLPersister) Load(d *PersistedState) error {
 			var v ParentInvite
 			uerr = json.Unmarshal(b, &v)
 			d.ParentInvites[id] = &v
+		case "websess":
+			var v WebSession
+			uerr = json.Unmarshal(b, &v)
+			d.WebSessions[id] = &v
 		case "parent":
 			var v ParentLink
 			uerr = json.Unmarshal(b, &v)

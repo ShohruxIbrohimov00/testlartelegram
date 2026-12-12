@@ -314,9 +314,10 @@ type tgMsg struct {
 }
 
 type tgUpdate struct {
-	Message      *tgMsg `json:"message"`
-	ChannelPost  *tgMsg `json:"channel_post"`
-	MyChatMember *struct {
+	Message       *tgMsg      `json:"message"`
+	CallbackQuery *tgCallback `json:"callback_query"`
+	ChannelPost   *tgMsg      `json:"channel_post"`
+	MyChatMember  *struct {
 		Chat          tgChat       `json:"chat"`
 		From          TgUser       `json:"from"`
 		NewChatMember TgChatMember `json:"new_chat_member"`
@@ -363,9 +364,16 @@ func (s *Server) handleTelegramWebhook(w http.ResponseWriter, r *http.Request) {
 	if p := u.ChannelPost; p != nil && !s.isRatingChannel(p.Chat.ID) && materialFrom(p) != nil {
 		go s.onMediaPost(p, true)
 	}
+	if cb := u.CallbackQuery; cb != nil && s.tg != nil && (strings.HasPrefix(cb.Data, webLoginCbPrefix) || strings.HasPrefix(cb.Data, webLoginCbNo)) {
+		go s.onWebLoginCallback(cb)
+	}
 	if msg := u.Message; msg != nil {
 		isGroup := msg.Chat.Type == "group" || msg.Chat.Type == "supergroup"
 		switch {
+		case msg.Chat.Type == "private" && s.tg != nil && strings.HasPrefix(msg.Text, "/start "+webLoginStartTag):
+			go s.onWebLoginStart(msg.Chat.ID, strings.TrimPrefix(strings.TrimSpace(strings.TrimPrefix(msg.Text, "/start")), webLoginStartTag))
+		case msg.Chat.Type == "private" && s.tg != nil && msg.ForwardOrigin == nil && isLoginCode(msg.Text):
+			go s.onWebLoginStart(msg.Chat.ID, strings.TrimSpace(msg.Text))
 		case isGroup && materialFrom(msg) != nil:
 			go s.onMediaPost(msg, false)
 		case msg.Chat.Type == "private" && msg.ForwardOrigin == nil && (msg.Voice != nil || msg.VideoNote != nil || msg.Audio != nil):

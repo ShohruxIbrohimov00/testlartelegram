@@ -45,6 +45,8 @@ type PersistedState struct {
 	Parents map[string]*ParentLink `json:"parents,omitempty"`
 	// ParentInvites: studentID -> ulash kodi
 	ParentInvites map[string]*ParentInvite `json:"parentInvites,omitempty"`
+	// WebSessions: sha256(token) -> brauzerdan kirish sessiyasi (weblogin.go)
+	WebSessions map[string]*WebSession `json:"webSessions,omitempty"`
 	// Cards: "testID:studentID" -> flesh-kartalar o'rganish holati
 	Cards map[string]*CardStat `json:"cards,omitempty"`
 	// 4-etap: obunalar (o'qituvchi ID -> obuna) va to'lov buyurtmalari
@@ -172,6 +174,9 @@ func (s *Store) ensureMaps() {
 	}
 	if d.ParentInvites == nil {
 		d.ParentInvites = map[string]*ParentInvite{}
+	}
+	if d.WebSessions == nil {
+		d.WebSessions = map[string]*WebSession{}
 	}
 	if d.Parents == nil {
 		d.Parents = map[string]*ParentLink{}

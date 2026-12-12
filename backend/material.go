@@ -213,7 +213,7 @@ func (c *TgClient) ensureChannelUpdates(secret string) {
 	if err := c.callJSON("getWebhookInfo", map[string]any{}, &info); err != nil || info.URL == "" {
 		return
 	}
-	need := []string{"message", "channel_post", "my_chat_member", "chat_member"}
+	need := []string{"message", "channel_post", "my_chat_member", "chat_member", "callback_query"}
 	missing := false
 	for _, n := range need {
 		if !containsStr(info.AllowedUpdates, n) {

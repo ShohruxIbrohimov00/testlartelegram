@@ -3,7 +3,7 @@ import ReactDOM from "react-dom/client"
 import { BrowserRouter } from "react-router-dom"
 import { LazyMotion } from "motion/react"
 import App, { preloadPage } from "./App"
-import { initApp } from "@/lib/init"
+import { initApp, NeedLoginError } from "@/lib/init"
 import { Toaster } from "@/components/ui/toast"
 import { celebrate, useCelebrate } from "@/components/game/celebrateStore"
 
@@ -25,18 +25,30 @@ function CelebrationGate() {
   return <Suspense fallback={null}><Celebration /></Suspense>
 }
 
+// Brauzerdan kirish oynasi (faqat Telegram'siz, kirilmaganda)
+const WebLogin = lazy(() => import("@/pages/WebLogin").then((m) => ({ default: m.WebLogin })))
+
 // Ochiladigan sahifa kodi server javobini kutmasdan, parallel yuklana boshlaydi
 preloadPage()
 
 function Root() {
   const [ready, setReady] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [needLogin, setNeedLogin] = useState(false)
 
   useEffect(() => {
     initApp()
       .then(() => setReady(true))
-      .catch((e) => setError(e?.message || "Ilovani yuklab bo'lmadi"))
+      .catch((e) => (e instanceof NeedLoginError ? setNeedLogin(true) : setError(e?.message || "Ilovani yuklab bo'lmadi")))
   }, [])
+
+  if (needLogin) {
+    return (
+      <Suspense fallback={<div className="grid min-h-dvh place-items-center bg-paper text-pen"><Spinner size={28} /></div>}>
+        <WebLogin />
+      </Suspense>
+    )
+  }
 
   if (error) {
     return (

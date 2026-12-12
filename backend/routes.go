@@ -13,6 +13,10 @@ func (s *Server) routes() http.Handler {
 		writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 	})
 	mux.HandleFunc("GET /api/me", authed(s.handleMe))
+	// Brauzerdan bot orqali kirish (ochiq: tasdiqni bot so'raydi)
+	mux.HandleFunc("POST /api/weblogin/start", s.handleWebLoginStart)
+	mux.HandleFunc("POST /api/weblogin/poll", s.handleWebLoginPoll)
+	mux.HandleFunc("POST /api/weblogin/logout", s.handleWebLogout)
 	mux.HandleFunc("GET /api/bootstrap", authed(s.handleBootstrap))
 
 	// Guruhlar va O'quvchilar

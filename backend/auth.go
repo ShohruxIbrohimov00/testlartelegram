@@ -140,6 +140,10 @@ func (s *Server) resolveIdentity(r *http.Request) (Identity, error) {
 		st := s.store.EnsureStudentByTg(user.ID, user.FullName())
 		return Identity{StudentID: st.ID, TgID: user.ID, Name: st.Name}, nil
 	}
+	// Brauzerdan bot orqali kirgan (weblogin.go)
+	if tok := r.Header.Get("X-Session"); tok != "" {
+		return s.webSessionIdentity(tok)
+	}
 
 	if s.auth.DevAuth {
 		if Role(r.Header.Get("X-Role")) == RoleTeacher {

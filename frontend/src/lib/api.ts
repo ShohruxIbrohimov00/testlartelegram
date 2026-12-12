@@ -79,11 +79,19 @@ import type { Material,
    *  - Lokal demo (backend DEV_AUTH=1): X-Role va X-Student-Id
    */
   let initData = ""
+  /** Brauzerdan bot orqali kirilganda (weblogin): X-Session tokeni */
+  let sessionToken = ""
   let devRole: Role = "student"
   let studentId = "s5"
   
   export function setInitData(data: string) {
     initData = data
+  }
+  export function setSessionToken(t: string) {
+    sessionToken = t
+  }
+  export function hasSessionToken() {
+    return !!sessionToken
   }
   export function setDevRole(r: Role) {
     devRole = r
@@ -97,6 +105,7 @@ import type { Material,
   
   function authHeaders(): Record<string, string> {
     if (initData) return { "X-Telegram-Init-Data": initData }
+    if (sessionToken) return { "X-Session": sessionToken }
     return { "X-Role": devRole, "X-Student-Id": studentId }
   }
   
@@ -143,6 +152,19 @@ import type { Material,
     platformAdmin?: boolean
   }
   export const getMe = () => get<Me>("/me")
+
+  // ===== Brauzerdan bot orqali kirish =====
+  export interface WebLoginStart {
+    id: string
+    code: string
+    link: string
+    bot: string
+    expiresIn: number
+  }
+  export const webLoginStart = () => post<WebLoginStart>("/weblogin/start")
+  export const webLoginPoll = (id: string) =>
+    post<{ status: "pending" | "ok" | "declined" | "expired"; token?: string }>("/weblogin/poll", { id })
+  export const webLogout = () => post<{ ok: boolean }>("/weblogin/logout")
   
   // ===== Bootstrap =====
   export const bootstrap = () => get<Bootstrap>("/bootstrap")
