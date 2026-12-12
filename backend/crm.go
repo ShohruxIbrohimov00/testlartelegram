@@ -544,8 +544,8 @@ func (s *Server) loadManager(w http.ResponseWriter, r *http.Request) (Center, bo
 	if !ok {
 		return c, false
 	}
-	if !role.manager() {
-		writeErr(w, http.StatusForbidden, "Moliya bo'limini markaz egasi va adminlari ko'radi")
+	if !role.canFinance() {
+		writeErr(w, http.StatusForbidden, "Moliya bo'limini markaz egasi, adminlari va kassir ko'radi")
 		return c, false
 	}
 	return c, true
@@ -1087,7 +1087,7 @@ func (s *Server) handleAttendanceDay(w http.ResponseWriter, r *http.Request) {
 		if !l.on(isoDay(day)) || !cur.hasGroup(l.GroupID) {
 			continue
 		}
-		can := canEditGroup(cur, role, me, l.GroupID)
+		can := canEditGroup(cur, role, me, l.GroupID) || role == CenterRegistrar
 		if !can && !role.manager() {
 			continue
 		}
@@ -1146,7 +1146,7 @@ func (s *Server) attSheetForLocked(c *Center, lessonID, date string) (Lesson, *A
 func (s *Server) attSheetViewLocked(c *Center, role CenterRole, me Identity, l Lesson, a *AttSheet, date string, now time.Time) AttSheetView {
 	lv := s.lessonViewLocked(c, l, role, me)
 	v := AttSheetView{Lesson: AttLesson{LessonID: l.ID, GroupID: l.GroupID, Group: lv.Group, Subject: lv.Subject, Teacher: lv.Teacher,
-		Start: l.Start, End: lv.End, Room: l.Room, Date: date}, CanEdit: canEditGroup(c, role, me, l.GroupID)}
+		Start: l.Start, End: lv.End, Room: l.Room, Date: date}, CanEdit: canEditGroup(c, role, me, l.GroupID) || role == CenterRegistrar}
 	if crm := s.store.Data.Crm[c.ID]; crm == nil || crm.NotifyAbsent {
 		v.Notify = true
 	}
@@ -1217,7 +1217,7 @@ func (s *Server) handleGetAttSheet(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusNotFound, "Bu kuni bunday dars yo'q")
 		return
 	}
-	if !canEditGroup(cur, role, me, l.GroupID) && !role.manager() {
+	if !canEditGroup(cur, role, me, l.GroupID) && !role.canAttendance() {
 		writeErr(w, http.StatusForbidden, "Bu guruh davomatini faqat uning o'qituvchisi va markaz rahbarlari ko'radi")
 		return
 	}
@@ -1267,7 +1267,7 @@ func (s *Server) handleSaveAttSheet(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusNotFound, "Bu kuni bunday dars yo'q")
 		return
 	}
-	if !canEditGroup(cur, role, me, l.GroupID) {
+	if !canEditGroup(cur, role, me, l.GroupID) && role != CenterRegistrar {
 		writeErr(w, http.StatusForbidden, "Davomatni guruh o'qituvchisi yoki markaz rahbari belgilaydi")
 		return
 	}

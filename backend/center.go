@@ -35,6 +35,8 @@ type Center struct {
 	OwnerID      string            `json:"ownerId"`
 	CreatedAt    int64             `json:"createdAt"`
 	Subjects     map[string]string `json:"subjects"` // xodim ID -> fan
+	// Roles: xodim ID -> qo'shimcha rol (cashier — kassir, registrar — davomatchi)
+	Roles map[string]CenterRole `json:"roles,omitempty"`
 	Groups       []CenterGroup     `json:"groups"`
 	// 5-etap, 3-qadam: dars jadvali (schedule.go)
 	Lessons   []Lesson       `json:"lessons,omitempty"`
@@ -53,9 +55,20 @@ const (
 	CenterOwner   CenterRole = "owner"
 	CenterAdmin   CenterRole = "admin"
 	CenterTeacher CenterRole = "teacher"
+	// Qo'shimcha (tor) rollar — ega belgilaydi, xodimlar guruhi a'zosiga
+	CenterCashier   CenterRole = "cashier"   // faqat moliya: to'lov, qarz, xarajat
+	CenterRegistrar CenterRole = "registrar" // barcha guruhlar davomati
 )
 
 func (r CenterRole) manager() bool { return r == CenterOwner || r == CenterAdmin }
+
+// canFinance: moliya bo'limi (ega, admin, kassir)
+func (r CenterRole) canFinance() bool { return r.manager() || r == CenterCashier }
+
+// canAttendance: barcha guruhlar davomati (ega, admin, davomatchi)
+func (r CenterRole) canAttendance() bool { return r.manager() || r == CenterRegistrar }
+
+func validExtraRole(r CenterRole) bool { return r == CenterCashier || r == CenterRegistrar }
 
 func (c *Center) hasGroup(id string) bool {
 	for _, g := range c.Groups {
@@ -132,6 +145,12 @@ func (c *Center) copy() Center {
 		v := *c.RemindMin
 		out.RemindMin = &v
 	}
+	if c.Roles != nil {
+		out.Roles = make(map[string]CenterRole, len(c.Roles))
+		for k, v := range c.Roles {
+			out.Roles[k] = v
+		}
+	}
 	out.Subjects = make(map[string]string, len(c.Subjects))
 	for k, v := range c.Subjects {
 		out.Subjects[k] = v
@@ -148,13 +167,17 @@ func (s *Server) centerRole(c Center, me Identity) CenterRole {
 	if !ok {
 		return CenterNone
 	}
-	switch s.members.Status(g, me) {
-	case MemberAdmin:
-		return CenterAdmin
-	case MemberMember:
-		return CenterTeacher
+	st := s.members.Status(g, me)
+	if st == MemberNone {
+		return CenterNone
 	}
-	return CenterNone
+	if r := c.Roles[me.StudentID]; validExtraRole(r) {
+		return r
+	}
+	if st == MemberAdmin {
+		return CenterAdmin
+	}
+	return CenterTeacher
 }
 
 // groupsByIDAll: guruh (xodimlar guruhi ham)
@@ -423,6 +446,44 @@ func (s *Server) handleSetTeacherSubject(w http.ResponseWriter, r *http.Request)
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 }
 
+// POST /api/centers/{id}/roles {staffId, role: ""|"cashier"|"registrar"} — faqat ega
+func (s *Server) handleSetStaffRole(w http.ResponseWriter, r *http.Request) {
+	c, role, ok := s.loadCenter(w, r)
+	if !ok {
+		return
+	}
+	if role != CenterOwner {
+		writeErr(w, http.StatusForbidden, "Rollarni faqat markaz egasi belgilaydi")
+		return
+	}
+	var req struct {
+		StaffID string     `json:"staffId"`
+		Role    CenterRole `json:"role"`
+	}
+	_ = json.NewDecoder(r.Body).Decode(&req)
+	if req.Role != CenterNone && !validExtraRole(req.Role) {
+		writeErr(w, http.StatusBadRequest, "Noma'lum rol")
+		return
+	}
+	s.store.mu.Lock()
+	defer s.store.mu.Unlock()
+	cur := s.store.Data.Centers[c.ID]
+	if cur == nil || req.StaffID == cur.OwnerID || !s.staffIDLocked(cur, req.StaffID) {
+		writeErr(w, http.StatusNotFound, "Xodim topilmadi")
+		return
+	}
+	if req.Role == CenterNone {
+		delete(cur.Roles, req.StaffID)
+	} else {
+		if cur.Roles == nil {
+			cur.Roles = map[string]CenterRole{}
+		}
+		cur.Roles[req.StaffID] = req.Role
+	}
+	_ = s.store.save()
+	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+}
+
 // ===================== Markaz ko'rinishi va tahlil =====================
 
 type StaffMember struct {
@@ -506,6 +567,9 @@ func (s *Server) staffLocked(c *Center) []StaffMember {
 			}
 		}
 		seen[id] = true
+		if r := c.Roles[id]; role != CenterOwner && validExtraRole(r) {
+			role = r
+		}
 		out = append(out, StaffMember{Student: st, Role: role, Subject: c.Subjects[id], Groups: linked[id]})
 	}
 	add(c.OwnerID, CenterOwner)
@@ -517,7 +581,7 @@ func (s *Server) staffLocked(c *Center) []StaffMember {
 			add(sid, CenterTeacher)
 		}
 	}
-	rank := map[CenterRole]int{CenterOwner: 0, CenterAdmin: 1, CenterTeacher: 2}
+	rank := map[CenterRole]int{CenterOwner: 0, CenterAdmin: 1, CenterCashier: 2, CenterRegistrar: 3, CenterTeacher: 4}
 	sort.SliceStable(out, func(i, j int) bool {
 		if rank[out[i].Role] != rank[out[j].Role] {
 			return rank[out[i].Role] < rank[out[j].Role]

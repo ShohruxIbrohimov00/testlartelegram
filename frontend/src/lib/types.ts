@@ -560,7 +560,8 @@ export interface Bootstrap {
 }
 /* ---------------- O'quv markaz (5-etap) ---------------- */
 
-export type CenterRole = "owner" | "admin" | "teacher"
+/** cashier — kassir (faqat moliya), registrar — davomatchi (barcha guruhlar davomati) */
+export type CenterRole = "owner" | "admin" | "teacher" | "cashier" | "registrar"
 
 export interface CenterGroupLink {
   groupId: string

@@ -48,7 +48,19 @@ import { cn } from "@/lib/utils"
 import { useTests } from "@/store/tests"
 import type { CenterBrief, CenterGroupView, CenterRole, CenterView, GroupOption, StaffMember } from "@/lib/types"
 
-const ROLE_LABEL: Record<CenterRole, string> = { owner: "Ega", admin: "Admin", teacher: "O'qituvchi" }
+const ROLE_LABEL: Record<CenterRole, string> = {
+  owner: "Ega",
+  admin: "Admin",
+  teacher: "O'qituvchi",
+  cashier: "Kassir",
+  registrar: "Davomatchi",
+}
+type ExtraRole = "" | "cashier" | "registrar"
+const EXTRA_ROLES: { value: ExtraRole; label: string; hint: string }[] = [
+  { value: "", label: "Oddiy", hint: "Xodimlar guruhidagi maqomi bo'yicha: admin yoki o'qituvchi" },
+  { value: "cashier", label: "Kassir", hint: "Faqat moliya: to'lov qabul qiladi, qarz va xarajatlarni yuritadi" },
+  { value: "registrar", label: "Davomatchi", hint: "Barcha guruhlar davomatini ko'radi va belgilaydi" },
+]
 
 /* ================= /teacher/center — markazlarim yoki yangi markaz ================= */
 
@@ -276,7 +288,7 @@ export function CenterDetail() {
   const studentCount = view.students?.length ?? view.groups.reduce((s, g) => s + g.students, 0)
   const tabs: { value: Tab; label: string; icon: LucideIcon; section: string }[] = [
     ...(manager ? [{ value: "overview" as Tab, label: "Umumiy", icon: LayoutDashboard, section: "Boshqaruv" }] : []),
-    ...(manager ? [{ value: "finance" as Tab, label: "Moliya", icon: Wallet, section: "Boshqaruv" }] : []),
+    ...(manager || view.role === "cashier" ? [{ value: "finance" as Tab, label: "Moliya", icon: Wallet, section: "Boshqaruv" }] : []),
     ...(manager ? [{ value: "leads" as Tab, label: "Mijozlar", icon: Contact, section: "Boshqaruv" }] : []),
     { value: "attendance", label: "Davomat", icon: CalendarCheck, section: "O'quv jarayoni" },
     { value: "schedule", label: "Jadval", icon: CalendarDays, section: "O'quv jarayoni" },
@@ -356,7 +368,7 @@ export function CenterDetail() {
           </div>
           <h2 className="hidden text-[22px] font-bold tracking-[-0.02em] lg:block">{tabs.find((t) => t.value === cur)?.label}</h2>
           {cur === "overview" && <OverviewTab view={view} />}
-          {cur === "finance" && manager && <FinanceTab centerId={view.center.id} />}
+          {cur === "finance" && (manager || view.role === "cashier") && <FinanceTab centerId={view.center.id} />}
           {cur === "leads" && manager && <LeadsTab centerId={view.center.id} />}
           {cur === "attendance" && <AttendanceTab centerId={view.center.id} />}
           {cur === "groups" && <GroupsTab view={view} onChanged={load} />}
@@ -809,7 +821,7 @@ function StaffTab({ view, onChanged }: { view: CenterView; onChanged: () => void
           onRowClick={manager ? setEdit : undefined}
           footer={
             manager
-              ? "Xodim xodimlar guruhiga kirgach yoki ilovani ochgach ro'yxatda paydo bo'ladi. Bosing — fanini belgilang."
+              ? "Xodim xodimlar guruhiga kirgach yoki ilovani ochgach ro'yxatda paydo bo'ladi. Bosing — fani va rolini belgilang."
               : "Xodimlar ro'yxati xodimlar guruhidan olinadi."
           }
           columns={[
@@ -835,7 +847,7 @@ function StaffTab({ view, onChanged }: { view: CenterView; onChanged: () => void
         className="lg:hidden"
         footer={
           manager
-            ? "Xodim xodimlar guruhiga kirgach yoki ilovani ochgach ro'yxatda paydo bo'ladi. Bosing — fanini belgilang."
+            ? "Xodim xodimlar guruhiga kirgach yoki ilovani ochgach ro'yxatda paydo bo'ladi. Bosing — fani va rolini belgilang."
             : "Xodimlar ro'yxati xodimlar guruhidan olinadi."
         }
       >
@@ -860,6 +872,7 @@ function StaffTab({ view, onChanged }: { view: CenterView; onChanged: () => void
         member={edit}
         subjects={view.subjects}
         centerId={view.center.id}
+        canRole={view.role === "owner"}
         onClose={() => setEdit(null)}
         onSaved={onChanged}
       />
@@ -871,12 +884,14 @@ function SubjectEditor({
   member,
   subjects,
   centerId,
+  canRole,
   onClose,
   onSaved,
 }: {
   member: StaffMember | null
   subjects: string[]
   centerId: string
+  canRole: boolean
   onClose: () => void
   onSaved: () => void
 }) {
@@ -886,6 +901,18 @@ function SubjectEditor({
     try {
       await api.setTeacherSubject(centerId, member.student.id, subject)
       toast.success(subject ? `Fan: ${subject}` : "Fan olib tashlandi", member.student.name)
+      onClose()
+      onSaved()
+    } catch (e) {
+      toast.error("Saqlab bo'lmadi", (e as Error)?.message)
+    }
+  }
+  const curRole: ExtraRole = member?.role === "cashier" || member?.role === "registrar" ? member.role : ""
+  const setRole = async (role: ExtraRole) => {
+    if (!member || role === curRole) return
+    try {
+      await api.setStaffRole(centerId, member.student.id, role)
+      toast.success(`Rol: ${EXTRA_ROLES.find((r) => r.value === role)?.label}`, member.student.name)
       onClose()
       onSaved()
     } catch (e) {
@@ -912,6 +939,18 @@ function SubjectEditor({
       }
     >
       <ChoiceChips options={subjects} value={value} onChange={setValue} className="pb-2" />
+      {canRole && member && member.role !== "owner" && (
+        <div className="mt-4 space-y-2 border-t border-line pt-4">
+          <div className="text-[13px] font-semibold uppercase tracking-wide text-hint">Rol</div>
+          <ChoiceChips
+            options={EXTRA_ROLES.map((r) => r.value)}
+            value={curRole}
+            onChange={setRole}
+            render={(v) => EXTRA_ROLES.find((r) => r.value === v)?.label}
+          />
+          <p className="text-[13px] text-hint">{EXTRA_ROLES.find((r) => r.value === curRole)?.hint}</p>
+        </div>
+      )}
     </Sheet>
   )
 }

@@ -684,6 +684,9 @@ export const getCourseSources = (id: string) => get<{ tests: Test[] }>(`/courses
   export const unlinkCenterGroup = (id: string, groupId: string) => del<{ ok: boolean }>(`/centers/${id}/groups/${groupId}`)
   export const setTeacherSubject = (id: string, teacherId: string, subject: string) =>
     post<{ ok: boolean }>(`/centers/${id}/subjects`, { teacherId, subject })
+  /** Xodimga qo'shimcha rol (faqat ega): "" — oddiy, cashier — kassir, registrar — davomatchi */
+  export const setStaffRole = (id: string, staffId: string, role: "" | "cashier" | "registrar") =>
+    post<{ ok: boolean }>(`/centers/${id}/roles`, { staffId, role })
   export const getCenterStudent = (id: string, sid: string) => get<CenterStudentDetail>(`/centers/${id}/students/${sid}`)
   /** Bir martalik taklif havolalari (studentId bo'lsa — o'quvchiga bot orqali ham yuboriladi) */
   export const centerInvite = (id: string, groupIds: string[], opts: { studentId?: string; name?: string } = {}) =>

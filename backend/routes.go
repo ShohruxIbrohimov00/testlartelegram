@@ -198,6 +198,7 @@ func (s *Server) routes() http.Handler {
 	mux.HandleFunc("POST /api/centers/{id}/groups/{gid}/teacher", authed(s.handleSetGroupTeacher))
 	mux.HandleFunc("POST /api/centers/{id}/announce", authed(s.handleCenterAnnounce))
 	mux.HandleFunc("POST /api/centers/{id}/subjects", authed(s.handleSetTeacherSubject))
+	mux.HandleFunc("POST /api/centers/{id}/roles", authed(s.handleSetStaffRole))
 	mux.HandleFunc("GET /api/centers/{id}/students/{sid}", authed(s.handleCenterStudent))
 	mux.HandleFunc("POST /api/centers/{id}/invite", authed(s.handleCenterInvite))
 	mux.HandleFunc("POST /api/centers/{id}/students/{sid}/remove", authed(s.handleCenterRemove))
