@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { Snowflake, Trophy } from "lucide-react"
+import { Snowflake, Sparkles, Trophy } from "lucide-react"
 import { Screen } from "@/components/Screen"
 import { BadgeViewer } from "@/components/game/BadgeViewer"
 import { BadgeMedal } from "@/components/game/Badge"
@@ -149,14 +149,15 @@ function Leagues({ leagues }: { leagues: MyLeague[] }) {
 function Badges({ p }: { p: GameProfile }) {
   const [cat, setCat] = useState<string>("all")
   const [open, setOpen] = useState<GameBadgeState | null>(null)
-  const items = useMemo(() => {
+  // Olinganlar (yangisi birinchi) + eng yaqin keyingi bir nechtasi; qolganlari yashirin — olinganda paydo bo'ladi
+  const { items, hidden } = useMemo(() => {
     const list = cat === "all" ? p.badges : p.badges.filter((b) => b.category === cat)
-    // Olinganlar oldin (yangisi birinchi), keyin eng yaqini
-    return [...list].sort((a, b) => {
-      if (!!a.at !== !!b.at) return a.at ? -1 : 1
-      if (a.at && b.at) return b.at - a.at
-      return b.progress / b.goal - a.progress / a.goal
-    })
+    const earned = list.filter((b) => b.at).sort((a, b) => b.at! - a.at!)
+    const next = list
+      .filter((b) => !b.at && !b.secret)
+      .sort((a, b) => b.progress / b.goal - a.progress / a.goal)
+      .slice(0, cat === "all" ? 5 : 3)
+    return { items: [...earned, ...next], hidden: list.length - earned.length - next.length }
   }, [p.badges, cat])
 
   return (
@@ -191,6 +192,14 @@ function Badges({ p }: { p: GameProfile }) {
             )}
           </button>
         ))}
+        {hidden > 0 && (
+          <div className="col-span-full flex items-center justify-center gap-2 rounded-2xl border border-dashed border-line px-4 py-3.5 text-center text-[13px] text-hint">
+            <Sparkles size={15} className="shrink-0" />
+            <span>
+              Yana <b className="tabular text-ink">{hidden}</b> ta nishon yashirin — shug'ullanganingiz sari ochilib boradi
+            </span>
+          </div>
+        )}
       </div>
       <BadgeViewer badge={open} onClose={() => setOpen(null)} />
     </section>
