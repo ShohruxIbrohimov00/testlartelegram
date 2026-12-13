@@ -3,7 +3,7 @@ import type { CourseOcc } from "@/lib/types"
 /** 1 — dushanba ... 7 — yakshanba */
 export const DAY_SHORT = ["", "Du", "Se", "Cho", "Pa", "Ju", "Sha", "Ya"]
 export const DAY_FULL = ["", "Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba", "Yakshanba"]
-const MONTHS = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"]
+export const MONTH_NAMES = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"]
 
 export const isoDay = (d: Date) => d.getDay() || 7
 export const startOfDay = (ms: number) => new Date(ms).setHours(0, 0, 0, 0)
@@ -23,7 +23,7 @@ export function weekDays(n = 0) {
   return Array.from({ length: 7 }, (_, i) => {
     const d = new Date(monday + i * 86_400_000)
     const date = d.toISOString().slice(0, 10)
-    return { day: i + 1, date, num: d.getUTCDate(), month: MONTHS[d.getUTCMonth()], today: date === today, past: date < today }
+    return { day: i + 1, date, num: d.getUTCDate(), month: MONTH_NAMES[d.getUTCMonth()], today: date === today, past: date < today }
   })
 }
 
@@ -40,7 +40,7 @@ export function dayText(ms: number) {
   if (n === 1) return "ertaga"
   if (n === -1) return "kecha"
   const d = new Date(ms)
-  return `${DAY_FULL[isoDay(d)].toLowerCase()}, ${d.getDate()}-${MONTHS[d.getMonth()]}`
+  return `${DAY_FULL[isoDay(d)].toLowerCase()}, ${d.getDate()}-${MONTH_NAMES[d.getMonth()]}`
 }
 
 /** Bekor qilinmagan eng yaqin dars */

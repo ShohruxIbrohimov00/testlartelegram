@@ -598,6 +598,7 @@ func (s *Server) handleBookSettings(w http.ResponseWriter, r *http.Request) {
 	}
 	cur.UpdatedAt = time.Now().UnixMilli()
 	s.store.touch("book", cur.ID)
+	s.store.syncAllBookStepsLocked()
 	writeJSON(w, http.StatusOK, s.store.bookViewLocked(cur, role, me.StudentID, true))
 }
 
@@ -630,6 +631,7 @@ func (s *Server) handleDeleteBook(w http.ResponseWriter, r *http.Request) {
 			s.store.touch("bookprog", k)
 		}
 	}
+	s.store.syncAllBookStepsLocked()
 	s.store.mu.Unlock()
 	_ = os.RemoveAll(filepath.Join(booksDir(), b.ID))
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
@@ -995,6 +997,7 @@ func (s *Server) handleAddBookTask(w http.ResponseWriter, r *http.Request) {
 	cur.Tasks = append(cur.Tasks, t)
 	cur.UpdatedAt = t.At
 	s.store.touch("book", cur.ID)
+	s.store.syncAllBookStepsLocked()
 	if req.Notify && cur.Ready && s.bot != nil {
 		text := fmt.Sprintf("📖 Kitobdan vazifa: %s\n«%s», %s", t.Title, cur.Title, pagesLabel(t.From, t.To))
 		if t.Text != "" {
@@ -1051,6 +1054,7 @@ func (s *Server) handleEditBookTask(w http.ResponseWriter, r *http.Request) {
 		old.Title, old.Text, old.Solution, old.From, old.To, old.Due = t.Title, t.Text, t.Solution, t.From, t.To, t.Due
 		cur.UpdatedAt = now
 		s.store.touch("book", cur.ID)
+		s.store.syncAllBookStepsLocked()
 		writeJSON(w, http.StatusOK, s.store.bookViewLocked(cur, role, me.StudentID, true))
 		return
 	}
@@ -1081,6 +1085,7 @@ func (s *Server) handleDeleteBookTask(w http.ResponseWriter, r *http.Request) {
 			cur.Tasks = append(cur.Tasks[:i:i], cur.Tasks[i+1:]...)
 			cur.UpdatedAt = time.Now().UnixMilli()
 			s.store.touch("book", cur.ID)
+			s.store.syncAllBookStepsLocked()
 			writeJSON(w, http.StatusOK, s.store.bookViewLocked(cur, role, me.StudentID, true))
 			return
 		}
@@ -1126,6 +1131,7 @@ func (s *Server) handleBookTaskDone(w http.ResponseWriter, r *http.Request) {
 		delete(p.Done, tid)
 	}
 	s.store.touch("bookprog", bookProgKey(b.ID, me.StudentID))
+	s.store.bookTaskToggledLocked(b.ID, tid, me.StudentID, req.Done, s.bot, time.Now())
 	writeJSON(w, http.StatusOK, map[string]bool{"done": req.Done})
 }
 

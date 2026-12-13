@@ -319,6 +319,14 @@ func (s *Server) handleSampleCourse(w http.ResponseWriter, r *http.Request) {
 	}
 	s.store.mu.Lock()
 	defer s.store.mu.Unlock()
+	now := time.Now().UnixMilli()
+	if !s.store.canCourseLocked(me.StudentID, gs[0].ID, now) {
+		writeErr(w, http.StatusPaymentRequired, s.store.noCourseMsg(me.StudentID, now))
+		return
+	}
+	if !s.store.canTrialLocked(me.StudentID, gs[0].ID, now) {
+		s.store.bindCourseLocked(me.StudentID, gs[0].ID, now)
+	}
 	c, code, msg := s.sampleCourseLocked(gs[0].ID, me.StudentID)
 	if msg != "" {
 		writeErr(w, code, msg)

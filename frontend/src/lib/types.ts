@@ -493,6 +493,8 @@ export interface BillingGroup {
   byCenter?: string
   /** shu guruh uchun bepul sinov olish mumkin */
   trialOpen: boolean
+  /** shu guruhda kurs ochsa bo'ladi (obuna, bepul hafta yoki tarifdagi bo'sh o'rin) */
+  canCourse: boolean
   /** kursning asosiy guruhi (kursi yo'q — o'zi): guruh va kanali bitta joy egallaydi */
   main: string
   course?: string
@@ -516,6 +518,9 @@ export interface BillingView {
   /** AI skaner limiti (shaxsiy obuna, bo'lmasa markaz tarifi) */
   scanMax: number
   scanCenter?: boolean
+  /** Shaxsiy obunadagi kurs o'rinlari */
+  courseUsed: number
+  courseMax: number
 }
 
 /** Bootstrap'dagi qisqa holat */
@@ -1217,7 +1222,8 @@ export interface RatingChannelView {
 
 // ===================== Kurslar (backend course.go) =====================
 
-export type CourseStepKind = "test" | "lesson"
+/** book — kitobdan vazifa: nomi, muddati va o'chirilishi kitobda */
+export type CourseStepKind = "test" | "lesson" | "book"
 
 export interface CourseStep {
   id: string
@@ -1237,6 +1243,8 @@ export interface CourseStep {
   /** Bo'lim (Course.sections) */
   sectionId?: string
   tag?: StepTag
+  bookId?: string
+  taskId?: string
 }
 
 /** Dars: "" | yechim; test: "" | oraliq nazorat | mock | yakuniy */
@@ -1359,6 +1367,10 @@ export interface StepView extends CourseStep {
   missing?: boolean
   /** Dars materiali posti havolasi */
   mediaUrl?: string
+  /** Kitobdan vazifa: sahifalar va muddat */
+  from?: number
+  to?: number
+  due?: number
 }
 
 export interface CourseSummary {

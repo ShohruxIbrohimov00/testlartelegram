@@ -129,6 +129,9 @@ type readyWork struct {
 }
 
 func (st *Store) stepWork(s CourseStep) (readyWork, bool) {
+	if s.Kind == CourseBook { // kitob vazifalari alohida hisoblanadi (hw:...)
+		return readyWork{}, false
+	}
 	kind := s.Kind
 	if s.Kind == CourseTest {
 		t := st.testByIDLocked(s.TestID)

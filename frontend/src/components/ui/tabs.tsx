@@ -98,8 +98,9 @@ export function ChipTabs<T extends string>({
               onChange(it.value)
             }}
             className={cn(
-              "flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition-colors",
-              on ? "bg-ink text-paper" : "bg-card text-hint shadow-card hover:text-ink",
+              // Chegara ichki: suriladigan qator tepa-pastini qirqadi, tashqi soya ko'rinmay qolardi
+              "flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold transition-colors",
+              on ? "border-ink bg-ink text-paper" : "border-hint/25 bg-card text-hint hover:text-ink",
             )}
           >
             {it.icon}

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { Bell, CalendarX2, Clock, Pencil, Plus, RotateCcw, Trash2 } from "lucide-react"
+import { Bell, CalendarX2, Pencil, Plus, RotateCcw, Trash2 } from "lucide-react"
 import { ActionSheet } from "@/components/ui/action-sheet"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -10,6 +10,7 @@ import { Sheet } from "@/components/ui/modal"
 import { Select } from "@/components/ui/select"
 import { ChipTabs, ChoiceChips } from "@/components/ui/tabs"
 import { toast } from "@/components/ui/toast"
+import { TimeInput } from "@/components/ui/datetime"
 import * as api from "@/lib/api"
 import { haptic } from "@/lib/telegram"
 import { cn } from "@/lib/utils"
@@ -227,7 +228,7 @@ function DayStrip({
             }}
             className={cn(
               "flex h-14 min-w-[64px] shrink-0 flex-col items-center justify-center rounded-2xl px-3 transition-colors",
-              on ? "bg-ink text-paper" : "bg-card text-ink shadow-card",
+              on ? "bg-ink text-paper" : "border border-line bg-card text-ink",
             )}
           >
             <span className="text-[13px] font-semibold">{dayChipLabel(i, d.date, d.day)}</span>
@@ -478,10 +479,7 @@ function LessonEditor({
         </Field>
 
         <Field label="Boshlanishi (Toshkent vaqti)">
-          <div className="relative">
-            <Clock size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-hint" />
-            <Input type="time" value={f.start} onChange={(e) => set({ start: e.target.value })} className="pl-11" />
-          </div>
+          <TimeInput value={f.start} onChange={(start) => set({ start })} />
         </Field>
 
         <Field label="Davomiyligi">

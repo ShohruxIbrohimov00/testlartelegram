@@ -12,6 +12,7 @@ import { Field, Input, SearchInput } from "@/components/ui/input"
 import { Sheet } from "@/components/ui/modal"
 import { ChoiceChips } from "@/components/ui/tabs"
 import { toast } from "@/components/ui/toast"
+import { TimeInput } from "@/components/ui/datetime"
 import * as api from "@/lib/api"
 import { libraryOnly } from "@/lib/library"
 import { matches } from "@/lib/search"
@@ -175,7 +176,7 @@ function SlotSheet({
           <DayPicker value={s.days} onChange={(days) => setS({ ...s, days })} />
         </Field>
         <Field label="Boshlanishi">
-          <Input type="time" value={s.start} onChange={(e) => setS({ ...s, start: e.target.value })} />
+          <TimeInput value={s.start} onChange={(start) => setS({ ...s, start })} />
         </Field>
         <Field label="Davomiyligi">
           <ChoiceChips options={durations} value={s.durationMin} onChange={(durationMin) => setS({ ...s, durationMin })} render={(v) => `${v} daq`} />

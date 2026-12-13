@@ -120,6 +120,9 @@ type CourseStep struct {
 	Tag       string `json:"tag,omitempty"`
 	// Kursga qo'shilgan vaqt (server yozadi): qaysi darsga berilganini bilish uchun
 	AddedAt int64 `json:"addedAt,omitempty"`
+	// Kitobdan vazifa (Kind "book", course_book.go)
+	BookID string `json:"bookId,omitempty"`
+	TaskID string `json:"taskId,omitempty"`
 }
 
 type StepMedia struct {
@@ -219,6 +222,10 @@ type StepView struct {
 	Mode      string `json:"mode,omitempty"`
 	Missing   bool   `json:"missing,omitempty"`  // test o'chirilgan
 	MediaURL  string `json:"mediaUrl,omitempty"` // dars materiali posti (Telegram'da ochiladi)
+	// Kitobdan vazifa: sahifalar va muddat
+	From int   `json:"from,omitempty"`
+	To   int   `json:"to,omitempty"`
+	Due  int64 `json:"due,omitempty"`
 }
 
 func (st *Store) courseProgLocked(courseID, sid string, create bool) *CourseProgress {
@@ -253,6 +260,11 @@ func (st *Store) stepResultLocked(s CourseStep, sid string, p *CourseProgress) (
 	switch s.Kind {
 	case CourseLesson:
 		if p != nil && p.Read[s.ID] > 0 {
+			return 100, true
+		}
+		return 0, false
+	case CourseBook:
+		if st.bookStepDoneLocked(s, sid) > 0 {
 			return 100, true
 		}
 		return 0, false
@@ -308,6 +320,11 @@ func (st *Store) courseViewLocked(c *Course, sid string, now int64) []StepView {
 				v.Missing = true
 			}
 		}
+		if s.Kind == CourseBook {
+			if _, t := st.bookTaskLocked(s.BookID, s.TaskID); t != nil {
+				v.From, v.To, v.Due = t.From, t.To, t.Due
+			}
+		}
 		pct, _ := st.stepResultLocked(s, sid, p)
 		v.Best = pct
 		done := p != nil && p.Done[s.ID] > 0
@@ -332,6 +349,8 @@ func (st *Store) courseViewLocked(c *Course, sid string, now int64) []StepView {
 			v.State, v.Stars = "done", starsFor(v.Best)
 		case s.OpensAt != nil && *s.OpensAt > now:
 			v.State, v.Why = "soon", "Ochiladi: "+DeadlineLabel(*s.OpensAt)
+		case s.Kind == CourseBook: // muddatli uy ishi oldingi bosqichni kutmaydi
+			v.State = "open"
 		case c.Sequential && !prevDone:
 			v.State, v.Why = "locked", "Avval oldingi topshiriqni bajaring"
 		case v.Missing:
@@ -381,7 +400,7 @@ func (st *Store) syncCourseLocked(c *Course, sid string, bot *BotNotifier, now t
 	}
 	g := &CourseGain{CourseID: c.ID, Title: c.Title, TriesLeft: -1, Total: len(c.Steps)}
 	prevDone := true
-	newly, stars3, starsSum := 0, 0, 0
+	newly, books, stars3, starsSum := 0, 0, 0, 0
 	for _, s := range c.Steps {
 		done := p.Done[s.ID] > 0
 		pct, tried := st.stepResultLocked(s, sid, p)
@@ -392,11 +411,16 @@ func (st *Store) syncCourseLocked(c *Course, sid string, bot *BotNotifier, now t
 			continue
 		}
 		missing := s.Kind == CourseTest && st.testByIDLocked(s.TestID) == nil
-		open := (!c.Sequential || prevDone) && (s.OpensAt == nil || *s.OpensAt <= nowMs) && !missing
+		open := (!c.Sequential || prevDone || s.Kind == CourseBook) && (s.OpensAt == nil || *s.OpensAt <= nowMs) && !missing
 		if open && stepPassed(s, pct, tried) {
 			p.Done[s.ID] = nowMs
 			p.Score[s.ID] = pct
 			newly++
+			if s.Kind == CourseBook {
+				books++
+				g.JustDone = append(g.JustDone, s.Title)
+				continue
+			}
 			sc := starsFor(pct)
 			starsSum += sc
 			if sc == 3 {
@@ -423,8 +447,8 @@ func (st *Store) syncCourseLocked(c *Course, sid string, bot *BotNotifier, now t
 	}
 	st.Data.CourseProg[courseProgKey(c.ID, sid)] = p
 	p.LastAt = nowMs
-	xp := newly*courseStepXP + starsSum*courseStarXP
-	ev := GameEvent{Kind: "course", Steps: newly, Stars3: stars3, XP: xp, Groups: []string{c.GroupID}, At: now}
+	xp := (newly-books)*courseStepXP + starsSum*courseStarXP
+	ev := GameEvent{Kind: "course", Steps: newly - books, Stars3: stars3, XP: xp, Groups: []string{c.GroupID}, At: now}
 	if allDone && p.Finished == 0 {
 		p.Finished = nowMs
 		g.Finished = true
@@ -842,10 +866,14 @@ func (s *Server) handleCreateCourse(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// Kurs ochishning o'zi bepul haftani boshlamaydi (u birinchi dars yoki testdan boshlanadi)
-	if len(s.store.coveringLocked(g.ID, now)) == 0 && !s.store.canTrialLocked(me.StudentID, g.ID, now) {
-		writeErr(w, http.StatusPaymentRequired, courseNoSub)
+	if !s.store.canCourseLocked(me.StudentID, g.ID, now) {
+		writeErr(w, http.StatusPaymentRequired, s.store.noCourseMsg(me.StudentID, now))
 		return
 	}
+	if !s.store.canTrialLocked(me.StudentID, g.ID, now) {
+		s.store.bindCourseLocked(me.StudentID, g.ID, now)
+	}
+	s.store.syncBookStepsLocked(c)
 	s.store.Data.Courses[c.ID] = c
 	s.store.touch("course", c.ID)
 	writeJSON(w, http.StatusCreated, s.store.courseTeacherSummaryLocked(c))
@@ -976,9 +1004,9 @@ func (s *Server) applyCourseReqLocked(c *Course, req courseReq, me Identity) (in
 			if st.Title == "" {
 				st.Title = t.Title
 			}
-			st.Body, st.Link, st.Media = "", "", nil
+			st.Body, st.Link, st.Media, st.BookID, st.TaskID = "", "", nil, "", ""
 		case CourseLesson:
-			st.TestID, st.MaxTries, st.PassPct = "", 0, 0
+			st.TestID, st.MaxTries, st.PassPct, st.BookID, st.TaskID = "", 0, 0, "", ""
 			if st.Media != nil {
 				m := *st.Media
 				st.Media = &m
@@ -1021,6 +1049,12 @@ func (s *Server) applyCourseReqLocked(c *Course, req courseReq, me Identity) (in
 			if st.Body == "" && st.Link == "" && st.Media == nil {
 				return http.StatusBadRequest, fmt.Sprintf("«%s»: dars matni, video/fayl yoki havola kerak", st.Title)
 			}
+		case CourseBook: // nomi, muddati va o'chirilishi kitobda boshqariladi (syncBookStepsLocked)
+			_, t := s.store.bookTaskLocked(st.BookID, st.TaskID)
+			if t == nil {
+				continue
+			}
+			st = CourseStep{ID: st.ID, Kind: CourseBook, Title: t.Title, BookID: st.BookID, TaskID: st.TaskID, SectionID: st.SectionID, AddedAt: t.At}
 		default:
 			return http.StatusBadRequest, fmt.Sprintf("%d-topshiriq turi noma'lum", n)
 		}
@@ -1031,6 +1065,7 @@ func (s *Server) applyCourseReqLocked(c *Course, req courseReq, me Identity) (in
 	}
 	c.Steps = out
 	c.sortSections()
+	s.store.syncBookStepsLocked(c)
 	return 0, ""
 }
 
@@ -1243,9 +1278,10 @@ func (s *Server) handleSaveCourse(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusBadRequest, "E'lon qilingan kursda kamida bitta topshiriq bo'lsin")
 		return
 	}
+	s.store.syncBookStepsLocked(draft)
 	// Yangi dars qo'shish obuna ichida; tahrirlash, tartiblash va o'chirish doim ochiq
 	if len(draft.Steps) > len(live.Steps) && !s.store.coverOrTrialLocked(identityFrom(r), c.GroupID, time.Now().UnixMilli()) {
-		writeErr(w, http.StatusPaymentRequired, courseNoSub)
+		writeErr(w, http.StatusPaymentRequired, s.store.noCourseMsg(identityFrom(r).StudentID, time.Now().UnixMilli()))
 		return
 	}
 	draft.UpdatedAt = time.Now().UnixMilli()
@@ -1419,7 +1455,7 @@ func (b *BotNotifier) courseLink(courseID string) string {
 func (b *BotNotifier) NotifyCourse(c Course, pass int) {
 	tests, lessons := 0, 0
 	for _, s := range c.Steps {
-		if s.Kind == CourseTest {
+		if s.Kind == CourseTest || s.Kind == CourseBook {
 			tests++
 		} else {
 			lessons++

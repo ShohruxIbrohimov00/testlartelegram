@@ -10,10 +10,12 @@ import { Sheet } from "@/components/ui/modal"
 import { ChoiceChips } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import { toast } from "@/components/ui/toast"
+import { TimeInput } from "@/components/ui/datetime"
 import * as api from "@/lib/api"
 import { haptic } from "@/lib/telegram"
 import type { CourseSummary, Group } from "@/lib/types"
 import { cn } from "@/lib/utils"
+import { useBilling } from "@/store/billing"
 import { nextLesson } from "@/lib/week"
 
 /** Kurs muqovasi rangi: kurs ID sidan doimiy tanlanadi */
@@ -178,13 +180,20 @@ export function CreateCourseSheet({
   const [dur, setDur] = useState(90)
   const [start, setStart] = useState<Start>("empty")
   const [busy, setBusy] = useState(false)
+  // Obunada joy bor-yo'qligi boshidan aytiladi: hammasini to'ldirib bo'lgach rad javob chiqmasin
+  const billing = useBilling((s) => s.view)
+  const loadBilling = useBilling((s) => s.load)
+  const full = (gid: string) => billing?.groups.find((g) => g.id === gid)?.canCourse === false
+  const ok = (g: Group) => !!g.subject && !full(g.id)
+  const blocked = groups.length > 0 && groups.every((g) => full(g.id))
   const chats = groups.filter((g) => g.kind !== "channel")
   const channels = groups.filter((g) => g.kind === "channel")
 
   useEffect(() => {
     if (!open) return
-    const pre = groups.find((g) => g.id === groupId && g.subject)
-    const only = (list: Group[]) => (list.length === 1 && list[0].subject ? list[0].id : "")
+    void loadBilling()
+    const pre = groups.find((g) => g.id === groupId && ok(g))
+    const only = (list: Group[]) => (list.length === 1 && ok(list[0]) ? list[0].id : "")
     setGroup(pre ? (pre.kind === "channel" ? "" : pre.id) : only(chats))
     setChannel(pre?.kind === "channel" ? pre.id : "")
     setStep(0)
@@ -228,7 +237,7 @@ export function CreateCourseSheet({
 
   const titles = ["Kurs qayerda o'tadi?", "Kurs haqida", "Dars kunlari", "Qanday boshlaymiz?"]
   const last = titles.length - 1
-  const canNext = step === 0 ? !!gid : step === 1 ? title.trim().length > 0 : step === 2 ? !days.length || !!time : true
+  const canNext = step === 0 ? !!gid && !full(gid) : step === 1 ? title.trim().length > 0 : step === 2 ? !days.length || !!time : true
 
   const pick = (list: Group[], value: string, set: (v: string) => void) =>
     list.map((x) => {
@@ -238,18 +247,18 @@ export function CreateCourseSheet({
           key={x.id}
           type="button"
           aria-pressed={on}
-          disabled={!x.subject}
+          disabled={!ok(x)}
           onClick={() => {
             haptic.select()
             set(on ? "" : x.id)
           }}
-          className={cn("flex w-full items-center gap-3 rounded-2xl border-2 p-3 text-left transition", on ? "border-pen bg-pen-soft" : "border-line bg-card", !x.subject && "opacity-50")}
+          className={cn("flex w-full items-center gap-3 rounded-2xl border-2 p-3 text-left transition", on ? "border-pen bg-pen-soft" : "border-line bg-card", !ok(x) && "opacity-50")}
         >
           <span className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-full", on ? "bg-pen text-white" : "bg-raised text-hint")}>{x.kind === "channel" ? <Radio size={19} /> : <Users size={19} />}</span>
           <span className="min-w-0 flex-1">
             <span className="block truncate font-semibold">{x.name}</span>
             <span className="block text-[13px] text-hint">
-              {x.kind === "channel" ? "Kanal" : `${x.students} o'quvchi`} · {x.subject || "avval fanini tanlang"}
+              {x.kind === "channel" ? "Kanal" : `${x.students} o'quvchi`} · {full(x.id) ? "obunada joy yo'q" : x.subject || "avval fanini tanlang"}
             </span>
           </span>
           {on && <Check size={20} className="text-pen" />}
@@ -261,9 +270,20 @@ export function CreateCourseSheet({
     <Sheet
       open={open}
       onClose={() => !busy && onClose()}
-      title={titles[step]}
+      title={blocked ? "Obunada yangi kursga joy yo'q" : titles[step]}
       description={g && step > 0 ? [g.name, ch && ch !== g ? ch.name : ""].filter(Boolean).join(" + ") : undefined}
       footer={
+        blocked ? (
+          <Button
+            size="lg"
+            onClick={() => {
+              onClose()
+              navigate("/teacher/billing")
+            }}
+          >
+            Tariflarni ko'rish
+          </Button>
+        ) : (
         <div className="flex gap-2">
           {step > 0 && (
             <Button size="lg" variant="quiet" className="w-auto px-4" aria-label="Orqaga" disabled={busy} onClick={() => setStep(step - 1)}>
@@ -280,11 +300,20 @@ export function CreateCourseSheet({
             </Button>
           )}
         </div>
+        )
       }
     >
-      <Dots n={titles.length} i={step} />
-      {step === 0 && (
+      {blocked && (
+        <p className="pb-2 text-[15px] leading-snug text-hint">
+          {billing?.courseMax ? `Obunangiz ${billing.courseMax} ta kurs uchun, ${billing.courseUsed} tasi ochilgan. Yana kurs ochish uchun kattaroq tarif tanlang.` : "Kurs ochish uchun avval tarif tanlang. Oldingi kurs va natijalar joyida turadi."}
+        </p>
+      )}
+      {!blocked && <Dots n={titles.length} i={step} />}
+      {!blocked && step === 0 && (
         <div className="mt-3 space-y-5">
+          {!!billing?.courseMax && (
+            <p className="rounded-2xl bg-pen-soft px-4 py-3 text-[14px] font-medium text-pen">{`Obunangizda ${billing.courseMax} ta kurs, yana ${Math.max(0, billing.courseMax - billing.courseUsed)} ta ochishingiz mumkin.`}</p>
+          )}
           {groups.length === 0 && <p className="text-[14px] text-hint">Hamma guruh va kanallaringizda kurs bor. Yangi kurs uchun botni boshqa guruhga admin qilib qo'shing.</p>}
           {chats.length > 0 && (
             <div className="space-y-2">
@@ -322,7 +351,7 @@ export function CreateCourseSheet({
           {days.length > 0 && (
             <>
               <Field label="Boshlanishi">
-                <Input type="time" value={time} onChange={(e) => setTime(e.target.value)} />
+                <TimeInput value={time} onChange={setTime} />
               </Field>
               <Field label="Davomiyligi">
                 <ChoiceChips options={[45, 60, 90, 120]} value={dur} onChange={setDur} render={(v) => `${v} daq`} />

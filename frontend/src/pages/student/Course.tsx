@@ -14,6 +14,7 @@ import {
   Layers,
   ListChecks,
   Lock,
+  NotebookPen,
   Route,
   SearchX,
   Star,
@@ -40,7 +41,7 @@ import { dateText, priceText } from "@/lib/coursePay"
 import { haptic, openLink, openTgLink } from "@/lib/telegram"
 import type { CourseGain, CoursePay, CourseSection, CourseSummary, PayState, StepView } from "@/lib/types"
 import { cn } from "@/lib/utils"
-import { nextLesson } from "@/lib/week"
+import { dayText, hhmm, nextLesson } from "@/lib/week"
 import { useSession } from "@/store/session"
 
 /** Bosqich qayerda ochiladi: savolli test — mashq, kartalar — kartalar sahifasi */
@@ -160,7 +161,7 @@ export function CoursePage() {
       setLesson(s)
       return
     }
-    navigate(stepHref(c.id, s))
+    navigate(s.kind === "book" ? `/book/${s.bookId}?page=${s.from ?? 1}` : stepHref(c.id, s))
   }
 
   return (
@@ -282,6 +283,7 @@ const NODE_ICON = {
   lesson: BookOpen,
   test: ListChecks,
   cards: Layers,
+  book: NotebookPen,
 }
 
 /** Zigzag yo'l: har bosqich — tugun, holatiga qarab rang va belgi */
@@ -293,7 +295,7 @@ function CoursePath({ steps, sections, onOpen }: { steps: StepView[]; sections: 
     <section className="relative rounded-card bg-card px-3 py-6 shadow-card">
       <div className="flex flex-col items-center gap-2">
         {steps.map((s, i) => {
-          const Icon = s.state === "done" ? Check : s.state === "locked" ? Lock : s.state === "soon" ? Clock : s.state === "blocked" ? XCircle : NODE_ICON[s.kind === "lesson" ? "lesson" : s.mode === "cards" ? "cards" : "test"]
+          const Icon = s.state === "done" ? Check : s.state === "locked" ? Lock : s.state === "soon" ? Clock : s.state === "blocked" ? XCircle : NODE_ICON[s.kind !== "test" ? s.kind : s.mode === "cards" ? "cards" : "test"]
           const isCurrent = s.state === "open"
           const tone =
             s.state === "done"
@@ -346,7 +348,7 @@ function CoursePath({ steps, sections, onOpen }: { steps: StepView[]; sections: 
                     <Icon size={26} strokeWidth={2.4} />
                   </span>
                 </span>
-                {s.state === "done" && <Stars n={s.stars} size={13} className="mt-1.5" />}
+                {s.state === "done" && s.kind !== "book" && <Stars n={s.stars} size={13} className="mt-1.5" />}
                 <span className="mt-1 max-w-[220px] text-center text-[13px] font-semibold leading-tight">
                   <span className="text-hint">{i + 1}.</span> {s.title}
                 </span>
@@ -368,6 +370,10 @@ function CoursePath({ steps, sections, onOpen }: { steps: StepView[]; sections: 
 function stepHint(s: StepView): string {
   if (s.state === "soon" || s.state === "locked" || s.state === "blocked") return s.why ?? ""
   if (s.kind === "lesson") return s.state === "done" ? "O'qildi" : "Dars"
+  if (s.kind === "book") {
+    const pages = s.to && s.to !== s.from ? `${s.from}–${s.to}-betlar` : `${s.from}-bet`
+    return s.state === "done" ? `${pages} · bajarildi` : s.due ? `${pages} · ${dayText(s.due)}, ${hhmm(s.due)} gacha` : pages
+  }
   const kind = s.mode === "cards" ? `${s.questions ?? 0} ta karta` : `${s.questions ?? 0} ta savol`
   const need = s.passPct > 0 ? ` · kerak ${s.passPct}%` : ""
   if (s.state === "done") return `${kind} · ${s.best}%`

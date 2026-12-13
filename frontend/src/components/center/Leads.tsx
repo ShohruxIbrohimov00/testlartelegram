@@ -9,6 +9,7 @@ import { Sheet } from "@/components/ui/modal"
 import { ChipTabs, ChoiceChips } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import { toast } from "@/components/ui/toast"
+import { DateInput } from "@/components/ui/datetime"
 import * as api from "@/lib/api"
 import { dayLabel, isoDate } from "@/lib/crm"
 import { haptic } from "@/lib/telegram"
@@ -197,7 +198,7 @@ function LeadSheet({ centerId, value, onClose, onDone }: { centerId: string; val
         <Field label="Keyingi aloqa">
           <div className="space-y-2">
             <ChoiceChips options={["", day(0), day(1), day(3), day(7)]} value={l.nextAt ?? ""} onChange={(d) => set({ nextAt: d })} render={(d) => (d === "" ? "Belgilanmagan" : d === day(0) ? "Bugun" : d === day(1) ? "Ertaga" : d === day(3) ? "3 kundan keyin" : "1 haftadan keyin")} />
-            <Input type="date" value={l.nextAt ?? ""} onChange={(e) => set({ nextAt: e.target.value })} />
+            <DateInput value={l.nextAt ?? ""} onChange={(nextAt) => set({ nextAt })} />
           </div>
         </Field>
         <Field label="Qaysi kurs">

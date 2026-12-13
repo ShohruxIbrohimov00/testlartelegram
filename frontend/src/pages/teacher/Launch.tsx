@@ -12,6 +12,7 @@ import { Field, Input } from "@/components/ui/input"
 import { Checkbox, Switch } from "@/components/ui/switch"
 import { ChoiceChips, Tabs } from "@/components/ui/tabs"
 import { toast } from "@/components/ui/toast"
+import { DateTimeInput } from "@/components/ui/datetime"
 import { fmtDateTime, fmtDeadline, hhmm, toLocalInput } from "@/lib/exam"
 import { LIVE_SECONDS, liveCompatible } from "@/lib/live"
 import type { Group, Test } from "@/lib/types"
@@ -446,7 +447,7 @@ function LaunchTest() {
                       error={!liveAtOk ? "Vaqt kamida 1 daqiqa keyin bo'lishi kerak." : undefined}
                       hint="Kutish zali hozir ochiladi, o'quvchilar kirib turadi. Vaqti kelganda musobaqa o'zi boshlanadi."
                     >
-                      <Input type="datetime-local" value={liveAtLocal} onChange={(e) => setLiveAtLocal(e.target.value)} aria-invalid={!liveAtOk} />
+                      <DateTimeInput value={liveAtLocal} onChange={setLiveAtLocal} invalid={!liveAtOk} />
                     </Field>
                   </div>
                 )}
@@ -484,7 +485,7 @@ function LaunchTest() {
               error={!laterOk ? "Boshlanish vaqti kelajakda bo'lishi kerak." : undefined}
               hint="Vaqti kelganda bot xabarni o'zi yuboradi."
             >
-              <Input type="datetime-local" value={local} onChange={(e) => setLocal(e.target.value)} aria-invalid={!laterOk} />
+              <DateTimeInput value={local} onChange={setLocal} invalid={!laterOk} />
             </Field>
           )}
         </div>
@@ -522,12 +523,7 @@ function LaunchTest() {
           />
           {useDeadline && (
             <Field label="Qachongacha?" error={deadlineErr ?? undefined}>
-              <Input
-                type="datetime-local"
-                value={deadlineLocal}
-                onChange={(e) => setDeadlineLocal(e.target.value)}
-                aria-invalid={!!deadlineErr}
-              />
+              <DateTimeInput value={deadlineLocal} onChange={setDeadlineLocal} invalid={!!deadlineErr} />
             </Field>
           )}
           {useDeadline && <p className="px-1 text-[13px] font-semibold text-hint">Har kimga</p>}

@@ -354,11 +354,70 @@ func (st *Store) coverOrTrialLocked(me Identity, groupID string, now int64) bool
 	if len(st.coveringLocked(groupID, now)) > 0 {
 		return true
 	}
-	if !st.canTrialLocked(me.StudentID, groupID, now) {
+	if st.canTrialLocked(me.StudentID, groupID, now) {
+		st.startTrialLocked(me, groupID, now)
+		return true
+	}
+	return st.bindCourseLocked(me.StudentID, groupID, now)
+}
+
+// courseSlotLocked: o'qituvchining o'z obunasida yangi kurs uchun joy bormi. Joyni kursi bor guruhlar egallaydi:
+// tarifda N ta kurs bo'lsa, istalgan guruhlarda N tagacha kurs ochiladi. keep — joyi saqlanadigan guruhlar.
+func (st *Store) courseSlotLocked(ownerID string, now int64) (used, max int, keep []string) {
+	sub := st.Data.Subscriptions[ownerID]
+	if !sub.Active(now) || sub.Center {
+		return 0, 0, nil
+	}
+	p, _ := GetPlan(sub.Plan)
+	for _, gid := range st.courseGroupsLocked(sub.GroupIDs) {
+		for _, c := range st.Data.Courses {
+			if containsStr(c.chats(), gid) {
+				keep = append(keep, gid)
+				break
+			}
+		}
+	}
+	return len(keep), p.Groups, keep
+}
+
+// canCourseLocked: shu guruhda kurs ochsa bo'ladimi (hech narsani o'zgartirmaydi)
+func (st *Store) canCourseLocked(ownerID, groupID string, now int64) bool {
+	if len(st.coveringLocked(groupID, now)) > 0 || st.canTrialLocked(ownerID, groupID, now) {
+		return true
+	}
+	used, max, _ := st.courseSlotLocked(ownerID, now)
+	return used < max
+}
+
+// bindCourseLocked: guruh obunaga hali kirmagan, lekin tarifda bo'sh kurs o'rni bor — o'sha o'ringa yoziladi.
+// O'rinni faqat kursi yo'q guruh bo'shatadi.
+func (st *Store) bindCourseLocked(ownerID, groupID string, now int64) bool {
+	if len(st.coveringLocked(groupID, now)) > 0 {
+		return true
+	}
+	used, max, keep := st.courseSlotLocked(ownerID, now)
+	if used >= max {
 		return false
 	}
-	st.startTrialLocked(me, groupID, now)
+	sub := st.Data.Subscriptions[ownerID]
+	ids := append(append([]string{}, keep...), st.courseChatsLocked(groupID)[0])
+	for _, gid := range st.courseGroupsLocked(sub.GroupIDs) { // joy yetsa, kurssiz guruhlar ham qoladi
+		if len(ids) < max && !containsStr(ids, gid) {
+			ids = append(ids, gid)
+		}
+	}
+	sub.GroupIDs = ids
+	st.touch("subscription", sub.Key())
 	return true
+}
+
+// noCourseMsg: nega kurs ochib bo'lmaydi
+func (st *Store) noCourseMsg(ownerID string, now int64) string {
+	used, max, _ := st.courseSlotLocked(ownerID, now)
+	if max == 0 {
+		return courseNoSub
+	}
+	return fmt.Sprintf("Obunangiz %d ta kurs uchun, %d tasi ochilgan. Yana kurs ochish uchun Obuna bo'limida kattaroq tarif tanlang.", max, used)
 }
 
 func (st *Store) canTrialLocked(ownerID, groupID string, now int64) bool {
@@ -499,6 +558,7 @@ type BillingGroup struct {
 	ByOther   bool   `json:"byOther"`            // boshqa admin obunasi qamragan
 	ByCenter  string `json:"byCenter,omitempty"` // markaz tarifi qamragan (markaz nomi)
 	TrialOpen bool   `json:"trialOpen"`          // shu guruh uchun sinov olish mumkin
+	CanCourse bool   `json:"canCourse"`          // shu guruhda kurs ochsa bo'ladi (obuna, bepul hafta yoki bo'sh o'rin)
 	Main      string `json:"main"`               // kursning asosiy guruhi (kursi yo'q — o'zi)
 	Course    string `json:"course,omitempty"`   // kurs nomi
 }
@@ -520,6 +580,9 @@ type BillingView struct {
 	// AI skaner qaysi obunadan: shaxsiy, bo'lmasa markaz tarifi (center_billing.go)
 	ScanMax    int  `json:"scanMax"`
 	ScanCenter bool `json:"scanCenter,omitempty"`
+	// Shaxsiy obunadagi kurs o'rinlari
+	CourseUsed int `json:"courseUsed"`
+	CourseMax  int `json:"courseMax"`
 }
 
 func (s *Server) billingView(me Identity, adminGroups []Group) BillingView {
@@ -544,6 +607,7 @@ func (s *Server) billingView(me Identity, adminGroups []Group) BillingView {
 	} else if st.trialForScanLocked(me.StudentID, adminGroups, now) {
 		v.ScanMax, v.UsedScans = TrialPlan.Scans, 0 // birinchi skaner bepul haftani boshlaydi
 	}
+	v.CourseUsed, v.CourseMax, _ = st.courseSlotLocked(me.StudentID, now)
 	for _, g := range adminGroups {
 		bg := BillingGroup{ID: g.ID, Name: g.Name, Main: st.courseChatsLocked(g.ID)[0]}
 		for _, c := range st.Data.Courses {
@@ -566,6 +630,7 @@ func (s *Server) billingView(me Identity, adminGroups []Group) BillingView {
 			}
 		}
 		bg.TrialOpen = !bg.Mine && !bg.ByOther && st.trialAvailableLocked(me.StudentID, g.ID)
+		bg.CanCourse = st.canCourseLocked(me.StudentID, g.ID, now)
 		v.Groups = append(v.Groups, bg)
 	}
 	for _, o := range st.Data.Orders {

@@ -23,6 +23,7 @@ import {
   Layers,
   ListChecks,
   Megaphone,
+  NotebookPen,
   MoreHorizontal,
   Pencil,
   Plus,
@@ -57,6 +58,7 @@ import { ExamsTab, ScheduleTab } from "@/components/course/HubTabs"
 import { LibraryTab } from "@/components/course/LibraryTab"
 import { Textarea } from "@/components/ui/textarea"
 import { toast } from "@/components/ui/toast"
+import { DateTimeInput } from "@/components/ui/datetime"
 import * as api from "@/lib/api"
 import { fmtDateTime, toLocalInput } from "@/lib/exam"
 import type { CatalogItem, Material, MaterialKind, CourseHub, CourseSection, CourseStep, CourseStudentRow, CourseSummary, StepTag, Test } from "@/lib/types"
@@ -292,7 +294,7 @@ export function CourseEditor() {
               testMap={testMap}
               sequential={c.sequential}
               saving={saving}
-              onEdit={(st, i) => setEdit({ step: st, index: i })}
+              onEdit={(st, i) => (st.kind === "book" ? navigate(`/book/${st.bookId}`) : setEdit({ step: st, index: i }))}
               onReorder={(next) => void saveSteps(next, "Tartib saqlandi")}
               rows={resp.students}
               courseId={c.id}
@@ -432,6 +434,8 @@ function stepSummary(s: CourseStep, t?: Test): string {
     if (!s.tag) parts.push("Dars")
     if (s.media) parts.push(mediaLabel(s.media.kind, s.media.count))
     if (s.link) parts.push("havola")
+  } else if (s.kind === "book") {
+    parts.push("Kitobdan vazifa")
   } else if (!t) {
     parts.push("⚠️ test o'chirilgan")
   } else {
@@ -591,7 +595,7 @@ function StepSheet({
             <span className="flex-1 text-[14px] font-medium">Belgilangan vaqtda ochilsin</span>
             <Switch checked={dateOn} onChange={setDateOn} label="Vaqtda ochilsin" />
           </div>
-          {dateOn && <Input type="datetime-local" value={dateLocal} onChange={(e) => setDateLocal(e.target.value)} />}
+          {dateOn && <DateTimeInput value={dateLocal} onChange={setDateLocal} />}
         </div>
       </div>
     </Sheet>
@@ -803,7 +807,7 @@ function StepList({
                     const i = index.get(s.id)!
                     const t = s.testId ? testMap[s.testId] : undefined
                     const lesson = s.kind === "lesson"
-                    const Icon = lesson ? (s.media?.kind === "video" ? Video : BookOpen) : t?.mode === "cards" ? Layers : ListChecks
+                    const Icon = s.kind === "book" ? NotebookPen : lesson ? (s.media?.kind === "video" ? Video : BookOpen) : t?.mode === "cards" ? Layers : ListChecks
                     return (
                       <button key={s.id} type="button" disabled={saving} onClick={() => onEdit(s, i)} className="flex w-full items-center gap-3 border-t border-line px-4 py-3 text-left transition-colors hover:bg-raised/60 active:bg-raised">
                         <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-xl", lesson ? "bg-[#0ea5e9]/12 text-[#0284c7] dark:text-[#38bdf8]" : "bg-pen-soft text-pen")}>
@@ -988,7 +992,7 @@ function StepItem({
   onDrop: () => void
 }) {
   const controls = useDragControls()
-  const Icon = s.kind === "lesson" ? BookOpen : t?.mode === "cards" ? Layers : ListChecks
+  const Icon = s.kind === "book" ? NotebookPen : s.kind === "lesson" ? BookOpen : t?.mode === "cards" ? Layers : ListChecks
   return (
     <Reorder.Item
       value={value}
@@ -1309,7 +1313,7 @@ function StartTile({ icon, title, text, onClick }: { icon: React.ReactNode; titl
 
 /** E'longacha: kurs tayyorligi ro'yxati */
 function Readiness({ steps }: { steps: CourseStep[] }) {
-  const tasks = steps.filter((s) => s.kind === "test").length
+  const tasks = steps.filter((s) => s.kind !== "lesson").length
   const items = [
     { ok: steps.length > 0, t: "Kamida bitta bosqich" },
     { ok: tasks > 0, t: "Kamida bitta topshiriq (test yoki kartalar)" },
