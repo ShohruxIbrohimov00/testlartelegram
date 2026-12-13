@@ -323,8 +323,21 @@ func (s *Server) welcomeButtons() [][]map[string]string {
 	return rows
 }
 
+// welcomeText: botning birinchi xabari (ruschasi i18n_ru.json da, qatorma-qator)
+const welcomeText = "Assalomu alaykum! 👋 Bu TestAI.\n" +
+	"Telegram guruh va kanalingizda onlayn kurs o'tishni samarali tashkil qiling: darslar, testlar, to'lovlar va o'quvchilar nazorati bitta botda.\n\n" +
+	"👨‍🏫 O'qituvchi uchun:\n" +
+	"📚 Kurs — darslar tartib bilan ochiladi: o'quvchi testdan o'tmasa, keyingi dars yopiq turadi.\n" +
+	"📝 Testlar — savollarni rasm yoki PDF'dan AI o'zi ajratadi. DTM, SAT, IELTS, CEFR va fanlardan tayyor testlar ham bor.\n" +
+	"💳 To'lovlar — pul o'z kartangizga tushadi. O'quvchi chekni yuklaydi, siz botda bitta tugma bilan tasdiqlaysiz.\n" +
+	"📊 Nazorat — kim darsga tayyor, kim orqada qolgan, kim to'lamagan: hammasi ko'rinib turadi.\n" +
+	"👨‍👩‍👧 Ota-onalar — farzandining natijasi va haftalik hisobotini botdan oladi.\n" +
+	"🏆 Qiziqish — reyting, nishonlar va guruhda jonli musobaqalar.\n\n" +
+	"Boshlash oson: botni guruhingizga admin qilib qo'shing. %d kun bepul, karta so'ralmaydi.\n\n" +
+	"✍️ O'quvchi uchun: fan tanlang va hoziroq mashq qiling, to'g'ri javoblar darrov chiqadi."
+
 func (s *Server) sendWelcome(chatID int64) {
-	payload := map[string]any{"chat_id": chatID, "text": fmt.Sprintf("Assalomu alaykum! 👋 Bu TestAI: Telegram guruhingiz va kanalingizdan onlayn kurs.\n\n👨‍🏫 O'qituvchi bo'lsangiz:\n1. Meni guruhingizga admin qilib qo'shing.\n2. Videodarslaringizdan kurs tuzing.\n3. Har darsga test qo'ying: rasm yoki PDF bo'lsa, AI savollarni o'zi ajratadi.\n4. O'quvchi testdan o'tsa, keyingi dars ochiladi. Kim qayerda qolganini ko'rib turasiz.\n\n%d kun bepul, karta so'ralmaydi.\n\n✍️ O'quvchi bo'lsangiz: fan tanlang va hoziroq mashq ishlang, to'g'ri javoblar darrov chiqadi.", trialDays)}
+	payload := map[string]any{"chat_id": chatID, "text": fmt.Sprintf(welcomeText, trialDays)}
 	if rows := s.welcomeButtons(); len(rows) > 0 {
 		payload["reply_markup"] = map[string]any{"inline_keyboard": rows}
 	}

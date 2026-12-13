@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"go/ast"
 	"go/parser"
 	"go/token"
@@ -183,4 +184,16 @@ func TestI18nSources(t *testing.T) {
 			return true
 		})
 	}
+}
+
+// Botning birinchi xabari ruschada to'liq o'giriladi
+func TestWelcomeRu(t *testing.T) {
+	got := trRu(fmt.Sprintf(welcomeText, trialDays))
+	if m := regexp.MustCompile(`[a-z]{3,}`).FindString(strings.NewReplacer("TestAI", "", "Telegram", "").Replace(got)); m != "" {
+		t.Errorf("tarjimasiz %q:\n%s", m, got)
+	}
+	if !strings.Contains(got, "7 дней") {
+		t.Error(got)
+	}
+	t.Log("\n" + fmt.Sprintf(welcomeText, trialDays) + "\n\n" + got)
 }
