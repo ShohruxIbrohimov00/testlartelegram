@@ -50,6 +50,8 @@ type Group struct {
 	RegionRating bool   `json:"regionRating,omitempty"`
 	// "channel" — Telegram kanali (a'zolar yozmaydi: kurs va testlar e'lon posti tugmasi orqali ochiladi)
 	Kind string `json:"kind,omitempty"`
+	// Bot shu guruhga yozadigan til: "" yoki "uz" — o'zbekcha, "ru" — ruscha (i18n.go)
+	Lang string `json:"lang,omitempty"`
 }
 
 type Test struct {

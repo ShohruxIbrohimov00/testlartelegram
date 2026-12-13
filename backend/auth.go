@@ -73,6 +73,7 @@ type TgUser struct {
 	LastName  string `json:"last_name"`
 	Username  string `json:"username"`
 	IsBot     bool   `json:"is_bot,omitempty"`
+	Lang      string `json:"language_code,omitempty"`
 }
 
 func (u TgUser) FullName() string {
@@ -173,6 +174,7 @@ func (s *Server) requireAuth(h http.HandlerFunc) http.HandlerFunc {
 			writeErr(w, http.StatusUnauthorized, err.Error())
 			return
 		}
+		s.rememberLang(id.TgID, cleanLang(r.Header.Get("X-Lang")))
 		h(w, r.WithContext(context.WithValue(r.Context(), ctxKey{}, id)))
 	}
 }

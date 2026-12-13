@@ -33,6 +33,11 @@ const submitGraceMs = 30_000
 const deadlineMaxMs = 60 * 24 * 3600 * 1000
 
 func writeJSON(w http.ResponseWriter, status int, data any) {
+	if _, ok := w.(*langWriter); ok {
+		data = ruResponse(data)
+	} else if trTrace != nil {
+		ruResponse(data)
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(data)

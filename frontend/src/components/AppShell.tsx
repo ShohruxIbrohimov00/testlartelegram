@@ -11,6 +11,7 @@ import { useDraft } from "@/store/draft"
 import { useTests } from "@/store/tests"
 import { currentPlan, daysLeft, useBilling } from "@/store/billing"
 import { ShellSlot } from "@/components/Screen"
+import { LangSection } from "@/components/LangSwitch"
 import { Avatar } from "@/components/Avatar"
 import { Sheet } from "@/components/ui/modal"
 import { Tabs } from "@/components/ui/tabs"
@@ -169,6 +170,7 @@ function AccountSheet({ open, onClose }: { open: boolean; onClose: () => void })
             </div>
           </Section>
         )}
+        <LangSection />
         <Section
           title={role === "teacher" ? "Guruh va kanallarim" : "Guruhlarim"}
           action={

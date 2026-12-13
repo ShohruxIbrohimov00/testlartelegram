@@ -96,7 +96,7 @@ export function useExamCore(
 }
 
 /** "N-savol" — kalit bilan yaratilgan (matni kitobchada) savol */
-export const isStub = (text: string) => /^\d+-savol$/.test(text.trim())
+export const isStub = (text: string) => /^(\d+-savol|Вопрос \d+)$/.test(text.trim())
 
 export const clock = (sec: number) => {
   const h = Math.floor(sec / 3600)

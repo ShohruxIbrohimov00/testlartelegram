@@ -5,7 +5,7 @@ import { Progress } from "@/components/ui/progress"
 import { haptic, openLink } from "@/lib/telegram"
 import type { BookTask, BookView, CourseBadge, CourseOcc, StepTag } from "@/lib/types"
 import { cn } from "@/lib/utils"
-import { DAY_FULL, DAY_SHORT, dayText, spanText, weekDays } from "@/lib/week"
+import { DAY_FULL, DAY_SHORT, dayText, spanText, weekDays, weekRange } from "@/lib/week"
 
 /** Bosqich turi yorlig'i (oddiy dars/topshiriqda yo'q) */
 export const TAG_LABEL: Record<Exclude<StepTag, "">, string> = {
@@ -111,7 +111,7 @@ export function WeekBoard({ lessons, onPick, empty, summary }: { lessons: WeekIt
       <div className="flex items-center gap-2 px-3 pt-3">
         <span className="min-w-0 flex-1 pl-1">
           <span className="block truncate text-[15px] font-bold">
-            {days[0].month === days[6].month ? `${days[0].num}–${days[6].num}-${days[6].month}` : `${days[0].num}-${days[0].month.slice(0, 3)} – ${days[6].num}-${days[6].month.slice(0, 3)}`}
+            {weekRange(days)}
           </span>
           {summary && live.length > 0 && (
             <span className="block text-[12.5px] text-hint">
@@ -178,7 +178,7 @@ export function WeekBoard({ lessons, onPick, empty, summary }: { lessons: WeekIt
         </div>
         <div className="mt-3 space-y-1.5">
           <p className="px-1 text-[13px] font-semibold text-hint">
-            {cur.today ? "Bugun" : DAY_FULL[cur.day]}, {cur.num}-{cur.month}
+            {cur.today ? "Bugun" : DAY_FULL[cur.day]}, {cur.dayMonth}
           </p>
           {cur.list.length === 0 && <p className="px-1 py-1.5 text-[14px] text-hint">{lessons.length ? "Bu kuni dars yo'q" : (empty ?? "Dars yo'q")}</p>}
           {cur.list.map((o, i) => {

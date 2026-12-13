@@ -18,10 +18,11 @@ import (
 // ===================== Telegram Bot API mijozi =====================
 
 type TgClient struct {
-	token string
-	base  string // testlarda almashtiriladi
-	http  *http.Client
-	out   *Outbox // yuboriladigan xabarlar navbati (outbox.go)
+	token  string
+	base   string // testlarda almashtiriladi
+	http   *http.Client
+	out    *Outbox                 // yuboriladigan xabarlar navbati (outbox.go)
+	langOf func(chat int64) string // chat tili (i18n.go)
 }
 
 func NewTgClient(token string) *TgClient {
@@ -84,6 +85,13 @@ func (c *TgClient) hideToken(err error) error {
 func (c *TgClient) call(method string, params url.Values, out any) error {
 	if c == nil || c.token == "" {
 		return errors.New("BOT_TOKEN yo'q")
+	}
+	if chat, _ := strconv.ParseInt(params.Get("chat_id"), 10, 64); c.ru(chat) {
+		for _, k := range trKeys {
+			if v := params.Get(k); v != "" {
+				params.Set(k, trRu(v))
+			}
+		}
 	}
 	resp, err := c.http.PostForm(fmt.Sprintf("%s/bot%s/%s", c.base, c.token, method), params)
 	if err != nil {
@@ -386,6 +394,7 @@ func (c *TgClient) callJSON(method string, payload any, out any) error {
 		return errors.New("BOT_TOKEN yo'q")
 	}
 	body, _ := json.Marshal(payload)
+	body = c.ruPayload(body)
 	resp, err := c.http.Post(fmt.Sprintf("%s/bot%s/%s", c.base, c.token, method), "application/json", bytes.NewReader(body))
 	if err != nil {
 		return c.hideToken(err)
@@ -456,6 +465,7 @@ func (c *TgClient) sendFile(method, field string, chatID int64, filename string,
 	var body bytes.Buffer
 	mw := multipart.NewWriter(&body)
 	_ = mw.WriteField("chat_id", strconv.FormatInt(chatID, 10))
+	caption = c.tr(chatID, caption)
 	if caption != "" {
 		_ = mw.WriteField("caption", caption)
 	}

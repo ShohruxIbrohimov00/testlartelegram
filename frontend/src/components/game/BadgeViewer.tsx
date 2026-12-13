@@ -1,3 +1,4 @@
+import { dayMonth } from "@/lib/i18n"
 import { lazy, Suspense, useEffect, useMemo } from "react"
 import { createPortal } from "react-dom"
 import { AnimatePresence, m as motion } from "motion/react"
@@ -24,10 +25,9 @@ export interface ViewerBadge {
 }
 
 
-const MONTHS = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"]
 const fmtDate = (ms: number) => {
   const d = new Date(ms)
-  return `${d.getDate()}-${MONTHS[d.getMonth()]}, ${d.getFullYear()}`
+  return `${dayMonth(d.getDate(), d.getMonth())}, ${d.getFullYear()}`
 }
 
 /** Nishonni to'liq ekranda ko'rsatish: markazda aylanayotgan 3D medal (Apple Fitness uslubida) */

@@ -303,9 +303,15 @@ func (s *Server) handlePublicProfile(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "public, max-age=60")
+	w.Header().Set("Vary", "Accept-Language")
+	// Sahifa tashrif buyuruvchining brauzer tilida: ruscha yoki o'zbekcha
+	ru, tpl := cleanLang(r.Header.Get("Accept-Language")) == LangRu, profileTpl
+	if ru {
+		tpl = profileTplRu
+	}
 	if !found {
 		w.WriteHeader(http.StatusNotFound)
-		_ = profileTpl.ExecuteTemplate(w, "missing", nil)
+		_ = tpl.ExecuteTemplate(w, "missing", nil)
 		return
 	}
 	if page.JoinURL == "" {
@@ -344,10 +350,20 @@ func (s *Server) handlePublicProfile(w http.ResponseWriter, r *http.Request) {
 		page.Desc = "TestAI'dagi o'qituvchi profili"
 	}
 	page.Year = time.Now().Year()
-	_ = profileTpl.ExecuteTemplate(w, "page", page)
+	if ru {
+		page.Desc = ruProfileLine(page.P)
+		page.Since = ""
+		if page.S.Since > 0 {
+			page.Since = time.UnixMilli(page.S.Since).In(uzTime).Format("02.01.2006")
+		}
+		if v, ok := ruSubjects[page.P.Subject]; ok {
+			page.P.Subject = v
+		}
+	}
+	_ = tpl.ExecuteTemplate(w, "page", page)
 }
 
-var profileTpl = template.Must(template.New("").Parse(`
+const profileHTML = `
 {{define "head"}}<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--ink:#0f172a;--hint:#64748b;--line:#e2e8f0;--pen:#2541d6;--paper:#eef1f6}
@@ -384,4 +400,53 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--hint
 <div class="foot">Testlar, reyting va ota-onaga hisobotlar — <a href="{{.JoinURL}}">TestAI</a><br>O'qituvchimisiz? <a href="{{.JoinURL}}">Guruhingizni bepul ulang</a></div>
 </div></body></html>{{end}}
 {{define "missing"}}{{template "head"}}<title>Profil topilmadi — TestAI</title></head><body><div class="wrap"><div class="card" style="text-align:center"><h1 style="font-size:22px">Profil topilmadi</h1><p class="note">Havola noto'g'ri yoki o'qituvchi profilini yopgan.</p></div></div></body></html>{{end}}
-`))
+`
+
+var (
+	profileTpl   = template.Must(template.New("").Parse(profileHTML))
+	profileTplRu = template.Must(template.New("").Parse(profileRu.Replace(profileHTML)))
+)
+
+// ruProfileLine: havola ulashilganda ko'rinadigan qisqa tavsif
+func ruProfileLine(p TeacherProfile) string {
+	parts := []string{}
+	if p.Subject != "" {
+		sub := p.Subject
+		if v, ok := ruSubjects[sub]; ok {
+			sub = v
+		}
+		parts = append(parts, "Преподаватель: "+sub)
+	}
+	if p.City != "" {
+		parts = append(parts, p.City)
+	}
+	if p.Years > 0 {
+		parts = append(parts, fmt.Sprintf("стаж %d %s", p.Years, ruPlural(p.Years, "год", "года", "лет")))
+	}
+	if len(parts) == 0 {
+		return "Профиль преподавателя в TestAI"
+	}
+	return strings.Join(parts, " · ")
+}
+
+var profileRu = strings.NewReplacer(
+	`lang="uz"`, `lang="ru"`,
+	`{{.P.Subject}} o'qituvchisi`, `Преподаватель: {{.P.Subject}}`,
+	`{{.P.Years}} yillik tajriba`, `Стаж (лет): {{.P.Years}}`,
+	"O'zim haqimda", "О себе",
+	"TestAI'dagi natijalar", "Результаты в TestAI",
+	"<span>o'quvchi</span>", "<span>учеников</span>",
+	"<span>o'tkazilgan test</span>", "<span>проведено тестов</span>",
+	"<span>topshirilgan ish</span>", "<span>сдано работ</span>",
+	"<span>o'rtacha natija</span>", "<span>средний результат</span>",
+	"Raqamlar TestAI tomonidan avtomatik hisoblanadi{{if .Since}}, {{.Since}}dan beri{{end}}. O'quvchilar ismi ko'rsatilmaydi.",
+	"Цифры считает TestAI автоматически{{if .Since}}, с {{.Since}}{{end}}. Имена учеников не показываются.",
+	"Darsga yozilish", "Запись на занятия",
+	"Savollaringiz bo'lsa yoki darsga yozilmoqchi bo'lsangiz, Telegram orqali yozing.", "Есть вопросы или хотите записаться? Напишите в Telegram.",
+	"Telegram'da yozish", "Написать в Telegram",
+	"Testlar, reyting va ota-onaga hisobotlar — ", "Тесты, рейтинг и отчёты родителям — ",
+	"O'qituvchimisiz?", "Вы преподаватель?",
+	"Guruhingizni bepul ulang", "Подключите свою группу бесплатно",
+	"Profil topilmadi", "Профиль не найден",
+	"Havola noto'g'ri yoki o'qituvchi profilini yopgan.", "Ссылка неверная или преподаватель закрыл профиль.",
+)

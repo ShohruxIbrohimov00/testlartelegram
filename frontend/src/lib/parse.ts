@@ -5,13 +5,21 @@ type Draft = Question & { options: string[] }
 let counter = 0
 const uid = () => `q${Date.now().toString(36)}${counter++}`
 
+/** Variant harfining o'rni. Ruscha testlarda А Б В Г yoki lotinchaga o'xshash А В С Д yoziladi: letters — savoldagi variant harflari */
+function letterIndex(ch: string, letters = ""): number {
+  const c = ch.toUpperCase()
+  const order = /[БГ]/.test(letters + c) ? "АБВГ" : "АВСД"
+  return "ABCD".includes(c) ? "ABCD".indexOf(c) : order.indexOf(c)
+}
+
 /** "1-A, 2-C, 3-B" yoki "1A 2C 3B" -> { 1: 0, 2: 2, 3: 1 } */
 export function parseKeys(input: string): Record<number, number> {
   const out: Record<number, number> = {}
-  const re = /(\d{1,3})\s*[-–:.)=]*\s*([A-Da-d])(?![A-Za-z])/g
+  const re = /(\d{1,3})\s*[-–:.)=]*\s*([A-DА-ДС])(?![\p{L}])/giu
   let m: RegExpExecArray | null
   while ((m = re.exec(input))) {
-    out[Number(m[1])] = "ABCD".indexOf(m[2].toUpperCase())
+    const i = letterIndex(m[2], input.replace(/[^БГбг]/g, "").toUpperCase())
+    if (i >= 0) out[Number(m[1])] = i
   }
   return out
 }
@@ -19,19 +27,20 @@ export function parseKeys(input: string): Record<number, number> {
 /**
  * Matnli testni savollarga aylantiradi.
  * Variantlar: "A) matn", "B. matn". To'g'ri javob: variant boshida yoki oxirida *
- * yoki alohida qatorda "Javob: B".
+ * yoki alohida qatorda "Javob: B" ("Ответ: Б").
  */
 export function parseQuiz(input: string): Question[] {
   const qs: Draft[] = []
   let cur: Draft | null = null
+  let letters = "" // joriy savol variantlarining harflari
 
   for (const raw of input.split(/\r?\n/)) {
     let line = raw.trim()
     if (!line) continue
 
-    const ans = /^(?:javob|kalit|to'g'ri javob|answer|ans)\s*[:\-=]\s*([A-Da-d])\b/i.exec(line)
+    const ans = /^(?:javob|kalit|to'g'ri javob|answer|ans|ответ|ключ|правильный ответ)\s*[:\-=]\s*([A-DА-ДС])(?!\p{L})/iu.exec(line)
     if (ans) {
-      if (cur) cur.correct = "ABCD".indexOf(ans[1].toUpperCase())
+      if (cur) cur.correct = letterIndex(ans[1], letters)
       continue
     }
 
@@ -45,9 +54,10 @@ export function parseQuiz(input: string): Question[] {
       line = line.replace(/\s*[*✓✅]$/, "")
     }
 
-    const opt = /^([A-Da-d])\s*[).:]\s*(.+)$/.exec(line)
+    const opt = /^([A-DА-ДС])\s*[).:]\s*(.+)$/iu.exec(line)
     if (opt && cur) {
       cur.options.push(opt[2].trim())
+      letters += opt[1].toUpperCase()
       if (mark) cur.correct = cur.options.length - 1
       continue
     }
@@ -58,6 +68,7 @@ export function parseQuiz(input: string): Question[] {
     } else {
       cur = { id: uid(), type: "single", text, options: [], correct: -1 }
       qs.push(cur)
+      letters = ""
     }
   }
 

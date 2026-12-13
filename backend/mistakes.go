@@ -76,7 +76,7 @@ func standalone(t *Test, n int) []bool {
 	return out
 }
 
-var keyOnlyText = regexp.MustCompile(`^\d+-savol$`)
+var keyOnlyText = regexp.MustCompile(`^(\d+-savol|Вопрос \d+)$`)
 
 // keyOnly: faqat kalit bilan yaratilgan savol ("12-savol", matni qog'ozda) — mashqda ma'nosiz
 func keyOnly(q Question) bool { return keyOnlyText.MatchString(strings.TrimSpace(q.Text)) }
@@ -355,7 +355,7 @@ func (s *Server) handleMistakes(w http.ResponseWriter, r *http.Request) {
 // GET /api/me/mistakes/next?subject= — navbatdagi savollar (javoblarsiz). Savol ID'si — "test|savol" kaliti
 func (s *Server) handleMistakesNext(w http.ResponseWriter, r *http.Request) {
 	me := identityFrom(r)
-	subject := r.URL.Query().Get("subject")
+	subject := uzSubject(r.URL.Query().Get("subject"))
 	s.store.mu.RLock()
 	defer s.store.mu.RUnlock()
 	ms, _ := s.store.mistakesLocked(me.StudentID)

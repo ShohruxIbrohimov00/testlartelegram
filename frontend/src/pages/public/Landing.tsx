@@ -1,3 +1,4 @@
+import { LangButton } from "@/components/LangSwitch"
 import { useState, type ReactNode } from "react"
 import { Check, ChevronDown, Lock, Play, RotateCcw } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -30,7 +31,7 @@ export function Landing({ start, other, keepTheme }: { start: Action; other: Act
       <div className="squared squared-margin flex flex-col border-b border-line lg:min-h-dvh">
         <header className={cn(WRAP, "flex items-center justify-between gap-4 py-5 lg:py-7")}>
           <span className="text-[22px] font-black tracking-[-0.03em] lg:text-[26px]">
-            Test<span className="text-pen">AI</span>
+            {"Te"}{"st"}<span className="text-pen">AI</span>{/* nom bo'lingan: «Test» so'zi rus tilida «Тест» ga aylanib qolmasin */}
           </span>
           <nav className="flex items-center gap-1 text-[16px] font-medium">
             {[
@@ -42,7 +43,8 @@ export function Landing({ start, other, keepTheme }: { start: Action; other: Act
                 {t}
               </a>
             ))}
-            <Button variant="secondary" className="ml-2 lg:px-6" onClick={other.onClick}>
+            <LangButton className="px-3" />
+            <Button variant="secondary" className="lg:px-6" onClick={other.onClick}>
               {other.label}
             </Button>
           </nav>

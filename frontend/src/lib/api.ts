@@ -87,6 +87,7 @@ import type { Material,
     StepView,
   } from "./types"
   import type { Role } from "./telegram"
+  import { lang } from "./i18n"
   
   // Productionda frontend va backend bitta domenda (Caddy /api ni backendga uzatadi),
   // lokalda esa Vite /api ni localhost:8080 ga proxy qiladi
@@ -123,9 +124,10 @@ import type { Material,
   }
   
   function authHeaders(): Record<string, string> {
-    if (initData) return { "X-Telegram-Init-Data": initData }
-    if (sessionToken) return { "X-Session": sessionToken }
-    return { "X-Role": devRole, "X-Student-Id": studentId }
+    const l = { "X-Lang": lang }
+    if (initData) return { ...l, "X-Telegram-Init-Data": initData }
+    if (sessionToken) return { ...l, "X-Session": sessionToken }
+    return { ...l, "X-Role": devRole, "X-Student-Id": studentId }
   }
   
   export class ApiError extends Error {
@@ -212,7 +214,7 @@ import type { Material,
     avgBest: number
   }
   export const getGroupDetail = (id: string) => get<GroupDetail>(`/groups/${id}`)
-  export const setGroupSettings = (id: string, body: { askPct?: number; weekGoal?: number }) =>
+  export const setGroupSettings = (id: string, body: { askPct?: number; weekGoal?: number; lang?: "uz" | "ru" }) =>
     post<Group>(`/groups/${id}/settings`, body)
   export const setGroupSubjectApi = (id: string, subject: string) => post<Group>(`/groups/${id}/subject`, { subject })
   

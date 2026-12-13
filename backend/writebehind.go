@@ -250,6 +250,11 @@ func (s *Store) docLocked(kind, id string) (int64, any) {
 			c := *v
 			return 0, &c
 		}
+	case "lang":
+		if v, ok := d.Langs[id]; ok {
+			c := *v
+			return 0, &c
+		}
 	case "websess":
 		if v, ok := d.WebSessions[id]; ok {
 			c := *v

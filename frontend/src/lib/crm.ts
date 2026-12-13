@@ -1,3 +1,4 @@
+import { MONTH_NAMES } from "@/lib/i18n"
 import type { AttStatus } from "@/lib/types"
 
 /** 1250000 -> "1 250 000 so'm" */
@@ -10,10 +11,9 @@ export const sumShort = (n: number) => {
   return String(n)
 }
 
-const MONTHS = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"]
 export const monthName = (m: string) => {
   const [y, mo] = m.split("-").map(Number)
-  const n = MONTHS[(mo || 1) - 1] ?? m
+  const n = MONTH_NAMES[(mo || 1) - 1] ?? m
   return `${n[0].toUpperCase()}${n.slice(1)} ${y}`
 }
 

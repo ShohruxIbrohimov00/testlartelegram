@@ -240,5 +240,5 @@ func (s *Server) routes() http.Handler {
 	mux.HandleFunc("POST /api/demo/ask", s.devOnly(authed(s.handleDemoAsk)))
 	mux.HandleFunc("POST /api/demo/reset", s.devOnly(admin(s.handleDemoReset)))
 	mux.HandleFunc("POST /api/telegram/webhook", s.webhookAuth(s.handleTelegramWebhook))
-	return corsMiddleware(mux)
+	return corsMiddleware(langMiddleware(mux))
 }

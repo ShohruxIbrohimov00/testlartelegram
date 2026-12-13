@@ -397,3 +397,10 @@ Hali o'lchanmagan: 10 000 kishilik **jonli musobaqa** (SSE, har 250 ms'da hammag
 - https://w3school.uz asosiy manzil (Eskiz DNS, A yozuvlar `@` va `www`); `www` va http shu manzilga yo'naltiradi. nginx: `testai-w3school`, sertifikat avtomatik yangilanadi.
 - Eski testai.sh0hrux.uz serverdan olib tashlandi (nginx va sertifikat). Bot webhook, menyu tugmasi va deploy w3school.uz da.
 - `PUBLIC_URL=https://w3school.uz`.
+
+## Ikki til: o'zbekcha va ruscha (2026-12-13)
+
+- Kodda matn o'zbekcha yoziladi. Ilova: `frontend/i18n/ru.json` (yig'ishda `i18n/plugin.mjs` almashtiradi). Server va bot: `backend/i18n_ru.json` (`backend/i18n.go`).
+- Yangi matn qo'shilsa: `cd frontend && node i18n/check.mjs` (tarjimasi yo'qlar ro'yxati), backend uchun `go test -run I18n .`.
+- Til: ilovada profil oynasidan, kirish va tanishtiruv sahifalarida yuqoridagi tugmadan; tanlanmagan bo'lsa Telegram tilidan. Bot har kimga o'z tilida yozadi, guruh tili guruh sahifasida tanlanadi.
+- Fan va mijoz manbasi bazada doim o'zbekcha saqlanadi, ruscha so'rovda o'giriladi. Odam yozgan matn (ism, kurs, savol) tarjima qilinmaydi.

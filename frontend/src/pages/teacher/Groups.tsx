@@ -68,7 +68,7 @@ function Spaces() {
           </Button>
         )}
       </div>
-      <div className="grid gap-3 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         {data.spaces.map((s) => (
           <SpaceCard key={s.id} s={s} onClick={() => navigate(`/teacher/spaces/${s.id}`)} />
         ))}

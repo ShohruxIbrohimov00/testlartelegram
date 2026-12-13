@@ -92,10 +92,12 @@ func (s *Server) handleGroupSettings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req struct {
-		AskPct   *int `json:"askPct"`
-		WeekGoal *int `json:"weekGoal"`
+		AskPct   *int    `json:"askPct"`
+		WeekGoal *int    `json:"weekGoal"`
+		Lang     *string `json:"lang"`
 	}
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || (req.AskPct == nil && req.WeekGoal == nil) {
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || (req.AskPct == nil && req.WeekGoal == nil && req.Lang == nil) ||
+		(req.Lang != nil && *req.Lang != LangUz && *req.Lang != LangRu) {
 		writeErr(w, http.StatusBadRequest, "Noto'g'ri so'rov")
 		return
 	}
@@ -117,6 +119,10 @@ func (s *Server) handleGroupSettings(w http.ResponseWriter, r *http.Request) {
 			}
 			if req.WeekGoal != nil {
 				g.WeekGoal = *req.WeekGoal
+			}
+			if req.Lang != nil {
+				g.Lang = *req.Lang
+				s.store.langs.Set(g.TgChatID, g.Lang)
 			}
 			_ = s.store.save()
 			writeJSON(w, http.StatusOK, *g)

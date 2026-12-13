@@ -12,6 +12,8 @@ import { Row, Section, StatStrip } from "@/components/ui/card"
 import { EmptyState, PageSkeleton } from "@/components/ui/feedback"
 import { SearchInput } from "@/components/ui/input"
 import { Tabs } from "@/components/ui/tabs"
+import { toast } from "@/components/ui/toast"
+import { LANGS } from "@/components/LangSwitch"
 import { Progress } from "@/components/ui/progress"
 import { DataTable } from "@/components/ui/table"
 import * as api from "@/lib/api"
@@ -106,6 +108,24 @@ export function GroupDetail() {
               subtitle={askLabel(group.askPct ?? 0, group.students || members.length)}
               chevron
             />
+          </Section>
+          <Section title="Bot xabarlari tili" footer="Bot shu guruhga e'lon va natijalarni shu tilda yozadi.">
+            <div className="p-2">
+              <Tabs
+                value={group.lang || "uz"}
+                onChange={async (v) => {
+                  const prev = group.lang
+                  setDetail((d) => d && { ...d, group: { ...d.group, lang: v } })
+                  try {
+                    await api.setGroupSettings(group.id, { lang: v })
+                  } catch (e) {
+                    setDetail((d) => d && { ...d, group: { ...d.group, lang: prev } })
+                    toast.error((e as Error).message)
+                  }
+                }}
+                items={LANGS}
+              />
+            </div>
           </Section>
         </>
       }

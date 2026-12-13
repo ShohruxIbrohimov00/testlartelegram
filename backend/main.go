@@ -14,7 +14,7 @@ func corsMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Access-Control-Allow-Origin", "*")
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
-		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Telegram-Init-Data, X-Role, X-Student-Id")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Telegram-Init-Data, X-Role, X-Student-Id, X-Session, X-Lang")
 		if r.Method == http.MethodOptions {
 			w.WriteHeader(http.StatusNoContent)
 			return
@@ -61,6 +61,7 @@ func main() {
 	var members Membership = DevMembership{store: store}
 	if auth.BotToken != "" {
 		tg = NewTgClient(auth.BotToken)
+		tg.langOf = store.langs.Get
 		if me, err := tg.GetMe(); err == nil {
 			auth.BotUsername = "@" + me.Username
 		} else {

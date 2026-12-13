@@ -16,6 +16,8 @@ export interface Group {
   askPct?: number
   /** Haftalik jamoaviy XP maqsadi (0 — avtomatik) */
   weekGoal?: number
+  /** Bot shu guruhga yozadigan til */
+  lang?: "uz" | "ru"
   region?: string
   regionRating?: boolean
   /** "channel" — Telegram kanali */

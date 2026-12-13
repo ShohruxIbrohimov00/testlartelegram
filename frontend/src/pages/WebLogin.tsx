@@ -1,3 +1,4 @@
+import { LangButton } from "@/components/LangSwitch"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Copy, Check, Send, ShieldCheck, RotateCw } from "lucide-react"
 import * as api from "@/lib/api"
@@ -83,7 +84,7 @@ export function WebLogin() {
     <div className="grid min-h-dvh bg-paper lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
       <aside className="squared squared-margin hidden flex-col justify-between border-r border-line py-10 pl-[112px] pr-14 lg:flex 2xl:pr-24">
         <a href="/" className="text-[26px] font-black tracking-[-0.03em]">
-          Test<span className="text-pen">AI</span>
+          {"Te"}{"st"}<span className="text-pen">AI</span>{/* nom bo'lingan: «Test» so'zi rus tilida «Тест» ga aylanib qolmasin */}
         </a>
         <div>
           <p className="text-[clamp(44px,4.6vw,88px)] font-black leading-none tracking-[-0.045em] text-balance">Parol o'rniga Telegram</p>
@@ -100,6 +101,7 @@ export function WebLogin() {
       </aside>
       <div className="grid place-items-center px-4 py-10 lg:px-10">
       <div className="w-full max-w-[400px] lg:max-w-[460px]">
+        <LangButton className="mx-auto mb-6" />
         <div className="mb-8 text-center">
           <div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-[22px] bg-pen text-primary-fg">
             <ShieldCheck size={30} />

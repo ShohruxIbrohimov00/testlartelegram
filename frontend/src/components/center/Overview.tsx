@@ -44,7 +44,7 @@ export function OverviewTab({ view }: { view: CenterView }) {
     <>
     {/* Kompyuter: boshqaruv paneli */}
     <div className="hidden flex-col gap-5 lg:flex">
-      <div className="grid grid-cols-3 gap-4 xl:grid-cols-6">
+      <div className="grid grid-cols-3 gap-4 2xl:grid-cols-6">
         <Tile label="Bu hafta testlar" value={week.tests} />
         <Tile
           label="Hafta o'rtachasi"
@@ -73,7 +73,7 @@ export function OverviewTab({ view }: { view: CenterView }) {
         />
       </div>
 
-      <div className="grid grid-cols-[minmax(0,1fr)_340px] items-start gap-5 2xl:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid grid-cols-1 items-start gap-5 2xl:grid-cols-[minmax(0,1fr)_380px]">
         <section className="min-w-0 space-y-2">
           <div className="flex items-end justify-between px-1">
             <h3 className="text-[13px] font-semibold text-hint">O'qituvchilar</h3>

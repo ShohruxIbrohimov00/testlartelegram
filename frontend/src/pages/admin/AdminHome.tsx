@@ -16,6 +16,8 @@ import { fmtDate, money } from "@/store/billing"
 
 type Tab = "overview" | "teachers" | "users"
 
+const REGIONS = "Viloyatlar"
+
 /** Platforma admini paneli: statistika, o'qituvchilar, foydalanuvchilar, obuna sovg'asi */
 export function AdminHome() {
   const [tab, setTab] = useState<Tab>("overview")
@@ -105,7 +107,7 @@ function Overview() {
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <Tile icon={<Megaphone size={20} />} label="Reyting kanali" value="Viloyatlar" sub="Haftalik reytingni kanalga e'lon qilish" onClick={() => navigate("/admin/channel")} />
+        <Tile icon={<Megaphone size={20} />} label="Reyting kanali" value={REGIONS} sub="Haftalik reytingni kanalga e'lon qilish" onClick={() => navigate("/admin/channel")} />
         <Tile icon={<Bot size={20} />} label="Brauzer sessiyalari" value={n(d.users.webSessions)} sub="Kompyuterdan bot orqali kirganlar" tone="sky" />
       </div>
     </div>

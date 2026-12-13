@@ -1,3 +1,4 @@
+import { dayMonth } from "@/lib/i18n"
 import { useEffect, useState } from "react"
 import { Check, Copy, Gift, Send, UserPlus, Users } from "lucide-react"
 import { Avatar } from "@/components/Avatar"
@@ -14,10 +15,9 @@ import type { BillingGroup, ReferralView } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { useSession } from "@/store/session"
 
-const MONTHS = ["yan", "fev", "mar", "apr", "may", "iyun", "iyul", "avg", "sen", "okt", "noy", "dek"]
 const dateLabel = (ms: number) => {
   const d = new Date(ms)
-  return `${d.getDate()}-${MONTHS[d.getMonth()]}`
+  return dayMonth(d.getDate(), d.getMonth())
 }
 
 const FRIEND_GOALS = [1, 5, 15, 50]

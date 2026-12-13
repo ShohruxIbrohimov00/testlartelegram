@@ -45,6 +45,8 @@ type PersistedState struct {
 	Parents map[string]*ParentLink `json:"parents,omitempty"`
 	// ParentInvites: studentID -> ulash kodi
 	ParentInvites map[string]*ParentInvite `json:"parentInvites,omitempty"`
+	// Langs: Telegram ID -> bot xabarlari tili (i18n.go)
+	Langs map[string]*ChatLang `json:"langs,omitempty"`
 	// WebSessions: sha256(token) -> brauzerdan kirish sessiyasi (weblogin.go)
 	WebSessions map[string]*WebSession `json:"webSessions,omitempty"`
 	// Cards: "testID:studentID" -> flesh-kartalar o'rganish holati
@@ -102,6 +104,7 @@ type Store struct {
 	sidx    studentIndex
 	// growthOut: taklif mukofotlari xabarlari (growth.go) — growthTick yuboradi, diskka yozilmaydi
 	growthOut []growthNote
+	langs     LangBook // bot xabarlari tili: odam va guruhlar (i18n.go)
 }
 
 // NewStore SQLite bazasini ochadi va holatni xotiraga yuklaydi.
@@ -184,6 +187,19 @@ func (s *Store) ensureMaps() {
 	}
 	if d.ParentInvites == nil {
 		d.ParentInvites = map[string]*ParentInvite{}
+	}
+	if d.Langs == nil {
+		d.Langs = map[string]*ChatLang{}
+	}
+	for id, v := range d.Langs {
+		if n, err := strconv.ParseInt(id, 10, 64); err == nil {
+			s.langs.Set(n, v.Lang)
+		}
+	}
+	for _, g := range d.Groups {
+		if g.Lang != "" {
+			s.langs.Set(g.TgChatID, g.Lang)
+		}
 	}
 	if d.WebSessions == nil {
 		d.WebSessions = map[string]*WebSession{}

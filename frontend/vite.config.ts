@@ -2,9 +2,10 @@ import path from "path"
 import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
 import { defineConfig } from "vite"
+import { i18n } from "./i18n/plugin.mjs"
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [i18n(), react(), tailwindcss()],
   resolve: {
     alias: { "@": path.resolve(__dirname, "./src") },
   },

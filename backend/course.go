@@ -1536,6 +1536,11 @@ func (c *TgClient) SetGroupCommands() error {
 		if err := c.callJSON("setMyCommands", payload, nil); err != nil {
 			return err
 		}
+		payload["language_code"] = LangRu // ruscha Telegram'dagi odamlarga
+		payload["commands"] = []map[string]string{{"command": groupCommands[0]["command"], "description": trRu(groupCommands[0]["description"])}}
+		if err := c.callJSON("setMyCommands", payload, nil); err != nil {
+			return err
+		}
 	}
 	return nil
 }

@@ -351,6 +351,10 @@ func (s *Server) handleTelegramWebhook(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusBadRequest, "bad update")
 		return
 	}
+	// Ilovani hali ochmagan odamga bot Telegram'i tilida yozadi; ilovada tanlagani ustun
+	if msg := u.Message; msg != nil && msg.From != nil && msg.Chat.Type == "private" && s.store.langs.Get(msg.Chat.ID) == "" && cleanLang(msg.From.Lang) == LangRu {
+		s.setLang(msg.Chat.ID, LangRu)
+	}
 	if m := u.MyChatMember; m != nil && (m.Chat.Type == "group" || m.Chat.Type == "supergroup" || m.Chat.Type == "channel") && !s.isRatingChannel(m.Chat.ID) {
 		switch m.NewChatMember.Status {
 		case "member", "administrator":
@@ -478,6 +482,7 @@ func (s *Server) migrateGroup(oldID, newID int64) {
 	for i := range s.store.Data.Groups {
 		if s.store.Data.Groups[i].TgChatID == oldID {
 			s.store.Data.Groups[i].TgChatID = newID
+			s.store.langs.Set(newID, s.store.Data.Groups[i].Lang)
 		}
 	}
 	_ = s.store.save()
@@ -504,6 +509,7 @@ func (s *Server) onBotAdded(g Group, addedBy TgUser) {
 		st := s.store.EnsureStudentByTg(addedBy.ID, addedBy.FullName())
 		s.members.Status(g, Identity{StudentID: st.ID, TgID: addedBy.ID})
 	}
+	s.adoptGroupLang(g.TgChatID, addedBy.ID)
 	if g.Kind == "channel" {
 		s.tg.Post(g.TgChatID, PrioHigh, fmt.Sprintf("📚 %s — endi TestAI bilan onlayn kurs!\n\nKanal adminlari ilovada kurs tuzadi: darslar, testlar va flesh-kartalar bosqichma-bosqich. Har yangi kurs shu kanalga tugma bilan e'lon qilinadi.", g.Name), "📱 Ilovani ochish", s.auth.MiniAppLink)
 		return

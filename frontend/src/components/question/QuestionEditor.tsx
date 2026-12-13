@@ -456,7 +456,7 @@ export function QuestionEditor({
     <article className={cn("space-y-3 rounded-card bg-card p-4 shadow-card", problem && "ring-2 ring-warning/45")}>
       <div className="flex items-center gap-2">
         <span className="tabular text-[13px] font-semibold text-hint">
-          {index + 1}-{isCard ? "karta" : "savol"}
+          {isCard ? `${index + 1}-karta` : `${index + 1}-savol`}
         </span>
         <div className="flex-1" />
         <Button size="icon-sm" variant="quiet" aria-label="Yuqoriga" disabled={index === 0} onClick={() => onMove(-1)}>

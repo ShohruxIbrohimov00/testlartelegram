@@ -352,7 +352,14 @@ func (s *Server) sampleCourseLocked(gid, by string) (*Course, int, string) {
 		return nil, http.StatusConflict, msg
 	}
 	me := Identity{StudentID: by}
+	ru := false
+	if st, ok := s.store.studentByID(by); ok {
+		ru = s.store.langs.Get(st.TgID) == LangRu
+	}
 	mk := func(title string, mode TestMode, bank []Question) (Test, int, string) {
+		if ru {
+			title, bank = trRu(title), ruCopy(bank)
+		}
 		return s.newCourseTestLocked(gid, title, mode, bank, me, false)
 	}
 	cards, c1, m1 := mk("Kasrlar lug'ati (flesh-kartalar)", ModeCards, sampleCards())
@@ -397,6 +404,9 @@ func (s *Server) sampleCourseLocked(gid, by string) (*Course, int, string) {
 			{ID: newCourseID("s"), Kind: CourseTest, Title: percent.Title, TestID: percent.ID, PassPct: 80},
 			{ID: newCourseID("s"), Kind: CourseTest, Title: final.Title, TestID: final.ID, PassPct: 90, MaxTries: 2},
 		},
+	}
+	if ru {
+		c.Title, c.Desc, c.Steps = trRu(c.Title), trRu(c.Desc), ruCopy(c.Steps)
 	}
 	s.store.Data.Courses[c.ID] = c
 	s.store.touch("course", c.ID)
