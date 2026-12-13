@@ -1,0 +1,195 @@
+{
+ "id": "school-geography-tabiiy",
+ "category": "school",
+ "subject": "Geografiya",
+ "level": "6–8-sinf",
+ "minutes": 25,
+ "title": "Tabiiy geografiya: xarita, iqlim va Yer qobiqlari",
+ "desc": "Masshtab, azimut, izochiziqlar, atmosfera, gidrosfera va Yerning harakati.",
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "text": "Xaritada atmosfera bosimi bir xil nuqtalarni tutashtiruvchi chiziq:",
+   "options": [
+    "Izobara",
+    "Izogiyeta",
+    "Izogips",
+    "Izoterma"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "text": "Xaritada harorati bir xil nuqtalarni tutashtiruvchi chiziq:",
+   "options": [
+    "Izogips",
+    "Izobata",
+    "Izoterma",
+    "Izobara"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "text": "Topografik xaritada mutlaq balandligi bir xil nuqtalarni tutashtiruvchi chiziq:",
+   "options": [
+    "Izoterma",
+    "Meridian",
+    "Gorizontal (izogips)",
+    "Izobara"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "text": "Shimoliy yarimsharda eng uzun kun qaysi oyda bo'ladi?",
+   "options": [
+    "Dekabr",
+    "Iyun",
+    "Sentabr",
+    "Mart"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "text": "Bahorgi kun va tun tengligi qaysi sanaga to'g'ri keladi?",
+   "options": [
+    "23-sentabr",
+    "20–21-mart",
+    "22-dekabr",
+    "21–22-iyun"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "text": "Masshtab 1 : 25 000. Xaritadagi 4 sm joyda qancha masofa?",
+   "options": [
+    "2,5 km",
+    "100 m",
+    "10 km",
+    "1 km"
+   ],
+   "correct": 3,
+   "explain": "4 · 25 000 = 100 000 sm = 1 km."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "text": "Azimut 90° qaysi tomonni ko'rsatadi?",
+   "options": [
+    "Sharq",
+    "Shimol",
+    "G'arb",
+    "Janub"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "text": "Troposferada har 1 km balandlikda havo harorati o'rtacha necha gradusga pasayadi?",
+   "options": [
+    "6 °C",
+    "15 °C",
+    "25 °C",
+    "1 °C"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "text": "Ekvatorda 1° yoy uzunligi taxminan necha km?",
+   "options": [
+    "111",
+    "60",
+    "15",
+    "360"
+   ],
+   "correct": 0,
+   "explain": "40 000 km : 360 ≈ 111."
+  },
+  {
+   "id": "q10",
+   "type": "single",
+   "text": "Bitta soat mintaqasi necha gradus uzunlikni qamraydi?",
+   "options": [
+    "24°",
+    "10°",
+    "30°",
+    "15°"
+   ],
+   "correct": 3,
+   "explain": "360° : 24 = 15°."
+  },
+  {
+   "id": "q11",
+   "type": "single",
+   "text": "Yerdagi chuchuk suvning eng katta qismi qayerda?",
+   "options": [
+    "Ko'llarda",
+    "Botqoqliklarda",
+    "Muzliklarda",
+    "Daryolarda"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q12",
+   "type": "single",
+   "text": "Zilzila tebranishlarini qayd qiluvchi asbob:",
+   "options": [
+    "Barograf",
+    "Gigrometr",
+    "Seysmograf",
+    "Anemometr"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q13",
+   "type": "single",
+   "text": "Shamol paydo bo'lishining asosiy sababi:",
+   "options": [
+    "Tog'larning balandligi",
+    "Daryolar oqimi",
+    "Oyning tortishi",
+    "Atmosfera bosimining farqi"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q14",
+   "type": "single",
+   "text": "Atmosfera havosida eng ko'p bo'lgan gaz:",
+   "options": [
+    "Argon",
+    "Karbonat angidrid",
+    "Kislorod",
+    "Azot"
+   ],
+   "correct": 3,
+   "explain": "Taxminan 78 %."
+  },
+  {
+   "id": "q15",
+   "type": "single",
+   "text": "Ozon qatlami atmosferaning qaysi qatlamida joylashgan?",
+   "options": [
+    "Termosfera",
+    "Stratosfera",
+    "Troposfera",
+    "Mezosfera"
+   ],
+   "correct": 1
+  }
+ ]
+}

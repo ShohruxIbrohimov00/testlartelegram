@@ -1,0 +1,206 @@
+{
+ "id": "school-math-masala",
+ "category": "school",
+ "subject": "Matematika",
+ "level": "6–9-sinf",
+ "minutes": 35,
+ "title": "Matnli masalalar: foiz, nisbat, harakat",
+ "desc": "Foiz, aralashma, birgalikda ishlash, harakat va yosh masalalari. Har savolga yechim bor.",
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "text": "80 sonining 15 % i:",
+   "options": [
+    "12",
+    "15",
+    "8",
+    "120"
+   ],
+   "correct": 0,
+   "explain": "80 · 0,15 = 12."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "text": "Narx avval 10 % ga oshirildi, keyin 10 % ga tushirildi. Dastlabki narxga nisbatan:",
+   "options": [
+    "O'zgarmadi",
+    "1 % ga oshdi",
+    "10 % ga kamaydi",
+    "1 % ga kamaydi"
+   ],
+   "correct": 3,
+   "explain": "1,1 · 0,9 = 0,99."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "text": "5 ishchi ishni 12 kunda tugatadi. Shunday 6 ishchi necha kunda tugatadi?",
+   "options": [
+    "10",
+    "14",
+    "11",
+    "8"
+   ],
+   "correct": 0,
+   "explain": "5 · 12 = 60, 60 : 6 = 10."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "text": "Birinchi quvur hovuzni 3 soatda, ikkinchisi 6 soatda to'ldiradi. Ikkalasi birga necha soatda to'ldiradi?",
+   "options": [
+    "4,5",
+    "2",
+    "9",
+    "3"
+   ],
+   "correct": 1,
+   "explain": "1/3 + 1/6 = 1/2, demak 2 soat."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "text": "15 % li 200 g eritmaga 100 g suv qo'shildi. Yangi konsentratsiya:",
+   "options": [
+    "7,5 %",
+    "5 %",
+    "10 %",
+    "12 %"
+   ],
+   "correct": 2,
+   "explain": "30 g modda, 300 g eritma: 10 %."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "text": "48 soni 5 : 7 nisbatda ikki qismga bo'lindi. Katta qismi:",
+   "options": [
+    "20",
+    "35",
+    "24",
+    "28"
+   ],
+   "correct": 3,
+   "explain": "48 : 12 = 4, 4 · 7 = 28."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "text": "Oralig'i 240 km bo'lgan ikki shahardan ikki mashina bir vaqtda bir-biriga qarab yo'lga chiqdi. Tezliklari 50 va 70 km/soat. Necha soatda uchrashadi?",
+   "options": [
+    "4",
+    "12",
+    "2",
+    "3"
+   ],
+   "correct": 2,
+   "explain": "240 : (50 + 70) = 2."
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "text": "Qayiqning turg'un suvdagi tezligi 15 km/soat, oqim tezligi 3 km/soat. Oqimga qarshi 36 km ni necha soatda suzadi?",
+   "options": [
+    "12",
+    "2",
+    "3",
+    "2,4"
+   ],
+   "correct": 2,
+   "explain": "36 : (15 − 3) = 3."
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "text": "Bankka 2 000 000 so'm yillik 20 % (oddiy foiz) bilan qo'yildi. 2 yildagi foyda:",
+   "options": [
+    "880 000 so'm",
+    "200 000 so'm",
+    "800 000 so'm",
+    "400 000 so'm"
+   ],
+   "correct": 2,
+   "explain": "2 000 000 · 0,2 · 2 = 800 000."
+  },
+  {
+   "id": "q10",
+   "type": "single",
+   "text": "Uchta sonning o'rta arifmetigi 14. Ikkitasi 10 va 15. Uchinchisi:",
+   "options": [
+    "17",
+    "19",
+    "14",
+    "12"
+   ],
+   "correct": 0,
+   "explain": "14 · 3 = 42, 42 − 25 = 17."
+  },
+  {
+   "id": "q11",
+   "type": "single",
+   "text": "Ota 38 yoshda, o'g'li 10 yoshda. Necha yildan keyin ota o'g'lidan 3 marta katta bo'ladi?",
+   "options": [
+    "8",
+    "4",
+    "2",
+    "6"
+   ],
+   "correct": 1,
+   "explain": "42 = 3 · 14."
+  },
+  {
+   "id": "q12",
+   "type": "single",
+   "text": "Ketma-ket uchta natural son yig'indisi 72. Eng kattasi:",
+   "options": [
+    "23",
+    "25",
+    "26",
+    "24"
+   ],
+   "correct": 1,
+   "explain": "23 + 24 + 25 = 72."
+  },
+  {
+   "id": "q13",
+   "type": "single",
+   "text": "Xarita masshtabi 1 : 50 000. Xaritadagi 4 sm joyda necha km?",
+   "options": [
+    "5",
+    "20",
+    "0,2",
+    "2"
+   ],
+   "correct": 3,
+   "explain": "4 · 50 000 = 200 000 sm = 2 km."
+  },
+  {
+   "id": "q14",
+   "type": "single",
+   "text": "Kitobning 3/8 qismi o'qilgach, 75 bet qoldi. Kitob necha betlik?",
+   "options": [
+    "120",
+    "100",
+    "200",
+    "150"
+   ],
+   "correct": 0,
+   "explain": "5/8 qismi 75 bet, 75 : 5 · 8 = 120."
+  },
+  {
+   "id": "q15",
+   "type": "single",
+   "text": "Sinfda 30 o'quvchi bor: 18 tasi shaxmat, 15 tasi shashka, 8 tasi ikkalasini ham o'ynaydi. Hech birini o'ynamaydiganlar:",
+   "options": [
+    "3",
+    "8",
+    "0",
+    "5"
+   ],
+   "correct": 3,
+   "explain": "18 + 15 − 8 = 25, 30 − 25 = 5."
+  }
+ ]
+}

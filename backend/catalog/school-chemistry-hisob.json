@@ -1,0 +1,203 @@
+{
+ "id": "school-chemistry-hisob",
+ "category": "school",
+ "subject": "Kimyo",
+ "level": "9–11-sinf",
+ "minutes": 35,
+ "title": "Kimyo: hisoblash masalalari va organik moddalar",
+ "desc": "Mol, hajm, massa ulushi, reaksiya bo'yicha hisob va organik kimyo asoslari, yechimi bilan.",
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "text": "0,5 mol CO₂ ning massasi (C = 12, O = 16):",
+   "options": [
+    "44 g",
+    "88 g",
+    "22 g",
+    "11 g"
+   ],
+   "correct": 2,
+   "explain": "0,5 · 44 = 22."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "text": "8 g kislorodning (O₂) normal sharoitdagi hajmi:",
+   "options": [
+    "22,4 l",
+    "2,8 l",
+    "11,2 l",
+    "5,6 l"
+   ],
+   "correct": 3,
+   "explain": "8 : 32 = 0,25 mol, 0,25 · 22,4 = 5,6."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "text": "3,01 · 10²³ ta suv molekulasi necha mol?",
+   "options": [
+    "0,5",
+    "2",
+    "1",
+    "3"
+   ],
+   "correct": 0,
+   "explain": "3,01 : 6,02 = 0,5."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "text": "CaCO₃ dagi kalsiyning massa ulushi (Ca = 40, C = 12, O = 16):",
+   "options": [
+    "12 %",
+    "56 %",
+    "20 %",
+    "40 %"
+   ],
+   "correct": 3,
+   "explain": "40 : 100 = 0,4."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "text": "10 g CaCO₃ to'liq parchalanganda necha litr (n.sh.) CO₂ ajraladi?",
+   "options": [
+    "2,24",
+    "1,12",
+    "22,4",
+    "4,48"
+   ],
+   "correct": 0,
+   "explain": "0,1 mol CaCO₃ dan 0,1 mol CO₂."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "text": "300 g eritmada 45 g tuz bor. Tuzning massa ulushi:",
+   "options": [
+    "13 %",
+    "15 %",
+    "30 %",
+    "45 %"
+   ],
+   "correct": 1,
+   "explain": "45 : 300 = 0,15."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "text": "20 % li 100 g eritmaga 100 g suv qo'shildi. Yangi massa ulushi:",
+   "options": [
+    "20 %",
+    "10 %",
+    "5 %",
+    "40 %"
+   ],
+   "correct": 1,
+   "explain": "20 g : 200 g = 0,1."
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "text": "13 g rux (Zn = 65) mo'l HCl bilan ta'sirlashganda necha litr (n.sh.) vodorod ajraladi?",
+   "options": [
+    "22,4",
+    "4,48",
+    "11,2",
+    "2,24"
+   ],
+   "correct": 1,
+   "explain": "0,2 mol Zn dan 0,2 mol H₂."
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "text": "1 mol etan (C₂H₆) to'liq yonganda necha mol CO₂ hosil bo'ladi?",
+   "options": [
+    "3",
+    "6",
+    "2",
+    "1"
+   ],
+   "correct": 2,
+   "explain": "Molekulada 2 ta uglerod atomi bor."
+  },
+  {
+   "id": "q10",
+   "type": "single",
+   "text": "C₄H₁₀ tarkibli alkanning nechta struktura izomeri bor?",
+   "options": [
+    "3",
+    "4",
+    "2",
+    "1"
+   ],
+   "correct": 2,
+   "explain": "Butan va izobutan (2-metilpropan)."
+  },
+  {
+   "id": "q11",
+   "type": "single",
+   "text": "Etanol konsentrlangan H₂SO₄ ishtirokida 180 °C da qizdirilganda asosan qaysi gaz hosil bo'ladi?",
+   "options": [
+    "Etilen",
+    "Etan",
+    "Metan",
+    "Atsetilen"
+   ],
+   "correct": 0,
+   "explain": "C₂H₅OH → C₂H₄ + H₂O."
+  },
+  {
+   "id": "q12",
+   "type": "single",
+   "text": "Atsetilen molekulasidagi uglerod atomlari orasidagi bog':",
+   "options": [
+    "Uchbog'",
+    "Ion bog'",
+    "Yakka bog'",
+    "Qo'shbog'"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q13",
+   "type": "single",
+   "text": "C₃H₇OH qaysi sinfga kiradi?",
+   "options": [
+    "Alkenlar",
+    "Karbon kislotalar",
+    "Aldegidlar",
+    "Spirtlar"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q14",
+   "type": "single",
+   "text": "Bromli suvni rangsizlantiradigan modda:",
+   "options": [
+    "Metan",
+    "Etilen",
+    "Propan",
+    "Etan"
+   ],
+   "correct": 1,
+   "explain": "Qo'shbog'ga brom birikadi."
+  },
+  {
+   "id": "q15",
+   "type": "single",
+   "text": "Chumoli kislotaning formulasi:",
+   "options": [
+    "CH₃OH",
+    "HCHO",
+    "HCOOH",
+    "CH₃COOH"
+   ],
+   "correct": 2
+  }
+ ]
+}

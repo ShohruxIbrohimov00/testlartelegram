@@ -1,0 +1,192 @@
+{
+ "id": "school-history-orta-asr",
+ "category": "school",
+ "subject": "Tarix",
+ "level": "7–8-sinf",
+ "minutes": 30,
+ "title": "Tarix: buyuk allomalar va Temuriylar davri",
+ "desc": "Al-Farg'oniydan Navoiygacha: allomalar, asarlar, janglar va sulolalar.",
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "text": "Ahmad al-Farg'oniy Misrda qaysi inshoot ishiga rahbarlik qilgan?",
+   "options": [
+    "Iskandariya mayoqi",
+    "Nil suvi sathini o'lchaydigan inshoot",
+    "Qohira devori",
+    "Suvaysh kanali"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "text": "Sharqda \"Ikkinchi muallim\" (Aristoteldan keyin) deb ulug'langan olim:",
+   "options": [
+    "Mirzo Ulug'bek",
+    "Abu Rayhon Beruniy",
+    "Abu Nasr Forobiy",
+    "Mahmud Zamaxshariy"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "text": "Imom at-Termiziy qaysi sohada mashhur?",
+   "options": [
+    "Me'morchilik",
+    "Hadisshunoslik",
+    "Astronomiya",
+    "Tibbiyot"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "text": "Burhoniddin Marg'inoniyning huquqshunoslikka oid mashhur asari:",
+   "options": [
+    "\"Devonu lug'otit turk\"",
+    "\"Tib qonunlari\"",
+    "\"Zafarnoma\"",
+    "\"Hidoya\""
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "text": "\"Dil ba yoru, dast ba kor\" shiori kimning ta'limotiga tegishli?",
+   "options": [
+    "Bahouddin Naqshband",
+    "Najmiddin Kubro",
+    "Ahmad Yassaviy",
+    "Mansur Halloj"
+   ],
+   "correct": 0,
+   "explain": "Ma'nosi: ko'ngling Allohda, qo'ling ishda bo'lsin."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "text": "Jaloliddin Manguberdi 1221-yilda mo'g'ullarni qaysi jangda yengdi?",
+   "options": [
+    "Chaldiron jangi",
+    "Anqara jangi",
+    "Parvon jangi",
+    "Panipat jangi"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "text": "Somoniylar davrida yashagan, fors-tojik adabiyotining asoschisi deb tan olingan shoir:",
+   "options": [
+    "Jomiy",
+    "Bedil",
+    "Hofiz",
+    "Rudakiy"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "text": "Tilshunos Mahmud az-Zamaxshariy qaysi o'lkada tug'ilgan?",
+   "options": [
+    "Xorazm",
+    "Toshkent",
+    "Farg'ona",
+    "Surxon"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "text": "Amir Temurning Hindistonga yurishi qaysi yili boshlangan?",
+   "options": [
+    "1380",
+    "1405",
+    "1370",
+    "1398"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q10",
+   "type": "single",
+   "text": "Amir Temur tug'ilgan Xo'ja Ilg'or qishlog'i hozirgi qaysi viloyatda?",
+   "options": [
+    "Buxoro",
+    "Qashqadaryo",
+    "Jizzax",
+    "Samarqand"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q11",
+   "type": "single",
+   "text": "Mirzo Ulug'bek kimning o'g'li?",
+   "options": [
+    "Jahongirning",
+    "Umarshayxning",
+    "Shohruxning",
+    "Mironshohning"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q12",
+   "type": "single",
+   "text": "Mirzo Ulug'bek qaysi yili o'ldirilgan?",
+   "options": [
+    "1449",
+    "1469",
+    "1405",
+    "1506"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q13",
+   "type": "single",
+   "text": "Alisher Navoiy qaysi shaharda tug'ilgan?",
+   "options": [
+    "Andijon",
+    "Buxoro",
+    "Samarqand",
+    "Hirot"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q14",
+   "type": "single",
+   "text": "Kamoliddin Behzod kim bo'lgan?",
+   "options": [
+    "Sarkarda",
+    "Miniatyurachi musavvir",
+    "Astronom",
+    "Tabib"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q15",
+   "type": "single",
+   "text": "XIV asrda mo'g'ullarga qarshi sarbadorlar harakati Movarounnahrning qaysi shahrida g'alaba qozongan?",
+   "options": [
+    "Samarqand",
+    "Buxoro",
+    "Toshkent",
+    "Termiz"
+   ],
+   "correct": 0
+  }
+ ]
+}

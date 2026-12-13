@@ -1,0 +1,198 @@
+{
+ "id": "school-chemistry-anorganik",
+ "category": "school",
+ "subject": "Kimyo",
+ "level": "8–10-sinf",
+ "minutes": 30,
+ "title": "Anorganik kimyo: kislota, asos, tuz va metallar",
+ "desc": "Oksidlanish darajasi, sifat reaksiyalari, gidroliz, kundalik moddalar formulalari.",
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "text": "HNO₃ dagi azotning oksidlanish darajasi:",
+   "options": [
+    "+5",
+    "+4",
+    "−3",
+    "+3"
+   ],
+   "correct": 0,
+   "explain": "+1 + x − 6 = 0, x = +5."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "text": "H₃PO₄ ning nomi:",
+   "options": [
+    "Sulfit kislota",
+    "Ortofosfat kislota",
+    "Nitrat kislota",
+    "Karbonat kislota"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "text": "Xona haroratida suyuq bo'lgan metall:",
+   "options": [
+    "Kumush",
+    "Natriy",
+    "Simob",
+    "Qo'rg'oshin"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "text": "Mis suyultirilgan xlorid kislota bilan qanday ta'sirlashadi?",
+   "options": [
+    "Xlor ajratib chiqaradi",
+    "Reaksiyaga kirishmaydi",
+    "Vodorod ajratib, tuz hosil qiladi",
+    "Mis gidroksid hosil qiladi"
+   ],
+   "correct": 1,
+   "explain": "Mis metallarning faollik qatorida vodoroddan keyin turadi."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "text": "Cl⁻ ionini aniqlash uchun ishlatiladigan reaktiv:",
+   "options": [
+    "NaOH",
+    "BaCl₂",
+    "HCl",
+    "AgNO₃"
+   ],
+   "correct": 3,
+   "explain": "Oq cho'kma AgCl hosil bo'ladi."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "text": "SO₄²⁻ ionini aniqlash uchun ishlatiladigan reaktiv:",
+   "options": [
+    "AgCl",
+    "KOH",
+    "NaCl",
+    "BaCl₂"
+   ],
+   "correct": 3,
+   "explain": "Oq cho'kma BaSO₄ hosil bo'ladi."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "text": "Fenolftalein ishqoriy muhitda qanday rangga kiradi?",
+   "options": [
+    "Sariq",
+    "Rangsiz",
+    "Pushti",
+    "Yashil"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "text": "Ichimlik sodasining formulasi:",
+   "options": [
+    "NaOH",
+    "Na₂CO₃",
+    "NaHCO₃",
+    "CaCO₃"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "text": "So'ndirilgan ohak formulasi:",
+   "options": [
+    "CaSO₄",
+    "Ca(OH)₂",
+    "CaCO₃",
+    "CaO"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q10",
+   "type": "single",
+   "text": "Al₂O₃ qanday oksid?",
+   "options": [
+    "Kislotali",
+    "Tuz hosil qilmaydigan",
+    "Asosli",
+    "Amfoter"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q11",
+   "type": "single",
+   "text": "Al + O₂ → Al₂O₃ tenglamasi eng kichik butun sonlar bilan tenglashtirilsa, Al oldidagi koeffitsiyent:",
+   "options": [
+    "1",
+    "4",
+    "2",
+    "3"
+   ],
+   "correct": 1,
+   "explain": "4Al + 3O₂ → 2Al₂O₃."
+  },
+  {
+   "id": "q12",
+   "type": "single",
+   "text": "KClO₃ dagi xlorning oksidlanish darajasi:",
+   "options": [
+    "+5",
+    "+7",
+    "−1",
+    "+3"
+   ],
+   "correct": 0,
+   "explain": "+1 + x − 6 = 0."
+  },
+  {
+   "id": "q13",
+   "type": "single",
+   "text": "Qaysi tuzning suvdagi eritmasi kislotali muhitga ega?",
+   "options": [
+    "Na₂CO₃",
+    "NaCl",
+    "AlCl₃",
+    "K₂SO₄"
+   ],
+   "correct": 2,
+   "explain": "Kuchsiz asos va kuchli kislotadan hosil bo'lgan tuz."
+  },
+  {
+   "id": "q14",
+   "type": "single",
+   "text": "Olmos va grafit — bu:",
+   "options": [
+    "Uglerodning allotropik shakllari",
+    "Bir-birining izomerlari",
+    "Uglerodning oksidlari",
+    "Uglerodning izotoplari"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q15",
+   "type": "single",
+   "text": "Cho'yan asosan temir va qaysi elementning qotishmasi?",
+   "options": [
+    "Mis",
+    "Rux",
+    "Alyuminiy",
+    "Uglerod"
+   ],
+   "correct": 3
+  }
+ ]
+}

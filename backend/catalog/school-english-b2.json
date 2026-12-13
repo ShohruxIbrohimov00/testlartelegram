@@ -1,0 +1,194 @@
+{
+ "id": "school-english-b2",
+ "category": "school",
+ "subject": "Ingliz tili",
+ "level": "B1–B2",
+ "minutes": 30,
+ "title": "English Grammar B1–B2: conditionals, passive, clauses",
+ "desc": "Conditionals, passive voice, reported speech, gerund/infinitive va bog'lovchilar.",
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "text": "If she had studied harder, she ___ the exam.",
+   "options": [
+    "would have passed",
+    "would pass",
+    "had passed",
+    "will pass"
+   ],
+   "correct": 0,
+   "explain": "Third conditional: had + V3, would have + V3."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "text": "You'll miss the bus ___ you hurry.",
+   "options": [
+    "if",
+    "because",
+    "unless",
+    "when"
+   ],
+   "correct": 2,
+   "explain": "unless = if not."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "text": "English ___ all over the world.",
+   "options": [
+    "speaks",
+    "spoke",
+    "is spoken",
+    "is speaking"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "text": "The new school ___ next year.",
+   "options": [
+    "was opened",
+    "will be opened",
+    "will open it",
+    "opens it"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "text": "She has worked here ___ ten years.",
+   "options": [
+    "during",
+    "since",
+    "from",
+    "for"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "text": "While I ___ dinner, the lights went out.",
+   "options": [
+    "was cooking",
+    "have cooked",
+    "cooked",
+    "am cooking"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "text": "By next June, we ___ our course.",
+   "options": [
+    "finished",
+    "will have finished",
+    "are finishing",
+    "have finished"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "text": "The teacher made us ___ the text again.",
+   "options": [
+    "to reading",
+    "reading",
+    "read",
+    "to read"
+   ],
+   "correct": 2,
+   "explain": "make + someone + V1."
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "text": "He stopped ___ because it was bad for his health.",
+   "options": [
+    "to smoke",
+    "smoking",
+    "smoked",
+    "smoke"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q10",
+   "type": "single",
+   "text": "It's time you ___ to bed. It's very late.",
+   "options": [
+    "will go",
+    "have gone",
+    "go",
+    "went"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q11",
+   "type": "single",
+   "text": "\"Do you like tea?\" he asked me. → He asked me ___ tea.",
+   "options": [
+    "do I like",
+    "if I liked",
+    "if did I like",
+    "that I liked"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q12",
+   "type": "single",
+   "text": "The man ___ car was stolen called the police.",
+   "options": [
+    "whom",
+    "which",
+    "who",
+    "whose"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q13",
+   "type": "single",
+   "text": "She speaks English ___ than me.",
+   "options": [
+    "more fluently",
+    "more fluent",
+    "fluenter",
+    "most fluently"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q14",
+   "type": "single",
+   "text": "You ___ wear a uniform. It's optional.",
+   "options": [
+    "have to",
+    "mustn't",
+    "don't have to",
+    "must"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q15",
+   "type": "single",
+   "text": "___ it was raining, we went for a walk.",
+   "options": [
+    "However",
+    "Because of",
+    "Despite",
+    "Although"
+   ],
+   "correct": 3
+  }
+ ]
+}

@@ -1,0 +1,192 @@
+{
+ "id": "school-geography-dunyo",
+ "category": "school",
+ "subject": "Geografiya",
+ "level": "6–10-sinf",
+ "minutes": 25,
+ "title": "Dunyo geografiyasi: materiklar, davlatlar, poytaxtlar",
+ "desc": "Materik va orollar, daryo va tog'lar, kanallar, davlatlar va poytaxtlar.",
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "text": "Dunyodagi eng kichik materik:",
+   "options": [
+    "Janubiy Amerika",
+    "Avstraliya",
+    "Yevropa",
+    "Antarktida"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "text": "Dunyodagi eng katta orol:",
+   "options": [
+    "Grenlandiya",
+    "Yangi Gvineya",
+    "Madagaskar",
+    "Buyuk Britaniya"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "text": "Dunyodagi eng sersuv daryo:",
+   "options": [
+    "Nil",
+    "Amazonka",
+    "Volga",
+    "Missisipi"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "text": "Yevropa va Osiyo orasidagi shartli chegara qaysi tog'lar bo'ylab o'tadi?",
+   "options": [
+    "Alp",
+    "Himolay",
+    "Karpat",
+    "Ural"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "text": "Afrikaning eng baland cho'qqisi:",
+   "options": [
+    "Elbrus",
+    "Monblan",
+    "Akonkagua",
+    "Kilimanjaro"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "text": "Misrning poytaxti:",
+   "options": [
+    "Qohira",
+    "Tunis",
+    "Iskandariya",
+    "Ar-Riyod"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "text": "Kanadaning poytaxti:",
+   "options": [
+    "Monreal",
+    "Ottava",
+    "Vankuver",
+    "Toronto"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "text": "Avstraliyaning poytaxti:",
+   "options": [
+    "Sidney",
+    "Melburn",
+    "Pert",
+    "Kanberra"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "text": "Braziliyaning davlat tili:",
+   "options": [
+    "Ingliz tili",
+    "Ispan tili",
+    "Portugal tili",
+    "Fransuz tili"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q10",
+   "type": "single",
+   "text": "Suvaysh kanali qaysi dengizlarni tutashtiradi?",
+   "options": [
+    "Qizil va Arab",
+    "Qora va Marmar",
+    "O'rta yer va Qizil",
+    "Boltiq va Shimoliy"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q11",
+   "type": "single",
+   "text": "Panama kanali qaysi okeanlarni tutashtiradi?",
+   "options": [
+    "Hind va Tinch",
+    "Shimoliy Muz va Tinch",
+    "Atlantika va Tinch",
+    "Atlantika va Hind"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q12",
+   "type": "single",
+   "text": "Maydoni bo'yicha dunyodagi eng kichik davlat:",
+   "options": [
+    "Vatikan",
+    "Monako",
+    "Malta",
+    "San-Marino"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q13",
+   "type": "single",
+   "text": "Quruqlikdagi eng uzun tog' tizmasi:",
+   "options": [
+    "And",
+    "Ural",
+    "Himolay",
+    "Alp"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q14",
+   "type": "single",
+   "text": "Yaponiyaning poytaxti:",
+   "options": [
+    "Seul",
+    "Kioto",
+    "Tokio",
+    "Osaka"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q15",
+   "type": "single",
+   "text": "O'zbekiston kabi dengizga chiqish uchun kamida ikki davlatdan o'tish kerak bo'lgan davlat:",
+   "options": [
+    "Mongoliya",
+    "Lixtenshteyn",
+    "Shveysariya",
+    "Avstriya"
+   ],
+   "correct": 1,
+   "explain": "Lixtenshteynning ikkala qo'shnisi (Shveysariya, Avstriya) ham dengizga chiqmaydi."
+  }
+ ]
+}

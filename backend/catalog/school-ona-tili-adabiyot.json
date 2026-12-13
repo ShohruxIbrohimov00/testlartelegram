@@ -1,0 +1,191 @@
+{
+ "id": "school-ona-tili-adabiyot",
+ "category": "school",
+ "subject": "Ona tili",
+ "level": "7–11-sinf",
+ "minutes": 30,
+ "title": "Adabiyot: asarlar, mualliflar va janrlar",
+ "desc": "Navoiydan hozirgi kungacha: asar mualliflari, she'riy janrlar va badiiy san'atlar.",
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "text": "Alisher Navoiy \"Xamsa\"sining beshinchi (oxirgi) dostoni:",
+   "options": [
+    "\"Layli va Majnun\"",
+    "\"Saddi Iskandariy\"",
+    "\"Sab'ai sayyor\"",
+    "\"Farhod va Shirin\""
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "text": "\"Devonu lug'otit turk\" qanday asar?",
+   "options": [
+    "Turkiy so'zlarning izohli lug'ati",
+    "Sayohatnoma",
+    "Tarixiy roman",
+    "Tibbiyot qo'llanmasi"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "text": "\"Alpomish\" dostonida Alpomishning yori:",
+   "options": [
+    "Layli",
+    "Zulfiya",
+    "Barchin",
+    "Kumush"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "text": "\"Sarob\" romanining muallifi:",
+   "options": [
+    "Oybek",
+    "Cho'lpon",
+    "Abdulla Qahhor",
+    "Said Ahmad"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "text": "\"Shaytanat\" asarining muallifi:",
+   "options": [
+    "Pirimqul Qodirov",
+    "Xudoyberdi To'xtaboyev",
+    "O'tkir Hoshimov",
+    "Tohir Malik"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "text": "\"Boy ila xizmatchi\" dramasining muallifi:",
+   "options": [
+    "Abdulla Avloniy",
+    "Abdurauf Fitrat",
+    "Hamza Hakimzoda Niyoziy",
+    "Mahmudxo'ja Behbudiy"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "text": "\"Tushda kechgan umrlar\" romanining muallifi:",
+   "options": [
+    "O'tkir Hoshimov",
+    "Tohir Malik",
+    "G'afur G'ulom",
+    "Odil Yoqubov"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "text": "\"Avlodlar dovoni\" romanining muallifi:",
+   "options": [
+    "Oybek",
+    "Said Ahmad",
+    "Pirimqul Qodirov",
+    "Odil Yoqubov"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "text": "Ruboiy necha misradan iborat?",
+   "options": [
+    "8",
+    "5",
+    "2",
+    "4"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q10",
+   "type": "single",
+   "text": "Tuyuq janrining asosiy belgisi:",
+   "options": [
+    "Besh misrali bo'lishi",
+    "Qofiyasiz yozilishi",
+    "Nasrda yozilishi",
+    "Shakldosh so'zlar bilan qofiyalanishi"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q11",
+   "type": "single",
+   "text": "\"Pak-pakana bo'yi bor, yetti qavat to'ni bor\" topishmog'ining javobi:",
+   "options": [
+    "Tarvuz",
+    "Piyoz",
+    "Yong'oq",
+    "Olma"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q12",
+   "type": "single",
+   "text": "\"Quyosh kuldi\" birikmasida qaysi badiiy san'at qo'llangan?",
+   "options": [
+    "O'xshatish",
+    "Takror",
+    "Mubolag'a",
+    "Jonlantirish"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q13",
+   "type": "single",
+   "text": "Qofiya nima?",
+   "options": [
+    "Asar qahramonining nutqi",
+    "Misralar oxiridagi ohangdosh so'zlar",
+    "She'rning bir bandi",
+    "Asarning asosiy g'oyasi"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q14",
+   "type": "single",
+   "text": "\"Zarbulmasal\" asarining muallifi:",
+   "options": [
+    "Gulxaniy",
+    "Zavqiy",
+    "Ogahiy",
+    "Furqat"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q15",
+   "type": "single",
+   "text": "\"Sohibqiron\" she'riy dramasining muallifi:",
+   "options": [
+    "Muhammad Yusuf",
+    "Abdulla Oripov",
+    "Erkin Vohidov",
+    "G'afur G'ulom"
+   ],
+   "correct": 1
+  }
+ ]
+}

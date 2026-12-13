@@ -1,0 +1,205 @@
+{
+ "id": "school-physics-masala",
+ "category": "school",
+ "subject": "Fizika",
+ "level": "9–11-sinf",
+ "minutes": 35,
+ "title": "Fizika masalalari: mexanika, elektr, to'lqin",
+ "desc": "Tezlanish, impuls, energiya, zanjir qonunlari va to'lqinlarga oid qisqa masalalar, yechimi bilan.",
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "text": "72 km/soat necha m/s?",
+   "options": [
+    "7,2",
+    "20",
+    "36",
+    "72"
+   ],
+   "correct": 1,
+   "explain": "72 : 3,6 = 20."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "text": "Jism tinch holatdan 2 m/s² tezlanish bilan harakatlandi. 100 m yo'lni necha sekundda bosadi?",
+   "options": [
+    "20",
+    "10",
+    "50",
+    "7"
+   ],
+   "correct": 1,
+   "explain": "s = at²/2, t² = 100."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "text": "6 m/s tezlikdagi 2 kg jism tinch turgan 4 kg jismga urilib, u bilan birga harakatlandi. Umumiy tezlik:",
+   "options": [
+    "4 m/s",
+    "3 m/s",
+    "6 m/s",
+    "2 m/s"
+   ],
+   "correct": 3,
+   "explain": "2 · 6 = (2 + 4) · v, v = 2."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "text": "Massasi 60 kg odam turgan lift 2 m/s² tezlanish bilan yuqoriga tezlashmoqda. Odamning og'irligi (g = 10 m/s²):",
+   "options": [
+    "120 N",
+    "600 N",
+    "480 N",
+    "720 N"
+   ],
+   "correct": 3,
+   "explain": "P = m(g + a) = 60 · 12."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "text": "Richagda 400 N yukning yelkasi 0,5 m, kuchning yelkasi 2 m. Muvozanat uchun kerakli kuch:",
+   "options": [
+    "50 N",
+    "200 N",
+    "100 N",
+    "1600 N"
+   ],
+   "correct": 2,
+   "explain": "400 · 0,5 = F · 2."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "text": "Quvvati 3 kVt motor 20 s da qancha ish bajaradi?",
+   "options": [
+    "0,15 kJ",
+    "6 kJ",
+    "60 kJ",
+    "150 kJ"
+   ],
+   "correct": 2,
+   "explain": "A = Pt = 3000 · 20."
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "text": "Bikrligi 400 N/m prujina 0,1 m cho'zildi. Potensial energiyasi:",
+   "options": [
+    "20 J",
+    "4 J",
+    "2 J",
+    "40 J"
+   ],
+   "correct": 2,
+   "explain": "kx²/2 = 400 · 0,01 : 2 = 2."
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "text": "Parallel ulangan 12 Om va 4 Om rezistorlarning umumiy qarshiligi:",
+   "options": [
+    "3 Om",
+    "48 Om",
+    "16 Om",
+    "8 Om"
+   ],
+   "correct": 0,
+   "explain": "12 · 4 : (12 + 4) = 3."
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "text": "EYK 12 V, ichki qarshiligi 1 Om manbaga 5 Om rezistor ulandi. Tok kuchi:",
+   "options": [
+    "3 A",
+    "2 A",
+    "12 A",
+    "2,4 A"
+   ],
+   "correct": 1,
+   "explain": "I = 12 : (5 + 1) = 2."
+  },
+  {
+   "id": "q10",
+   "type": "single",
+   "text": "O'tkazgichdan 5 s da 10 C zaryad o'tdi. Tok kuchi:",
+   "options": [
+    "0,5 A",
+    "15 A",
+    "2 A",
+    "50 A"
+   ],
+   "correct": 2,
+   "explain": "I = q/t = 2."
+  },
+  {
+   "id": "q11",
+   "type": "single",
+   "text": "220 V tarmoqqa ulangan 1100 Vt quvvatli choynakdagi tok kuchi:",
+   "options": [
+    "50 A",
+    "4 A",
+    "0,2 A",
+    "5 A"
+   ],
+   "correct": 3,
+   "explain": "I = P/U = 1100 : 220."
+  },
+  {
+   "id": "q12",
+   "type": "single",
+   "text": "Uydagi elektr hisoblagich sarflangan energiyani qaysi birlikda ko'rsatadi?",
+   "options": [
+    "kVt·soat",
+    "V",
+    "kVt",
+    "A·soat"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q13",
+   "type": "single",
+   "text": "O'tkazgichning uzunligi 2 marta oshirilsa (yo'g'onligi o'sha), qarshiligi:",
+   "options": [
+    "O'zgarmaydi",
+    "2 marta ortadi",
+    "2 marta kamayadi",
+    "4 marta ortadi"
+   ],
+   "correct": 1,
+   "explain": "R = ρl/S."
+  },
+  {
+   "id": "q14",
+   "type": "single",
+   "text": "Chastotasi 170 Hz, to'lqin uzunligi 2 m bo'lgan tovushning tezligi:",
+   "options": [
+    "340 m/s",
+    "168 m/s",
+    "85 m/s",
+    "172 m/s"
+   ],
+   "correct": 0,
+   "explain": "v = λν = 2 · 170."
+  },
+  {
+   "id": "q15",
+   "type": "single",
+   "text": "Nur yassi ko'zguga 35° burchak ostida tushdi (normaldan hisoblanganda). Qaytish burchagi:",
+   "options": [
+    "145°",
+    "55°",
+    "70°",
+    "35°"
+   ],
+   "correct": 3,
+   "explain": "Qaytish burchagi tushish burchagiga teng."
+  }
+ ]
+}

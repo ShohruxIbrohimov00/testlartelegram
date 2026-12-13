@@ -1,0 +1,201 @@
+{
+ "id": "school-physics-issiqlik",
+ "category": "school",
+ "subject": "Fizika",
+ "level": "7–9-sinf",
+ "minutes": 30,
+ "title": "Fizika: issiqlik, bosim va suzish",
+ "desc": "Issiqlik miqdori, agregat holatlar, gaz qonunlari, bosim va Arximed kuchi. Masalalar yechimi bilan.",
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "text": "Issiqlik uzatishning qaysi turi vakuumda ham bo'ladi?",
+   "options": [
+    "Konveksiya",
+    "Nurlanish",
+    "Issiqlik o'tkazuvchanlik",
+    "Aralashish"
+   ],
+   "correct": 1,
+   "explain": "Quyosh issiqligi Yerga nurlanish orqali yetib keladi."
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "text": "0,5 kg suvni 20 °C dan 60 °C gacha isitish uchun kerakli issiqlik (c = 4200 J/(kg·°C)):",
+   "options": [
+    "168 kJ",
+    "84 kJ",
+    "8,4 kJ",
+    "42 kJ"
+   ],
+   "correct": 1,
+   "explain": "0,5 · 4200 · 40 = 84 000 J."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "text": "0 °C dagi 2 kg muzni eritish uchun kerakli issiqlik (λ = 330 kJ/kg):",
+   "options": [
+    "165 kJ",
+    "660 kJ",
+    "1320 kJ",
+    "330 kJ"
+   ],
+   "correct": 1,
+   "explain": "Q = λm = 660 kJ."
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "text": "Yopiq idishdagi (hajmi o'zgarmas) ideal gazning absolyut harorati 2 marta oshirilsa, bosimi:",
+   "options": [
+    "O'zgarmaydi",
+    "4 marta ortadi",
+    "2 marta ortadi",
+    "2 marta kamayadi"
+   ],
+   "correct": 2,
+   "explain": "Izoxorik jarayonda p/T = const."
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "text": "27 °C Kelvin shkalasida necha gradus?",
+   "options": [
+    "300 K",
+    "246 K",
+    "273 K",
+    "127 K"
+   ],
+   "correct": 0,
+   "explain": "T = 27 + 273 = 300 K."
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "text": "Qattiq jismning suyuqlikka aylanmasdan bevosita bug'ga o'tishi:",
+   "options": [
+    "Kondensatsiya",
+    "Kristallanish",
+    "Diffuziya",
+    "Sublimatsiya"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "text": "Atir hidining xonaga tarqalishiga sabab bo'lgan hodisa:",
+   "options": [
+    "Nurlanish",
+    "Kristallanish",
+    "Diffuziya",
+    "Kondensatsiya"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "text": "Issiqlik mashinasi isitkichdan 1000 J oldi, sovitkichga 600 J berdi. FIK:",
+   "options": [
+    "40 %",
+    "25 %",
+    "67 %",
+    "60 %"
+   ],
+   "correct": 0,
+   "explain": "(1000 − 600) : 1000 = 0,4."
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "text": "Ideal issiqlik mashinasi isitkichining harorati 400 K, sovitkichiniki 300 K. FIK:",
+   "options": [
+    "75 %",
+    "25 %",
+    "40 %",
+    "33 %"
+   ],
+   "correct": 1,
+   "explain": "(400 − 300) : 400 = 0,25."
+  },
+  {
+   "id": "q10",
+   "type": "single",
+   "text": "0,04 m² yuzaga tik yo'nalgan 200 N kuch ta'sir qiladi. Bosim:",
+   "options": [
+    "0,5 kPa",
+    "50 kPa",
+    "8 Pa",
+    "5 kPa"
+   ],
+   "correct": 3,
+   "explain": "200 : 0,04 = 5000 Pa."
+  },
+  {
+   "id": "q11",
+   "type": "single",
+   "text": "Gidravlik pressning porshenlari yuzi 10 sm² va 200 sm². Kichik porshenga 50 N kuch ta'sir qilsa, katta porshendagi kuch:",
+   "options": [
+    "500 N",
+    "2500 N",
+    "1000 N",
+    "100 N"
+   ],
+   "correct": 2,
+   "explain": "Yuz 20 marta katta, kuch ham 20 marta katta."
+  },
+  {
+   "id": "q12",
+   "type": "single",
+   "text": "Hajmi 0,002 m³ jism suvga to'liq botirildi. Arximed kuchi (ρ = 1000 kg/m³, g = 10 m/s²):",
+   "options": [
+    "5 N",
+    "200 N",
+    "2 N",
+    "20 N"
+   ],
+   "correct": 3,
+   "explain": "1000 · 10 · 0,002 = 20 N."
+  },
+  {
+   "id": "q13",
+   "type": "single",
+   "text": "Bir jinsli jism suyuqlik yuzida qachon suzadi?",
+   "options": [
+    "Zichligi suyuqliknikidan katta bo'lsa",
+    "Hajmi suyuqlik hajmiga teng bo'lsa",
+    "Massasi 1 kg dan kichik bo'lsa",
+    "Zichligi suyuqliknikidan kichik bo'lsa"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q14",
+   "type": "single",
+   "text": "Solishtirma issiqlik sig'imining birligi:",
+   "options": [
+    "J/kg",
+    "Vt/kg",
+    "J/(kg·°C)",
+    "J/°C"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q15",
+   "type": "single",
+   "text": "Atmosfera bosimini birinchi bo'lib simobli nay yordamida o'lchagan olim:",
+   "options": [
+    "Torrichelli",
+    "Nyuton",
+    "Arximed",
+    "Galiley"
+   ],
+   "correct": 0
+  }
+ ]
+}

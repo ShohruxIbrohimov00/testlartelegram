@@ -1,0 +1,192 @@
+{
+ "id": "school-geography-uzbekistan",
+ "category": "school",
+ "subject": "Geografiya",
+ "level": "7–9-sinf",
+ "minutes": 25,
+ "title": "O'zbekiston geografiyasi: viloyatlar, daryolar, boyliklar",
+ "desc": "Viloyat markazlari, daryo va ko'llar, qo'shni davlatlar, sanoat va foydali qazilmalar.",
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "text": "Maydoni bo'yicha O'zbekistonning eng katta viloyati (Qoraqalpog'iston Respublikasidan tashqari):",
+   "options": [
+    "Qashqadaryo",
+    "Buxoro",
+    "Navoiy",
+    "Jizzax"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "text": "O'zbekiston nechta davlat bilan chegaradosh?",
+   "options": [
+    "5",
+    "3",
+    "4",
+    "6"
+   ],
+   "correct": 0,
+   "explain": "Qozog'iston, Qirg'iziston, Tojikiston, Afg'oniston, Turkmaniston."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "text": "O'zbekiston bilan chegaradosh bo'lmagan davlat:",
+   "options": [
+    "Rossiya",
+    "Qozog'iston",
+    "Turkmaniston",
+    "Afg'oniston"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "text": "Farg'ona vodiysida joylashgan viloyat:",
+   "options": [
+    "Jizzax",
+    "Navoiy",
+    "Sirdaryo",
+    "Namangan"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "text": "Sirdaryo viloyatining markazi:",
+   "options": [
+    "Jizzax",
+    "Guliston",
+    "Nurafshon",
+    "Yangiyer"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "text": "Xorazm viloyatining markazi:",
+   "options": [
+    "Xiva",
+    "Urganch",
+    "Nukus",
+    "Hazorasp"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "text": "Qashqadaryo viloyatining markazi:",
+   "options": [
+    "Kitob",
+    "Termiz",
+    "Qarshi",
+    "Shahrisabz"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "text": "Amudaryo qaysi tog' tizimidan boshlanadi?",
+   "options": [
+    "Ural",
+    "Kavkaz",
+    "Pomir",
+    "Oltoy"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "text": "Sirdaryo qaysi ikki daryoning qo'shilishidan hosil bo'ladi?",
+   "options": [
+    "So'x va Isfara",
+    "Chirchiq va Ohangaron",
+    "Panj va Vaxsh",
+    "Norin va Qoradaryo"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q10",
+   "type": "single",
+   "text": "Aydarko'l qaysi viloyatlar hududida joylashgan?",
+   "options": [
+    "Surxondaryo va Qashqadaryo",
+    "Andijon va Namangan",
+    "Navoiy va Jizzax",
+    "Buxoro va Xorazm"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q11",
+   "type": "single",
+   "text": "O'zbekistonning Asaka shahridagi avtomobil zavodi qaysi viloyatda?",
+   "options": [
+    "Samarqand",
+    "Toshkent",
+    "Farg'ona",
+    "Andijon"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q12",
+   "type": "single",
+   "text": "Angren konidan asosan nima qazib olinadi?",
+   "options": [
+    "Osh tuzi",
+    "Qo'ng'ir ko'mir",
+    "Oltin",
+    "Neft"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q13",
+   "type": "single",
+   "text": "Amudaryo bo'yidagi, Afg'oniston bilan chegarada joylashgan shahar:",
+   "options": [
+    "Guliston",
+    "Termiz",
+    "Zarafshon",
+    "Qarshi"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q14",
+   "type": "single",
+   "text": "Zomin milliy bog'i qaysi viloyatda?",
+   "options": [
+    "Jizzax",
+    "Andijon",
+    "Buxoro",
+    "Xorazm"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q15",
+   "type": "single",
+   "text": "Ustyurt relyefiga ko'ra qanday hudud?",
+   "options": [
+    "Baland tog'",
+    "Vodiy",
+    "Pasttekislik",
+    "Plato"
+   ],
+   "correct": 3
+  }
+ ]
+}

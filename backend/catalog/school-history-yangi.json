@@ -1,0 +1,192 @@
+{
+ "id": "school-history-yangi",
+ "category": "school",
+ "subject": "Tarix",
+ "level": "8–11-sinf",
+ "minutes": 30,
+ "title": "Tarix: xonliklar davridan mustaqillikkacha",
+ "desc": "Bobur, uch xonlik, Rossiya istilosi, jadidlar, sovet davri va mustaqillik.",
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "text": "Zahiriddin Muhammad Bobur qaysi shaharda tug'ilgan?",
+   "options": [
+    "Samarqand",
+    "Toshkent",
+    "Hirot",
+    "Andijon"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "text": "Bobur Ibrohim Lo'diyni yenggan Panipat jangi qaysi yili bo'lgan?",
+   "options": [
+    "1526",
+    "1556",
+    "1512",
+    "1501"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "text": "\"Shajarayi turk\" asarining muallifi:",
+   "options": [
+    "Muhammad Rahimxon Feruz",
+    "Ogahiy",
+    "Abulg'ozi Bahodirxon",
+    "Munis Xorazmiy"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "text": "Samarqanddagi Sherdor madrasasini qurdirgan hokim:",
+   "options": [
+    "Abdullaxon II",
+    "Subhonqulixon",
+    "Mirzo Ulug'bek",
+    "Yalangto'sh Bahodir"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "text": "Xudoyorxon o'rdasi qaysi shaharda?",
+   "options": [
+    "Toshkent",
+    "Buxoro",
+    "Xiva",
+    "Qo'qon"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "text": "1873–1876-yillardagi Po'latxon qo'zg'oloni qaysi davlatda bo'lgan?",
+   "options": [
+    "Qo'qon xonligida",
+    "Qozoq xonligida",
+    "Buxoro amirligida",
+    "Xiva xonligida"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "text": "Buxoroning so'nggi amiri:",
+   "options": [
+    "Nasrulloxon",
+    "Said Olimxon",
+    "Abdulahadxon",
+    "Muzaffarxon"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "text": "Rossiya qo'shinlari Samarqandni qaysi yili egallagan?",
+   "options": [
+    "1873",
+    "1868",
+    "1853",
+    "1885"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "text": "Turkistonning birinchi general-gubernatori:",
+   "options": [
+    "A. N. Kuropatkin",
+    "M. D. Skobelev",
+    "M. G. Chernyayev",
+    "K. P. fon Kaufman"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q10",
+   "type": "single",
+   "text": "Turkiston muxtoriyati hukumati qaysi shaharda joylashgan edi?",
+   "options": [
+    "Toshkent",
+    "Qo'qon",
+    "Buxoro",
+    "Samarqand"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q11",
+   "type": "single",
+   "text": "Abdulla Avloniyning tarbiyaga oid asari:",
+   "options": [
+    "\"O'tkan kunlar\"",
+    "\"Padarkush\"",
+    "\"Turkiy guliston yoxud axloq\"",
+    "\"Muxtasar tarixi islom\""
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q12",
+   "type": "single",
+   "text": "Abdulla Qodiriy, Cho'lpon va Fitrat qaysi yili qatl etilgan?",
+   "options": [
+    "1929",
+    "1938",
+    "1941",
+    "1953"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q13",
+   "type": "single",
+   "text": "Katta Farg'ona kanali qaysi yili hashar yo'li bilan qazilgan?",
+   "options": [
+    "1939",
+    "1956",
+    "1929",
+    "1949"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q14",
+   "type": "single",
+   "text": "O'zbek tiliga davlat tili maqomi qaysi yili berilgan?",
+   "options": [
+    "1985",
+    "1991",
+    "1989",
+    "1992"
+   ],
+   "correct": 2,
+   "explain": "1989-yil 21-oktyabrda qonun qabul qilingan."
+  },
+  {
+   "id": "q15",
+   "type": "single",
+   "text": "O'zbekiston Shanxay hamkorlik tashkilotiga qaysi yili a'zo bo'lgan?",
+   "options": [
+    "2001",
+    "2010",
+    "1996",
+    "1992"
+   ],
+   "correct": 0
+  }
+ ]
+}

@@ -1,0 +1,194 @@
+{
+ "id": "school-ona-tili-imlo",
+ "category": "school",
+ "subject": "Ona tili",
+ "level": "5–9-sinf",
+ "minutes": 30,
+ "title": "Ona tili: imlo, gap bo'laklari va olmoshlar",
+ "desc": "To'g'ri yozish, gap bo'laklari, fe'l zamonlari, olmosh turlari va bo'g'in.",
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "text": "\"Men kitob o'qidim\" gapining kesimi:",
+   "options": [
+    "men kitob",
+    "o'qidim",
+    "men",
+    "kitob"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "text": "\"Bog'da gullar ochildi\" gapidagi \"bog'da\" qaysi gap bo'lagi?",
+   "options": [
+    "Aniqlovchi",
+    "Kesim",
+    "Ega",
+    "Hol"
+   ],
+   "correct": 3,
+   "explain": "Qayerda? so'rog'iga javob beradi."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "text": "\"Akmalning kitobi yangi\" gapidagi \"Akmalning\" qaysi gap bo'lagi?",
+   "options": [
+    "Qaratqich aniqlovchi",
+    "Hol",
+    "Ega",
+    "To'ldiruvchi"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "text": "Imlosi to'g'ri so'zni toping.",
+   "options": [
+    "tashshabus",
+    "tashabus",
+    "tashabbuss",
+    "tashabbus"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "text": "Qaysi so'z xatosiz yozilgan?",
+   "options": [
+    "muvafaqiyat",
+    "muaffaqiyat",
+    "muvaffaqiyat",
+    "muvaffaqqiyat"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "text": "H yoki x: qaysi yozuv to'g'ri?",
+   "options": [
+    "muhandiz",
+    "muhandis",
+    "muxandiz",
+    "muxandis"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "text": "Qo'sh unlili so'z qaysi qatorda to'g'ri yozilgan?",
+   "options": [
+    "taasurot",
+    "taassurot",
+    "tassurot",
+    "taasurrot"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "text": "\"Kelyapman\" fe'li qaysi zamonda?",
+   "options": [
+    "O'tgan zamon",
+    "Hozirgi zamon",
+    "Zamon bildirmaydi",
+    "Kelasi zamon"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "text": "\"Borgandim\" fe'li qaysi zamonda?",
+   "options": [
+    "O'tgan zamon",
+    "Hozirgi zamon",
+    "Kelasi zamon",
+    "Zamon bildirmaydi"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q10",
+   "type": "single",
+   "text": "Bo'lishsizlik olmoshini toping.",
+   "options": [
+    "hech kim",
+    "hamma",
+    "o'zim",
+    "kimdir"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q11",
+   "type": "single",
+   "text": "Gumon olmoshini toping.",
+   "options": [
+    "hech narsa",
+    "barcha",
+    "shu",
+    "allakim"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q12",
+   "type": "single",
+   "text": "Taqlid so'zni toping.",
+   "options": [
+    "tez-tez",
+    "ammo",
+    "asta",
+    "taq-tuq"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q13",
+   "type": "single",
+   "text": "\"Toshkent ... O'zbekistonning poytaxti\" gapida nuqtalar o'rniga qaysi tinish belgisi qo'yiladi?",
+   "options": [
+    "Ikki nuqta",
+    "Nuqtali vergul",
+    "Tire",
+    "Vergul"
+   ],
+   "correct": 2,
+   "explain": "Ega ham, kesim ham ot bilan ifodalangan."
+  },
+  {
+   "id": "q14",
+   "type": "single",
+   "text": "\"Mustaqillik\" so'zida nechta bo'g'in bor?",
+   "options": [
+    "3",
+    "6",
+    "4",
+    "5"
+   ],
+   "correct": 2,
+   "explain": "Mus-ta-qil-lik."
+  },
+  {
+   "id": "q15",
+   "type": "single",
+   "text": "Jo'nalish kelishigining qo'shimchasi:",
+   "options": [
+    "-da",
+    "-dan",
+    "-ga",
+    "-ni"
+   ],
+   "correct": 2
+  }
+ ]
+}

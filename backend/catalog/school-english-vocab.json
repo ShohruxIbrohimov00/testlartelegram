@@ -1,0 +1,192 @@
+{
+ "id": "school-english-vocab",
+ "category": "school",
+ "subject": "Ingliz tili",
+ "level": "A2–B1",
+ "minutes": 25,
+ "title": "English Vocabulary: prepositions and phrasal verbs",
+ "desc": "Eng kerakli predloglar, iboralar, phrasal verb va sinonimlar (A2–B1).",
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "text": "I'm good ___ maths.",
+   "options": [
+    "at",
+    "in",
+    "for",
+    "on"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "text": "We arrived ___ the airport at 6 o'clock.",
+   "options": [
+    "at",
+    "to",
+    "on",
+    "into"
+   ],
+   "correct": 0,
+   "explain": "Aniq joy: arrive at; shahar yoki mamlakat: arrive in."
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "text": "My birthday is ___ 5 May.",
+   "options": [
+    "at",
+    "in",
+    "on",
+    "by"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "text": "It depends ___ the weather.",
+   "options": [
+    "of",
+    "at",
+    "from",
+    "on"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "text": "The opposite of 'borrow' is:",
+   "options": [
+    "buy",
+    "steal",
+    "keep",
+    "lend"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "text": "A person who repairs cars is a ___ .",
+   "options": [
+    "tailor",
+    "plumber",
+    "carpenter",
+    "mechanic"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "text": "'Turn down an offer' means:",
+   "options": [
+    "forget it",
+    "accept it",
+    "refuse it",
+    "discuss it"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "text": "'Put off a meeting' means:",
+   "options": [
+    "record it",
+    "start it",
+    "postpone it",
+    "attend it"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "text": "Have you ___ your homework yet?",
+   "options": [
+    "made",
+    "done",
+    "taken",
+    "given"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q10",
+   "type": "single",
+   "text": "Everyone ___ mistakes sometimes.",
+   "options": [
+    "makes",
+    "does",
+    "takes",
+    "gets"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q11",
+   "type": "single",
+   "text": "Synonym of 'quick':",
+   "options": [
+    "quiet",
+    "rapid",
+    "narrow",
+    "heavy"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q12",
+   "type": "single",
+   "text": "Antonym of 'increase':",
+   "options": [
+    "repeat",
+    "decrease",
+    "improve",
+    "collect"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q13",
+   "type": "single",
+   "text": "She is married ___ a doctor.",
+   "options": [
+    "at",
+    "for",
+    "to",
+    "with"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q14",
+   "type": "single",
+   "text": "'We have run out of milk' means:",
+   "options": [
+    "the milk is hot",
+    "we have no milk left",
+    "we bought some milk",
+    "we spilled the milk"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q15",
+   "type": "single",
+   "text": "The weather is bad, ___ we'll stay at home.",
+   "options": [
+    "because",
+    "although",
+    "but",
+    "so"
+   ],
+   "correct": 3
+  }
+ ]
+}

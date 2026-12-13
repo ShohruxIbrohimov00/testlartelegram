@@ -343,7 +343,7 @@ Hali o'lchanmagan: 10 000 kishilik **jonli musobaqa** (SSE, har 250 ms'da hammag
 - Material: post matni (`Text`), rasmlar albomi bitta yozuv (`Album`, `Msgs`), tahrirlangan postlar (`edited_channel_post`). Kurs reytingi: `/api/rating?courseId=`.
 
 **Keyingi ish:**
-0. Katalogni kengaytirish (har yo'nalishdan 2–3 variant, IELTS/CEFR Listening audio bilan). Rejadagi o'sish g'oyalari bajarildi.
+0. Katalog: maktab fanlari kengaytirildi (2026-12-13, pastda). Qolgani: DTM va Milliy sertifikatning 2-variantlari, IELTS/CEFR Listening audio bilan. Rejadagi o'sish g'oyalari bajarildi.
 1. 5-etap asosiy rejasi bajarildi. Qolgan ixtiyoriy ishlar: kanallarni markazga ulash (qo'shish/chiqarish), o'quvchiga ilovada dars jadvali, superguruh mavzulari (topics) — har fan uchun.
 2. Ixtiyoriy: 10 000 kishilik jonli musobaqa yuklama testi.
 
@@ -374,3 +374,8 @@ Hali o'lchanmagan: 10 000 kishilik **jonli musobaqa** (SSE, har 250 ms'da hammag
 - Obunasiz: yangi kurs ochish va dars qo'shish yopiq, tahrirlash va o'quvchilar uchun kurs ochiq.
 - Landing: saytda va Mini App'da bitta (`/welcome`, `startapp=welcome`); guruhi yo'q yangi foydalanuvchiga birinchi ochiladi.
 - O'qituvchi menyusi: Kurs, Kutubxona, O'quvchilar, Natijalar.
+
+## Katalog kengaytirildi (2026-12-13)
+
+- 18 ta yangi mavzuli test (`catalog/school-*.json`, 15 tadan, jami 270 savol): Matematika 3, Geografiya 3, qolgan 6 fan 2 tadan. Jami katalogda 43 ta test.
+- Ochiq mashqdagi savollar: Matematika 175, Ona tili 160, Tarix 160, Biologiya, Kimyo, Fizika 120 tadan, Ingliz tili 95, Geografiya 90.

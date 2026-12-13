@@ -1,0 +1,194 @@
+{
+ "id": "school-biology-odam",
+ "category": "school",
+ "subject": "Biologiya",
+ "level": "8–11-sinf",
+ "minutes": 30,
+ "title": "Biologiya: odam salomatligi va irsiyat",
+ "desc": "Miya, qon, vitaminlar, gormonlar, sezgi a'zolari va irsiyatga oid savollar.",
+ "questions": [
+  {
+   "id": "q1",
+   "type": "single",
+   "text": "Miyachaning asosiy vazifasi:",
+   "options": [
+    "Ko'rish axborotini qayta ishlash",
+    "Nafas olishni boshqarish",
+    "Nutqni shakllantirish",
+    "Harakatlar uyg'unligi va muvozanat"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q2",
+   "type": "single",
+   "text": "Odamning bo'yin umurtqalari soni:",
+   "options": [
+    "7",
+    "4",
+    "5",
+    "12"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q3",
+   "type": "single",
+   "text": "Katta odamda eritrotsitlar qayerda hosil bo'ladi?",
+   "options": [
+    "Buyrakda",
+    "Yurakda",
+    "Oshqozon osti bezida",
+    "Qizil suyak ko'migida"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q4",
+   "type": "single",
+   "text": "Qon va to'qimalar o'rtasida modda almashinuvi qaysi tomirlarda boradi?",
+   "options": [
+    "Aortada",
+    "Venalarda",
+    "Kapillyarlarda",
+    "Arteriyalarda"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q5",
+   "type": "single",
+   "text": "C vitamini yetishmasligidan kelib chiqadigan kasallik:",
+   "options": [
+    "Singa",
+    "Beri-beri",
+    "Raxit",
+    "Shabko'rlik"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q6",
+   "type": "single",
+   "text": "Bolalarda D vitamini yetishmasligidan kelib chiqadigan kasallik:",
+   "options": [
+    "Shabko'rlik",
+    "Singa",
+    "Raxit",
+    "Beri-beri"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q7",
+   "type": "single",
+   "text": "Sog'lom odam oshqozon shirasining muhiti:",
+   "options": [
+    "Neytral",
+    "Kislotali",
+    "Ishqoriy",
+    "Kuchsiz ishqoriy"
+   ],
+   "correct": 1,
+   "explain": "Tarkibida xlorid kislota bor."
+  },
+  {
+   "id": "q8",
+   "type": "single",
+   "text": "Leykotsitlarning asosiy vazifasi:",
+   "options": [
+    "Kislorod tashish",
+    "Oziq moddalarni parchalash",
+    "Organizmni mikroblardan himoya qilish",
+    "Qonni ivitish"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q9",
+   "type": "single",
+   "text": "Adrenalin gormonini ishlab chiqaruvchi bez:",
+   "options": [
+    "Jigar",
+    "Oshqozon osti bezi",
+    "Buyrak usti bezi",
+    "Qalqonsimon bez"
+   ],
+   "correct": 2
+  },
+  {
+   "id": "q10",
+   "type": "single",
+   "text": "IV (AB) qon guruhli odamning eritrotsitlarida qaysi antigenlar bor?",
+   "options": [
+    "A va B",
+    "Faqat A",
+    "Faqat B",
+    "Hech qaysi"
+   ],
+   "correct": 0
+  },
+  {
+   "id": "q11",
+   "type": "single",
+   "text": "Otaning qon guruhi I (00), onaniki IV (AB). Bolalarda qaysi guruhlar bo'lishi mumkin?",
+   "options": [
+    "II yoki III",
+    "I yoki IV",
+    "Faqat IV",
+    "Faqat I"
+   ],
+   "correct": 0,
+   "explain": "Bola otadan 0, onadan A yoki B genini oladi."
+  },
+  {
+   "id": "q12",
+   "type": "single",
+   "text": "Bola o'g'il bo'lishi uchun otadan qaysi jinsiy xromosoma o'tadi?",
+   "options": [
+    "XY",
+    "Y",
+    "X",
+    "XX"
+   ],
+   "correct": 1
+  },
+  {
+   "id": "q13",
+   "type": "single",
+   "text": "Ikki geterozigotali (Aa) ota-onada retsessiv belgili (aa) bola tug'ilish ehtimoli:",
+   "options": [
+    "0 %",
+    "25 %",
+    "75 %",
+    "50 %"
+   ],
+   "correct": 1,
+   "explain": "Aa × Aa: 1 AA, 2 Aa, 1 aa."
+  },
+  {
+   "id": "q14",
+   "type": "single",
+   "text": "Teriga rang beruvchi pigment:",
+   "options": [
+    "Keratin",
+    "Insulin",
+    "Gemoglobin",
+    "Melanin"
+   ],
+   "correct": 3
+  },
+  {
+   "id": "q15",
+   "type": "single",
+   "text": "Ko'z gavharining vazifasi:",
+   "options": [
+    "Ko'z yoshini ishlab chiqarish",
+    "Ranglarni ajratish",
+    "Ko'zga tushadigan nur miqdorini boshqarish",
+    "Nurlarni sindirib, to'r pardaga yig'ish"
+   ],
+   "correct": 3
+  }
+ ]
+}
