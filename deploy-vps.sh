@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# TestAI — production serverga yangilash (https://testai.sh0hrux.uz, NovaPOS bilan bitta VPS).
+# TestAI — production serverga yangilash (https://w3school.uz, NovaPOS bilan bitta VPS).
 # Ishlatish: bash /root/testlartelegram/deploy-vps.sh          — backend + frontend
 #            bash /root/testlartelegram/deploy-vps.sh front    — faqat frontend
 # Serverda: /opt/testai (foydalanuvchi testai), systemd "testai", nginx sayti "testai".
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")" && pwd)
-HOST=${DEPLOY_HOST:-testai.sh0hrux.uz}
+HOST=${DEPLOY_HOST:-w3school.uz}
 KEY=${DEPLOY_KEY:-$HOME/.ssh/novapos_vps}
 SSH="ssh -i $KEY -o BatchMode=yes root@$HOST"
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT

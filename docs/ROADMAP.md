@@ -302,7 +302,7 @@ Hali o'lchanmagan: 10 000 kishilik **jonli musobaqa** (SSE, har 250 ms'da hammag
 - Kanal: platforma admini `/admin/channel` sahifasida ulaydi (bot kanalda admin bo'lishi tekshiriladi), e'lon matnini oldindan ko'radi va qo'lda yuborishi mumkin. API: `GET/POST /api/admin/rating-channel`, `POST /api/admin/rating-channel/post`. Kanal guruhlar ro'yxatiga tushmaydi.
 - Frontend: `/regions` (shu/o'tgan hafta, viloyatlar, hafta yulduzlari, "Viloyatim" yetakchilari, mening o'rnim), reyting sahifalarida yashil banner, `startapp=regions`.
 
-**Production server (bajarildi).** TestAI NovaPOS bilan bitta VPS'da (Contabo, Ubuntu 24.04), manzil **https://testai.sh0hrux.uz** (DNS Eskiz'da, A yozuv; Let's Encrypt, certbot avtomatik yangilaydi).
+**Production server (bajarildi).** TestAI NovaPOS bilan bitta VPS'da (Contabo, Ubuntu 24.04), manzil **https://w3school.uz** (2026-12-13 gacha testai.sh0hrux.uz) (DNS Eskiz'da, A yozuv; Let's Encrypt, certbot avtomatik yangilaydi).
 - `/opt/testai` (foydalanuvchi `testai`): `testmarkaz` (linux/amd64, CGO'siz), `dist/`, `data/` (SQLite, 700), `.env` (600). systemd `testai` (127.0.0.1:8080 orqali nginx; ProtectSystem=strict, MemoryMax=2G). nginx sayti `testai` — NovaPOS saytidan alohida; `/api/` proksida buferlash o'chiq (SSE).
 - Yangilash: `bash deploy-vps.sh` (yoki `front` — faqat frontend). Skript avval bazadan nusxa oladi. Backend o'zi ham har 6 soatda `data/backups` ga zaxira yozadi.
 - Kundalik zaxira: `deploy/backup.sh` → serverda `/opt/testai/backup.sh`, systemd `testai-backup.timer` har kuni 03:30 (Toshkent). `sqlite3 .backup` + butunlik tekshiruvi + gzip → `data/daily` (30 kun), cheklar (`data/receipts`) tar bilan. Nusxa NovaPOS zaxira kanaliga (@Novapos_zaxirabot, `BACKUP_TG_TOKEN`/`BACKUP_TG_CHAT` serverdagi `.env` da) "📚 TestAI zaxira" izohi bilan yuboriladi. Tiklash buyrug'i skript boshida. Qo'lda: `systemctl start testai-backup`.
@@ -395,5 +395,5 @@ Hali o'lchanmagan: 10 000 kishilik **jonli musobaqa** (SSE, har 250 ms'da hammag
 ## Doimiy domen: w3school.uz (2026-12-13)
 
 - https://w3school.uz asosiy manzil (Eskiz DNS, A yozuvlar `@` va `www`); `www` va http shu manzilga yo'naltiradi. nginx: `testai-w3school`, sertifikat avtomatik yangilanadi.
-- https://testai.sh0hrux.uz ham ishlab turadi: deploy shu manzil orqali. Bot webhook w3school.uz da.
+- Eski testai.sh0hrux.uz serverdan olib tashlandi (nginx va sertifikat). Bot webhook, menyu tugmasi va deploy w3school.uz da.
 - `PUBLIC_URL=https://w3school.uz`.
