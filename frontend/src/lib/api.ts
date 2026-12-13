@@ -706,15 +706,19 @@ export const getCourseSources = (id: string) => get<{ tests: Test[] }>(`/courses
   export const courseInvite = (id: string, body: { policy?: SpacePolicy; rotate?: boolean } = {}) => post<CourseCrm>(`${crs(id)}/invite`, body)
   export const removeCourseStudent = (id: string, sid: string) => post<CourseCrm>(`${crs(id)}/students/${encodeURIComponent(sid)}/remove`)
   export const setCoursePay = (id: string, body: CoursePay) => put<CourseCrm>(`${crs(id)}/pay`, body)
-  export const remindCoursePay = (id: string, students: string[] = []) => post<{ sent: number }>(`${crs(id)}/pay/remind`, { students })
+  export type PayTo = "student" | "parent" | "both"
+  export const remindCoursePay = (id: string, to: PayTo, students: string[] = []) =>
+    post<{ sent: number; parents: number }>(`${crs(id)}/pay/remind`, { students, to })
   export const addCoursePayment = (id: string, body: { studentId: string; amount: number; months: number }) => post<CourseCrm>(`${crs(id)}/payments`, body)
   export const decideCoursePayment = (id: string, pid: string, action: "approve" | "reject" | "void", note = "") =>
     post<CourseCrm>(`${crs(id)}/payments/${pid}`, { action, note })
-  export const getMyCoursePay = (id: string) => get<MyCoursePay>(`${crs(id)}/pay`)
-  export async function sendCourseReceipt(id: string, file: File): Promise<MyCoursePay> {
+  /** child — ota-ona shu farzandi uchun to'laydi */
+  const forChild = (child?: string) => (child ? `?student=${encodeURIComponent(child)}` : "")
+  export const getMyCoursePay = (id: string, child?: string) => get<MyCoursePay>(`${crs(id)}/pay${forChild(child)}`)
+  export async function sendCourseReceipt(id: string, file: File, child?: string): Promise<MyCoursePay> {
     const fd = new FormData()
     fd.append("file", file)
-    const res = await fetch(`${API_BASE}${crs(id)}/pay/receipt`, { method: "POST", headers: authHeaders(), body: fd })
+    const res = await fetch(`${API_BASE}${crs(id)}/pay/receipt${forChild(child)}`, { method: "POST", headers: authHeaders(), body: fd })
     const data = await res.json().catch(() => ({}))
     if (!res.ok) throw new ApiError(res.status, (data as any)?.error || `Xatolik (${res.status})`)
     return data as MyCoursePay

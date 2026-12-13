@@ -209,6 +209,8 @@ function sparkTexture() {
 // ===================== Kichik rasm (grid uchun) =====================
 // Bitta umumiy WebGL konteksti: har nishon bir marta chiziladi, natija (PNG) xotirada saqlanadi.
 let snap: { renderer: THREE.WebGLRenderer; camera: THREE.PerspectiveCamera } | null = null
+// Kuchsiz qurilmada WebGL konteksti uzilsa, undan keyingi rasmlar bo'sh chiqadi: 3D surat to'xtatiladi, 2D ishlaydi
+let snapDead = false
 const snapCache = new Map<string, Promise<string>>()
 let chain: Promise<unknown> = Promise.resolve()
 const idle = () =>
@@ -219,6 +221,7 @@ export function snapshotMedal(b: MedalSpec, px: number): Promise<string> {
   const hit = snapCache.get(key)
   if (hit) return hit
   const p = chain.then(idle).then(() => {
+    if (snapDead) throw new Error("webgl")
     if (!snap) {
       const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true })
       const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 20)
@@ -235,8 +238,16 @@ export function snapshotMedal(b: MedalSpec, px: number): Promise<string> {
     st.scene.add(m.group)
     renderer.render(st.scene, camera)
     const url = renderer.domElement.toDataURL("image/png")
+    // Uzilish ba'zan kech bildiriladi: medal rasmi hech qachon bunchalik kichik bo'lmaydi
+    const lost = renderer.getContext().isContextLost() || url.length < 1200
     m.dispose()
     st.dispose()
+    if (lost) {
+      snapDead = true
+      snap = null
+      renderer.dispose()
+      throw new Error("webgl")
+    }
     return url
   })
   chain = p.catch(() => undefined)

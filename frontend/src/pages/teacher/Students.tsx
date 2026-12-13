@@ -5,6 +5,7 @@ import { Avatar } from "@/components/Avatar"
 import { ConfirmModal } from "@/components/ConfirmModal"
 import { CoursePicker, NoCourse, useCoursePick, useMyCourses } from "@/components/course/CourseScope"
 import { InviteSheet, PaySetupSheet, ReceiptSheet } from "@/components/course/CrmSheets"
+import { ParentsSection } from "@/components/ParentsSection"
 import { Screen } from "@/components/Screen"
 import { Button } from "@/components/ui/button"
 import { PromoRow, Row, Section, StatStrip } from "@/components/ui/card"
@@ -13,11 +14,12 @@ import { Field, Input, SearchInput } from "@/components/ui/input"
 import { Sheet } from "@/components/ui/modal"
 import { Select } from "@/components/ui/select"
 import { Pill } from "@/components/ui/table"
-import { ChipTabs } from "@/components/ui/tabs"
+import { ChipTabs, Tabs } from "@/components/ui/tabs"
 import { toast } from "@/components/ui/toast"
 import * as api from "@/lib/api"
 import { PAY_STATUS, dateText, priceText } from "@/lib/coursePay"
 import { sum, sumShort } from "@/lib/crm"
+import { useKept } from "@/lib/nav"
 import { matches } from "@/lib/search"
 import { haptic, openTgLink } from "@/lib/telegram"
 import type { CourseCrm, CoursePayment, CrmRow } from "@/lib/types"
@@ -127,7 +129,7 @@ export function TeacherStudents() {
                   { label: "O'quvchi", value: rows.length },
                   { label: "To'lagan", value: paid.length, tone: "green" },
                   { label: "To'lamagan", value: unpaid.length, tone: unpaid.length ? "red" : undefined },
-                  { label: "Shu oy, so'm", value: sumShort(crm.month) },
+                  { label: "Shu oy", value: sumShort(crm.month) },
                 ]}
               />
               <div className="flex flex-col gap-2 sm:flex-row">
@@ -233,20 +235,68 @@ export function TeacherStudents() {
           <PaySetupSheet open={sheet === "pay"} crm={crm} onClose={() => setSheet("")} onChange={setCrm} />
           <ReceiptSheet courseId={crm.courseId} payment={receipt} onClose={() => setReceipt(null)} onChange={setCrm} />
           <CrmStudentSheet crm={crm} row={rows.find((r) => r.student.id === sid) ?? null} onClose={() => setSid("")} onChange={setCrm} onReceipt={setReceipt} />
-          <ConfirmModal
-            open={askAll}
-            onClose={() => setAskAll(false)}
-            title="To'lov xabari yuborilsinmi?"
-            text={`To'lamagan ${remindable.length} o'quvchiga bot shaxsiy xabar yuboradi: ${crm.pay ? priceText(crm.pay) : ""} va to'lov sahifasi tugmasi.`}
-            confirmLabel="Yuborish"
-            onConfirm={async () => {
-              const r = await api.remindCoursePay(crm.courseId)
-              toast.success("Xabar yuborildi", `${r.sent} o'quvchiga`)
-            }}
-          />
+          <RemindSheet open={askAll} crm={crm} rows={remindable} onClose={() => setAskAll(false)} />
         </>
       )}
     </Screen>
+  )
+}
+
+const PAY_TO: { value: api.PayTo; label: string }[] = [
+  { value: "student", label: "O'quvchiga" },
+  { value: "parent", label: "Ota-onasiga" },
+  { value: "both", label: "Ikkalasiga" },
+]
+
+/** To'lov xabari: kimga yuborilishi tanlanadi */
+function RemindSheet({ open, crm, rows, onClose }: { open: boolean; crm: CourseCrm; rows: CrmRow[]; onClose: () => void }) {
+  const [to, setTo] = useKept<api.PayTo>("pay-to", "both")
+  const [busy, setBusy] = useState(false)
+  const linked = rows.filter((r) => r.parents > 0).length
+  const one = rows.length === 1
+  const note =
+    to === "student"
+      ? ""
+      : one
+        ? linked
+          ? ""
+          : "Ota-onasi hali ulanmagan. O'quvchini bosib, «Ota-onani ulash» orqali havola yuboring."
+        : `${rows.length} o'quvchidan ${linked} tasining ota-onasi ulangan.`
+  const send = async () => {
+    setBusy(true)
+    try {
+      const r = await api.remindCoursePay(
+        crm.courseId,
+        to,
+        rows.map((x) => x.student.id),
+      )
+      const parts = [r.sent && `${r.sent} o'quvchiga`, r.parents && `${r.parents} ota-onaga`].filter(Boolean)
+      if (parts.length) toast.success("To'lov xabari yuborildi", parts.join(", "))
+      else toast.warning("Xabar yuborilmadi", "Telegram hisobi ulangan odam yo'q")
+      onClose()
+    } catch (e) {
+      toast.error("Yuborilmadi", (e as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title="To'lov xabari"
+      description={`${one ? rows[0].student.name : `To'lamagan ${rows.length} o'quvchi`}. Xabarda narx${crm.pay ? ` (${priceText(crm.pay)})` : ""} va to'lov sahifasi tugmasi bo'ladi.`}
+      footer={
+        <Button size="lg" loading={busy} disabled={!rows.length || (to === "parent" && !linked)} onClick={send}>
+          <Send size={17} /> Yuborish
+        </Button>
+      }
+    >
+      <div className="space-y-3 pb-3">
+        <Tabs value={to} onChange={setTo} items={PAY_TO} />
+        {note && <p className="px-1 text-[13px] leading-snug text-hint">{note}</p>}
+      </div>
+    </Sheet>
   )
 }
 
@@ -270,10 +320,13 @@ function CrmStudentSheet({
   const [amount, setAmount] = useState("")
   const [months, setMonths] = useState("1")
   const [kick, setKick] = useState<CrmRow | null>(null)
+  const [remind, setRemind] = useState<CrmRow | null>(null)
+  const [parents, setParents] = useState<number | null>(null)
   const [cancel, setCancel] = useState<CoursePayment | null>(null)
   const sid = row?.student.id
   useEffect(() => {
     setManual(false)
+    setParents(null)
     setMonths("1")
     setAmount(String(crm.pay?.price ?? ""))
   }, [sid]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -293,7 +346,7 @@ function CrmStudentSheet({
   const where = crm.chats.length > 1 ? "kanal va guruhdan" : "kurs chatidan"
   return (
     <>
-      <Sheet open={!!row && !kick && !cancel} onClose={onClose} title={row?.student.name} description={row?.username ? `@${row.username}` : undefined}>
+      <Sheet open={!!row && !kick && !cancel && !remind} onClose={onClose} title={row?.student.name} description={row?.username ? `@${row.username}` : undefined}>
         {row && (
           <div className="space-y-4 pb-3">
             {payOn && (
@@ -350,17 +403,7 @@ function CrmStudentSheet({
                     <Button variant="secondary" onClick={() => setManual(true)}>
                       <CreditCard size={17} /> To'lov oldim
                     </Button>
-                    <Button
-                      variant="secondary"
-                      loading={busy === "remind"}
-                      onClick={() =>
-                        run("remind", async () => {
-                          const r = await api.remindCoursePay(crm.courseId, [row.student.id])
-                          if (r.sent) toast.success("To'lov xabari yuborildi")
-                          else toast.warning("Xabar yuborilmadi", "O'quvchining Telegram hisobi ulanmagan")
-                        })
-                      }
-                    >
+                    <Button variant="secondary" onClick={() => setRemind(row)}>
                       <BellRing size={17} /> To'lov xabari
                     </Button>
                   </div>
@@ -379,7 +422,7 @@ function CrmStudentSheet({
                             : undefined
                         }
                         title={sum(p.amount)}
-                        subtitle={`${dateText(p.createdAt)} · ${p.manual ? "qo'lda yozilgan" : "chek bilan"}${p.status === "paid" && p.until ? ` · ${dateText(p.until)} gacha` : ""}`}
+                        subtitle={`${dateText(p.createdAt)} · ${p.manual ? "qo'lda yozilgan" : p.payerTg ? "ota-onasi yuborgan chek" : "chek bilan"}${p.status === "paid" && p.until ? ` · ${dateText(p.until)} gacha` : ""}`}
                         trailing={<Pill tone={PAY_STATUS[p.status].tone}>{PAY_STATUS[p.status].label}</Pill>}
                       />
                     ))}
@@ -392,6 +435,7 @@ function CrmStudentSheet({
                 )}
               </>
             )}
+            <ParentsSection key={row.student.id} studentId={row.student.id} studentName={row.student.name} onCount={setParents} />
             <div className="space-y-2">
               {row.username && (
                 <Button variant="quiet" className="w-full" onClick={() => openTgLink(`https://t.me/${row.username}`)}>
@@ -408,6 +452,7 @@ function CrmStudentSheet({
           </div>
         )}
       </Sheet>
+      <RemindSheet open={!!remind} crm={crm} rows={remind ? [{ ...remind, parents: parents ?? remind.parents }] : []} onClose={() => setRemind(null)} />
       <ConfirmModal
         danger
         open={!!kick}

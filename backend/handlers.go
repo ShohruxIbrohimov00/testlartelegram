@@ -1293,6 +1293,7 @@ func (s *Server) handleStudentDetail(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 	me := identityFrom(r)
 	isAdmin := false
+	mine := map[string]bool{} // o'qituvchi faqat o'zi admin bo'lgan guruhlardagi natijalarni ko'radi
 	if me.StudentID != id {
 		s.store.mu.RLock()
 		stGroups := s.store.GetStudentGroups(id)
@@ -1302,6 +1303,19 @@ func (s *Server) handleStudentDetail(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		isAdmin = true
+		admin, _ := s.myGroups(me)
+		mine = idSet(admin)
+		for _, g := range s.groupsByID(stGroups) {
+			mine[g.ID] = mine[g.ID] || s.members.Status(g, me) == MemberAdmin
+		}
+	}
+	shown := func(ids []string) bool {
+		for _, g := range ids {
+			if mine[g] {
+				return true
+			}
+		}
+		return !isAdmin
 	}
 
 	s.store.mu.RLock()
@@ -1327,7 +1341,7 @@ func (s *Server) handleStudentDetail(w http.ResponseWriter, r *http.Request) {
 	}
 	history := []HistoryEntry{}
 	for _, test := range s.store.Data.Tests {
-		if test.Status != StatusActive && test.Status != StatusFinished {
+		if test.Status != StatusActive && test.Status != StatusFinished || !shown(test.GroupIDs) {
 			continue
 		}
 		rows := s.store.Data.Results[test.ID]
@@ -1342,9 +1356,18 @@ func (s *Server) handleStudentDetail(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
+	groups := []string{}
+	for _, g := range s.store.GetStudentGroups(id) {
+		if shown([]string{g}) {
+			groups = append(groups, g)
+		}
+	}
+	if isAdmin && len(groups) > 0 && !containsStr(groups, student.GroupID) {
+		student.GroupID = groups[0]
+	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"student": student,
-		"groups":  s.store.GetStudentGroups(id),
+		"groups":  groups,
 		"history": history,
 	})
 }

@@ -72,6 +72,8 @@ type SpaceMember struct {
 	ChangedAt   int64    `json:"changedAt,omitempty"`
 	// Qaror qilgan xodim ismi
 	By string `json:"by,omitempty"`
+	// O'qituvchiga botda yuborilgan "Qabul qilish / Rad etish" xabarlari
+	Asks []BotMsg `json:"asks,omitempty"`
 }
 
 // closed: makonning yopiq chatlari (ro'yxat va kirish nazorati shularda)
@@ -104,6 +106,7 @@ func (sp *Space) clone() *Space {
 		c := *m
 		c.In = append([]string(nil), m.In...)
 		c.Req = append([]string(nil), m.Req...)
+		c.Asks = append([]BotMsg(nil), m.Asks...)
 		x.Members[k] = &c
 	}
 	return &x
@@ -282,14 +285,43 @@ func (s *Server) onJoinRequest(req tgJoinRequest) {
 	}
 	data := spaceID + ":" + stu.ID
 	s.tg.Queue(ownerTg, PrioHigh, "sendMessage", func() error {
-		return s.tg.callJSON("sendMessage", map[string]any{
-			"chat_id": ownerTg, "text": text,
-			"reply_markup": map[string]any{"inline_keyboard": [][]map[string]string{{
-				{"text": "✅ Qabul qilish", "callback_data": spaceCbOK + data},
-				{"text": "❌ Rad etish", "callback_data": spaceCbNo + data},
-			}}},
-		}, nil)
+		msg, err := s.tg.sendAsk(ownerTg, text, "✅ Qabul qilish", spaceCbOK+data, "❌ Rad etish", spaceCbNo+data)
+		if err != nil {
+			return err
+		}
+		s.store.mu.Lock()
+		defer s.store.mu.Unlock()
+		if sp := s.store.Data.Spaces[spaceID]; sp != nil && sp.Members[stu.ID] != nil {
+			m := sp.Members[stu.ID]
+			if m.Asks = append(m.Asks, msg); m.Status != SpacePending {
+				s.closeJoinAsksLocked(sp, m) // javob kutilayotganda ilovada hal qilingan
+			}
+			s.store.touch("space", spaceID)
+		}
+		return nil
 	})
+}
+
+// joinResult: so'rovning hozirgi holati — botdagi xabar uchun
+func joinResult(sp *Space, m *SpaceMember) string {
+	switch m.Status {
+	case SpaceActive:
+		return fmt.Sprintf("✅ %s «%s» kursiga qabul qilindi.", m.Name, sp.Title)
+	case SpaceDeclined:
+		return fmt.Sprintf("❌ %s: so'rovi rad etildi.", m.Name)
+	case SpaceRemoved:
+		return fmt.Sprintf("%s kursdan chiqarilgan.", m.Name)
+	}
+	return fmt.Sprintf("%s kursdan chiqib ketgan.", m.Name)
+}
+
+// closeJoinAsksLocked: qaror qabul qilindi — botdagi tugmalar o'rniga natija yoziladi
+func (s *Server) closeJoinAsksLocked(sp *Space, m *SpaceMember) {
+	if len(m.Asks) == 0 || m.Status == SpacePending {
+		return
+	}
+	s.tg.closeAsks(m.Asks, joinResult(sp, m))
+	m.Asks = nil
 }
 
 // spaceOnMember: makon chatida kimdir kirdi yoki chiqdi (chat_member)
@@ -323,6 +355,7 @@ func (s *Server) spaceOnMember(chatID int64, nm TgChatMember) {
 		if m.Status != SpaceActive {
 			m.Status, m.JoinedAt, m.ChangedAt = SpaceActive, now, now
 		}
+		s.closeJoinAsksLocked(sp, m) // Telegram'ning o'zida qabul qilingan bo'lishi mumkin
 	} else {
 		var m *SpaceMember
 		for _, x := range sp.Members {
@@ -378,6 +411,7 @@ func (s *Server) spaceDecide(spaceID, studentID, action, by string) (SpaceMember
 		return *m, nil, fmt.Errorf("Noma'lum amal")
 	}
 	m.ChangedAt, m.By = now, by
+	s.closeJoinAsksLocked(sp, m)
 	tgID := m.TgID
 	out := *m
 	title := sp.Title
@@ -483,34 +517,21 @@ func (s *Server) onSpaceCallback(cb *tgCallback) {
 		reply = "Bu sinf makoni o'chirilgan."
 	case !s.spaceAdmin(sp, me):
 		reply = "Faqat kurs o'qituvchisi qaror qila oladi."
-	case sp.Members[sid] == nil || sp.Members[sid].Status != SpacePending:
-		reply = "Bu so'rov allaqachon ko'rib chiqilgan."
+	case sp.Members[sid] == nil:
+		reply = "Bu so'rov topilmadi."
+	case sp.Members[sid].Status != SpacePending:
+		reply = joinResult(sp, sp.Members[sid])
 	default:
 		action := "decline"
 		if yes {
 			action = "approve"
 		}
 		m, _, err := s.spaceDecide(spaceID, sid, action, me.Name)
-		switch {
-		case err != nil:
+		if reply = joinResult(sp, &m); err != nil {
 			reply = err.Error()
-		case yes:
-			reply = fmt.Sprintf("✅ %s — «%s» kursiga qabul qilindi.", m.Name, sp.Title)
-		default:
-			reply = fmt.Sprintf("❌ %s — so'rovi rad etildi.", m.Name)
 		}
 	}
-	if s.tg == nil {
-		return
-	}
-	s.tg.Queue(cb.From.ID, PrioHigh, "answerCallbackQuery", func() error {
-		_ = s.tg.callJSON("answerCallbackQuery", map[string]any{"callback_query_id": cb.ID}, nil)
-		if cb.Message != nil {
-			return s.tg.callJSON("editMessageText", map[string]any{
-				"chat_id": cb.Message.Chat.ID, "message_id": cb.Message.MessageID, "text": reply}, nil)
-		}
-		return s.tg.SendMessage(cb.From.ID, reply, "", "")
-	})
+	s.tg.answerAsk(cb, reply)
 }
 
 // ===================== API =====================
@@ -572,6 +593,7 @@ func (st *Store) spaceViewLocked(sp *Space, me Identity, withMembers bool) Space
 		}
 		if withMembers {
 			c := *m
+			c.Asks = nil
 			v.Members = append(v.Members, &c)
 		}
 	}

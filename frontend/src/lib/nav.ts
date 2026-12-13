@@ -55,7 +55,7 @@ export function useNavTracker() {
     const top = stack[stack.length - 1]
     if (top?.key === loc.key && top.path === path) return
     let y = 0
-    const at = stack.findIndex((e) => e.key === loc.key)
+    const at = stack.findIndex((e) => e.key === loc.key && pathOf(e.path) === loc.pathname)
     if (type === "POP" && at >= 0) {
       stack = stack.slice(0, at + 1)
       y = stack[at].y

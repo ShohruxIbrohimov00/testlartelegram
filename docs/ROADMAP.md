@@ -385,3 +385,9 @@ Hali o'lchanmagan: 10 000 kishilik **jonli musobaqa** (SSE, har 250 ms'da hammag
 - Natijalar → "Keyingi dars": dars jadvali bo'yicha kim tayyor, kimga oz qoldi, kim boshlamagan (`backend/readiness.go`).
 - O'quvchilar sahifasi CRM: bitta havola bilan kanal va guruhga qo'shish, birdan chiqarish, to'lov va cheklar (`backend/course_crm.go`).
 - O'quvchining to'lov sahifasi: `/course/:id/pay`, bot havolasi `startapp=pay_<kurs>`.
+
+## Ota-ona to'lovi va bot xabarlari (2026-12-13)
+
+- To'lov xabari o'quvchiga, ota-onasiga yoki ikkalasiga; ota-ona farzandi uchun chek yuklaydi (`startapp=pay_<kurs>_<o'quvchi>`).
+- Chek yoki qo'shilish so'rovi ilovada hal qilinsa, botdagi tugmali xabar ham yangilanadi (`backend/botask.go`).
+- O'qituvchi o'quvchi sahifasida faqat o'z guruhlaridagi natijalarni ko'radi.

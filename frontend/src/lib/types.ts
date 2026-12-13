@@ -1478,6 +1478,8 @@ export interface CoursePayment {
   until?: number
   manual?: boolean
   ext?: string
+  /** chekni ota-onasi yuborgan */
+  payerTg?: number
   createdAt: number
   decidedAt?: number
   by?: string
@@ -1489,6 +1491,8 @@ export interface CrmRow {
   username?: string
   joinedAt?: number
   pay: PayState
+  /** ulangan ota-onalar soni */
+  parents: number
 }
 export interface CourseCrm {
   courseId: string
@@ -1507,6 +1511,8 @@ export interface CourseCrm {
 export interface MyCoursePay {
   courseId: string
   title: string
+  /** kim uchun to'lanadi */
+  student?: string
   pay?: CoursePay
   state: PayState
   payments: CoursePayment[]

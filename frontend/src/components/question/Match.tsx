@@ -316,12 +316,12 @@ function ThreadMatch({ lefts, rights, values, onChange, review }: MatchProps) {
     <div className="space-y-3">
       {!review && (
         <div className="flex items-center justify-between gap-2 px-1">
-          <p className="text-[13px] leading-snug text-hint">
+          <p className="min-w-0 truncate text-[13px] leading-snug text-hint">
             {active
               ? active.side === "L"
                 ? "Endi o'ng tomondagi juftini bosing"
                 : "Endi chap tomondagi juftini bosing"
-              : "Chapdagini bosing, keyin o'ngdagini. Yoki nuqtadan sudrang."}
+              : "Chapdagini bosing, keyin o'ngdagini"}
           </p>
           <span className="tabular shrink-0 text-[13px] font-semibold text-hint">
             {done}/{lefts.length}

@@ -62,6 +62,10 @@ type CoursePayment struct {
 	DecidedAt int64  `json:"decidedAt,omitempty"`
 	By        string `json:"by,omitempty"`
 	Note      string `json:"note,omitempty"` // rad etish sababi
+	// Chekni ota-ona yuborgan bo'lsa — uning Telegram ID'si
+	PayerTg int64 `json:"payerTg,omitempty"`
+	// O'qituvchiga botda yuborilgan "Tasdiqlash / Rad etish" xabarlari
+	Asks []BotMsg `json:"asks,omitempty"`
 }
 
 func (p *CoursePayment) path() string { return filepath.Join(receiptsDir(), p.ID+p.Ext) }
@@ -141,11 +145,63 @@ func (st *Store) markPaidLocked(c *Course, p *CoursePayment, by string, now time
 	st.touch("coursepay", p.ID)
 }
 
-func (b *BotNotifier) coursePayLink(courseID string) string {
+// restackPaysLocked: to'lov bekor qilinganda qolgan oylik to'lovlar muddati boshidan qayta hisoblanadi
+func (st *Store) restackPaysLocked(cid, sid string) {
+	list := []*CoursePayment{}
+	for _, p := range st.coursePaysLocked(cid, sid) {
+		if p.Status == PayPaid && p.Months > 0 {
+			list = append(list, p)
+		}
+	}
+	sort.SliceStable(list, func(i, j int) bool { return list[i].DecidedAt < list[j].DecidedAt })
+	until := int64(0)
+	for _, p := range list {
+		from := time.UnixMilli(max(until, p.DecidedAt)).In(uzTime)
+		until = from.AddDate(0, p.Months, 0).UnixMilli()
+		if p.Until != until {
+			p.Until = until
+			st.touch("coursepay", p.ID)
+		}
+	}
+}
+
+// payResultLocked: to'lovning hozirgi holati — botdagi xabar uchun
+func (st *Store) payResultLocked(p *CoursePayment) string {
+	stu, _ := st.studentLocked(p.StudentID)
+	title := ""
+	if c := st.Data.Courses[p.CourseID]; c != nil {
+		title = " · «" + c.Title + "»"
+	}
+	head := fmt.Sprintf("%s: %s%s\n", stu.Name, fmtSum(int(p.Amount)), title)
+	when := ""
+	if p.DecidedAt > 0 {
+		when = " · " + time.UnixMilli(p.DecidedAt).In(uzTime).Format("02.01 15:04")
+	}
+	switch p.Status {
+	case PayPaid:
+		return head + "✅ To'lov tasdiqlangan" + when
+	case PayRejected:
+		out := head + "❌ Chek rad etilgan" + when
+		if p.Note != "" {
+			out += "\nSabab: " + p.Note
+		}
+		return out
+	case PayVoid:
+		return head + "↩️ To'lov bekor qilingan" + when
+	}
+	return head + "⏳ Chek tekshirilmoqda"
+}
+
+// coursePayLink: o'quvchi uchun to'lov sahifasi; child berilsa — ota-ona shu farzandi uchun to'laydi
+func (b *BotNotifier) coursePayLink(courseID, child string) string {
 	if b.miniAppLink == "" {
 		return ""
 	}
-	return b.miniAppLink + "?startapp=pay_" + courseID
+	l := b.miniAppLink + "?startapp=pay_" + courseID
+	if child != "" {
+		l += "_" + child
+	}
+	return l
 }
 
 // ===================== Makon va havola =====================
@@ -227,8 +283,14 @@ func (s *Server) onCourseInvite(chatID int64, from TgUser, code string) {
 	}
 	rows := [][]map[string]string{}
 	in := []string{}
-	if m := sp.Members[stu.ID]; m != nil && m.Status == SpaceActive {
-		in = m.In
+	auto := sp.Policy == SpacePolicyAuto
+	if m := sp.Members[stu.ID]; m != nil {
+		switch m.Status {
+		case SpaceActive:
+			in, auto = m.In, true
+		case SpaceRemoved, SpaceDeclined: // chiqarilgan odamni har doim o'qituvchi hal qiladi
+			auto = false
+		}
 	}
 	for _, gid := range sp.closed() {
 		if containsStr(in, gid) || sp.Links[gid] == "" {
@@ -250,7 +312,7 @@ func (s *Server) onCourseInvite(chatID int64, from TgUser, code string) {
 		text += "Ikkala tugmani ham bosing va so'rov yuboring: darslar kanalda, savol-javob guruhda."
 	}
 	if len(rows) > 0 {
-		if sp.Policy == SpacePolicyAuto {
+		if auto {
 			text += " So'rov darrov qabul qilinadi."
 		} else {
 			text += " O'qituvchi tasdiqlashi bilan sizga xabar beraman."
@@ -273,6 +335,7 @@ type CrmRow struct {
 	Username string   `json:"username,omitempty"`
 	JoinedAt int64    `json:"joinedAt,omitempty"`
 	Pay      PayState `json:"pay"`
+	Parents  int      `json:"parents"` // ulangan ota-onalar
 }
 
 type CrmPayment struct {
@@ -314,6 +377,7 @@ func (s *Server) courseCrmLocked(c *Course, now time.Time) CourseCrm {
 		for _, m := range sp.Members {
 			if m.Status == SpacePending {
 				x := *m
+				x.Asks = nil
 				v.Requests = append(v.Requests, &x)
 			}
 		}
@@ -332,11 +396,11 @@ func (s *Server) courseCrmLocked(c *Course, now time.Time) CourseCrm {
 			v.Month += p.Amount
 		}
 		x := CrmPayment{CoursePayment: *p, Name: names[p.StudentID]}
-		x.Hash = ""
+		x.Hash, x.Asks = "", nil
 		v.Payments = append(v.Payments, x)
 	}
 	for _, stu := range st.courseMembersLocked(c) {
-		r := CrmRow{Student: stu, Pay: payStateOf(c, byStudent[stu.ID], now.UnixMilli())}
+		r := CrmRow{Student: stu, Parents: len(st.parentsOfLocked(stu.ID)), Pay: payStateOf(c, byStudent[stu.ID], now.UnixMilli())}
 		if sp != nil {
 			if m := sp.Members[stu.ID]; m != nil {
 				if m.Status == SpaceRemoved {
@@ -547,7 +611,8 @@ func (p *CoursePay) label() string {
 	return fmtSum(int(p.Price))
 }
 
-// POST /api/courses/{id}/pay/remind {students} — to'lov xabari; students bo'sh — hamma to'lamaganlarga
+// POST /api/courses/{id}/pay/remind {students, to} — to'lov xabari; students bo'sh — hamma
+// to'lamaganlarga; to: student | parent | both (bo'sh — ikkalasiga)
 func (s *Server) handleCoursePayRemind(w http.ResponseWriter, r *http.Request) {
 	c, _, ok := s.courseAdmin(w, r)
 	if !ok {
@@ -555,6 +620,7 @@ func (s *Server) handleCoursePayRemind(w http.ResponseWriter, r *http.Request) {
 	}
 	var req struct {
 		Students []string `json:"students"`
+		To       string   `json:"to"`
 	}
 	if err := jsonDecodeLimited(w, r, &req); err != nil {
 		writeErr(w, http.StatusBadRequest, "Noto'g'ri format")
@@ -568,11 +634,12 @@ func (s *Server) handleCoursePayRemind(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusConflict, "Avval kurs narxi va kartani yozing")
 		return
 	}
-	sent := 0
+	if req.To != "" && req.To != "student" && req.To != "parent" && req.To != "both" {
+		writeErr(w, http.StatusBadRequest, "Kimga yuborilishi noto'g'ri")
+		return
+	}
+	sent, parents := 0, 0
 	for _, row := range s.courseCrmLocked(live, now).Rows {
-		if row.Student.TgID == 0 && s.tg != nil {
-			continue
-		}
 		if len(req.Students) > 0 {
 			if !containsStr(req.Students, row.Student.ID) {
 				continue
@@ -580,15 +647,25 @@ func (s *Server) handleCoursePayRemind(w http.ResponseWriter, r *http.Request) {
 		} else if row.Pay.State != "unpaid" || row.Pay.Wait != "" {
 			continue
 		}
-		text := fmt.Sprintf("💳 «%s» kursi uchun to'lov: %s", live.Title, live.Pay.label())
+		tail := ""
 		if row.Pay.Until > now.UnixMilli() {
-			text += fmt.Sprintf("\nTo'langan muddat: %s gacha", time.UnixMilli(row.Pay.Until).In(uzTime).Format("02.01.2006"))
+			tail = fmt.Sprintf("\nTo'langan muddat: %s gacha", time.UnixMilli(row.Pay.Until).In(uzTime).Format("02.01.2006"))
 		}
-		text += "\n\nPastdagi tugmani bosing: karta raqami va chek yuklash joyi shu yerda."
-		s.bot.SendPrivate(row.Student.TgID, "course_pay", text, "💳 To'lov qilish", s.bot.coursePayLink(live.ID))
-		sent++
+		tail += "\n\nPastdagi tugmani bosing: karta raqami va chek yuklash joyi shu yerda."
+		if req.To != "parent" && (row.Student.TgID != 0 || s.tg == nil) {
+			s.bot.SendPrivate(row.Student.TgID, "course_pay", fmt.Sprintf("💳 «%s» kursi uchun to'lov: %s", live.Title, live.Pay.label())+tail,
+				"💳 To'lov qilish", s.bot.coursePayLink(live.ID, ""))
+			sent++
+		}
+		if req.To != "student" {
+			for _, l := range s.store.parentsOfLocked(row.Student.ID) {
+				s.bot.SendPrivate(l.ParentTg, "course_pay", fmt.Sprintf("💳 Farzandingiz %s: «%s» kursi uchun to'lov %s", row.Student.Name, live.Title, live.Pay.label())+tail,
+					"💳 To'lov qilish", s.bot.coursePayLink(live.ID, row.Student.ID))
+				parents++
+			}
+		}
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"sent": sent})
+	writeJSON(w, http.StatusOK, map[string]any{"sent": sent, "parents": parents})
 }
 
 // POST /api/courses/{id}/payments {studentId, amount, months} — naqd yoki cheksiz to'lovni belgilash
@@ -628,7 +705,8 @@ func (s *Server) handleCourseManualPay(w http.ResponseWriter, r *http.Request) {
 	s.writeCourseCrm(w, c.ID, nil)
 }
 
-// decideCoursePay: approve | reject | void. O'quvchiga xabar boradi.
+// decideCoursePay: approve | reject | void. O'quvchiga (va chekni yuborgan ota-onaga) xabar boradi,
+// botdagi tugmali xabarlar yangilanadi. Natija matnini qaytaradi.
 func (s *Server) decideCoursePay(cid, pid, action, note, by string) (string, error) {
 	now := time.Now()
 	s.store.mu.Lock()
@@ -637,24 +715,23 @@ func (s *Server) decideCoursePay(cid, pid, action, note, by string) (string, err
 	if p == nil || c == nil || p.CourseID != cid {
 		return "", fmt.Errorf("To'lov topilmadi")
 	}
+	if (action == "approve" || action == "reject") && p.Status != PayWait {
+		// Boshqa joyda hal qilingan: xabar eski bo'lsa ham hozirgi holatni ko'rsatadi
+		s.tg.closeAsks(p.Asks, s.store.payResultLocked(p))
+		return s.store.payResultLocked(p), fmt.Errorf("Bu chek allaqachon ko'rib chiqilgan")
+	}
 	stu, _ := s.store.studentLocked(p.StudentID)
 	text := ""
 	switch action {
 	case "approve":
-		if p.Status != PayWait {
-			return "", fmt.Errorf("Bu chek allaqachon ko'rib chiqilgan")
-		}
 		s.store.markPaidLocked(c, p, by, now)
-		text = fmt.Sprintf("✅ «%s» kursi uchun to'lovingiz qabul qilindi: %s", c.Title, fmtSum(int(p.Amount)))
+		text = fmt.Sprintf("✅ «%s» kursi uchun to'lov qabul qilindi: %s", c.Title, fmtSum(int(p.Amount)))
 		if p.Until > 0 {
 			text += "\nMuddat: " + time.UnixMilli(p.Until).In(uzTime).Format("02.01.2006") + " gacha"
 		}
 	case "reject":
-		if p.Status != PayWait {
-			return "", fmt.Errorf("Bu chek allaqachon ko'rib chiqilgan")
-		}
 		p.Status, p.DecidedAt, p.By, p.Note = PayRejected, now.UnixMilli(), by, note
-		text = fmt.Sprintf("❌ «%s» kursi uchun chekingiz qabul qilinmadi.", c.Title)
+		text = fmt.Sprintf("❌ «%s» kursi uchun chek qabul qilinmadi.", c.Title)
 		if note != "" {
 			text += "\nSabab: " + note
 		}
@@ -664,14 +741,20 @@ func (s *Server) decideCoursePay(cid, pid, action, note, by string) (string, err
 			return "", fmt.Errorf("Faqat tasdiqlangan to'lov bekor qilinadi")
 		}
 		p.Status, p.DecidedAt, p.By = PayVoid, now.UnixMilli(), by
+		s.store.restackPaysLocked(cid, p.StudentID)
 	default:
 		return "", fmt.Errorf("Noma'lum amal")
 	}
 	s.store.touch("coursepay", p.ID)
 	if text != "" {
 		s.bot.SendPrivate(stu.TgID, "course_pay", text, "📚 Kursni ochish", s.bot.courseLink(c.ID))
+		if p.PayerTg != 0 && s.store.Data.Parents[parentKey(p.PayerTg, p.StudentID)] != nil {
+			s.bot.SendPrivate(p.PayerTg, "course_pay", stu.Name+"\n"+text, "💳 To'lov sahifasi", s.bot.coursePayLink(c.ID, stu.ID))
+		}
 	}
-	return stu.Name, nil
+	res := s.store.payResultLocked(p)
+	s.tg.closeAsks(p.Asks, res)
+	return res, nil
 }
 
 // POST /api/courses/{id}/payments/{pid} {action, note}
@@ -717,51 +800,53 @@ func (s *Server) onCoursePayCallback(cb *tgCallback) {
 		if yes {
 			action = "approve"
 		}
-		name, err := s.decideCoursePay(cid, pid, action, "", me.Name)
-		switch {
-		case err != nil:
+		res, err := s.decideCoursePay(cid, pid, action, "", me.Name)
+		if reply = res; reply == "" && err != nil {
 			reply = err.Error()
-		case yes:
-			reply = "✅ " + name + ": to'lov tasdiqlandi."
-		default:
-			reply = "❌ " + name + ": chek rad etildi."
 		}
 	}
-	if s.tg == nil {
-		return
-	}
-	s.tg.Queue(cb.From.ID, PrioHigh, "answerCallbackQuery", func() error {
-		_ = s.tg.callJSON("answerCallbackQuery", map[string]any{"callback_query_id": cb.ID}, nil)
-		if cb.Message != nil {
-			return s.tg.callJSON("editMessageText", map[string]any{
-				"chat_id": cb.Message.Chat.ID, "message_id": cb.Message.MessageID, "text": reply}, nil)
-		}
-		return s.tg.SendMessage(cb.From.ID, reply, "", "")
-	})
+	s.tg.answerAsk(cb, reply)
 }
 
 // ===================== O'quvchi API =====================
 
-// coursePayAccess: kurs o'quvchisi (yoki qo'shilish so'rovi kutayotgan odam) va o'qituvchi
-func (s *Server) coursePayAccess(w http.ResponseWriter, r *http.Request) (*Course, Identity, bool) {
+// coursePayAccess: kurs o'quvchisi (yoki qo'shilish so'rovi kutayotgan odam) va o'qituvchi;
+// ?student=<id> — shu o'quvchiga ulangan ota-ona. Kim uchun to'lanayotganini qaytaradi.
+func (s *Server) coursePayAccess(w http.ResponseWriter, r *http.Request) (*Course, string, bool) {
 	me := identityFrom(r)
 	c, g, ok := s.courseByID(r.PathValue("id"))
 	if !ok {
 		writeErr(w, http.StatusNotFound, "Kurs topilmadi")
-		return nil, me, false
+		return nil, "", false
 	}
-	if s.courseRole(c, g, me) != MemberNone {
-		return c, me, true
+	sid := r.URL.Query().Get("student")
+	child := sid != "" && sid != me.StudentID
+	if !child {
+		sid = me.StudentID
+		if s.courseRole(c, g, me) != MemberNone {
+			return c, sid, true
+		}
 	}
 	s.store.mu.RLock()
 	defer s.store.mu.RUnlock()
+	if child {
+		if me.TgID == 0 || s.store.Data.Parents[parentKey(me.TgID, sid)] == nil {
+			writeErr(w, http.StatusForbidden, "Bu o'quvchiga ota-ona sifatida ulanmagansiz")
+			return nil, "", false
+		}
+		for _, m := range s.store.courseMembersLocked(c) {
+			if m.ID == sid {
+				return c, sid, true
+			}
+		}
+	}
 	if sp := s.store.courseSpaceLocked(c); sp != nil {
-		if m := sp.Members[me.StudentID]; m != nil && m.Status == SpacePending {
-			return c, me, true
+		if m := sp.Members[sid]; m != nil && m.Status == SpacePending {
+			return c, sid, true
 		}
 	}
 	writeErr(w, http.StatusForbidden, "To'lov sahifasi kurs o'quvchilari uchun")
-	return nil, me, false
+	return nil, "", false
 }
 
 func (s *Server) writeMyPay(w http.ResponseWriter, c *Course, sid string) {
@@ -771,17 +856,18 @@ func (s *Server) writeMyPay(w http.ResponseWriter, c *Course, sid string) {
 	out := []CoursePayment{}
 	for _, p := range list {
 		x := *p
-		x.Hash, x.By = "", ""
+		x.Hash, x.By, x.PayerTg, x.Asks = "", "", 0, nil
 		out = append(out, x)
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"courseId": c.ID, "title": c.Title, "pay": c.Pay,
+	stu, _ := s.store.studentLocked(sid)
+	writeJSON(w, http.StatusOK, map[string]any{"courseId": c.ID, "title": c.Title, "student": stu.Name, "pay": c.Pay,
 		"state": payStateOf(c, list, time.Now().UnixMilli()), "payments": out})
 }
 
 // GET /api/courses/{id}/pay
 func (s *Server) handleMyCoursePay(w http.ResponseWriter, r *http.Request) {
-	if c, me, ok := s.coursePayAccess(w, r); ok {
-		s.writeMyPay(w, c, me.StudentID)
+	if c, sid, ok := s.coursePayAccess(w, r); ok {
+		s.writeMyPay(w, c, sid)
 	}
 }
 
@@ -810,7 +896,7 @@ func receiptUpload(w http.ResponseWriter, r *http.Request) (data []byte, ext, ha
 
 // POST /api/courses/{id}/pay/receipt — o'quvchi chekini yuklaydi
 func (s *Server) handleCourseReceipt(w http.ResponseWriter, r *http.Request) {
-	c, me, ok := s.coursePayAccess(w, r)
+	c, sid, ok := s.coursePayAccess(w, r)
 	if !ok {
 		return
 	}
@@ -828,7 +914,7 @@ func (s *Server) handleCourseReceipt(w http.ResponseWriter, r *http.Request) {
 	}
 	var p *CoursePayment
 	for _, x := range s.store.Data.CoursePays {
-		mine := x.CourseID == c.ID && x.StudentID == me.StudentID
+		mine := x.CourseID == c.ID && x.StudentID == sid
 		if mine && x.Status == PayWait {
 			p = x // tekshirilmagan chek o'rniga yangisi
 			continue
@@ -841,7 +927,7 @@ func (s *Server) handleCourseReceipt(w http.ResponseWriter, r *http.Request) {
 	}
 	old := ""
 	if p == nil {
-		p = &CoursePayment{ID: newCourseID("cp"), CourseID: c.ID, StudentID: me.StudentID, Status: PayWait}
+		p = &CoursePayment{ID: newCourseID("cp"), CourseID: c.ID, StudentID: sid, Status: PayWait}
 	} else if p.Ext != ext {
 		old = p.path()
 	}
@@ -849,6 +935,12 @@ func (s *Server) handleCourseReceipt(w http.ResponseWriter, r *http.Request) {
 	np.Amount, np.Ext, np.Hash, np.CreatedAt = live.Pay.Price, ext, hash, now.UnixMilli()
 	if live.Pay.Monthly {
 		np.Months = 1
+	}
+	prev := np.Asks
+	np.Asks, np.PayerTg = nil, 0
+	me := identityFrom(r)
+	if sid != me.StudentID {
+		np.PayerTg = me.TgID
 	}
 	err := os.MkdirAll(receiptsDir(), 0o755)
 	if err == nil {
@@ -864,26 +956,54 @@ func (s *Server) handleCourseReceipt(w http.ResponseWriter, r *http.Request) {
 	}
 	s.store.Data.CoursePays[np.ID] = &np
 	s.store.touch("coursepay", np.ID)
-	stu, _ := s.store.studentLocked(me.StudentID)
+	stu, _ := s.store.studentLocked(sid)
 	owner, _ := s.store.studentLocked(live.CreatedBy)
 	title := live.Title
 	s.store.mu.Unlock()
 
 	if s.tg != nil && owner.TgID != 0 {
 		id := owner.TgID
-		caption := fmt.Sprintf("💳 Yangi chek: %s\n«%s» · %s", stu.Name, title, fmtSum(int(np.Amount)))
+		who := stu.Name
+		if np.PayerTg != 0 {
+			who += " (ota-onasi yubordi)"
+		}
+		s.tg.closeAsks(prev, who+": yangi chek yubordi, pastda 👇")
+		caption := fmt.Sprintf("💳 Yangi chek: %s\n«%s» · %s", who, title, fmtSum(int(np.Amount)))
 		s.tg.Queue(id, PrioHigh, "sendPhoto", func() error { return s.tg.SendPhoto(id, "chek"+ext, data, caption) })
 		s.tg.Queue(id, PrioHigh, "sendMessage", func() error {
-			return s.tg.callJSON("sendMessage", map[string]any{
-				"chat_id": id, "text": fmt.Sprintf("%s: pul kartangizga tushganini tekshirib, tasdiqlang.", stu.Name),
-				"reply_markup": map[string]any{"inline_keyboard": [][]map[string]string{{
-					{"text": "✅ Tasdiqlash", "callback_data": payCbOK + np.ID},
-					{"text": "❌ Rad etish", "callback_data": payCbNo + np.ID},
-				}}},
-			}, nil)
+			return s.askPay(id, np.ID, np.Hash, who+": pul kartangizga tushganini tekshirib, tasdiqlang.")
 		})
 	}
-	s.writeMyPay(w, c, me.StudentID)
+	s.writeMyPay(w, c, sid)
+}
+
+// askPay: "Tasdiqlash / Rad etish" xabari. Navbatda turganda chek hal qilingan yoki almashgan bo'lsa — yuborilmaydi.
+func (s *Server) askPay(chat int64, pid, hash, text string) error {
+	same := func() *CoursePayment {
+		if p := s.store.Data.CoursePays[pid]; p != nil && p.Status == PayWait && p.Hash == hash {
+			return p
+		}
+		return nil
+	}
+	s.store.mu.RLock()
+	ok := same() != nil
+	s.store.mu.RUnlock()
+	if !ok {
+		return nil
+	}
+	msg, err := s.tg.sendAsk(chat, text, "✅ Tasdiqlash", payCbOK+pid, "❌ Rad etish", payCbNo+pid)
+	if err != nil {
+		return err
+	}
+	s.store.mu.Lock()
+	defer s.store.mu.Unlock()
+	if p := same(); p != nil {
+		p.Asks = append(p.Asks, msg)
+		s.store.touch("coursepay", pid)
+	} else if p := s.store.Data.CoursePays[pid]; p != nil {
+		s.tg.closeAsks([]BotMsg{msg}, s.store.payResultLocked(p))
+	}
+	return nil
 }
 
 // GET /api/courses/{id}/payments/{pid}/receipt — chek rasmi: to'lov egasi yoki kurs o'qituvchisi

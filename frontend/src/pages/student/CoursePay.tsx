@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react"
-import { useParams } from "react-router-dom"
+import { useParams, useSearchParams } from "react-router-dom"
 import { Camera, Check, CheckCircle2, Copy, CreditCard, Hourglass, SearchX, XCircle } from "lucide-react"
 import { Screen } from "@/components/Screen"
 import { Button } from "@/components/ui/button"
@@ -16,6 +16,8 @@ import type { MyCoursePay } from "@/lib/types"
 /** /course/:id/pay — o'quvchi kursga to'laydi: karta raqami, o'tkazma, chek rasmi */
 export function CoursePayPage() {
   const { id = "" } = useParams()
+  const [params] = useSearchParams()
+  const child = params.get("student") ?? undefined // ota-ona farzandi uchun to'laydi
   const [data, setData] = useState<MyCoursePay | null>(null)
   const [error, setError] = useState("")
   const [file, setFile] = useState<File | null>(null)
@@ -25,10 +27,10 @@ export function CoursePayPage() {
 
   const load = useCallback(() => {
     api
-      .getMyCoursePay(id)
+      .getMyCoursePay(id, child)
       .then(setData)
       .catch((e) => setError((e as Error).message))
-  }, [id])
+  }, [id, child])
   useEffect(load, [load])
   useEffect(() => {
     if (!file) return setPreview("")
@@ -37,7 +39,7 @@ export function CoursePayPage() {
     return () => URL.revokeObjectURL(url)
   }, [file])
 
-  const back = `/course/${id}`
+  const back = child ? undefined : `/course/${id}`
   if (error || (data && !data.pay?.price))
     return (
       <Screen back={back} title="Kurs to'lovi">
@@ -68,7 +70,7 @@ export function CoursePayPage() {
     if (!file) return
     setBusy(true)
     try {
-      setData(await api.sendCourseReceipt(id, file))
+      setData(await api.sendCourseReceipt(id, file, child))
       setFile(null)
       if (input.current) input.current.value = ""
       haptic.success()
@@ -84,10 +86,10 @@ export function CoursePayPage() {
     <Screen
       back={back}
       title="Kurs to'lovi"
-      subtitle={data.title}
+      subtitle={child && data.student ? `${data.student} · ${data.title}` : data.title}
       aside={
         payments.length > 0 && (
-          <Section title="To'lovlaringiz">
+          <Section title="To'lovlar">
             {payments.map((p) => (
               <Row
                 key={p.id}

@@ -1,16 +1,10 @@
-import { useEffect, useState } from "react"
 import { BadgeMedal } from "@/components/game/Badge"
 import { StreakFlame } from "@/components/game/Parts"
 import { Section } from "@/components/ui/card"
-import * as api from "@/lib/api"
 import type { GameProfile } from "@/lib/types"
 
 /** O'qituvchi uchun: o'quvchining darajasi, seriyasi va oxirgi nishonlari */
-export function StudentGameStrip({ studentId }: { studentId: string }) {
-  const [p, setP] = useState<GameProfile | null>(null)
-  useEffect(() => {
-    api.getStudentGame(studentId).then(setP).catch(() => {})
-  }, [studentId])
+export function StudentGameStrip({ p }: { p: GameProfile | null }) {
   if (!p || p.xp === 0) return null
   const recent = p.badges.filter((b) => b.at).sort((a, b) => (b.at ?? 0) - (a.at ?? 0))
   return (

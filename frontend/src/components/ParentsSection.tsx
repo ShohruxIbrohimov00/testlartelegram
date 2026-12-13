@@ -16,19 +16,36 @@ import { haptic, openLink } from "@/lib/telegram"
  * Ota-onani ulash: havolani bosgan ota-onaga bot har test natijasini va yakshanba kuni haftalik hisobot yuboradi.
  * self — o'quvchi o'zi (Natijalarim), aks holda guruh admini o'quvchi sahifasida.
  */
-export function ParentsSection({ studentId, studentName, self }: { studentId: string; studentName: string; self?: boolean }) {
-  const [view, setView] = useState<api.ParentView | null>(null)
+export function ParentsSection({
+  studentId,
+  studentName,
+  self,
+  initial,
+  onCount,
+}: {
+  studentId: string
+  studentName: string
+  self?: boolean
+  /** Sahifa o'zi yuklagan bo'lsa, qayta so'ralmaydi */
+  initial?: api.ParentView
+  onCount?: (n: number) => void
+}) {
+  const [view, setView] = useState<api.ParentView | null>(initial ?? null)
   const [hidden, setHidden] = useState(false)
   const [sheet, setSheet] = useState(false)
   const [removing, setRemoving] = useState<api.ParentItem | null>(null)
 
   useEffect(() => {
-    if (!studentId) return
+    if (!studentId || initial) return
     api
       .getParents(studentId)
       .then(setView)
       .catch(() => setHidden(true)) // ruxsat yo'q yoki demo — bo'limni ko'rsatmaymiz
-  }, [studentId])
+  }, [studentId, initial])
+  const count = view?.parents.length
+  useEffect(() => {
+    if (count !== undefined) onCount?.(count)
+  }, [count]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (hidden || !view) return null
   const parents = view.parents
@@ -40,7 +57,7 @@ export function ParentsSection({ studentId, studentName, self }: { studentId: st
         footer={
           self
             ? "Ulangan ota-onangizga har test natijangiz va har yakshanba haftalik hisobot botdan keladi."
-            : "Ulangan ota-onaga har test natijasi va har yakshanba haftalik hisobot botdan keladi."
+            : "Ulangan ota-onaga test natijalari, haftalik hisobot va kurs to'lovi xabari botdan keladi."
         }
       >
         {parents.map((p) => (

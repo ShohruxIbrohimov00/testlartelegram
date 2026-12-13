@@ -90,25 +90,31 @@ export function BadgeMedal({
     io.observe(el)
     return () => io.disconnect()
   }, [seen])
-  // Avval 2D (navbat bilan, tez), keyin 3D tasvir (WebGL bo'lsa) — almashadi
+  // Ko'z oldida almashmasin: 3D surat kutiladi. Kechiksa yoki WebGL bo'lmasa — 2D chiqadi va shunday qoladi.
+  const [useFlat, setUseFlat] = useState(() => !webglOK())
   useEffect(() => {
-    if (!seen || flatMedalCached(spec, px)) return
+    if (!seen || useFlat || shot) return
+    const t = setTimeout(() => setUseFlat(true), 4000)
+    return () => clearTimeout(t)
+  }, [seen, useFlat, shot])
+  useEffect(() => {
+    if (!seen || !useFlat || flatMedalCached(spec, px)) return
     return flatMedalLater(spec, px, (url) => setFlat({ key, url }))
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, seen])
+  }, [key, seen, useFlat])
   useEffect(() => {
-    if (!seen || !webglOK()) return
+    if (!seen || useFlat) return
     let alive = true
     import("./Medal3D")
       .then((m) => m.snapshotMedal(spec, px))
       .then((url) => alive && setShot({ key, url }))
-      .catch(() => {})
+      .catch(() => alive && setUseFlat(true))
     return () => {
       alive = false
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, seen])
-  const url = shot?.key === key ? shot.url : (flatMedalCached(spec, px) ?? (flat?.key === key ? flat.url : null))
+  }, [key, seen, useFlat])
+  const url = useFlat ? (flatMedalCached(spec, px) ?? (flat?.key === key ? flat.url : null)) : shot?.key === key ? shot.url : null
   const r = 47
   const circ = 2 * Math.PI * r
   const p = Math.max(0, Math.min(1, progress ?? 0))

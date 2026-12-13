@@ -14,7 +14,7 @@ import { Progress, toneOf } from "@/components/ui/progress"
 import * as api from "@/lib/api"
 import { fmtClock } from "@/lib/exam"
 import { groupName } from "@/lib/names"
-import type { ResultRow, Test } from "@/lib/types"
+import type { GameProfile, ResultRow, Test } from "@/lib/types"
 
 interface HistoryEntry {
   test: Test
@@ -28,38 +28,49 @@ export function StudentDetail() {
 
   const [detail, setDetail] = useState<api.StudentDetail | null>(null)
   const [rating, setRating] = useState<api.RatingResponse | null>(null)
+  const [game, setGame] = useState<GameProfile | null>(null)
+  const [parents, setParents] = useState<api.ParentView | undefined>()
   const [banks, setBanks] = useState<Record<string, any[]>>({})
   const [showAll, setShowAll] = useState(false)
+  const [error, setError] = useState("")
 
+  // Hammasi yig'ilgach birdan chiziladi: bo'limlar bittadan qo'shilib, sahifa joyidan siljimasin
   useEffect(() => {
-    api
-      .getStudentDetail(id)
-      .then((d) => {
-        setDetail(d)
-        // O'rin — o'quvchining asosiy guruhi ichida
-        return api.getRating("all", d.student.groupId || d.groups[0]).then(setRating)
+    let live = true
+    setDetail(null)
+    setError("")
+    const load = async () => {
+      const d = await api.getStudentDetail(id)
+      const gid = d.student.groupId || d.groups[0]
+      const recent = (d.history as any[]).filter((h) => h.test.mode === "questions").slice(0, 12)
+      const ok = <T,>(p: Promise<T>) => p.catch(() => undefined)
+      const [r, g, par, res] = await Promise.all([
+        gid ? ok(api.getRating("all", gid)) : undefined,
+        ok(api.getStudentGame(id)),
+        ok(api.getParents(id)),
+        Promise.all(recent.map((h) => ok(api.getTestResults(h.test.id)))),
+      ])
+      if (!live) return
+      const map: Record<string, any[]> = {}
+      res.forEach((x, i) => {
+        if (x) map[recent[i].test.id] = x.bank
       })
-      .catch(() => {})
+      setRating(r ?? null)
+      setGame(g ?? null)
+      setParents(par)
+      setBanks(map)
+      setDetail(d)
+    }
+    load().catch((e) => live && setError((e as Error).message))
+    return () => {
+      live = false
+    }
   }, [id])
 
   const history: HistoryEntry[] = useMemo(() => {
     if (!detail) return []
     return (detail.history as any[]).map((h) => ({ test: h.test, row: h.row, rank: h.rank, of: h.of }))
   }, [detail])
-
-  // Xato qilgan savollarni topish uchun bank'larni yuklash
-  useEffect(() => {
-    const questionTests = history.filter((h) => h.test.mode === "questions")
-    Promise.all(
-      questionTests.map((h) => api.getTestResults(h.test.id).then((res) => ({ id: h.test.id, bank: res.bank }))),
-    )
-      .then((results) => {
-        const map: Record<string, any[]> = {}
-        results.forEach((r) => (map[r.id] = r.bank))
-        setBanks(map)
-      })
-      .catch(() => {})
-  }, [history])
 
   const weak = useMemo(() => {
     const out: { key: string; testTitle: string; n: number; text: string }[] = []
@@ -74,6 +85,12 @@ export function StudentDetail() {
     return out
   }, [history, banks])
 
+  if (error)
+    return (
+      <Screen back>
+        <EmptyState title="O'quvchi ochilmadi" text={error} />
+      </Screen>
+    )
   if (!detail)
     return (
       <Screen back>
@@ -111,7 +128,7 @@ export function StudentDetail() {
         ]}
       />
 
-      <StudentGameStrip studentId={id} />
+      <StudentGameStrip p={game} />
 
       {history.length === 0 ? (
         <EmptyState title="Hali test ishlamagan" text="Bu o'quvchi ishlagan testlar shu yerda ko'rinadi." />
@@ -178,7 +195,7 @@ export function StudentDetail() {
         </>
       )}
 
-      <ParentsSection studentId={student.id} studentName={student.name} />
+      {parents && <ParentsSection key={student.id} initial={parents} studentId={student.id} studentName={student.name} />}
     </Screen>
   )
 }
