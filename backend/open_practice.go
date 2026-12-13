@@ -325,23 +325,13 @@ func (s *Server) welcomeButtons() [][]map[string]string {
 
 // welcomeText: botning birinchi xabari (ruschasi i18n_ru.json da, qatorma-qator)
 const welcomeText = "Assalomu alaykum! 👋 Bu TestAI.\n" +
-	"Telegram guruh va kanalingizda onlayn kurs va imtihonga tayyorlovni samarali tashkil qiling: darslar, sinov imtihonlari, to'lovlar va nazorat bitta botda.\n\n" +
-	"🎯 Qaysi imtihonlarga tayyorlash mumkin:\n" +
-	"• Milliy sertifikat — ball Rasch modeli bilan hisoblanadi: 0–75 ball, A+ dan C gacha daraja\n" +
-	"• SAT — 2-modul o'quvchi natijasiga qarab oson yoki qiyin chiqadi, 400–1600 ball\n" +
-	"• IELTS — 4 ta bo'lim, band 0–9. Writing va Speaking'ni o'zingiz baholaysiz\n" +
-	"• CEFR Multilevel — 0–75 ball, B1, B2, C1 daraja\n" +
-	"• DTM — majburiy va mutaxassislik fanlari, 189 ball\n\n" +
-	"Nega samarali: tayyor sinov variantlari bor, imtihon haqiqiysidek vaqt bilan o'tadi, test ballari o'zi hisoblanadi. Rasch modeli savol qiyinligini ham hisobga oladi, shuning uchun o'quvchining haqiqiy darajasi ko'rinadi. Qaysi savolda ko'p xato qilingani ham chiqadi, darsda shuni takrorlaysiz.\n\n" +
-	"👨‍🏫 O'qituvchi uchun:\n" +
-	"📚 Kurs — darslar tartib bilan ochiladi: o'quvchi testdan o'tmasa, keyingi dars yopiq turadi.\n" +
-	"📝 Testlar — savollarni rasm yoki PDF'dan AI o'zi ajratadi. Maktab fanlaridan tayyor testlar ham bor.\n" +
-	"💳 To'lovlar — pul o'z kartangizga tushadi. O'quvchi chekni yuklaydi, siz botda bitta tugma bilan tasdiqlaysiz.\n" +
-	"📊 Nazorat — kim darsga tayyor, kim orqada qolgan, kim to'lamagan: hammasi ko'rinib turadi.\n" +
-	"👨‍👩‍👧 Ota-onalar — farzandining natijasi va haftalik hisobotini botdan oladi.\n" +
-	"🏆 Qiziqish — reyting, nishonlar va guruhda jonli musobaqalar.\n\n" +
-	"Boshlash oson: botni guruhingizga admin qilib qo'shing. %d kun bepul, karta so'ralmaydi.\n\n" +
-	"✍️ O'quvchi uchun: fan tanlang va hoziroq mashq qiling, to'g'ri javoblar darrov chiqadi."
+	"Telegram guruhingizda onlayn kurs va imtihonga tayyorlov: hammasi bitta botda.\n\n" +
+	"🎯 Milliy sertifikat (Rasch modeli), SAT, IELTS, CEFR, DTM\n" +
+	"📚 Darslar tartib bilan ochiladi\n" +
+	"📝 Testni rasm yoki PDF'dan AI tuzadi\n" +
+	"💳 To'lov o'z kartangizga tushadi\n" +
+	"📊 O'quvchilar nazorati va ota-onaga hisobot\n\n" +
+	"%d kun bepul, karta so'ralmaydi. Batafsil: pastdagi tugmada 👇"
 
 func (s *Server) sendWelcome(chatID int64) {
 	payload := map[string]any{"chat_id": chatID, "text": fmt.Sprintf(welcomeText, trialDays)}
