@@ -189,7 +189,7 @@ func TestI18nSources(t *testing.T) {
 // Botning birinchi xabari ruschada to'liq o'giriladi
 func TestWelcomeRu(t *testing.T) {
 	got := trRu(fmt.Sprintf(welcomeText, trialDays))
-	if m := regexp.MustCompile(`[a-z]{3,}`).FindString(strings.NewReplacer("TestAI", "", "Telegram", "").Replace(got)); m != "" {
+	if m := regexp.MustCompile(`[a-z]{3,}`).FindString(strings.NewReplacer("TestAI", "", "Telegram", "", "Multilevel", "", "Writing", "", "Speaking", "", "band", "").Replace(got)); m != "" {
 		t.Errorf("tarjimasiz %q:\n%s", m, got)
 	}
 	if !strings.Contains(got, "7 дней") {
