@@ -85,6 +85,7 @@ const Invite = lazy(() => import("@/pages/Invite").then((m) => ({ default: m.Inv
 const Join = lazy(() => loadJoin().then((m) => ({ default: m.Join })))
 const CoursePage = lazy(() => loadCourse().then((m) => ({ default: m.CoursePage })))
 const CoursesPage = lazy(() => loadCourse().then((m) => ({ default: m.CoursesPage })))
+const CoursePayPage = lazy(() => import("@/pages/student/CoursePay").then((m) => ({ default: m.CoursePayPage })))
 const CourseEditor = lazy(() => import("@/pages/teacher/CourseEditor").then((m) => ({ default: m.CourseEditor })))
 const OpenPage = lazy(() => import("@/pages/student/Open").then((m) => ({ default: m.OpenPage })))
 const OpenRound = lazy(() => import("@/pages/student/Open").then((m) => ({ default: m.OpenRound })))
@@ -138,6 +139,7 @@ export default function App() {
         <Route path="/teacher/students" element={<TeacherStudents />} />
         <Route path="/teacher/course/:id" element={<CourseEditor />} />
         <Route path="/course/:id" element={<CoursePage />} />
+        <Route path="/course/:id/pay" element={<CoursePayPage />} />
         <Route path="/courses" element={<CoursesPage />} />
         <Route path="/teacher/students/:id" element={<StudentDetail />} />
         <Route path="/teacher/billing" element={<Billing />} />

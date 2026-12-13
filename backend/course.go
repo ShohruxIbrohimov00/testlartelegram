@@ -70,6 +70,10 @@ type Course struct {
 	// O'qituvchining o'ziga: darsdan necha daqiqa oldin, ertalabki ro'yxat oxirgi yuborilgan kun
 	TeacherMin *int   `json:"teacherMin,omitempty"`
 	Digest     string `json:"digest,omitempty"`
+	// Darsga tayyorlik (readiness.go): dars vaqti -> o'qituvchi o'zi tanlagan ishlar
+	Targets map[string][]string `json:"targets,omitempty"`
+	// Kurs narxi va to'lov kartalari (course_crm.go). Joyida o'zgartirilmaydi, to'liq almashtiriladi
+	Pay *CoursePay `json:"pay,omitempty"`
 }
 
 // chats: kursning asosiy guruhi va ulangan chatlar
@@ -114,6 +118,8 @@ type CourseStep struct {
 	// Bo'lim (Course.Sections) va turi: dars — "solution"; test — "midterm" | "mock" | "final"
 	SectionID string `json:"sectionId,omitempty"`
 	Tag       string `json:"tag,omitempty"`
+	// Kursga qo'shilgan vaqt (server yozadi): qaysi darsga berilganini bilish uchun
+	AddedAt int64 `json:"addedAt,omitempty"`
 }
 
 type StepMedia struct {
@@ -157,6 +163,7 @@ func (c *Course) clone() *Course {
 	x.Lessons = append([]Lesson(nil), c.Lessons...)
 	x.Cancels = append([]LessonCancel(nil), c.Cancels...)
 	x.Reminded = cloneMap(c.Reminded)
+	x.Targets = cloneMap(c.Targets)
 	return &x
 }
 
@@ -910,6 +917,10 @@ func (s *Server) applyCourseReqLocked(c *Course, req courseReq, me Identity) (in
 	}
 	seen := map[string]bool{}
 	seenTest := map[string]bool{}
+	added, nowMs := map[string]int64{}, time.Now().UnixMilli()
+	for _, x := range c.Steps {
+		added[x.ID] = x.AddedAt
+	}
 	out := make([]CourseStep, 0, len(steps))
 	for i, st := range steps {
 		n := i + 1
@@ -924,6 +935,11 @@ func (s *Server) applyCourseReqLocked(c *Course, req courseReq, me Identity) (in
 			st.ID = newCourseID("s")
 		}
 		seen[st.ID] = true
+		if at, ok := added[st.ID]; ok {
+			st.AddedAt = at
+		} else {
+			st.AddedAt = nowMs
+		}
 		if st.PassPct < 0 || st.PassPct > 100 {
 			return http.StatusBadRequest, fmt.Sprintf("%d-topshiriq: o'tish foizi 0–100", n)
 		}
@@ -1290,6 +1306,11 @@ func (s *Server) handleDeleteCourse(w http.ResponseWriter, r *http.Request) {
 		if strings.HasPrefix(key, c.ID+":") {
 			delete(s.store.Data.CourseProg, key)
 			s.store.touch("courseprog", key)
+		}
+	}
+	for id, p := range s.store.Data.CoursePays {
+		if p.CourseID == c.ID {
+			s.store.dropCoursePayLocked(id)
 		}
 	}
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})

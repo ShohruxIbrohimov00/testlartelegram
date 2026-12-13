@@ -475,7 +475,7 @@ func (s *Server) handleCreateTest(w http.ResponseWriter, r *http.Request) {
 		if req.PassPct != nil {
 			pass = *req.PassPct
 		}
-		course.Steps = append(course.Steps, CourseStep{ID: newCourseID("s"), Kind: CourseTest, Title: t.Title,
+		course.Steps = append(course.Steps, CourseStep{ID: newCourseID("s"), AddedAt: time.Now().UnixMilli(), Kind: CourseTest, Title: t.Title,
 			TestID: t.ID, PassPct: pass, MaxTries: req.MaxTries, SectionID: course.lastSection()})
 		course.sortSections()
 		course.UpdatedAt = now

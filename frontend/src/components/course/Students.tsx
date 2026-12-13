@@ -1,67 +1,15 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { Pencil, Star, Users } from "lucide-react"
-import { Avatar } from "@/components/Avatar"
+import { Pencil } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Row, Section } from "@/components/ui/card"
-import { Callout, EmptyState } from "@/components/ui/feedback"
+import { Row } from "@/components/ui/card"
 import { Sheet } from "@/components/ui/modal"
 import { Progress } from "@/components/ui/progress"
 import { toast } from "@/components/ui/toast"
 import * as api from "@/lib/api"
-import type { CourseStep, CourseStudentRow, StepState } from "@/lib/types"
-import { cn } from "@/lib/utils"
+import type { CourseStep, CourseStudentRow } from "@/lib/types"
 import { Stars } from "@/pages/student/Course"
-
-const CELL: Record<StepState, string> = {
-  done: "bg-success",
-  open: "bg-pen/70",
-  blocked: "bg-danger",
-  locked: "bg-line",
-  soon: "bg-line",
-}
-
-export function StudentsTab({ rows, steps, onOpen }: { rows: CourseStudentRow[]; steps: CourseStep[]; onOpen: (r: CourseStudentRow) => void }) {
-  if (rows.length === 0) return <EmptyState icon={<Users size={24} />} title="Kursda hali o'quvchi yo'q" text="Kurs guruhi yoki kanaliga qo'shilganlar shu yerda o'zi ko'rinadi." />
-  const blocked = rows.filter((r) => r.steps.some((s) => s.state === "blocked")).length
-  return (
-    <div className="space-y-3">
-      {blocked > 0 && <Callout tone="danger">{blocked} o'quvchining urinishlari tugagan — ularni bosib, qo'shimcha urinish bering.</Callout>}
-      <Section footer="Yashil — o'tilgan, ko'k — navbatdagi, qizil — urinishlar tugagan.">
-        {rows.map((r) => (
-          <Row
-            key={r.student.id}
-            onClick={() => onOpen(r)}
-            leading={<Avatar id={r.student.id} name={r.student.name} />}
-            title={r.student.name}
-            subtitle={
-              <span className="mt-1 flex gap-[3px]">
-                {r.steps.map((s, i) => (
-                  <span key={i} className={cn("h-1.5 flex-1 rounded-full", CELL[s.state])} />
-                ))}
-              </span>
-            }
-            trailing={
-              <span className="flex flex-col items-end">
-                <span className="tabular font-semibold">
-                  {r.done}/{steps.length}
-                </span>
-                {r.stars > 0 && (
-                  <span className="flex items-center gap-0.5 text-[12px] text-amber-500">
-                    <Star size={11} className="fill-amber-400 text-amber-400" />
-                    {r.stars}
-                  </span>
-                )}
-              </span>
-            }
-            chevron
-          />
-        ))}
-      </Section>
-    </div>
-  )
-}
 
 export function StudentSheet({
   courseId,

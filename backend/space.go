@@ -49,6 +49,8 @@ type Space struct {
 	// Ochiq kanal: reklama va yangi o'quvchilarni jalb qilish (a'zolari ro'yxatga kirmaydi)
 	PublicID string `json:"publicId,omitempty"`
 	Policy   string `json:"policy"`
+	// Kursga bitta havola: t.me/<bot>?start=kurs_<Invite> (course_crm.go)
+	Invite string `json:"invite,omitempty"`
 	// Yopiq chat -> qo'shilish so'rovi havolasi
 	Links     map[string]string       `json:"links,omitempty"`
 	Members   map[string]*SpaceMember `json:"members,omitempty"`

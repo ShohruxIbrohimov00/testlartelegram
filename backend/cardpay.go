@@ -1,11 +1,8 @@
 package main
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"fmt"
-	"io"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -76,31 +73,10 @@ func (s *Server) platformAdmin(h http.HandlerFunc) http.HandlerFunc {
 // POST /api/billing/orders/{id}/receipt — multipart "file": chek rasmi (JPG/PNG/WEBP, ≤ 8 MB)
 func (s *Server) handleOrderReceipt(w http.ResponseWriter, r *http.Request) {
 	me := identityFrom(r)
-	r.Body = http.MaxBytesReader(w, r.Body, 9<<20)
-	if err := r.ParseMultipartForm(9 << 20); err != nil {
-		writeErr(w, http.StatusBadRequest, "Rasm juda katta (8 MB gacha)")
+	data, ext, hash, ok := receiptUpload(w, r)
+	if !ok {
 		return
 	}
-	f, _, err := r.FormFile("file")
-	if err != nil {
-		writeErr(w, http.StatusBadRequest, "Chek rasmini tanlang")
-		return
-	}
-	defer f.Close()
-	data, _ := io.ReadAll(io.LimitReader(f, 8<<20))
-	ext := ""
-	switch ct := http.DetectContentType(data); ct {
-	case "image/jpeg":
-		ext = ".jpg"
-	case "image/png":
-		ext = ".png"
-	case "image/webp":
-		ext = ".webp"
-	default:
-		writeErr(w, http.StatusBadRequest, "Faqat rasm (JPG, PNG) yuklang")
-		return
-	}
-
 	s.store.mu.Lock()
 	o := s.store.Data.Orders[r.PathValue("id")]
 	if o == nil || o.OwnerID != me.StudentID || o.Provider != "card" || o.Status != OrderPending {
@@ -108,8 +84,6 @@ func (s *Server) handleOrderReceipt(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusNotFound, "Buyurtma topilmadi")
 		return
 	}
-	sum := sha256.Sum256(data)
-	hash := hex.EncodeToString(sum[:])
 	for _, x := range s.store.Data.Orders {
 		if x.ID != o.ID && x.ReceiptHash == hash && x.Status != OrderCancelled {
 			s.store.mu.Unlock()

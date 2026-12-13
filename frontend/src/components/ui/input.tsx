@@ -26,13 +26,13 @@ export function SearchInput({
 }) {
   return (
     <div className={cn("search-box relative", className)}>
-      <Search size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-hint" />
+      <Search size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink/60" />
       <input
         type="search"
         value={value}
         placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
-        className={cn(base, "h-11 pl-10 pr-10 [&::-webkit-search-cancel-button]:hidden")}
+        className={cn(base, "h-11 border-ink/15 bg-card pl-10 pr-10 shadow-[0_1px_2px_rgba(18,20,28,0.06)] hover:border-ink/25 [&::-webkit-search-cancel-button]:hidden")}
       />
       {value && (
         <button

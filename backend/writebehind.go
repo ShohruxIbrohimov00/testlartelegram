@@ -201,6 +201,11 @@ func (s *Store) docLocked(kind, id string) (int64, any) {
 		if v, ok := d.Mistakes[id]; ok {
 			return 0, v.clone()
 		}
+	case "coursepay":
+		if v, ok := d.CoursePays[id]; ok {
+			c := *v
+			return 0, &c
+		}
 	case "space":
 		if v, ok := d.Spaces[id]; ok {
 			return 0, v.clone()

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { History, Users } from "lucide-react"
 import { NoCourse, courseChats, useCoursePick, useMyCourses } from "@/components/course/CourseScope"
+import { NextLesson } from "@/components/course/NextLesson"
 import { RatingList } from "@/components/RatingList"
 import { Screen } from "@/components/Screen"
 import { Button } from "@/components/ui/button"
@@ -17,13 +18,13 @@ import type { Period, RatingRow } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { useMyTests } from "@/store/teacherData"
 
-/** /teacher/results — bitta kurs natijalari: imtihon va testlar, o'quvchilarning umumiy natijasi */
+/** /teacher/results — bitta kurs natijalari: keyingi darsga tayyorlik, imtihon va testlar, o'quvchilarning umumiy natijasi */
 export function TeacherResultsList() {
   const navigate = useNavigate()
   const tests = useMyTests()
   const { loading, courses, free } = useMyCourses()
   const { current, setPicked } = useCoursePick(courses)
-  const [part, setPart] = useKept<"tests" | "students">("res-part", "tests")
+  const [part, setPart] = useKept<"next" | "tests" | "students">("res-part", "next")
   const [period, setPeriod] = useKept<Period>("res-period", "month")
   const [q, setQ] = useKept("res-q", "")
   // Kurs ochilmasdan oldin o'tkazilgan testlar yo'qolib qolmasin: ular alohida bandda
@@ -87,13 +88,6 @@ export function TeacherResultsList() {
           options={options}
         />
       )}
-      <StatStrip
-        items={[
-          { label: "Tugagan test", value: mine.length },
-          { label: "O'rtacha natija", value: `${avg}%`, tone: avg >= 70 ? "green" : undefined },
-          { label: "Qatnashish", value: `${of ? Math.round((joined / of) * 100) : 0}%` },
-        ]}
-      />
       {!outside && (
         <Tabs
           value={part}
@@ -102,13 +96,26 @@ export function TeacherResultsList() {
             setQ("")
           }}
           items={[
-            { value: "tests", label: "Imtihon va testlar" },
+            { value: "next", label: "Keyingi dars" },
+            { value: "tests", label: "Testlar" },
             { value: "students", label: "O'quvchilar" },
           ]}
         />
       )}
 
-      {outside || part === "tests" ? (
+      {(outside || part !== "next") && (
+        <StatStrip
+          items={[
+            { label: "Tugagan test", value: mine.length },
+            { label: "O'rtacha natija", value: `${avg}%`, tone: avg >= 70 ? "green" : undefined },
+            { label: "Qatnashish", value: `${of ? Math.round((joined / of) * 100) : 0}%` },
+          ]}
+        />
+      )}
+
+      {!outside && part === "next" ? (
+        id && <NextLesson key={id} courseId={id} />
+      ) : outside || part === "tests" ? (
         mine.length === 0 ? (
           <EmptyState
             icon={<History size={24} />}

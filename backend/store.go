@@ -82,10 +82,11 @@ type PersistedState struct {
 	// Insho AI tahlili (essay_ai.go): "test:o'quvchi"
 	EssayAI map[string]*EssayReview `json:"essayAi,omitempty"`
 	// Sinf makonlari (space.go): makon ID -> yopiq kanal + muhokama guruhi + o'quvchilar ro'yxati
-	Spaces     map[string]*Space        `json:"spaces,omitempty"`
-	Books      map[string]*Book         `json:"books,omitempty"`
-	BookProg   map[string]*BookProgress `json:"bookProg,omitempty"`
-	LeagueDone string                   `json:"leagueDone,omitempty"`
+	Spaces     map[string]*Space         `json:"spaces,omitempty"`
+	CoursePays map[string]*CoursePayment `json:"coursePays,omitempty"`
+	Books      map[string]*Book          `json:"books,omitempty"`
+	BookProg   map[string]*BookProgress  `json:"bookProg,omitempty"`
+	LeagueDone string                    `json:"leagueDone,omitempty"`
 	// Viloyatlar reytingi (region.go): kanal va oxirgi e'lon qilingan hafta
 	RatingChannel  *RatingChannel `json:"ratingChannel,omitempty"`
 	RegionDone     string         `json:"regionDone,omitempty"`
@@ -240,6 +241,9 @@ func (s *Store) ensureMaps() {
 	}
 	if d.Speaking == nil {
 		d.Speaking = map[string]*SpeakingRec{}
+	}
+	if d.CoursePays == nil {
+		d.CoursePays = map[string]*CoursePayment{}
 	}
 	if d.Spaces == nil {
 		d.Spaces = map[string]*Space{}

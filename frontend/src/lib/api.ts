@@ -1,4 +1,8 @@
 import type { Material,
+  CourseCrm,
+  CoursePay,
+  MyCoursePay,
+  ReadyView,
   SpaceOption,
   BookMark,
   BookReader,
@@ -693,6 +697,33 @@ export const getCourseSources = (id: string) => get<{ tests: Test[] }>(`/courses
     post<{ groups: number; parents: number }>(`/centers/${id}/announce`, body)
   export const createCenter = (groupId: string, name: string) => post<CenterBrief>("/centers", { groupId, name })
   export const getCenter = (id: string) => get<CenterView>(`/centers/${id}`)
+  // ===== Darsga tayyorlik va kurs CRM =====
+  const crs = (id: string) => `/courses/${encodeURIComponent(id)}`
+  export const getReadiness = (id: string, at?: number) => get<ReadyView>(`${crs(id)}/readiness${at ? `?at=${at}` : ""}`)
+  export const setReadinessItems = (id: string, at: number, items: string[]) => put<ReadyView>(`${crs(id)}/readiness`, { at, items })
+  export const remindReadiness = (id: string) => post<{ sent: number }>(`${crs(id)}/readiness/remind`)
+  export const getCourseCrm = (id: string) => get<CourseCrm>(`${crs(id)}/crm`)
+  export const courseInvite = (id: string, body: { policy?: SpacePolicy; rotate?: boolean } = {}) => post<CourseCrm>(`${crs(id)}/invite`, body)
+  export const removeCourseStudent = (id: string, sid: string) => post<CourseCrm>(`${crs(id)}/students/${encodeURIComponent(sid)}/remove`)
+  export const setCoursePay = (id: string, body: CoursePay) => put<CourseCrm>(`${crs(id)}/pay`, body)
+  export const remindCoursePay = (id: string, students: string[] = []) => post<{ sent: number }>(`${crs(id)}/pay/remind`, { students })
+  export const addCoursePayment = (id: string, body: { studentId: string; amount: number; months: number }) => post<CourseCrm>(`${crs(id)}/payments`, body)
+  export const decideCoursePayment = (id: string, pid: string, action: "approve" | "reject" | "void", note = "") =>
+    post<CourseCrm>(`${crs(id)}/payments/${pid}`, { action, note })
+  export const getMyCoursePay = (id: string) => get<MyCoursePay>(`${crs(id)}/pay`)
+  export async function sendCourseReceipt(id: string, file: File): Promise<MyCoursePay> {
+    const fd = new FormData()
+    fd.append("file", file)
+    const res = await fetch(`${API_BASE}${crs(id)}/pay/receipt`, { method: "POST", headers: authHeaders(), body: fd })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok) throw new ApiError(res.status, (data as any)?.error || `Xatolik (${res.status})`)
+    return data as MyCoursePay
+  }
+  export async function courseReceiptUrl(id: string, pid: string): Promise<string> {
+    const res = await fetch(`${API_BASE}${crs(id)}/payments/${pid}/receipt`, { headers: authHeaders() })
+    if (!res.ok) throw new ApiError(res.status, "Chekni ochib bo'lmadi")
+    return URL.createObjectURL(await res.blob())
+  }
   // ===== Sinf makoni =====
   export const getSpaces = () => get<{ spaces: SpaceView[]; options: SpaceOption[] }>("/spaces")
   export const createSpace = (body: { title: string; channelId?: string; chatId?: string; publicId?: string; policy: SpacePolicy }) =>

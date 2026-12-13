@@ -1339,6 +1339,7 @@ export interface Course {
   sections?: CourseSection[]
   /** Haftalik jadval (kursning o'ziniki) */
   lessons?: CourseSlot[]
+  pay?: CoursePay
   createdAt: number
   updatedAt: number
 }
@@ -1411,6 +1412,103 @@ export interface CourseStudentRow {
   stars: number
   steps: { state: StepState; best: number; tries: number; triesLeft: number }[]
   lastAt?: number
+}
+
+/* ================= Darsga tayyorlik (readiness.go) ================= */
+
+export interface ReadyItem {
+  key: string
+  kind: "lesson" | "test" | "cards" | "homework"
+  title: string
+  done: number
+}
+export interface ReadyRow {
+  student: Student
+  state: "ready" | "near" | "going" | "idle"
+  pct: number
+  cells: { state: "done" | "late" | "part" | "blocked" | "todo"; pct: number }[]
+  late?: boolean
+  blocked?: boolean
+  /** Oldinroqdagi tugatilmagan bosqich */
+  behind?: string
+}
+export interface ReadyView {
+  source: "schedule" | "opens" | "none"
+  lesson?: CourseOcc
+  past?: boolean
+  lessons: CourseOcc[]
+  /** current — aniq vazifa yo'q, ko'pchilik turgan mavzu */
+  mode: "auto" | "custom" | "current"
+  items: ReadyItem[]
+  choices: ReadyItem[]
+  rows: ReadyRow[]
+  opensTitle?: string
+  opensAt?: number
+  nudgedAt?: number
+}
+
+/* ================= Kurs CRM (course_crm.go) ================= */
+
+export interface PayCard {
+  number: string
+  holder: string
+}
+export interface CoursePay {
+  price: number
+  monthly: boolean
+  cards: PayCard[]
+  note?: string
+}
+export interface PayState {
+  /** off — narx qo'yilmagan */
+  state: "off" | "paid" | "unpaid"
+  until?: number
+  /** tekshirilmagan chek (to'lov ID) */
+  wait?: string
+  total: number
+}
+export interface CoursePayment {
+  id: string
+  courseId: string
+  studentId: string
+  amount: number
+  status: "pending" | "paid" | "rejected" | "void"
+  months?: number
+  until?: number
+  manual?: boolean
+  ext?: string
+  createdAt: number
+  decidedAt?: number
+  by?: string
+  note?: string
+  name?: string
+}
+export interface CrmRow {
+  student: Student
+  username?: string
+  joinedAt?: number
+  pay: PayState
+}
+export interface CourseCrm {
+  courseId: string
+  title: string
+  pay?: CoursePay
+  chats: SpaceChat[]
+  spaceId?: string
+  link?: string
+  policy: SpacePolicy
+  rows: CrmRow[]
+  requests: SpaceMember[]
+  payments: CoursePayment[]
+  month: number
+  warnings?: string[]
+}
+export interface MyCoursePay {
+  courseId: string
+  title: string
+  pay?: CoursePay
+  state: PayState
+  payments: CoursePayment[]
 }
 
 /* ================= Sinf makoni (space.go) ================= */

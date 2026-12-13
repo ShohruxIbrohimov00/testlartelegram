@@ -379,3 +379,9 @@ Hali o'lchanmagan: 10 000 kishilik **jonli musobaqa** (SSE, har 250 ms'da hammag
 
 - 18 ta yangi mavzuli test (`catalog/school-*.json`, 15 tadan, jami 270 savol): Matematika 3, Geografiya 3, qolgan 6 fan 2 tadan. Jami katalogda 43 ta test.
 - Ochiq mashqdagi savollar: Matematika 175, Ona tili 160, Tarix 160, Biologiya, Kimyo, Fizika 120 tadan, Ingliz tili 95, Geografiya 90.
+
+## Keyingi darsga tayyorlik va kurs CRM (2026-12-13)
+
+- Natijalar → "Keyingi dars": dars jadvali bo'yicha kim tayyor, kimga oz qoldi, kim boshlamagan (`backend/readiness.go`).
+- O'quvchilar sahifasi CRM: bitta havola bilan kanal va guruhga qo'shish, birdan chiqarish, to'lov va cheklar (`backend/course_crm.go`).
+- O'quvchining to'lov sahifasi: `/course/:id/pay`, bot havolasi `startapp=pay_<kurs>`.

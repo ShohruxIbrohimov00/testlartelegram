@@ -377,6 +377,9 @@ func (s *Server) handleTelegramWebhook(w http.ResponseWriter, r *http.Request) {
 		req := *jr
 		go s.onJoinRequest(req)
 	}
+	if cb := u.CallbackQuery; cb != nil && (strings.HasPrefix(cb.Data, payCbOK) || strings.HasPrefix(cb.Data, payCbNo)) {
+		go s.onCoursePayCallback(cb)
+	}
 	if cb := u.CallbackQuery; cb != nil && (strings.HasPrefix(cb.Data, spaceCbOK) || strings.HasPrefix(cb.Data, spaceCbNo)) {
 		go s.onSpaceCallback(cb)
 	}
@@ -418,6 +421,9 @@ func (s *Server) handleTelegramWebhook(w http.ResponseWriter, r *http.Request) {
 		case msg.From != nil && refStartCode(msg.Text) != "":
 			from := msg.From
 			go s.onRefStart(msg.Chat.ID, from, refStartCode(msg.Text), isGroup)
+		case msg.Chat.Type == "private" && msg.From != nil && strings.HasPrefix(msg.Text, "/start "+courseInvitePrefix):
+			from := *msg.From
+			go s.onCourseInvite(msg.Chat.ID, from, strings.TrimSpace(strings.TrimPrefix(msg.Text, "/start "+courseInvitePrefix)))
 		case msg.Chat.Type == "private" && strings.HasPrefix(msg.Text, "/start "+parentCodePrefix):
 			code := strings.TrimPrefix(strings.TrimSpace(strings.TrimPrefix(msg.Text, "/start")), parentCodePrefix)
 			from := msg.From

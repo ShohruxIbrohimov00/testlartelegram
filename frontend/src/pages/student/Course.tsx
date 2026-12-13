@@ -5,6 +5,7 @@ import {
   BookOpen,
   Check,
   Clock,
+  CreditCard,
   ExternalLink,
   FileText,
   GraduationCap,
@@ -35,8 +36,9 @@ import { Progress } from "@/components/ui/progress"
 import { ChipTabs } from "@/components/ui/tabs"
 import { toast } from "@/components/ui/toast"
 import * as api from "@/lib/api"
+import { dateText, priceText } from "@/lib/coursePay"
 import { haptic, openLink, openTgLink } from "@/lib/telegram"
-import type { CourseGain, CourseSection, CourseSummary, StepView } from "@/lib/types"
+import type { CourseGain, CoursePay, CourseSection, CourseSummary, PayState, StepView } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { nextLesson } from "@/lib/week"
 import { useSession } from "@/store/session"
@@ -60,6 +62,30 @@ export function Stars({ n, size = 14, className }: { n: number; size?: number; c
 type CourseTab = "path" | "books" | "badges" | "top"
 
 /** /course/:id — o'quvchining kursi: keyingi dars, uyga vazifa, dastur, kitoblar, nishonlar, peshqadamlar */
+/** To'lov yoqilgan kursda bitta qator: holati va to'lov sahifasiga yo'l */
+function CoursePayRow({ courseId, pay }: { courseId: string; pay: CoursePay }) {
+  const navigate = useNavigate()
+  const [st, setSt] = useState<PayState | null>(null)
+  useEffect(() => {
+    api
+      .getMyCoursePay(courseId)
+      .then((r) => setSt(r.state))
+      .catch(() => {})
+  }, [courseId])
+  if (!st) return null
+  return (
+    <Section>
+      <Row
+        chevron
+        onClick={() => navigate(`/course/${courseId}/pay`)}
+        leading={<CreditCard size={20} className="text-hint" />}
+        title="Kurs to'lovi"
+        subtitle={st.wait ? "Chek tekshirilmoqda" : st.state === "paid" ? (st.until ? `${dateText(st.until)} gacha to'langan` : "To'langan") : priceText(pay)}
+      />
+    </Section>
+  )
+}
+
 export function CoursePage() {
   const { id = "" } = useParams()
   const navigate = useNavigate()
@@ -175,6 +201,7 @@ export function CoursePage() {
               </Button>
             )}
           </section>
+          {!!c.pay?.price && <CoursePayRow courseId={c.id} pay={c.pay} />}
           {homework.length > 0 && (
             <Section title="Uyga vazifa">
               {homework.slice(0, 4).map((h) => (

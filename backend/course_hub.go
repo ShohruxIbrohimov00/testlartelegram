@@ -520,7 +520,7 @@ func (s *Server) handleCourseSchedule(w http.ResponseWriter, r *http.Request) {
 	}
 	draft.Cancels = cancels
 	for id := range draft.Reminded {
-		if !same[strings.TrimPrefix(id, "t:")] {
+		if id != "nudge" && !same[strings.TrimPrefix(id, "t:")] {
 			delete(draft.Reminded, id)
 		}
 	}
