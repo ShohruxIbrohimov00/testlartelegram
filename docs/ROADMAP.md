@@ -395,5 +395,5 @@ Hali o'lchanmagan: 10 000 kishilik **jonli musobaqa** (SSE, har 250 ms'da hammag
 ## Doimiy domen: w3school.uz (2026-12-13)
 
 - https://w3school.uz asosiy manzil (Eskiz DNS, A yozuvlar `@` va `www`); `www` va http shu manzilga yo'naltiradi. nginx: `testai-w3school`, sertifikat avtomatik yangilanadi.
-- https://testai.sh0hrux.uz ham ishlab turadi: bot webhook va deploy shu manzil orqali.
+- https://testai.sh0hrux.uz ham ishlab turadi: deploy shu manzil orqali. Bot webhook w3school.uz da.
 - `PUBLIC_URL=https://w3school.uz`.
