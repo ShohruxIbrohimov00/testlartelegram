@@ -129,7 +129,8 @@ func TestSubmitGivesGameAndLeague(t *testing.T) {
 	}
 	srv.store.mu.Unlock()
 	logs := len(srv.store.Data.TgLogs)
-	srv.gameTick(time.Now())
+	// Shu haftaning jumasi: yakshanba 20:00 dan keyin liga va viloyat xabarlari ham qo'shilib, tartib o'zgaradi
+	srv.gameTick(weekEnd(time.Now()).Add(-60 * time.Hour))
 	if len(srv.store.Data.TgLogs) <= logs || !strings.Contains(srv.store.Data.TgLogs[0].Text, "maqsadiga yetdi") {
 		t.Fatalf("maqsad xabari yo'q: %v", srv.store.Data.TgLogs[0].Text)
 	}
