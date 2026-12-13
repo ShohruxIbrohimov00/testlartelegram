@@ -173,6 +173,14 @@ func TestCourseOneGroupOneChannelAndRating(t *testing.T) {
 		t.Fatalf("kurs reytingi: %d", c)
 	}
 	if c, _ := do(t, h, student(firstMemberOnlyOf(srv, "g1")), "GET", "/api/rating?courseId="+cid, nil); c != 403 {
-		t.Fatalf("o'quvchi kurs reytingini ko'rdi: %d", c)
+		t.Fatalf("o'quvchi e'lon qilinmagan kurs reytingini ko'rdi: %d", c)
+	}
+	srv.store.mu.Lock()
+	srv.store.Data.Courses[cid].Published = true
+	srv.store.mu.Unlock()
+	for sid, want := range map[string]int{firstMemberOnlyOf(srv, "g1"): 200, firstMemberOnlyOf(srv, "g4"): 403} {
+		if c, _ := do(t, h, student(sid), "GET", "/api/rating?courseId="+cid, nil); c != want {
+			t.Fatalf("kurs reytingi %s: %d, kutilgan %d", sid, c, want)
+		}
 	}
 }

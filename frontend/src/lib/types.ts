@@ -1368,6 +1368,7 @@ export interface CourseSummary {
   stars: number
   finished?: boolean
   next?: string
+  teacher?: string
   started?: number
   finishers?: number
   avgPct?: number

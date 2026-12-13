@@ -9,6 +9,7 @@ import { StateScreen } from "@/components/StateScreen"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { toast } from "@/components/ui/toast"
+import { useTestExit } from "@/lib/nav"
 import * as api from "@/lib/api"
 import { useCountdown, useLive } from "@/lib/live"
 import { haptic } from "@/lib/telegram"
@@ -20,6 +21,7 @@ import { useTests } from "@/store/tests"
 export function LiveRoom() {
   const { id = "" } = useParams()
   const navigate = useNavigate()
+  const { fromResults, exit } = useTestExit()
   const { state, me, offset, connected, error } = useLive(id)
   const meId = useTests((s) => s.meId)
 
@@ -31,7 +33,7 @@ export function LiveRoom() {
         title="Musobaqa tugagan"
         text={`Natijangiz va o'rningiz "Natijalarim" bo'limida.`}
         action={
-          <Button size="lg" onClick={() => navigate("/student/results")}>
+          <Button size="lg" onClick={() => (fromResults ? exit() : navigate("/student/results"))}>
             Natijalarim
           </Button>
         }
@@ -43,7 +45,7 @@ export function LiveRoom() {
         title="Musobaqaga kirib bo'lmadi"
         text={error.message}
         action={
-          <Button size="lg" variant="quiet" onClick={() => navigate("/student")}>
+          <Button size="lg" variant="quiet" onClick={exit}>
             Testlarga qaytish
           </Button>
         }
@@ -104,8 +106,8 @@ export function LiveRoom() {
       {state.phase === "done" && (
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/90 backdrop-blur-xl">
           <div className="safe-bottom mx-auto flex max-w-[640px] gap-2 px-4 pt-3 md:max-w-[var(--page-w)] md:justify-end md:px-8 md:pb-3 md:[&>button]:min-w-[220px] md:[&>button]:w-auto md:[&>button]:flex-none">
-            <Button size="lg" variant="quiet" className="flex-1" onClick={() => navigate("/student")}>
-              Testlar
+            <Button size="lg" variant="quiet" className="flex-1" onClick={exit}>
+              {fromResults ? "Natijalarim" : "Testlar"}
             </Button>
             <Button size="lg" className="flex-1" onClick={() => navigate("/student/rating")}>
               Reyting

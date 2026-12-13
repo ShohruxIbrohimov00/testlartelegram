@@ -563,6 +563,7 @@ type CourseSummary struct {
 	Stars    int    `json:"stars"`
 	Finished bool   `json:"finished,omitempty"`
 	Next     string `json:"next,omitempty"`
+	Teacher  string `json:"teacher,omitempty"` // o'quvchida bir nechta o'qituvchining kursi bo'lishi mumkin
 	// O'qituvchi uchun
 	Started   int `json:"started,omitempty"`
 	Finishers int `json:"finishers,omitempty"`
@@ -635,6 +636,9 @@ func (st *Store) courseLeadersLocked(c *Course, me string) []CourseLeader {
 func (st *Store) courseSummaryLocked(c *Course, sid string, now int64) CourseSummary {
 	sum := CourseSummary{Course: *c.clone(), Total: len(c.Steps)}
 	sum.Course.Finishers = nil
+	if t, ok := st.studentLocked(c.CreatedBy); ok {
+		sum.Teacher = t.Name
+	}
 	for _, v := range st.courseViewLocked(c, sid, now) {
 		if v.State == "done" {
 			sum.Done++

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { celebrate } from "@/components/game/celebrateStore"
-import { Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom"
+import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { AnimatePresence, m as motion, useReducedMotion } from "motion/react"
 import {
   AlertTriangle, Check, CheckCircle2, ChevronLeft, ChevronRight, Clock, Flag, Hourglass,
@@ -30,6 +30,7 @@ import * as api from "@/lib/api"
 import type { ExamResponse as ApiExamResponse } from "@/lib/api"
 import { buildExam, fmtClock, fmtDeadline, hashStr, SHEET_LETTERS, type ExamItem } from "@/lib/exam"
 import type { CourseGain, Answer, Answers, Question, ResultRow, SafeQuestion, SafeSheetInfo, SheetInfo, Test } from "@/lib/types"
+import { useTestExit } from "@/lib/nav"
 import { cn } from "@/lib/utils"
 import { haptic } from "@/lib/telegram"
 import { useTests } from "@/store/tests"
@@ -43,6 +44,8 @@ export function TestPage() {
   const { id = "" } = useParams()
   const [sp] = useSearchParams()
   const navigate = useNavigate()
+  const location = useLocation()
+  const { fromResults, exit } = useTestExit()
 
   const [resp, setResp] = useState<ApiExamResponse | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -59,8 +62,8 @@ export function TestPage() {
   }, [id, forced, begun])
 
   const back = (
-    <Button size="lg" variant="quiet" onClick={() => navigate("/student")}>
-      Testlarga qaytish
+    <Button size="lg" variant="quiet" onClick={exit}>
+      {fromResults ? "Natijalarimga qaytish" : "Testlarga qaytish"}
     </Button>
   )
 
@@ -106,7 +109,7 @@ export function TestPage() {
   // Guruh admini testni ishlamaydi — jonli kuzatuvga o'tadi
   if (state === "admin") return <Navigate to={resp.test.live ? `/teacher/live/${id}` : `/teacher/radar/${id}`} replace />
   // Jonli musobaqa — alohida sahifa
-  if (state === "live") return <Navigate to={`/live/${id}`} replace />
+  if (state === "live") return <Navigate to={`/live/${id}`} state={location.state} replace />
 
   if (state === "notstarted")
     return (
@@ -118,7 +121,7 @@ export function TestPage() {
       />
     )
 
-  if (state === "ready") return <ReadyScreen test={resp.test} onStart={() => setBegun(true)} onBack={() => navigate("/student")} />
+  if (state === "ready") return <ReadyScreen test={resp.test} onStart={() => setBegun(true)} onBack={exit} />
 
   if (state === "locked")
     return (
@@ -211,6 +214,7 @@ function CardsDeck({ resp }: { resp: ApiExamResponse }) {
 function Exam({ resp }: { resp: ApiExamResponse }) {
   const test = resp.test
   const navigate = useNavigate()
+  const { fromResults, exit } = useTestExit()
   const [submitted, setSubmitted] = useState<{ result: api.SubmitResponse; answers: Answers } | null>(null)
 
   if (submitted) return <ResultView test={test} result={submitted.result} answers={submitted.answers} resp={resp} />
@@ -232,7 +236,7 @@ function Exam({ resp }: { resp: ApiExamResponse }) {
         title="Siz allaqachon topshirgansiz"
         text="Bu testni bir marta ishlash mumkin. Xatolar tahlili test yopilgandan keyin ochiladi."
         action={
-          <Button size="lg" onClick={() => navigate("/student/results")}>
+          <Button size="lg" onClick={() => (fromResults ? exit() : navigate("/student/results"))}>
             Natijalarim
           </Button>
         }
@@ -836,7 +840,8 @@ function ResultView({
   const navigate = useNavigate()
   const studentName = useSession((s) => s.studentName)
   const botUsername = useTests((s) => s.botUsername)
-  useBack("/student")
+  const { fromResults, home, exit } = useTestExit()
+  const back = useBack(home)
   // To'g'ri javoblar faqat test yopilganda serverdan keladi
   const bank: Question[] | undefined = resp.bank
   const sheet: SheetInfo | undefined = resp.sheet
@@ -848,6 +853,17 @@ function ResultView({
 
   return (
     <div className="min-h-dvh bg-paper pb-32">
+      {!back.native && (
+        <div className="mx-auto max-w-[640px] px-4 pt-3 md:max-w-[var(--page-w-wide)] md:px-8 2xl:px-10">
+          <button
+            type="button"
+            onClick={back.go}
+            className="-ml-2 flex h-9 items-center gap-0.5 rounded-full pl-1 pr-3 text-[15px] font-medium text-pen transition hover:bg-pen-soft"
+          >
+            <ChevronLeft size={22} /> Orqaga
+          </button>
+        </div>
+      )}
       <div className={RESULT_GRID}>
         <div className="space-y-5 lg:sticky lg:top-8">
         {(result.exam ?? resp.exam) && (
@@ -961,8 +977,8 @@ function ResultView({
 
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/90 backdrop-blur-xl">
         <div className="safe-bottom mx-auto flex max-w-[640px] gap-2 px-4 pt-3 md:max-w-[var(--page-w-wide)] md:justify-end md:px-8 md:pb-3 md:[&>button]:min-w-[220px] md:[&>button]:w-auto md:[&>button]:flex-none">
-          <Button size="lg" variant="quiet" className="flex-1" onClick={() => navigate("/student")}>
-            Testlar
+          <Button size="lg" variant="quiet" className="flex-1" onClick={exit}>
+            {fromResults ? "Natijalarim" : "Testlar"}
           </Button>
           <Button size="lg" className="flex-1" onClick={() => navigate("/student/rating")}>
             Reyting

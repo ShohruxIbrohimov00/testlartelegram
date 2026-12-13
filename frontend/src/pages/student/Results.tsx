@@ -75,7 +75,7 @@ export function StudentResults() {
             <Row
               key={h.testId}
               chevron
-              onClick={() => navigate(`/test/${h.testId}`)}
+              onClick={() => navigate(`/test/${h.testId}`, { state: { from: "results" } })}
               title={h.title}
               subtitle={`${h.date} · ${h.correct}/${h.total} ball · ${h.rank}-o'rin / ${h.of}`}
               trailing={

@@ -1250,7 +1250,11 @@ func (s *Server) handleRating(w http.ResponseWriter, r *http.Request) {
 			writeErr(w, http.StatusNotFound, "Kurs topilmadi")
 			return
 		}
-		if !adminIDs[c.GroupID] {
+		allowed := adminIDs[c.GroupID]
+		for _, id := range c.chats() { // o'quvchi: e'lon qilingan kursining guruhi yoki kanalida
+			allowed = allowed || c.Published && memberIDs[id]
+		}
+		if !allowed {
 			writeErr(w, http.StatusForbidden, "Bu kurs natijalarini ko'ra olmaysiz")
 			return
 		}

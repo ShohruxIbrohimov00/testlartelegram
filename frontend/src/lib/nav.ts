@@ -126,3 +126,11 @@ export function useGoBack(to: string | true) {
   const navigate = useNavigate()
   return useCallback(() => goBack(navigate, to), [navigate, to])
 }
+
+/** Test sahifasidan chiqish: "Natijalarim"dan kirilgan bo'lsa o'sha ro'yxatga (joyi bilan), aks holda testlarga */
+export function useTestExit() {
+  const navigate = useNavigate()
+  const fromResults = (useLocation().state as { from?: string } | null)?.from === "results"
+  const home = fromResults ? "/student/results" : "/student"
+  return { fromResults, home, exit: () => (fromResults ? goBack(navigate, home) : navigate(home)) }
+}

@@ -2,17 +2,18 @@ import { useEffect, useMemo, useState } from "react"
 import { RatingTabs } from "@/components/RatingTabs"
 import { useKept } from "@/lib/nav"
 import { Trophy, Users } from "lucide-react"
+import { courseChats } from "@/components/course/CourseScope"
 import { Screen } from "@/components/Screen"
 import { RatingList } from "@/components/RatingList"
 import { EmptyState, ListSkeleton } from "@/components/ui/feedback"
 import { Select } from "@/components/ui/select"
 import { Tabs } from "@/components/ui/tabs"
 import * as api from "@/lib/api"
-import type { Period } from "@/lib/types"
+import type { CourseSummary, Period } from "@/lib/types"
 import { useSession } from "@/store/session"
 import { useTests } from "@/store/tests"
 
-/** O'quvchi reytingi: faqat o'zi a'zo bo'lgan guruh (kurs) ichida */
+/** O'quvchi reytingi: kurs ichida. Kurslar bir nechta o'qituvchidan bo'lishi mumkin */
 export function StudentRating() {
   const [period, setPeriod] = useKept<Period>("st-period", "month")
   const meId = useSession((s) => s.studentId)
@@ -20,44 +21,75 @@ export function StudentRating() {
   const adminIds = useTests((s) => s.adminGroupIds)
   const myGroups = useMemo(() => allGroups.filter((g) => !adminIds.includes(g.id)), [allGroups, adminIds])
 
-  const [gid, setGid] = useKept("st-rating-group", "")
-  const groupId = (myGroups.some((g) => g.id === gid) && gid) || myGroups[0]?.id || ""
+  const [courses, setCourses] = useState<CourseSummary[] | null>(null)
+  useEffect(() => {
+    api
+      .getMyCourses()
+      .then((r) => setCourses(r.courses))
+      .catch(() => setCourses([]))
+  }, [])
+  // Kursi hali ochilmagan guruhdagi natijalar ham yo'qolmasin: ular ro'yxat oxirida
+  const options = useMemo(() => {
+    const list = courses ?? []
+    const inCourse = new Set(list.flatMap(courseChats))
+    return [
+      ...list.map((s) => ({ value: s.course.id, label: s.course.title, hint: s.teacher, group: false })),
+      ...myGroups.filter((g) => !inCourse.has(g.id)).map((g) => ({ value: g.id, label: g.name, hint: "Kurs hali ochilmagan", group: true })),
+    ]
+  }, [courses, myGroups])
+  const [picked, setPicked] = useKept("st-rating-course", "")
+  const current = options.find((o) => o.value === picked) ?? options[0]
+  const id = current?.value ?? ""
+  const isGroup = !!current?.group
 
   const [data, setData] = useState<api.RatingResponse | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!groupId) return
+    if (!courses || !id) return
+    let live = true
     setData(null)
     setError(null)
-    api.getRating(period, groupId).then(setData).catch((e) => setError(e?.message || "Xatolik"))
-  }, [period, groupId])
+    ;(isGroup ? api.getRating(period, id) : api.getCourseRating(period, id))
+      .then((r) => live && setData(r))
+      .catch((e) => live && setError(e?.message || "Xatolik"))
+    return () => {
+      live = false
+    }
+  }, [period, courses, id, isGroup])
 
-  if (!groupId)
+  if (!courses)
+    return (
+      <Screen title="Reyting">
+        <RatingTabs value="rating" />
+        <ListSkeleton rows={6} />
+      </Screen>
+    )
+  if (!current)
     return (
       <Screen title="Reyting">
         <RatingTabs value="rating" />
         <EmptyState
           icon={<Users size={24} />}
-          title="Hali guruhingiz yo'q"
-          text="Guruhingizdagi test tugmasini bosganingizdan keyin reyting shu yerda ko'rinadi."
+          title="Hali kursingiz yo'q"
+          text="Kursga qo'shilganingizdan keyin undagi o'rningiz shu yerda ko'rinadi."
         />
       </Screen>
     )
 
   const rows = data?.rows ?? []
   const meRow = rows.find((r) => r.student.id === meId)
-  const groupName = myGroups.find((g) => g.id === groupId)?.name ?? ""
 
   return (
     <Screen title="Reyting">
       <RatingTabs value="rating" />
-      {myGroups.length > 1 && (
+      {options.length > 1 && (
         <Select
-          title="Guruhni tanlang"
-          value={groupId}
-          onChange={setGid}
-          options={myGroups.map((g) => ({ value: g.id, label: g.name, hint: g.subject }))}
+          title="Kursni tanlang"
+          className="bg-card shadow-card md:max-w-[380px]"
+          value={id}
+          onChange={setPicked}
+          options={options}
         />
       )}
       <Tabs
@@ -91,12 +123,12 @@ export function StudentRating() {
                     {meRow.rank}-o'rin, {rows.length} kishidan
                   </p>
                   <p className="mt-0.5 text-sm opacity-80">
-                    {meRow.points} ball · o'rtacha {meRow.avg}% · {groupName}
+                    {meRow.points} ball · o'rtacha {meRow.avg}% · {current.label}
                   </p>
                 </>
               ) : (
                 <>
-                  <p className="text-[17px] font-bold leading-tight">{groupName}</p>
+                  <p className="text-[17px] font-bold leading-tight">{current.label}</p>
                   <p className="mt-0.5 text-sm opacity-80">
                     {period === "month" ? "Bu oy" : "Hali"} yakunlangan testlarda natijangiz yo'q.
                   </p>
