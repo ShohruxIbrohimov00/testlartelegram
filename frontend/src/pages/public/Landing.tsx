@@ -1,3 +1,4 @@
+import { LogoMark } from "@/components/Logo"
 import { LangButton } from "@/components/LangSwitch"
 import { useState, type ReactNode } from "react"
 import { Check, ChevronDown, Lock, Play, RotateCcw } from "lucide-react"
@@ -30,8 +31,9 @@ export function Landing({ start, other, keepTheme }: { start: Action; other: Act
     <div className="min-h-dvh overflow-x-clip bg-paper">
       <div className="squared squared-margin flex flex-col border-b border-line lg:min-h-dvh">
         <header className={cn(WRAP, "flex items-center justify-between gap-4 py-5 lg:py-7")}>
-          <span className="text-[22px] font-black tracking-[-0.03em] lg:text-[26px]">
-            {"Te"}{"st"}<span className="text-pen">AI</span>{/* nom bo'lingan: «Test» so'zi rus tilida «Тест» ga aylanib qolmasin */}
+          <span className="flex items-center gap-2.5 text-[22px] font-black tracking-[-0.03em] lg:text-[26px]">
+            <LogoMark className="h-9 w-9 shrink-0 lg:h-10 lg:w-10" />
+            <span>{"Te"}{"st"}<span className="text-pen">AI</span></span>{/* nom bo'lingan: «Test» so'zi rus tilida «Тест» ga aylanib qolmasin */}
           </span>
           <nav className="flex items-center gap-1 text-[16px] font-medium">
             {[

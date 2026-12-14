@@ -100,12 +100,20 @@ export async function drawResultCard(d: CardData): Promise<Blob> {
   ctx.fillStyle = "#fff"
   roundRect(ctx, 90, 120, 96, 96, 28)
   ctx.fill()
-  ctx.fillStyle = d.tone[1]
-  ctx.font = f(900, 46)
-  ctx.textAlign = "center"
-  ctx.textBaseline = "middle"
-  ctx.fillText("T", 138, 170)
+  // Logo belgisi (favicon.svg dagi shakl, 64 birlikdan 96 px ga)
+  ctx.save()
+  ctx.translate(90, 120)
+  ctx.scale(1.5, 1.5)
+  ctx.lineWidth = 8.5
+  ctx.lineCap = "round"
+  ctx.lineJoin = "round"
+  ctx.strokeStyle = d.tone[1]
+  ctx.stroke(new Path2D("M14 16.5H50M32 16.5V28"))
+  ctx.strokeStyle = "#f5b301"
+  ctx.stroke(new Path2D("M19 37.5L30 48.5L47 31.5"))
+  ctx.restore()
   ctx.textAlign = "left"
+  ctx.textBaseline = "middle"
   ctx.fillStyle = "#fff"
   ctx.font = f(800, 50)
   ctx.fillText("TestAI", 214, 170)

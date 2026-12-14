@@ -1,3 +1,4 @@
+import { LogoMark } from "@/components/Logo"
 import { useEffect, useState } from "react"
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom"
 import { m as motion } from "motion/react"
@@ -407,7 +408,7 @@ function SideNav({ onAccount }: { onAccount: () => void }) {
   const body = (compact: boolean) => (
     <div className="flex h-full flex-col">
       <div className={cn("flex items-center gap-2.5", compact ? "justify-center py-5" : "px-5 py-5")}>
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-pen text-[15px] font-extrabold text-primary-fg">T</span>
+        <LogoMark className="h-9 w-9 shrink-0" />
         {!compact && <span className="text-[19px] font-bold tracking-[-0.02em]">TestAI</span>}
       </div>
 

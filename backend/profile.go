@@ -365,6 +365,7 @@ func (s *Server) handlePublicProfile(w http.ResponseWriter, r *http.Request) {
 
 const profileHTML = `
 {{define "head"}}<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/favicon.ico?v=2" sizes="48x48"><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 <style>
 :root{--ink:#0f172a;--hint:#64748b;--line:#e2e8f0;--pen:#2541d6;--paper:#eef1f6}
 *{box-sizing:border-box}body{margin:0;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink)}
